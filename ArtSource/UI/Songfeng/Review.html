@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>自由人塔防 · 松风别苑 | 工程实景</title>
+<style>
+:root{color-scheme:light;--ink:#153f37;--dark:#0a302a;--paper:#faf1dc;--red:#992e21;--muted:#675639;--line:#d9c59c;--gold:#ebc475;--mist:#c3dbd1}
+*{box-sizing:border-box}body{margin:0;font:15px/1.58 'Microsoft YaHei UI','PingFang SC',system-ui,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 75% -20%,#fffef7,transparent 72%),var(--paper)}
+body,main{min-height:100vh;min-height:100dvh}a{color:inherit;text-underline-offset:.24em}button,a{touch-action:manipulation}button{cursor:pointer;border:0;font:inherit;color:inherit;background:none}button:focus-visible,a:focus-visible{outline:3px solid #ef9933;outline-offset:3px}[hidden]{display:none!important}
+h1,h2,p,figure{margin:0}h1,h2,.word{font-family:'Noto Serif CJK SC','Source Han Serif SC',SimSun,serif;font-weight:700}h2{letter-spacing:.075em}small,.muted{color:var(--muted)}
+.top{background:linear-gradient(108deg,#082d27,#144a40);color:#fff4d7;box-shadow:inset 0 -2px var(--gold)}.top>div,main{width:min(1560px,95vw);margin:auto}
+.top>div,.brand,.tools,.details,.pager,nav,.section-title,.byline,.launcher,.explain,.marks,.foot{display:flex;gap:15px;align-items:center}.top>div{min-height:76px;justify-content:space-between;padding:9px 0;flex-wrap:wrap}
+.brand img{border-radius:14px;width:50px;height:50px;box-shadow:0 0 0 1px #f3d393}.brand .word{font-size:25px;letter-spacing:.15em;line-height:1.1}.brand p{font-size:12px;letter-spacing:.1em;color:#e5d5ae;margin-top:4px}
+nav{font-size:14px;gap:23px}nav a{text-decoration:none;color:#f2dfb6}nav a:hover{text-decoration:underline;color:white}
+section{padding-top:23px}.section-title{justify-content:space-between;flex-wrap:wrap;margin-bottom:15px}.section-title p{color:var(--muted);font-size:14px}.byline{gap:19px;flex-wrap:wrap}
+h1{font-size:clamp(23px,2.25vw,33px);letter-spacing:.09em}.tag{border:1px solid #cdb57d;font-size:12px;color:#745324;padding:3px 10px;letter-spacing:.08em;border-radius:3px}.tools a,.tool,.pager a,.pager button{font-size:14px;font-weight:600;text-decoration:none;border-radius:6px;border:1px solid #bca872;background:#fff8e7;padding:7px 15px;white-space:nowrap}
+.tool[aria-pressed=true],.tool:hover,.tools a:hover,.pager a:hover,.pager button:hover{color:#fff8e7;background:var(--ink);border-color:var(--ink)}.tools,.pager{gap:8px}
+.display{display:grid;grid-template-columns:minmax(0,1fr) clamp(200px,19vw,284px);gap:17px;max-width:calc(154vh + 180px);margin:0 auto}
+.frame{position:relative;isolation:isolate;padding:0;display:block;width:100%;aspect-ratio:16/9;line-height:0;background:#11342c;border-radius:12px;overflow:hidden;box-shadow:0 6px 16px #43321817,0 0 0 1px #866745}
+.frame img{width:100%;height:100%;object-fit:contain}.frame:after{position:absolute;inset:0;content:"";box-shadow:inset 0 0 0 1px #e8cd8d94;border-radius:inherit;pointer-events:none}.frame img,.rail button img{display:block}
+.frame:fullscreen{border-radius:0;aspect-ratio:auto;height:100%;width:100%;background:#091811}
+aside{position:relative;min-width:0}.rail{position:absolute;inset:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#ba9f6b transparent;display:flex;flex-direction:column;gap:6px;padding:3px 7px 3px 3px}
+.rail button{display:grid;grid-template-columns:43% 1fr;gap:11px;align-items:center;text-align:left;padding:6px 7px 6px 6px;border-radius:8px;background:#fffaf0c2;border:1px solid #ddcea9}.rail button img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px}
+.rail button:hover{border-color:#8f7342}.rail button[aria-current=true]{background:var(--ink);color:#fff5dc;border-color:#80672d}.rail span{font-size:clamp(13px,1vw,15px);font-weight:600}.rail b{display:block;color:#98602f;font-weight:500;font-family:Georgia,serif;font-size:13px;line-height:1.25}.rail [aria-current=true] b{color:var(--gold)}
+.details{margin-top:15px;justify-content:space-between;gap:17px;align-items:flex-start}.details h2{font-size:23px}.details p{font-size:14px;margin-top:3px;color:#5c5138}.id{font:italic 22px Georgia;color:#ac5732;margin-right:12px}.pager{margin-top:2px}.pager button{font-size:17px;line-height:1.3;min-width:43px;padding:7px 9px}.pager a{padding:7px 11px}
+.pills{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:20px 0 0;border-top:1px solid var(--line);padding:15px 0;border-bottom:1px solid var(--line)}.pills button{font-size:14px;padding:7px 15px;border-radius:3em;font-weight:600}.pills button:hover{background:#ebdeb9}.pills [aria-pressed=true]{color:#fff7e2;background:var(--ink)!important}.pills small{margin-left:auto}
+.launcher{background:radial-gradient(circle at 86% 22%,#225c4b,transparent 53%),var(--dark);color:#fff4da;border-radius:13px;padding:24px 29px;justify-content:space-between;gap:25px}.launcher h2{font-size:24px}.launcher p{font-size:14px;color:#deebdc;margin:9px 0 10px;max-width:44em}.launcher a{font-size:14px;color:#f8d087;margin-right:16px;white-space:nowrap}.marks{justify-content:space-evenly;gap:24px;text-align:center}.marks figcaption{font-size:13px;color:#efe5c6;margin-top:8px}.stamp,.stamp>img{display:block}.stamp{position:relative;width:clamp(76px,7.2vw,112px);aspect-ratio:1;overflow:hidden;border-radius:23%;box-shadow:0 2px 8px #021c1a75}.stamp>img{position:absolute;inset:0;width:100%;height:100%}.adapt .stamp>img{inset:-25%;height:150%;width:150%}.circle{border-radius:50%}
+.explain{margin:21px auto 0;justify-content:space-between;align-items:flex-start;gap:28px}.explain article{flex:1}.explain h2{font-size:19px;margin-bottom:6px}.explain p{font-size:14px;color:var(--muted)}.foot{justify-content:space-between;border-top:1px solid var(--line);padding:15px 0 27px;margin-top:21px;font-size:13px;flex-wrap:wrap;gap:8px;color:var(--muted)}
+@media(max-width:1040px){.launcher{display:block}.marks{margin-top:22px;justify-content:flex-start}.details{gap:10px}.top nav{gap:14px}.explain{gap:17px}}
+@media(min-width:871px) and (min-height:581px) and (max-height:870px){
+.top>div{min-height:60px;padding:7px 0}.brand img{width:42px;height:42px;border-radius:12px}.brand .word{font-size:22px}.brand p{margin-top:1px}.section-title{margin-bottom:10px}section{padding-top:10px}h1{font-size:25px}.display{max-width:calc(177.77vh - 347px + clamp(200px,19vw,284px))}.details{margin-top:9px}.details h2{font-size:20px;line-height:1.3}.details p{margin-top:4px}.pills{margin-top:14px}
+}
+@media(max-width:870px),(max-height:580px){.display{display:flex;flex-direction:column;gap:12px}.rail{position:static;flex-direction:row;overflow:auto;scroll-snap-type:x proximity}.rail button{scroll-snap-align:start;display:block;flex-shrink:0;width:131px;padding:5px}.rail span{font-size:12px}.rail b{display:inline;margin-right:6px}.top>div{min-height:0}.section-title{gap:8px}section{padding-top:14px}.details{flex-wrap:wrap}.byline,.tools{gap:8px}.brand img{width:41px;height:41px}.brand .word{font-size:22px}.pills{margin-top:10px;padding:10px 0}.pills small{display:none}.tools a,.tool,.pager button,.pager a{font-size:13px;padding:6px 10px}.explain{display:block}.explain article+article{margin-top:13px}.pills button{padding:6px 10px}.details h2{font-size:20px}}
+@media(max-width:540px){.top>div{gap:11px}.top nav{width:100%;justify-content:space-between;font-size:13px}.byline .tag{display:none}.section-title{display:block}.tools{margin-top:8px}.marks{gap:12px;justify-content:space-between}.stamp{width:18vw}.marks figcaption{font-size:11px}.launcher{padding:17px 13px}.details{margin-top:10px}.pager{width:100%;justify-content:flex-end}.pager a{margin-right:auto}.details p,.explain p{font-size:13px}.details h2{font-size:19px}}
+</style>
+</head>
+<body>
+<header class="top">
+<div>
+  <div class="brand"><img src="images/icon.png" alt=""><div><div class="word">松风别苑</div><p>自由人塔防　·　Unity 工程实景</p></div></div>
+  <nav><a href="#06">第 23 波</a><a href="#icon">桌面图标</a><a href="../../Battle3D/JadeCourt/Review.html">模型近景</a><a href="README.md">工程说明</a></nav>
+</div>
+</header>
+<main>
+<section aria-label="界面浏览">
+  <div class="section-title">
+    <div class="byline"><h1>庭院里的攻与守</h1><span class="tag">17 个设计画面 · 11 个补充状态</span></div>
+    <div class="tools"><button id="toggle" class="tool" aria-pressed="false">对照旧版</button><button id="full" class="tool">全屏看图</button><a id="raw" href="images/01.png" target="_blank" rel="noopener">原图 ↗</a></div>
+  </div>
+  <div class="display">
+    <div>
+      <button id="frame" class="frame" aria-label="全屏查看当前图片"><img src="images/01.png" width="1280" height="720" id="picture" alt="主菜单"></button>
+      <div class="details">
+        <div aria-live="polite"><h2><span class="id" id="n">01</span><span id="heading">主菜单</span></h2><p id="note"></p></div>
+        <div class="pager"><button id="prev" aria-label="上一张">←</button><button id="next" aria-label="下一张">→</button></div>
+      </div>
+    </div>
+    <aside><div class="rail" id="rail" aria-label="缩略图"></div></aside>
+  </div>
+  <div class="pills" id="sections">
+    <button data-jump="01">主菜单与选关</button>
+    <button data-jump="05">布防与战斗</button>
+    <button data-jump="10">暂停与结算</button>
+    <button data-jump="14">图鉴与启动</button>
+    <button data-jump="18">更多状态</button>
+    <small>← → 翻页　·　C 对照旧版　·　Esc 退出全屏</small>
+  </div>
+</section>
+<section id="icon" aria-label="桌面图标">
+  <div class="launcher">
+    <div><h2>一座朱漆金边塔</h2>
+      <p>用塔身的朱红羽翼和鎏金边勾出轮廓，保留庭院的青山与桃花。右侧两种遮罩演示使用真实的安卓前景、背景图层，具体裁切由设备决定。</p>
+      <a href="images/icon.png">查看新版</a><a href="images/before-icon.png">查看旧版</a><a href="../../../BrandKit/Songfeng/README.md">源图与备份</a>
+    </div>
+    <div class="marks">
+      <figure><div class="stamp"><img src="images/before-icon.png" alt="旧版蓝色科幻图标"></div><figcaption>旧版</figcaption></figure>
+      <figure><div class="stamp"><img src="images/icon.png" alt="松风别苑桌面图标"></div><figcaption>现用图标</figcaption></figure>
+      <figure class="adapt"><div class="stamp circle"><img src="images/icon-bg.png" alt=""><img src="images/icon-fg.png" alt="圆形遮罩预览"></div><figcaption>圆形预览</figcaption></figure>
+      <figure class="adapt"><div class="stamp"><img src="images/icon-bg.png" alt=""><img src="images/icon-fg.png" alt="圆角遮罩预览"></div><figcaption>圆角预览</figcaption></figure>
+    </div>
+  </div>
+</section>
+<div class="explain">
+  <article><h2>先看塔，再看塔下的路</h2><p>三条升级线各有独立剪影。查看图鉴中三种塔各自的三级变化，再切到同级比较。局内属性窗口会避开选中的塔。</p></article>
+  <article><h2>同一场战斗，两个版本</h2><p>第 23 波对照取自相同操作序列的同一步。飞行单位和地面队列叠在一起时，可直接比较上栏、建造区与战场的空间分配。</p></article>
+  <article><h2>画面的来源</h2><p>来自 Unity 编辑器隔离存档的启动、操作、关卡验证与战斗回放。关卡选择使用正式解锁规则。图片保留游戏原始像素，安卓设备体验需另行实测。</p></article>
+</div>
+<footer class="foot"><span>自由人塔防　/　松风别苑　·　2026.12.14</span><span><a href="checks.json">验证记录</a>　·　<a href="#01">回到主菜单 ↑</a></span></footer>
+</main>
+<script>
+const pages = [
+  ["01","主菜单","朱漆塔、丹炉与玉衡立在庭院石台上。开始游戏、关卡进度和两本图鉴集中在右侧。"],
+  ["02","选择关卡","每页六关。这里启用了正式解锁规则，第一关可选，其余关卡仍有锁。"],
+  ["03","战前简报","核对地图、波次、初始金币和生命，先看本关会出现的六种怪物。"],
+  ["04","游戏介绍","四步介绍从长按拖放到守住出口的基本玩法，配图标出塔位和可通行路径。"],
+  ["05","开战布防","第一关开始时有 100 金币、10 点生命。三张建造卡和倍速按钮在战斗中保持原位。"],
+  ["06","第 23 波实战","第一关三倍速回放，飞行单位经过塔群。留意敌群、路径与上方波次的可读性。"],
+  ["07","防御塔升级","预览普通塔从一级到二级的变化。属性、费用和射程均取自当前关卡。"],
+  ["08","出售确认","出售这座二级普通塔可收回 42 金币。确认金额和等级后，才能完成出售。"],
+  ["09","重试本波","独立说明这一波会回退哪些状态，玩家可以取消并继续当前战斗。"],
+  ["10","暂停菜单","继续战斗放在第一位，设置、重新开始和返回选关依次排开。"],
+  ["11","设置","语言、三路音量与静音开关在同一页。重置存档需再次确认。"],
+  ["12","五星通关","第一关打完 25 波。历史最佳从 0 星变为 5 星，战斗和整局计时分开显示。"],
+  ["13","防御失败","生命耗尽后的实际结算。冒烟的朱漆塔呼应主菜单，支持回到选关或重新挑战。"],
+  ["14","防御塔图鉴","同一塔型按三个等级并排。切换关卡可以按对应配置核对价格和属性。"],
+  ["15","怪物图鉴","左侧每页六个头像。右侧展示选中模型和跨波次数值范围，共 18 页。"],
+  ["16","启动画面","月洞门框住书法题字，门内远山、青瓦和花枝延续庭院的景深。"],
+  ["17","加载画面","机关兽、披甲兽和自然兽穿过庭院，下方显示实际加载进度与提示。"],
+  ["18","热更新启动","启动外壳在热更新代码载入前显示，读取同一张庭院插画并区分总体与阶段进度。"],
+  ["19","空地建塔","点选空地，在三个塔型中选择。小图使用一级塔的实物渲染。"],
+  ["20","塔上快捷操作","点选已建的塔可直接升级、出售或查看详情。"],
+  ["21","右侧布塔","属性面板移到左侧。升级需要 40 金币，余额为 38 时显示还差 2 金币。"],
+  ["22","减速塔升级","使用青玉星环表现塔级变化。面板对比减速、射程和光环刷新间隔。"],
+  ["23","范围塔图鉴","火种、重檐和炉身随等级变化，三个等级各有独立头像。"],
+  ["24","减速塔图鉴","三张青玉星环塔卡使用工程中的三级模型。"],
+  ["25","同级属性比较","在一个画面并排比较三种一级塔的属性和价格。"],
+  ["26","怪物图鉴末页","最后一页按实际怪物数量显示，末项依然可以选中查看。"],
+  ["27","繁体中文","繁体中文使用同一题字、独立文案和游戏内字体。"],
+  ["28","英文","英文版在标题位置使用墨绿色牌匾，标签按实际宽度适配。"]
+]
+const past = {
+  '01':'上一版主菜单的编辑器预览，原有蓝色科幻画面与当前庭院主菜单对照。',
+  '06':'旧版英文战场界面。对照两次第一关第 23 波的第 118785 步，同一阵型与操作序列。',
+  '10':'上一版的暂停菜单，来自编辑器独立预览。'
+}
+const get = id => document.getElementById(id)
+const rail = get('rail')
+const frame = get('frame')
+const picture = get('picture')
+let index = 0, old = false
+const items = pages.map(([n,label],i) => {
+  const b = document.createElement('button')
+  b.type = 'button'
+  b.innerHTML = '<img alt="" loading="lazy" src="images/'+n+'.png"><span><b>'+n+'</b>'+label+'</span>'
+  b.onclick = () => go(i)
+  rail.append(b)
+  return b
+})
+const groups = [...document.querySelectorAll('[data-jump]')]
+function show(i, before = false){
+  index = (i + pages.length) % pages.length
+  const [id,title,desc] = pages[index]
+  old = !!(before && past[id])
+  picture.src = 'images/' + (old?'before-':'') + id + '.png'
+  picture.alt = (old?'旧版 · ':'') + title
+  get('heading').textContent = picture.alt
+  get('n').textContent = id
+  get('note').textContent = old?past[id]:desc
+  get('toggle').hidden = !past[id]
+  get('toggle').setAttribute('aria-pressed',String(old))
+  get('toggle').textContent = old?'返回现版':'对照旧版'
+  get('raw').href = picture.src
+  items.forEach((item,j)=>item.setAttribute('aria-current',String(j===index)))
+  const item = items[index]
+  const rect = item.getBoundingClientRect(), bounds = rail.getBoundingClientRect()
+  rail.scrollTop += rect.top-bounds.top-(bounds.height-rect.height)/2
+  rail.scrollLeft += rect.left-bounds.left-(bounds.width-rect.width)/2
+  groups.forEach((b,j)=>
+    b.setAttribute('aria-pressed',String(id>=b.dataset.jump && (!groups[j+1]||id<groups[j+1].dataset.jump))))
+}
+function go(i){
+  const n = (i + pages.length) % pages.length
+  if(location.hash !== '#'+pages[n][0]) location.hash = pages[n][0]
+  show(n)
+}
+function navigate(){
+  const hash = location.hash.slice(1)
+  const i = pages.findIndex(([n])=>n===hash)
+  if(i>=0){
+    show(i)
+    if(!document.fullscreenElement) window.scrollTo(0,0)
+  }else if(hash==='icon') get('icon').scrollIntoView()
+  else show(0)
+}
+async function fullscreen(){
+  if(document.fullscreenElement) return document.exitFullscreen()
+  try {await frame.requestFullscreen()} catch(e){window.open(picture.src,'_blank','noopener')}
+}
+function compare(){if(!get('toggle').hidden) show(index,!old)}
+get('prev').onclick = ()=>go(index-1)
+get('next').onclick = ()=>go(index+1)
+groups.forEach(b=>b.onclick=()=>go(Number(b.dataset.jump)-1))
+get('toggle').onclick = compare
+get('full').onclick = frame.onclick = fullscreen
+document.addEventListener('keydown',event=>{
+  if(event.altKey||event.ctrlKey||event.metaKey) return
+  if(event.key==='ArrowLeft') go(index-1)
+  else if(event.key==='ArrowRight') go(index+1)
+  else if(event.key.toLowerCase()==='c') compare()
+  else return
+  event.preventDefault()
+})
+let touch = null
+frame.addEventListener('touchstart',e=>{touch=e.touches.length===1?e.touches[0]:null},{passive:true})
+frame.addEventListener('touchend',e=>{
+  if(!touch) return
+  let dx = e.changedTouches[0].clientX - touch.clientX
+  let dy = e.changedTouches[0].clientY - touch.clientY
+  if(Math.abs(dx)>55 && Math.abs(dx)>2*Math.abs(dy)) go(index+(dx<0?1:-1))
+  touch = null
+},{passive:true})
+window.addEventListener('hashchange',navigate)
+show(0)
+navigate()
+</script>
+</body>
+</html>

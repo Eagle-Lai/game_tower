@@ -1,0 +1,478 @@
+{
+  "project": "自由人塔防 · 松风别苑",
+  "date": "2026-12-14",
+  "unity": "2022.3.62f2",
+  "scope": "Unity Editor Play Mode, Edit Mode and static Android APK checks. No device execution.",
+  "art": {
+    "enemies": 107,
+    "towers": 9,
+    "levels": 30,
+    "terms": 418,
+    "paintings": 13,
+    "requiredFiles": 421,
+    "meshParts": 555,
+    "assetsIncludingGroundAndCalibration": 118,
+    "towerTriangles": 37356
+  },
+  "launcher": {
+    "mappedSlots": 58,
+    "files": 45,
+    "archiveEntries": 92,
+    "archiveSha256": "9a329f80758a1072b2bd42a9e3cdba5584059447274418d39fb6901e708caf1c",
+    "apk": {
+      "variants": 24,
+      "roles": [
+        "app_icon",
+        "app_icon_round",
+        "ic_launcher_background",
+        "ic_launcher_foreground"
+      ],
+      "densities": 6,
+      "visiblePixels": 592661,
+      "colorDiff": 0,
+      "alphaDiff": 0
+    }
+  },
+  "android": {
+    "apk": "Songfeng-3.1.14.apk",
+    "bytes": 349952261,
+    "sha256": "e6317d98303c372a5bb51b59d15905456518410df8b8ed222dbf8be711272b4a",
+    "releaseId": "3.1.14-2ebb8f8ddbefdca0",
+    "addressableAssets": 2252,
+    "bundles": 55,
+    "filesCompared": 74,
+    "dlls": 12,
+    "hudBundleBytes": 52644873,
+    "target": "Android",
+    "applicationId": "com.lzyfreedomtower.freedomtower",
+    "playerVersion": "1.0",
+    "versionCode": 1,
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a"
+    ],
+    "buildErrors": 0,
+    "buildWarnings": [
+      "Unity Services is not linked to a project ID.",
+      "Existing arm64-v8a libsqlite3.so is not 16 KB aligned."
+    ],
+    "signed": "local debug key, v1 + v2 verified",
+    "zipalign4": true,
+    "firstTrialHudBundleBytes": 78406553,
+    "hudBytesRemovedFromTrial": 25761680,
+    "catalogReadback": {
+      "uniqueLocations": 2255,
+      "resTableEntries": 712,
+      "inBundles": 711,
+      "inBootResources": [
+        "HotUpdateView"
+      ]
+    },
+    "apkStaticInspection": {
+      "boot": {
+        "resources": "BootUI/HotUpdateView",
+        "scene": "level0",
+        "labels": 12,
+        "artwork": [
+          "NotoSansCJKsc-Regular",
+          "UI_Btn_Primary",
+          "app_icon_512x512",
+          "knob",
+          "loading",
+          "meter",
+          "red"
+        ]
+      },
+      "ui": {
+        "bundles": [
+          "freetower_boot_ui.bundle",
+          "freetower_ui_hud.bundle",
+          "freetower_unityshaders.bundle",
+          "unitymonos"
+        ],
+        "prefabs": 21,
+        "objects": 3368,
+        "references": 12872,
+        "textureStreams": 191,
+        "behaviours": 1039,
+        "labels": 203,
+        "fonts": [
+          "TacticalSans"
+        ],
+        "portraits": {
+          "SellConfirmView": 9,
+          "TowerInfoView": 9,
+          "TowerCodexItem": 9,
+          "LevelDetailView": 107,
+          "MonsterCodexView": 107
+        }
+      }
+    },
+    "deviceRun": false,
+    "published": false
+  },
+  "editMode": {
+    "runId": "e890a508-37a0-4aa4-8d8e-ef6ab84491a2",
+    "endTime": "2026-12-14T05:56:37.2642193Z",
+    "durationMs": 4515,
+    "summary": {
+      "total": 118,
+      "completed": 118,
+      "passed": 118,
+      "failed": 0,
+      "skipped": 0,
+      "inconclusive": 0
+    },
+    "suites": {
+      "FTProject.Tests.AudioPreferencesPersistenceTests": 4,
+      "FTProject.Tests.BattleProjectionTests": 13,
+      "FTProject.Tests.CombatTargetingAndSlowTests": 18,
+      "FTProject.Tests.PlacementPathPreviewTests": 4,
+      "FTProject.Tests.SongfengPresentationTests": 27,
+      "FTProject.Tests.SoundRemovalPersistenceTests": 3,
+      "FTProject.Tests.TowerCadenceTests": 7,
+      "FTProject.Tests.WaveHistoryPersistenceTests": 7,
+      "FTProject.Tests.WaveRestartCheckpointTests": 35
+    }
+  },
+  "prefabs": {
+    "prefabsChecked": 22,
+    "issueCount": 0,
+    "issues": [],
+    "bootEmbeddedFontDependencies": [
+      "Assets/_UIAssets/UI/TacticalForge/Fonts/TacticalSans.asset",
+      "Assets/_UIAssets/UI/TacticalForge/Fonts/NotoSansCJKsc-Regular.otf"
+    ],
+    "unchangedMetaFiles": 22,
+    "stableAfterRegeneration": 22
+  },
+  "localization": {
+    "firstLaunch": {
+      "Chinese": "zh-Hans",
+      "ChineseSimplified": "zh-Hans",
+      "ChineseTraditional": "zh-Hant",
+      "other": "en"
+    },
+    "existingPreference": "preserved",
+    "originalTerms": 389,
+    "newTerms": 29,
+    "workbookSha256": "5ce5162d28bc295b9ee8b01665515c08d3017959dde23ad8d1caba30d56e3b77",
+    "exportSha256": "1288679554226c3e572b6ef4f0e94c5b04adad02c97b798f835ee47b4029ef10"
+  },
+  "layout": {
+    "languages": [
+      "en",
+      "zh-Hans",
+      "zh-Hant"
+    ],
+    "views": [
+      "ConfirmView",
+      "GameIntroView",
+      "HotUpdateView",
+      "HudView",
+      "LevelClearView",
+      "LevelDetailView",
+      "LoadingView",
+      "MainMenuView",
+      "MonsterCodexView",
+      "PauseView",
+      "SelectView",
+      "SellConfirmView",
+      "SettingView",
+      "SplashView",
+      "TipsView",
+      "TowerCodexView",
+      "TowerInfoView"
+    ],
+    "resolutions": [
+      "1280x720",
+      "1440x1080",
+      "1920x1080",
+      "1920x1200",
+      "2340x1080",
+      "2400x1080",
+      "2560x1080"
+    ],
+    "casesIncludingResizes": 510,
+    "withSimulatedInsets": 102,
+    "fullCanvasBackgrounds": 450,
+    "transparentOverlays": [
+      "HudView",
+      "TipsView"
+    ],
+    "outside": 0,
+    "overflows": 0,
+    "overlaps": 0,
+    "blockedButtons": 0,
+    "missingGlyphs": 0,
+    "textBounds": {
+      "frames": 342,
+      "resolutions": [
+        "720x540",
+        "960x540",
+        "1200x540"
+      ],
+      "visibleLabels": 4848,
+      "labelBackgrounds": 4626,
+      "glyphsOutsideTextRect": 0,
+      "truncatedText": 0,
+      "glyphsOutsideBacking": 0,
+      "backingsAboveText": 0
+    },
+    "syntheticCampaignChecks": {
+      "frames": 36,
+      "labels": 498,
+      "issues": 0
+    }
+  },
+  "campaign": {
+    "loader": "YooAssetResLoader",
+    "levelCount": 30,
+    "missingPreviewFallback": true,
+    "gridForwardBackwardPasses": 12,
+    "briefings": 30,
+    "inputVerified": "Grid, details, portraits, locked entry rejection and unlocked entry",
+    "previewReferencesAfterClose": 0,
+    "reopenCount": 2,
+    "passed": true
+  },
+  "playMode": {
+    "isolatedSave": true,
+    "mode": "Editor Simulate",
+    "monsterPortraits": 107,
+    "monsterPages": 18,
+    "towerLevelPriceRows": 270,
+    "towerPortraits": 9
+  },
+  "firstLevelReplay": {
+    "views": [
+      "3D",
+      "2D"
+    ],
+    "seed": 731,
+    "waves": 25,
+    "pass": true,
+    "speed": 3,
+    "operations": 99,
+    "steps": 141562,
+    "checked": 163058,
+    "maxError": 0,
+    "firstDifference": null,
+    "cleared": {
+      "stars": 5,
+      "clears": 1,
+      "nextUnlocked": true,
+      "bestHp": 5,
+      "bestMs": 2359367,
+      "bestCombatMs": 2119350
+    },
+    "finalGold": 276,
+    "killed": 10233,
+    "leaked": 3,
+    "spawned": 10236,
+    "hp": 5
+  },
+  "captures": [
+    {
+      "id": "01",
+      "title": "主菜单",
+      "width": 1280,
+      "height": 720,
+      "sha256": "09508527214e688711d6639d6c46c0ac73ab0932b94563bb03135f42e47d0b94"
+    },
+    {
+      "id": "02",
+      "title": "选择关卡",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "458ef2f51779d00a737bd6c325275503b1f32092a897aa10b0b4a6f6757bacc5"
+    },
+    {
+      "id": "03",
+      "title": "战前简报",
+      "width": 1280,
+      "height": 720,
+      "sha256": "e97377cce8aa27c2aa622ca9c829386caf61acc32e4e1b24a9fd18dfdef2cc04"
+    },
+    {
+      "id": "04",
+      "title": "游戏介绍",
+      "width": 1280,
+      "height": 720,
+      "sha256": "da30137a601809cb8397dca581968a3a2746fba76d1d6792e669b75cdd9fffd9"
+    },
+    {
+      "id": "05",
+      "title": "开战布防",
+      "width": 1280,
+      "height": 720,
+      "sha256": "6bde924c1199be1c9c3ff82550fe15e8505c0246c11ea36619f2f22b275b2669"
+    },
+    {
+      "id": "06",
+      "title": "第 23 波实战",
+      "width": 1280,
+      "height": 720,
+      "sha256": "67dd2336fe77e80f7bb93906a28cecbf0ec418a247bd93ea3797442c5e0da286"
+    },
+    {
+      "id": "07",
+      "title": "防御塔升级",
+      "width": 1280,
+      "height": 720,
+      "sha256": "8ca88cc4457335b35ac95814aed521a583f50e0d8f4185aa6edd06e8cf965ba9"
+    },
+    {
+      "id": "08",
+      "title": "出售确认",
+      "width": 1280,
+      "height": 720,
+      "sha256": "5b3bca763b49ae5cc41108b5ed3debf6a11dea73b02b867e2bb7463f0cec3f77"
+    },
+    {
+      "id": "09",
+      "title": "重试本波",
+      "width": 1280,
+      "height": 720,
+      "sha256": "10af4c6de025cf13276a55fc999800f27906f8a88a6fec0ad1c02085817461ed"
+    },
+    {
+      "id": "10",
+      "title": "暂停菜单",
+      "width": 1280,
+      "height": 720,
+      "sha256": "98ca6e47751d541d166b8f478f6a45589f3eff18fcd7f540b4e6fa149959d5f6"
+    },
+    {
+      "id": "11",
+      "title": "设置",
+      "width": 1280,
+      "height": 720,
+      "sha256": "645c95147f1fe13488488a548c0361bb8dd8b39d187dd2bc25c30b1e284bb190"
+    },
+    {
+      "id": "12",
+      "title": "五星通关",
+      "width": 1280,
+      "height": 720,
+      "sha256": "85b307b6118ec6319e8a75eac5b65cd013735e3f98b0ee01752641dcc6134974"
+    },
+    {
+      "id": "13",
+      "title": "防御失败",
+      "width": 1280,
+      "height": 720,
+      "sha256": "d3738c61db9dc94316c98909c0d7fc30e71d2ce97286aac3c0b16eb7e484427a"
+    },
+    {
+      "id": "14",
+      "title": "防御塔图鉴",
+      "width": 1280,
+      "height": 720,
+      "sha256": "308945b613d49e46fa6f35a95c1abe503c3c57ba9ec6d3c28c2f1aab3282d5aa"
+    },
+    {
+      "id": "15",
+      "title": "怪物图鉴",
+      "width": 1280,
+      "height": 720,
+      "sha256": "d3c4aaa0b3eed5a737e91dd33c3c965f1b8dbb127bc4dff4c3e980997fea4eca"
+    },
+    {
+      "id": "16",
+      "title": "启动画面",
+      "width": 1280,
+      "height": 720,
+      "sha256": "029768097b9be88bad71d55709504f53101617efbcbb99cda4737b2f288f0a82"
+    },
+    {
+      "id": "17",
+      "title": "加载画面",
+      "width": 1280,
+      "height": 720,
+      "sha256": "2003c859e5f566f2bf0f93190c4b9fe20dea6459b5db5ecd3986218c00c47ab3"
+    },
+    {
+      "id": "18",
+      "title": "热更新启动",
+      "width": 1280,
+      "height": 720,
+      "sha256": "3df525de95c7dfccc8db588aa4805c02afef4943641ec19cb4cc342681cdd359"
+    },
+    {
+      "id": "19",
+      "title": "空地建塔",
+      "width": 1280,
+      "height": 720,
+      "sha256": "8235ea4eb9961bc58c081a7753391dc8a0bfeaf4435e545a9fe396b3e59a6f9f"
+    },
+    {
+      "id": "20",
+      "title": "塔上快捷操作",
+      "width": 1280,
+      "height": 720,
+      "sha256": "620056a5a3b827fa047271fc95449ea6fdd3eff84109313198e5723e2a849c4a"
+    },
+    {
+      "id": "21",
+      "title": "右侧布塔",
+      "width": 1280,
+      "height": 720,
+      "sha256": "c8e1dad9f6070f63f2b906a3bc405e4ae65d46f63e5616ffc70cbf50f1cb2405"
+    },
+    {
+      "id": "22",
+      "title": "减速塔升级",
+      "width": 1280,
+      "height": 720,
+      "sha256": "01729323ace6abf2f6a7a50b8085ef3ed5682a11fea941cffaa746b4c207b90b"
+    },
+    {
+      "id": "23",
+      "title": "范围塔图鉴",
+      "width": 1280,
+      "height": 720,
+      "sha256": "c8b1e72a5c66b5bc26dce9a2d257c650638c63929ebd8188c5a19501efb612c5"
+    },
+    {
+      "id": "24",
+      "title": "减速塔图鉴",
+      "width": 1280,
+      "height": 720,
+      "sha256": "f658056976d513c5d6c3eb96a4e2596d87cf5883d45ebed620ab063d0612e92e"
+    },
+    {
+      "id": "25",
+      "title": "同级属性比较",
+      "width": 1280,
+      "height": 720,
+      "sha256": "c455b87a628e0d78640bf92d48ed3d0f3431bc7b028483c132f91c7d188d8979"
+    },
+    {
+      "id": "26",
+      "title": "怪物图鉴末页",
+      "width": 1280,
+      "height": 720,
+      "sha256": "39ea84d173a0b712c921c12d834770bd1b4403139e0487a3e9c0c0a7f5f25f76"
+    },
+    {
+      "id": "27",
+      "title": "繁体中文",
+      "width": 1280,
+      "height": 720,
+      "sha256": "cf5584a0633848abd428481131ec6eb4de2cd5df197d59738e41ae4311c1491d"
+    },
+    {
+      "id": "28",
+      "title": "英文",
+      "width": 1280,
+      "height": 720,
+      "sha256": "8a3daac1e938e769f774c7b6fdcd455dc0cfe9f0878c4688cc5c5e7c51617687"
+    }
+  ],
+  "limitations": [
+    "The desktop editor encountered a fatal Position out of bounds error during a direct GameObject load of a built Android bundle. Main was reopened and the full EditMode suite passed. Static APK checks do not establish player compatibility.",
+    "No Android device or emulator verification of the player, startup, touch, memory or frame times.",
+    "The 25-wave comparison is for level 1. Other levels were checked for previews, navigation, briefings and tower data."
+  ]
+}
