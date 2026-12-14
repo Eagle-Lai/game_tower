@@ -145,7 +145,7 @@ namespace FTProject
                 EnemyParent = root != null ? root.transform : null;
             }
 
-            GameObject go = ResLoader.Instance.Instantiate(resName, EnemyParent);
+            GameObject go = BattleStage.Active ? new GameObject(resName) : ResLoader.Instance.Instantiate(resName, EnemyParent);
             if (go == null)
             {
                 return null;
@@ -175,7 +175,14 @@ namespace FTProject
             }
             string resName = e.Config != null ? e.Config.ResName : "Enemy_Rat";
             ObjectPool<BaseEnemy> pool = GetPool(resName);
+            bool full = pool.IdleCount >= 512;
             pool.Release(e);
+            if (full)
+            {
+                if (BattleStage.Active) BattleStage.Current.Discard(e);
+                _all.Remove(e);
+                ResLoader.Instance.ReleaseInstance(resName, e.gameObject);
+            }
         }
 
         /// <summary>
@@ -208,6 +215,19 @@ namespace FTProject
                 // 所以 RecycleEnemy 内部按 ResName 分池是安全的。
                 RecycleEnemy(e);
             }
+        }
+
+        // Run after ClearAll. A pooled 2D actor cannot be rented by a spatial level or vice versa.
+        public void ReleaseLevelPool()
+        {
+            foreach (var pool in _pools.Values) pool.Clear();
+            _pools.Clear();
+            for (int i = 0; i < _all.Count; ++i)
+            {
+                var e = _all[i];
+                if (e) ResLoader.Instance.ReleaseInstance(e.Config?.ResName, e.gameObject);
+            }
+            _all.Clear();
         }
 
         public int PooledCount

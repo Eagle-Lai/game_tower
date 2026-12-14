@@ -72,7 +72,7 @@ namespace FTProject
             SpawnCell = null;
             EndCell = null;
 
-            LoadCellSprites();
+            if (!BattleStage.Active) LoadCellSprites();
 
             for (int r = 0; r < _rows; r++)
             {
@@ -102,6 +102,7 @@ namespace FTProject
                 }
             }
 
+            if (BattleStage.Active) BattleStage.Current.Build(this, map);
             if (SpawnCell == null || EndCell == null)
             {
                 Debug.LogError("[Board] 棋盘缺少起点(S)或终点(E)，请检查 TBLevelMap 的 cells 配置");
@@ -213,7 +214,6 @@ namespace FTProject
 
         /// <summary>
         /// 屏幕坐标 → 格子索引。
-        /// 正交相机下 ScreenToWorldPoint 的 z 必须取 -camera.z，否则结果落在错误的深度。
         /// </summary>
         public bool ScreenToCell(Vector2 screenPos, out int row, out int col)
         {
@@ -224,9 +224,8 @@ namespace FTProject
             {
                 return false;
             }
-            Vector3 world = cam.ScreenToWorldPoint(
-                new Vector3(screenPos.x, screenPos.y, -cam.transform.position.z));
-            return WorldToCell(world, out row, out col);
+            return BattleProjection.Pick(cam, screenPos, BattleStage.Active, out var hit)
+                && WorldToCell(hit, out row, out col);
         }
 
         /// <summary>棋盘几何中心（相机对准用）</summary>

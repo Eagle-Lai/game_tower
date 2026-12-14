@@ -18,7 +18,7 @@ namespace FTProject
     ///      播完自动归池。池化是因为火力塔攻速不低，逐次 Instantiate 会产生 GC 尖峰。
     ///
     /// 【帧数据】来自 ResTable 登记的散帧（Tower_Muzzle_* / Tower_Blast_*），
-    ///   懒加载一次后缓存到静态字段 —— 所有塔共享，切关后随域重载自然清空。
+    ///   懒加载一次后缓存到静态字段，所有塔共享，退关或重试时统一清空。
     ///
     /// 【节拍】帧率固定 MuzzleFps/BlastFps，用 Time.deltaTime 推进：
     ///   暂停时 timeScale=0，序列自然冻结，与攻击节奏保持一致。
@@ -205,12 +205,8 @@ namespace FTProject
         {
             if (_blastRoot == null)
             {
-                GameObject root = GameObject.Find("TowerFireFxRoot");
-                if (root == null)
-                {
-                    root = new GameObject("TowerFireFxRoot");
-                }
-                _blastRoot = root.transform;
+                // Only this pool owns this root, including blasts still playing at teardown.
+                _blastRoot = new GameObject("TowerFireFxRoot").transform;
             }
             GameObject go = new GameObject("FireFx_Blast");
             go.transform.SetParent(_blastRoot, false);
@@ -274,13 +270,10 @@ namespace FTProject
         /// <summary>切关清理：清空爆炸池与帧缓存（塔本体随场景销毁，枪口焰无需处理）。</summary>
         public static void ClearPool()
         {
-            for (int i = 0; i < _blastIdle.Count; i++)
+            if (_blastRoot != null)
             {
-                TowerFireFx fx = _blastIdle[i];
-                if (fx != null)
-                {
-                    Object.Destroy(fx.gameObject);
-                }
+                _blastRoot.gameObject.SetActive(false);
+                Object.Destroy(_blastRoot.gameObject);
             }
             _blastIdle.Clear();
             _blastRoot = null;

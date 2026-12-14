@@ -27,6 +27,7 @@ namespace FTProject
         public void Setup(CellData data, Sprite sprite, float cellSize, float fillRatio = 0.94f)
         {
             Data = data;
+            if (BattleStage.Active) return;
             _sr = GetComponent<SpriteRenderer>();
             if (_sr == null)
             {
@@ -68,6 +69,12 @@ namespace FTProject
 
         public void SetHighlight(CellHighlight h)
         {
+            if (BattleStage.Active && Data != null)
+            {
+                if (_highlight != h) BattleStage.Current.Highlight(Data, h);
+                _highlight = h;
+                return;
+            }
             if (_sr == null || _highlight == h)
             {
                 return;

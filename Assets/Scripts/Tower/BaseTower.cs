@@ -117,6 +117,7 @@ namespace FTProject
         private Transform _muzzle;
         private SpriteRenderer[] _renderers;
         private Vector2 _lastDir = Vector2.right;
+        internal Vector2 Aim => _lastDir;
 
         private const float MinRotateStep = 0.5f;
 
@@ -213,6 +214,12 @@ namespace FTProject
             if (_muzzle == null && _barrel != null)
             {
                 _muzzle = _barrel.Find("BarrelPoint");
+            }
+            if (BattleStage.Active)
+            {
+                BattleStage.Current.Bind(this);
+                _auraPulseTimer = 0f;
+                return;
             }
             SetTint(Color.white);
 
@@ -451,6 +458,7 @@ namespace FTProject
             // 有怪被减速才算"开火"，供自检区分"空放"与"有效作用"
             if (applied > 0)
             {
+                if (BattleStage.Active) BattleStage.Current.Pulse(Position, radius, BattleStage.Ice);
                 GameAudio.FrostPulse(this);
                 FireCount++;
                 _auraPulseTimer = AuraPulseSec;   // 触发一次视觉脉冲
@@ -464,7 +472,7 @@ namespace FTProject
         /// </summary>
         public void TickVisual(float dt)
         {
-            if (_auraView == null)
+            if (_auraView == null && !(BattleStage.Active && Config.IsSlowAura))
             {
                 return;
             }
@@ -476,7 +484,7 @@ namespace FTProject
                     _auraPulseTimer = 0f;
                 }
             }
-            _auraView.SetPulse(_auraPulseTimer / AuraPulseSec);
+            if (_auraView != null) _auraView.SetPulse(_auraPulseTimer / AuraPulseSec);
         }
 
         /// <summary>
@@ -712,6 +720,8 @@ namespace FTProject
                 return;
             }
 
+            if (BattleStage.Active)
+                BattleStage.Current.Fire(this, target, Config.IsAoe ? bulletCfg.AoeRadius : 0f);
             GameAudio.Play(Config.IsAoe ? SoundCue.BlastFire : SoundCue.NormalFire);
             if (Config.IsAoe)
             {
@@ -721,7 +731,7 @@ namespace FTProject
                 Vector2 center = target.Position;
                 DetonateAt(center, bulletCfg.AoeRadius, Config.Power, bulletCfg);
                 // 【2026-10-30 用户定规】火力塔落点爆炸不再震动（原按漏怪 0.3 倍抖一下）。
-                TowerFireFx.PlayBlastAt(center);
+                if (!BattleStage.Active) TowerFireFx.PlayBlastAt(center);
             }
             else
             {
@@ -874,6 +884,7 @@ namespace FTProject
 
         public void MarkDestroyed()
         {
+            if (BattleStage.Active) BattleStage.Current.Unbind(this);
             IsBuilt = false;
             _target = null;
             // 枪口焰是挂在**炮管下**的子物体，随塔一起销毁；这里只清引用
@@ -1012,7 +1023,7 @@ namespace FTProject
             }
 
             // ③ 实例化
-            GameObject go = ResLoader.Instance.Instantiate(cfg.ResName, TowerParent);
+            GameObject go = BattleStage.CreateTower(cfg, TowerParent);
             if (go == null)
             {
                 if (point != null)
@@ -1056,6 +1067,7 @@ namespace FTProject
                 return tower;
             }
 
+            if (charge && BattleStage.Active) BattleStage.Current.Pulse(tower.Position, Configs.Global.CellSize * .55f, BattleStage.Cyan);
             if (charge) GameAudio.Play(cfg.IsSlowAura ? SoundCue.FrostActivate : SoundCue.TowerBuild);
             EventDispatcher.TriggerEvent<BaseTower>(EventName.BuildTowerSuccess, tower);
             astar.RequestRefresh();      // 节流重算，敌人改道
@@ -1218,7 +1230,7 @@ namespace FTProject
 
             // ② **先实例化新塔**。此处失败必须做到"零损失"：
             //    金币退还、旧塔保持 IsBuilt、仍在 _towers、仍在 CombatSystem 注册、格子占用不变。
-            GameObject go = ResLoader.Instance.Instantiate(nextCfg.ResName, TowerParent);
+            GameObject go = BattleStage.CreateTower(nextCfg, TowerParent);
             if (go == null)
             {
                 PlayerDataManager.Instance.AddGold(nextCfg.Prices);   // 退还
@@ -1268,6 +1280,7 @@ namespace FTProject
 
             // 【为什么不用 BuildTowerSuccess】它的语义是"新建了一座塔"，
             // HudView 收到会退出放置态并复位按钮 —— 升级时发它会把 HUD 状态搅乱。
+            if (BattleStage.Active) BattleStage.Current.Pulse(tower.Position, Configs.Global.CellSize * .75f, BattleStage.Gold);
             GameAudio.Play(SoundCue.TowerUpgrade);
             EventDispatcher.TriggerEvent<BaseTower>(EventName.TowerUpgradeSuccess, tower);
             Tips(Localization.Get("Upgraded to {0} Lv.{1}", nextCfg.DisplayName, nextCfg.Level)
@@ -1301,6 +1314,7 @@ namespace FTProject
             CombatSystem.Instance.UnregisterTower(tower);
 
             PlayerDataManager.Instance.AddGold(refund);
+            if (BattleStage.Active) BattleStage.Current.Pulse(tower.Position, Configs.Global.CellSize * .45f, BattleStage.Gold);
             GameAudio.Play(SoundCue.TowerSell);
             EventDispatcher.TriggerEvent<BaseTower>(EventName.DestroyTower, tower);
 

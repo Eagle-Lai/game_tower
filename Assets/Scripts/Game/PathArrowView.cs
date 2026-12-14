@@ -95,6 +95,11 @@ namespace FTProject
         /// <summary>按世界坐标序列摆放箭头</summary>
         public void Render(Vector3[] path)
         {
+            if (BattleStage.Active)
+            {
+                _used = BattleStage.Current.Route(path, false);
+                return;
+            }
             _used = LayoutArrows(path, _pool, "Arrow", PathColor, BoardSorting.PathArrow);
             HideFrom(_pool, _used);
         }
@@ -110,6 +115,11 @@ namespace FTProject
             if (SamePath(path, current))
             {
                 path = null;
+            }
+            if (BattleStage.Active)
+            {
+                _previewUsed = BattleStage.Current.Route(path, true);
+                return;
             }
             _previewUsed = LayoutArrows(path, _previewPool, "PreviewArrow", PreviewColor, BoardSorting.PathArrow + 1);
             HideFrom(_previewPool, _previewUsed);

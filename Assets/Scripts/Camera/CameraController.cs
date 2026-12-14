@@ -3,29 +3,23 @@ using UnityEngine.EventSystems;
 
 namespace FTProject
 {
-    /// <summary>
-    /// 2D 正交相机控制（v2.1 重写）。
-    ///
-    /// 相对 v1.0 的改动：
-    ///   - **删掉全部 Physics.Raycast / Touch 旋转逻辑**（需求 8：去物理化）
-    ///   - 原实现用 `Physics.Raycast(..., 3)` 拾取塔，且引用已删除的 TowerInfoView，
-    ///     还挂在 EventName.OperateDown/Up（这两个事件名已不存在）→ 无法编译
-    ///   - 固定俯视 2D：相机永远看向 +Z，只在 XY 平面平移与缩放
-    ///
-    /// 【坐标换算约定】正交相机下 `ScreenToWorldPoint` 的 z 必须传
-    /// `-camera.transform.position.z`，否则算出的世界坐标落在错误的深度平面。
-    /// BoardView 与 TowerPlacement 都遵循这个约定。
-    ///
-    /// 【2026-11-06 真机手势】桌面端两条老路径（滚轮缩放 / 中键拖拽）**原样保留**，
-    /// 另加两条触屏路径与之一一对应：双指捏合 = 滚轮、单指长按后拖动 = 中键。
-    /// 两套输入互斥判定见 HandleTouchGestures 的注释（真机上滚轮恒 0、中键不存在，
-    /// 所以两套同时挂着不会叠加）。
-    /// </summary>
+    /// <summary>Fixed orthographic view with logical XY input in both presentation modes.</summary>
     [RequireComponent(typeof(Camera))]
     public class CameraController : MonoBehaviour
     {
         /// <summary>默认相机 z（正交下只影响裁剪与换算深度）</summary>
         public const float DefaultZ = -10f;
+
+        [Header("3D 战场")]
+        [InspectorName("战场俯角 (°)"), Range(BattleProjection.MinPitch, BattleProjection.MaxPitch)]
+        [Tooltip("相对水平面的俯视角。运行中调节会重新取景。保存角度后重新生成关卡预览即可同步缩略图。")]
+        [SerializeField] private float battlePitch = BattleProjection.DefaultPitch;
+        public float BattlePitch
+        {
+            get => Mathf.Clamp(battlePitch, BattleProjection.MinPitch, BattleProjection.MaxPitch);
+            set => battlePitch = Mathf.Clamp(value, BattleProjection.MinPitch, BattleProjection.MaxPitch);
+        }
+        private float _fittedPitch;
 
         [Header("缩放")]
         [Tooltip("滚轮缩放速度")]
@@ -73,6 +67,20 @@ namespace FTProject
         public bool fitSafeArea = true;
 
         private Camera _cam;
+        private float _near, _far;
+        private Vector2 _middleStart;
+        private bool _spatial;
+
+        public void EndBattleView()
+        {
+            if (!_spatial) return;
+            _hasFit = _spatial = false;
+            _shakeOffset = Vector3.zero;
+            _shakeTimer = 0;
+            transform.SetPositionAndRotation(new Vector3(0, 0, DefaultZ), Quaternion.identity);
+            _cam.nearClipPlane = _near;
+            _cam.farClipPlane = _far;
+        }
         private float _fitSize = 5f;
         private Vector2 _boardCenter = Vector2.zero;
 
@@ -194,7 +202,7 @@ namespace FTProject
                 {
                     float k = _shakeDuration > 0.0001f ? _shakeTimer / _shakeDuration : 0f;
                     Vector2 r = Random.insideUnitCircle * (_shakeAmplitude * k);
-                    _shakeOffset = new Vector3(r.x, r.y, 0f);
+                    _shakeOffset = transform.right * r.x + transform.up * r.y;
                 }
             }
             else
@@ -229,6 +237,12 @@ namespace FTProject
             {
                 _cam = GetComponent<Camera>();
             }
+            if (!_spatial && BattleStage.Active)
+            {
+                _near = _cam.nearClipPlane;
+                _far = _cam.farClipPlane;
+                _spatial = true;
+            }
             _boardRows = rows;
             _boardCols = cols;
             _boardCellSize = cellSize;
@@ -242,6 +256,28 @@ namespace FTProject
         {
             if (_cam == null || !_hasFit || _boardRows <= 0 || _boardCols <= 0)
             {
+                return;
+            }
+
+            if (_spatial)
+            {
+                var area = _displayArea;
+                if (!_centeredHudFit && fitSafeArea && Screen.width > 0 && Screen.height > 0)
+                {
+                    Rect safe = Screen.safeArea;
+                    area = Rect.MinMaxRect(safe.xMin / Screen.width, safe.yMin / Screen.height,
+                                           safe.xMax / Screen.width, safe.yMax / Screen.height);
+                    if (area.height < .1f || area.width < .1f) area = new Rect(0, 0, 1, 1);
+                }
+                _fittedPitch = BattlePitch;
+                _homePos = BattleProjection.Fit(_cam, _boardRows, _boardCols, _boardCellSize, _boardCenter, area, _fittedPitch);
+                _fitSize = _cam.orthographicSize;
+                transform.position = _homePos;
+                _shakeOffset = Vector3.zero;
+                _shakeTimer = _shakeAmplitude = _shakeDuration = 0;
+                _lastPixW = _cam.pixelWidth;
+                _lastPixH = _cam.pixelHeight;
+                _lastSafeArea = Screen.safeArea;
                 return;
             }
 
@@ -321,6 +357,12 @@ namespace FTProject
 
         private void Update()
         {
+            if (_spatial && _hasFit && !Mathf.Approximately(_fittedPitch, BattlePitch))
+            {
+                // Old damage labels have screen bounds in the previous view plane.
+                FloatingTextManager.ClearAll();
+                ApplyBoardFit();
+            }
             RefitOnScreenChange();
             // 触屏手势放在最前：真机上滚轮恒 0、中键不存在，下面两条鼠标路径自动空转，
             // 两套输入不会叠加；编辑器里 touchCount 恒 0，也不会被触屏逻辑干扰。
@@ -379,7 +421,13 @@ namespace FTProject
             }
 
             // ② 中键拖拽
-            if (Input.GetMouseButton(2))
+            if (Input.GetMouseButtonDown(2)) _middleStart = Input.mousePosition;
+            if (_spatial && Input.GetMouseButton(2))
+            {
+                DragBoard(_middleStart, Input.mousePosition);
+                _middleStart = Input.mousePosition;
+            }
+            else if (Input.GetMouseButton(2))
             {
                 delta += new Vector3(-Input.GetAxisRaw("Mouse X"), -Input.GetAxisRaw("Mouse Y"), 0f)
                          * (_cam.orthographicSize * 0.05f * panDragFactor);
@@ -410,7 +458,7 @@ namespace FTProject
             {
                 return;
             }
-            transform.position = ClampToBoard(transform.position + delta);
+            transform.position = ClampToBoard(transform.position - _shakeOffset + transform.rotation * delta) + _shakeOffset;
         }
 
         private static bool IsInteractingWithTower()
@@ -472,7 +520,7 @@ namespace FTProject
             }
 
             // ---- 双指：独占缩放 ----
-            if (count >= 2)
+            if (count >= 2 && Time.timeScale > 0)
             {
                 HandlePinchZoom();
                 return;
@@ -552,6 +600,11 @@ namespace FTProject
                     }
                     // 像素 → 世界：视口高度（2×ortho）对应 pixelHeight 像素。
                     // 取负号 = 画面跟着手指走（手指往右上推，镜头往左下移），与中键拖拽同向。
+                    if (_spatial)
+                    {
+                        DragBoard(touch.position - deltaPx, touch.position);
+                        return;
+                    }
                     float worldPerPx = 2f * _cam.orthographicSize / Mathf.Max(1f, _cam.pixelHeight);
                     Vector3 worldDelta = new Vector3(-deltaPx.x, -deltaPx.y, 0f) * worldPerPx;
                     // 减去震动偏移：LateUpdate 会把它重新叠回去，否则震动期间拖动会丢一截
@@ -626,8 +679,7 @@ namespace FTProject
             {
                 return;
             }
-            _cam.orthographicSize = next;
-            transform.position = ClampToBoard(transform.position - _shakeOffset);
+            ZoomAt(next, (a.position + b.position) * .5f);
         }
 
         private void ResetTouchGesture()
@@ -678,11 +730,37 @@ namespace FTProject
         /// （Mathf.Clamp 在 min &gt; max 时行为未定义，必须显式处理）。
         /// 2026-10-16：框取代了原来的"棋盘矩形"——含 HUD 避让与安全区留白。
         /// </summary>
+        private void ZoomAt(float next, Vector2 screen)
+        {
+            bool hit = BattleProjection.Pick(_cam, screen, _spatial, out Vector2 before);
+            _cam.orthographicSize = next;
+            Vector3 delta = Vector3.zero;
+            if (_spatial && hit && BattleProjection.Pick(_cam, screen, true, out Vector2 after))
+                delta = BattleProjection.ToWorld(before - after);
+            transform.position = ClampToBoard(transform.position - _shakeOffset + delta) + _shakeOffset;
+        }
+
+        private void DragBoard(Vector2 from, Vector2 to)
+        {
+            if (!BattleProjection.Pick(_cam, from, true, out var start) ||
+                !BattleProjection.Pick(_cam, to, true, out var end)) return;
+            var offset = BattleProjection.ToWorld(start - end) * panDragFactor;
+            transform.position = ClampToBoard(transform.position - _shakeOffset + offset) + _shakeOffset;
+        }
+
         private Vector3 ClampToBoard(Vector3 pos)
         {
             if (_cam == null || !_hasFit)
             {
                 return pos;
+            }
+            if (_spatial)
+            {
+                float margin = Mathf.Max(0f, _fitSize - _cam.orthographicSize);
+                var local = Quaternion.Inverse(transform.rotation) * (pos - _homePos);
+                float mx = margin * _cam.aspect;
+                return _homePos + transform.rotation * new Vector3(Mathf.Clamp(local.x, -mx, mx),
+                    Mathf.Clamp(local.y, -margin, margin), 0f);
             }
             float halfH = _cam.orthographicSize;
             float halfW = halfH * _cam.aspect;
@@ -698,6 +776,7 @@ namespace FTProject
 
         private void HandleZoom()
         {
+            if (Time.timeScale <= 0f) return;
             float scroll = Input.GetAxis("Mouse ScrollWheel");
             if (Mathf.Abs(scroll) < 0.0001f)
             {
@@ -714,21 +793,19 @@ namespace FTProject
             float min = _fitSize / Mathf.Max(1.01f, maxZoomOutFactor);
             float max = _fitSize * Mathf.Max(1.01f, maxZoomInFactor);
             float next = Mathf.Clamp(_cam.orthographicSize - scroll * zoomSpeed, min, max);
-            _cam.orthographicSize = next;
-            // 缩放后视野变了，原来的位置可能已经越界 —— 立刻夹一次
-            transform.position = ClampToBoard(transform.position - _shakeOffset);
+            ZoomAt(next, Input.mousePosition);
         }
 
         /// <summary>屏幕坐标 → 世界坐标（z 取相机所在深度平面）</summary>
         public Vector3 ScreenToWorld(Vector2 screenPos)
         {
-            return _cam.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, -transform.position.z));
+            return BattleProjection.Pick(_cam, screenPos, _spatial, out var hit) ? (Vector3)hit : Vector3.zero;
         }
 
         /// <summary>世界坐标 → 屏幕坐标</summary>
         public Vector3 WorldToScreen(Vector3 world)
         {
-            return _cam.WorldToScreenPoint(world);
+            return _cam.WorldToScreenPoint(_spatial ? BattleProjection.ToWorld(world) : world);
         }
     }
 }

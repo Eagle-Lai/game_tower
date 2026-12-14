@@ -63,6 +63,7 @@ namespace FTProject
         private float _autoNextTipAcc;
         /// <summary>HUD 引用（倒计时需要更新按钮文字）</summary>
         private HudView _hud;
+        private TipsView _tips;
 
         /// <summary>
         /// 刚算好、等待结算界面展示的这一局成绩。
@@ -225,6 +226,8 @@ namespace FTProject
             if (Instance == this)
             {
                 GameAudio.EndLevel();
+                BattleStage.Close();
+                ReleaseLevelResources();
                 Instance = null;
             }
         }
@@ -348,11 +351,14 @@ namespace FTProject
             Vector2 origin = new Vector2(-Map.Cols * cellSize * 0.5f, Map.Rows * cellSize * 0.5f);
             Vector2 center = BoardGeometry.BoardCenter(Map.Rows, Map.Cols, cellSize, origin);
 
+            // Resolve all model keys before the camera, board and saved tower layout consume the view.
+            BattleStage.Open(Level, boardRoot, cellSize);
             SetupCamera(Map, cellSize, center);
 
             // ① 视图层：生成格子
             if (boardView == null)
             {
+                BattleStage.Close();
                 Debug.LogError("[Flow] boardView 未连线，请执行「Tools ▸ 塔防 ▸ 搭建 main 场景」重新生成场景");
                 State = GameFlowState.None;
                 GameAudio.EndLevel();
@@ -386,7 +392,8 @@ namespace FTProject
                 Debug.LogWarning("[Flow] HUD 未能打开，玩法仍可运行（无法用鼠标操作，请检查 ui_hud 包）");
             }
             _hud = hud;   // 自动回合倒计时需要更新按钮文字
-            UIManager.Instance.Open<TipsView>("TipsView", UILayout.TipsPanel);
+            _tips = UIManager.Instance.Open<TipsView>("TipsView", UILayout.TipsPanel);
+            if (_tips) _tips.SetBattleLayout(BattleStage.Active);
 
             // ⑦ 玩家数据（金币/生命来自关卡配置，不再是硬编码）
             PlayerDataManager.Instance.InitFromLevel(Level);
@@ -552,8 +559,20 @@ namespace FTProject
             ctrl.FitBoard(map.Rows, map.Cols, cellSize, center);
         }
 
+        private readonly HashSet<string> _legacyBundles = new HashSet<string>();
+
+        private void ReleaseLevelResources()
+        {
+            foreach (string bundle in _legacyBundles)
+                ResLoader.Instance.ReleaseBundle(bundle);
+            _legacyBundles.Clear();
+        }
+
         private void PreloadLevelResources()
         {
+            // 3D already holds its own typed, level-scoped handles. The HUD is open, other
+            // UI panels retain their normal on-demand loading and persistent bundle policy.
+            if (BattleStage.Active) return;
             List<string> keys = new List<string>(32);
             // 【为什么逐级登记】Normal / Power / Retard 各有 3 个分等级 prefab，升级时要换实例。
             // 这里一次全预载：塔就那么几座，省掉升级瞬间的加载卡顿比省内存更划算。
@@ -567,12 +586,6 @@ namespace FTProject
             keys.Add("Tower_Retard0");
             keys.Add("Tower_Retard1");
             keys.Add("Tower_Retard2");
-            keys.Add(HudView.LogicalName);
-            keys.Add("TipsView");
-            keys.Add("TowerInfoView");
-            // 结算弹窗在本关结束的那一刻才需要，但那正是最不能卡顿的瞬间
-            // （玩法已经停了，界面却要等 IO），所以提前预载。
-            keys.Add("LevelClearView");
 
             if (Level.RoundIds != null)
             {
@@ -602,6 +615,18 @@ namespace FTProject
                 }
             }
 
+            // Finish typed loads before any saved layout or spawn can request the same key.
+            // Preload then only takes one ref per bundle from cache, without late callbacks.
+            for (int i = keys.Count - 1; i >= 0; --i)
+            {
+                string key = keys[i];
+                if (!ResLoader.Instance.Load<GameObject>(key))
+                {
+                    keys.RemoveAt(i);
+                    continue;
+                }
+                _legacyBundles.Add(ResTable.Get(key).Bundle);
+            }
             ResLoader.Instance.Preload(keys.ToArray(), null);
         }
 
@@ -695,9 +720,12 @@ namespace FTProject
             _run.waves.Add(new WaveRunMetrics { ordinal = _roundCursor + 1, expected = expected, combatStartSeconds = GameClock.CombatElapsedSeconds });
             _wave.BeginRound(round, IsHardWave(round));
             State = GameFlowState.RoundRunning;
+            if (_tips) _tips.ClearPending();
             EventDispatcher.TriggerEvent<int>(EventName.RoundStartEvent, _roundCursor + 1);
-            Tips(Localization.Get("Wave {0}/{1}", _roundCursor + 1, _roundIds.Count)
-                ?? string.Format("第 {0}/{1} 波", _roundCursor + 1, _roundIds.Count));
+            // The HUD already has a persistent wave counter in the roof plaque.
+            if (!_hud || !_hud.isActiveAndEnabled)
+                Tips(Localization.Get("Wave {0}/{1}", _roundCursor + 1, _roundIds.Count)
+                    ?? string.Format("第 {0}/{1} 波", _roundCursor + 1, _roundIds.Count));
         }
 
         /// <summary>
@@ -762,7 +790,14 @@ namespace FTProject
             TickFlowSimulation();
         }
 #if UNITY_EDITOR
-        public void StepManualSimulation() { TickFlowSimulation(); }
+        public void StepManualSimulation()
+        {
+            TickFlowSimulation();
+            float dt = GameClock.DeltaTime;
+            if (_tips) _tips.Advance(dt / GameClock.Speed);
+            FloatingTextManager.StepManual(dt);
+            if (BattleStage.Active) BattleStage.Current.Sync(dt);
+        }
 #endif
         private void TickFlowSimulation()
         {
@@ -902,10 +937,6 @@ namespace FTProject
             {
                 _autoNextTimer = 0f;
                 Debug.Log("[Flow] 自动开始下一回合");
-                if (_hud != null)
-                {
-                    _hud.SetStartButtonLabel(Localization.Get("Next Wave") ?? "下一波");
-                }
                 OnStartRequest();
                 return;
             }
@@ -1218,6 +1249,9 @@ namespace FTProject
             //      完全没碰 BoardView 建出来的那一堆格子。
             if (boardView != null) boardView.Clear();
             if (pathArrowView != null) pathArrowView.Clear();
+            if (EnemyManager.Instance != null) EnemyManager.Instance.ReleaseLevelPool();
+            BattleStage.Close();
+            ReleaseLevelResources();
             // 飘字是"一次性表现"，寿命很短、自己也会消失，但它同样是
             // "上一关的画面"。一起收掉，让 TeardownLevel 成为一个完整的闭环 ——
             // 以后新增这类短命特效时，也照这个模式在这里登记一笔。
@@ -1239,6 +1273,8 @@ namespace FTProject
             //   玩家进新关后会发现「开始」按钮点不动，第一回合永远开不了。
             UIManager.Instance.Close(HudView.LogicalName);
             _hud = null;
+            if (_tips) _tips.SetBattleLayout(false);
+            _tips = null;
             State = GameFlowState.None;
         }
 
@@ -1715,6 +1751,8 @@ namespace FTProject
             EnemyManager.Instance.ClearAll();
             TowerManager.Instance.ClearAll();
             FloatingTextManager.ClearAll();
+            if (BattleStage.Active) BattleStage.Current.ClearTransient();
+            if (_tips) _tips.ClearPending();
             CombatSystem.Instance.ResetStats();
             _unresolvedEnemies.Clear();
             _run = checkpoint.layout.runMetrics.Clone();

@@ -231,7 +231,7 @@ namespace FTProject
                 _artFaceLeft = Configs.Global.ArtFaceLeft;
             }
 
-            CacheRefs();
+            if (!BattleStage.Active) CacheRefs();
             if (_directionalVisual != null && _directionalVisual.IsConfigured)
             {
                 // Reused instances must not retain a death expression, trigger or animated pose.
@@ -253,6 +253,11 @@ namespace FTProject
             _pendingRecycle = false;
             _recycleTimer = 0f;
             GameObjSetActive(true);
+            if (BattleStage.Active)
+            {
+                BattleStage.Current.Bind(this);
+                return;
+            }
             SetAnimState(EnemyAnimState.Walk);
             if (_directionalVisual != null && _directionalVisual.IsConfigured && _anim != null && gameObject.activeInHierarchy)
             {
@@ -361,6 +366,7 @@ namespace FTProject
         public void OnRecycle()
         {
             IsAlive = false;
+            if (BattleStage.Active) BattleStage.Current.Recycle(this);
             IsFullyRecycled = true;
             _pendingRecycle = false;
             _recycleTimer = 0f;
@@ -372,7 +378,7 @@ namespace FTProject
             // 身体是透明的、缩放的、或者还白着 —— 都是"看起来像 bug"的经典池化残留。
             _flashTimer = 0f;
             _deathFade = 1f;
-            ApplyBodyAlpha(1f);
+            if (!BattleStage.Active) ApplyBodyAlpha(1f);
             transform.localScale = _spawnScale;
             if (_directionalVisual != null && _directionalVisual.IsConfigured)
             {
@@ -579,6 +585,7 @@ namespace FTProject
         /// </summary>
         private void FaceMoveDirection()
         {
+            if (BattleStage.Active) return;
             float absX = Mathf.Abs(transform.localScale.x);
             if (absX < 0.0001f)
             {
@@ -679,7 +686,7 @@ namespace FTProject
                 }
             }
 
-            if (_directionalVisual != null && _directionalVisual.IsConfigured)
+            if (BattleStage.Active || (_directionalVisual != null && _directionalVisual.IsConfigured))
             {
                 // Face the current first valid segment, including a vertical spawn or a repath.
                 Vector2 direction;
@@ -808,7 +815,8 @@ namespace FTProject
             // 用 1 点伤害作为门槛，把 DOT 的碎伤害挡在外面。
             if (real >= 1f)
             {
-                FlashOnHit();
+                if (BattleStage.Active) BattleStage.Current.Hit(this);
+                else FlashOnHit();
             }
 
             if (CombatSystem.Instance != null)
@@ -850,7 +858,7 @@ namespace FTProject
             PlayerDataManager.Instance.OnEnemyKilled();
             EventDispatcher.TriggerEvent<BaseEnemy, float>(EventName.EnemyKilledEvent, this, reward);
 
-            SetAnimState(EnemyAnimState.Death);
+            if (!BattleStage.Active) SetAnimState(EnemyAnimState.Death);
 
             // 从空间哈希移除，不再参与索敌
             if (CombatSystem.Instance != null && CombatSystem.Instance.Grid != null)
@@ -870,6 +878,7 @@ namespace FTProject
 #if UNITY_EDITOR
             LogAirDiag("LEAK");
 #endif
+            if (BattleStage.Active) BattleStage.Current.Pulse(Position, Configs.Global.CellSize, BattleStage.Danger);
             int dmg = Config.DamageToPlayer;
             // 震幅只认「基础伤害」：leakDamageBonus 是经济/难度旋钮，
             // 调它不该连带改变屏幕抖动强度（震屏口径仍受"只有漏怪震"约束）。
@@ -1059,7 +1068,7 @@ namespace FTProject
                 return;
             }
             _deathFade = Mathf.Clamp01(_deathFade - dt / total);
-            ApplyBodyAlpha(_deathFade);
+            if (!BattleStage.Active) ApplyBodyAlpha(_deathFade);
             transform.localScale = _spawnScale * (0.85f + 0.15f * _deathFade);
         }
 
@@ -1086,6 +1095,9 @@ namespace FTProject
         /// <summary>当前减速比例（0 = 未减速）</summary>
         private float _slowRatio;
         private float _slowTimer;
+        internal bool Slowed => _slowTimer > 0 && _slowRatio > 0;
+        internal float DeathScale => _deathFade;
+        internal Vector2 Heading => _lastDir;
 
         private float _dotDps;
         private float _dotTimer;

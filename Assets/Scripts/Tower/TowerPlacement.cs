@@ -189,6 +189,7 @@ namespace FTProject
             _cfg = cfg;
             _active = true;
             _dragMode = dragMode;
+            _placementPressed = _tapPending = false;
             // 【真机诊断埋点】放置态进入成功（按钮→配置→金币检查全通过）
             Debug.Log(string.Format("[Place] EnterPlacement {0} Lv.{1} price={2} drag={3}",
                 cfg.Name, cfg.Level, cfg.Prices, dragMode));
@@ -204,8 +205,8 @@ namespace FTProject
             {
                 // 拖拽模式：ghost 立即落到手指/鼠标位置 —— 否则从按下到下一帧 Update
                 // 之间 ghost 会闪现在世界原点（视觉上"塔凭空出现又跳走"）。
-                Vector3 w = ScreenToWorld(Input.mousePosition);
-                _ghost.transform.position = new Vector3(w.x, w.y, 0f);
+                Vector3 w = ScreenToWorld(BattlePointer.Position);
+                _ghost.transform.position = BattleProjection.Anchor(w);
             }
             EventDispatcher.TriggerEvent(EventName.BuildingTower);
             if (_dragMode)
@@ -252,6 +253,11 @@ namespace FTProject
         private void CreateGhost(TowerConfig cfg)
         {
             DestroyGhost();
+            if (BattleStage.Active)
+            {
+                _ghost = BattleStage.Current.Ghost(cfg);
+                return;
+            }
             _ghost = ResLoader.Instance.Instantiate(cfg.ResName, _ghostParent);
             if (_ghost == null)
             {
@@ -288,7 +294,12 @@ namespace FTProject
         {
             if (_ghost != null)
             {
-                ResLoader.Instance.ReleaseInstance(_cfg != null ? _cfg.ResName : "Tower_Normal0", _ghost);
+                if (BattleStage.Active)
+                {
+                    _ghost.SetActive(false);
+                    Destroy(_ghost);
+                }
+                else ResLoader.Instance.ReleaseInstance(_cfg != null ? _cfg.ResName : "Tower_Normal0", _ghost);
                 _ghost = null;
             }
         }
@@ -309,23 +320,14 @@ namespace FTProject
         /// 排查"点塔没反应"：看这条日志的断点即可（UI 拦截 / 棋盘外 / 空格 / 正常命中→
         /// 后续应出现 [Place] Select 与 [Flow] OnTowerSelected）。
         /// </summary>
-        private void HandleSelectClick()
+        private void HandleSelectClick(Vector2 pointer)
         {
-            bool overUi = IsPointerOverUI();
             BoardView board = BoardView.Instance;
             int row = -1;
             int col = -1;
-            bool inBoard = board != null && board.ScreenToCell(Input.mousePosition, out row, out col);
+            bool inBoard = board != null && board.ScreenToCell(pointer, out row, out col);
             CellData cell = inBoard ? board.GetCell(row, col) : null;
             BaseTower hit = cell != null ? cell.Tower : null;
-            Debug.Log(string.Format("[Place] 点塔判定 screen=({0:F0},{1:F0}) overUi={2} inBoard={3} cell=({4},{5}) tower={6}",
-                Input.mousePosition.x, Input.mousePosition.y, overUi, inBoard, row, col, hit != null ? hit.name : "null"));
-
-            // 点在 UI 上不要触发（否则点 HUD 面板会顺手选中/取消塔）
-            if (overUi)
-            {
-                return;
-            }
             if (board == null)
             {
                 return;
@@ -509,6 +511,11 @@ namespace FTProject
         /// </summary>
         private static void ShowRange(Vector2 center, float radiusWorld)
         {
+            if (BattleStage.Active)
+            {
+                BattleStage.Current.Range(center, radiusWorld);
+                return;
+            }
             RangeIndicatorView v = RangeIndicatorView.Ensure();
             if (v != null)
             {
@@ -516,8 +523,20 @@ namespace FTProject
             }
         }
 
+        internal bool SelectedRangeVisible => _selected != null && (BattleStage.Active
+            ? BattleStage.Current.RangeVisible
+            : RangeIndicatorView.Instance && RangeIndicatorView.Instance.gameObject.activeSelf);
+
+        internal void SetSelectedRange(BaseTower tower, bool visible)
+        {
+            if (tower == null || tower != _selected || tower.Config == null) return;
+            if (visible) ShowRange(tower.Position, tower.Config.RadiusWorld);
+            else HideRange();
+        }
+
         private static void HideRange()
         {
+            if (BattleStage.Active) BattleStage.Current.Range(default, 0);
             if (RangeIndicatorView.Instance != null)
             {
                 RangeIndicatorView.Instance.Hide();
@@ -544,87 +563,54 @@ namespace FTProject
         // 每帧：跟随鼠标 + 校验 + 高亮
         // ------------------------------------------------------------------
 
+        private bool _placementPressed;
+
         private void Update()
         {
-            if (_active)
-            {
-                UpdatePlacement();
-                return;
-            }
-
-            // 非放置态：右键 / ESC 取消选中。
-            //
-            // 【ESC 的分层语义】优先级是"放置态 > 选中态"，靠上面的 _active 提前 return 实现：
-            //   · 放置中按 ESC → ExitPlacement（取消放置，塔还没落地，无损失）
-            //   · 非放置态按 ESC → Deselect（面板随之关闭，因为它订阅的是 TowerDeselectedEvent）
-            // 两层不会同时生效，也不会互相遗漏。
-            if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.Escape))
-            {
-                Deselect();
-                return;
-            }
-
-            // 【2026-11-06 触屏视角手势配套：点选改为"抬起结算"】
-            //   真机上"长按拖动视角"和"点塔/点空地开建造圆盘"共用同一根手指。原先按下即判定，
-            //   长按的第一帧就会选中塔并弹出圆盘，随后手指拖动镜头 → 菜单被甩在原地，两个手势互相污染。
-            //   现在：按下只记录位置，抬起时同时满足下面三条才算点选：
-            //     ① 有一笔未结算的按下；
-            //     ② 起落点位移在 TapSlopPx 内（真手指点按本来就会抖，不用 0）；
-            //     ③ 这段时间内镜头没有真的被视角手势拖动/缩放（按久了不动再抬起仍算点按）。
-            //   PC 鼠标语义不变：按下与抬起在同一位置，最多晚一帧生效。
-            if (Input.GetMouseButtonDown(0))
-            {
-                _pressPos = Input.mousePosition;
-                // 按下瞬间的 UI 快照必须留：建造圆盘的关闭遮罩是个 Button，onClick 在**抬起**时
-                // 就把自己 SetActive(false) 了；如果只在抬起时查 IsPointerOverUI，
-                // 会得到"没点在 UI 上"→ 关掉后立刻在原格重开。按下这一刻遮罩还在，才查得准。
-                _pressOverUi = IsPointerOverUI();
-                _tapPending = true;
-            }
-            if (Input.GetMouseButtonUp(0))
-            {
-                bool overUi = _pressOverUi || IsPointerOverUI();
-                bool gestureConsumed = CameraController.Instance != null
-                                       && CameraController.Instance.IsTouchViewGestureConsumed;
-                bool movedTooFar = ((Vector2)Input.mousePosition - _pressPos).sqrMagnitude
-                                   > TapSlopPx * TapSlopPx;
-                bool tap = _tapPending && !overUi && !movedTooFar && !gestureConsumed;
-                _tapPending = false;
-                _pressOverUi = false;
-                if (tap)
-                {
-                    HandleSelectClick();
-                }
-            }
+            bool down = Input.GetMouseButtonDown(0);
+            bool up = Input.GetMouseButtonUp(0);
+            bool cancel = !BattlePointer.Valid || Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.Escape);
+            if (!_active && !down && !up && !cancel) return;
+            bool consumed = CameraController.Instance && CameraController.Instance.IsTouchViewGestureConsumed;
+            ProcessPointer(BattlePointer.Position, down, up, (down || up) && IsPointerOverUI(), cancel, consumed);
         }
 
-        private void UpdatePlacement()
+        // Sample once. A release always uses its own screen position, even after a drag or pinch.
+        private void ProcessPointer(Vector2 pointer, bool down, bool up, bool overUi, bool cancel, bool consumed)
         {
-            // 右键 / ESC：取消放置
-            if (Input.GetMouseButtonDown(1))
+            if (cancel)
             {
-                ExitPlacement(false);
+                _tapPending = _placementPressed = false;
+                if (_active) ExitPlacement(false);
+                else Deselect();
                 return;
             }
-            if (_ghost == null)
+            if (_active)
             {
+                UpdatePlacement(pointer, down, up, overUi);
                 return;
             }
+            if (down)
+            {
+                _pressPos = pointer;
+                _pressOverUi = overUi;
+                _tapPending = true;
+            }
+            if (!up) return;
+            bool tap = _tapPending && !_pressOverUi && !overUi && !consumed
+                && (pointer - _pressPos).sqrMagnitude <= TapSlopPx * TapSlopPx;
+            _tapPending = false;
+            _pressOverUi = false;
+            if (tap) HandleSelectClick(pointer);
+        }
 
-            if (Input.GetKeyDown(KeyCode.Escape))
-            {
-                ExitPlacement(false);
-                return;
-            }
-
+        private void UpdatePlacement(Vector2 pointer, bool down, bool up, bool overUi)
+        {
             BoardView board = BoardView.Instance;
-            if (board == null)
-            {
-                return;
-            }
+            if (_ghost == null || board == null) return;
 
             int row, col;
-            bool inside = board.ScreenToCell(Input.mousePosition, out row, out col);
+            bool inside = board.ScreenToCell(pointer, out row, out col);
 
             if (inside)
             {
@@ -638,7 +624,7 @@ namespace FTProject
                     _hoverState = _canBuild ? CellHighlight.Buildable : CellHighlight.Blocked;
                     board.SetHighlight(row, col, _hoverState);
                 }
-                _ghost.transform.position = board.CellCenter3(row, col);
+                _ghost.transform.position = BattleProjection.Anchor(board.CellCenter(row, col));
                 // 射程圈跟着悬停格走：放置前就能看清这座塔能覆盖到哪几格
                 ShowRange(board.CellCenter(row, col), _cfg != null ? _cfg.RadiusWorld : 0f);
             }
@@ -647,109 +633,41 @@ namespace FTProject
                 ClearHover();
                 HideRange();   // 棋盘外不显示射程，避免圈飘在空地上误导
                 // 棋盘外：跟随鼠标自由移动，方便玩家看清塔的样子
-                Vector3 world = ScreenToWorld(Input.mousePosition);
-                _ghost.transform.position = new Vector3(world.x, world.y, 0f);
+                Vector3 world = ScreenToWorld(pointer);
+                _ghost.transform.position = BattleProjection.Anchor(world);
             }
 
-            // 拖拽建造（2026-10-14）：按住期间只做"跟手 + 悬停高亮"（上面已共用完成），
-            // 落子/取消只在松手瞬间判定 —— 见 UpdateDragPlacement。
             if (_dragMode)
             {
-                UpdateDragPlacement(board);
+                if (up) UpdateDragPlacement(board, overUi, inside, row, col);
                 return;
             }
 
-            // 点击放置（避开 UI，否则点 HUD 按钮也会顺手把塔放下去）。
-            //
-            // 【交互 v2 —— 双手势兼容】
-            //   ① 按下即放（原行为，鼠标/点按用户：点哪放哪）；
-            //   ② 松手兜底（触摸拖动用户：按住拖到目标格松手落子）。
-            //   TryPlace 成功会 ExitPlacement 退出放置态 → 同一手势的 up 不会再触发，天然防重。
-            //   【真机诊断埋点】"不能建造"时按这几个日志定位断点：
-            //     down/up/inside/canBuild/overUi 全打出来，哪一环断了一眼可见。
-            if (Input.GetMouseButtonDown(0))
+            // Wait for release so a second finger can claim a pinch without placing a tower.
+            if (down) _placementPressed = !overUi;
+            if (!up || !_placementPressed) return;
+            _placementPressed = false;
+            if (overUi || !inside) return;
+            if (_canBuild)
             {
-                bool overUiDown = IsPointerOverUI();
-                bool insideDown = board.ScreenToCell(Input.mousePosition, out int rDown, out int cDown);
-                Debug.Log(string.Format("[Place] down overUi={0} inside={1} canBuild={2}", overUiDown, insideDown, _canBuild));
-                if (overUiDown)
-                {
-                    return;
-                }
-                if (!insideDown)
-                {
-                    // 棋盘外按下：只提示，不取消（防误触；取消走右键/ESC/再点一次塔按钮）
-                    Tips("Tap on a buildable tile to place");
-                    return;
-                }
-                if (_canBuild)
-                {
-                    TryPlace(board, rDown, cDown);
-                }
-                else
-                {
-                    // 【点已建塔=转选中】放置态下点到"已有塔的格子"时，玩家的意图几乎必然
-                    // 是"操作这座塔"（升级/出售），而不是"在原地再建一座"（也不可能）。
-                    // 旧行为只弹一条"该位置已有防御塔"并留在放置态 —— 点击被放置分支吞掉，
-                    // 选中/升级面板永远打不开，玩家体验就是"点塔没反应"。
-                    // 现在：退出放置态并把这座塔选中，升级面板随 TowerSelectedEvent 打开。
-                    CellData hitCell = board.GetCell(rDown, cDown);
-                    if (hitCell != null && hitCell.Tower != null)
-                    {
-                        BaseTower hitTower = hitCell.Tower;
-                        Debug.Log(string.Format("[Place] 放置态点击已建塔 ({0},{1}) → 退出放置并选中 {2}",
-                            rDown, cDown, hitTower.name));
-                        ExitPlacement(false);
-                        Select(hitTower);
-                    }
-                    else
-                    {
-                        GameAudio.Play(SoundCue.TowerBuildFail);
-                        Tips(BlockReasonText());
-                    }
-                }
+                TryPlace(board, row, col);
                 return;
             }
-
-            if (Input.GetMouseButtonUp(0))
+            var existing = board.GetCell(row, col)?.Tower;
+            if (existing != null)
             {
-                bool insideUp = board.ScreenToCell(Input.mousePosition, out int rUp, out int cUp);
-                bool overUiUp = IsPointerOverUI();
-                Debug.Log(string.Format("[Place] up overUi={0} inside={1} canBuild={2}", overUiUp, insideUp, _canBuild));
-                if (overUiUp)
-                {
-                    return;
-                }
-                // 拖动兜底：down 时按偏了（没放出去），拖到可建格松手 → 放
-                if (insideUp && _canBuild)
-                {
-                    TryPlace(board, rUp, cUp);
-                }
+                ExitPlacement(false);
+                Select(existing);
+            }
+            else
+            {
+                GameAudio.Play(SoundCue.TowerBuildFail);
+                Tips(BlockReasonText());
             }
         }
 
-        /// <summary>
-        /// 拖拽建造的"松手判定"（2026-10-14，需求：松开时执行放置前合法性检测）。
-        ///
-        /// 【四条出路，语义对标《坚守阵地》】
-        ///   ① 松在可建格上 → TryPlace（成功扣钱、失败给原因，见 TryPlace/TowerManager）；
-        ///   ② 松在不可建格上 → Tips 具体原因（格子有塔/不可建/金币不足/会堵死路径…）并取消；
-        ///   ③ 松在已有塔的格子上 → 提示"该位置已有防御塔"并取消 ——
-        ///      拖拽语义是"放下"，与经典模式"点已建塔转选中"不同（那个分支在 down 才有意义）；
-        ///   ④ 松在 UI 上（拖回建造栏）或棋盘外 → 静默取消 —— 玩家意图就是"不建了"，
-        ///      对标原作"拖回原处收回"，此时再弹提示反而像报错。
-        /// </summary>
-        private void UpdateDragPlacement(BoardView board)
+        private void UpdateDragPlacement(BoardView board, bool overUiUp, bool insideUp, int rUp, int cUp)
         {
-            if (!Input.GetMouseButtonUp(0))
-            {
-                return;   // 还按着：跟手/高亮已由共用逻辑处理完
-            }
-
-            bool overUiUp = IsPointerOverUI();
-            bool insideUp = board.ScreenToCell(Input.mousePosition, out int rUp, out int cUp);
-            Debug.Log(string.Format("[Place] drag up overUi={0} inside={1} canBuild={2}", overUiUp, insideUp, _canBuild));
-
             if (overUiUp)
             {
                 ExitPlacement(false);
@@ -886,6 +804,7 @@ namespace FTProject
             }
             _hoverRow = -1;
             _hoverCol = -1;
+            _canBuild = false;
             _hoverState = CellHighlight.None;
             // 悬停格没了，针对那一格的预览路径也必须一起消失
             // （否则箭头会指向一个玩家已经不在看的格子，滑出棋盘后尤其明显）
@@ -903,7 +822,7 @@ namespace FTProject
             {
                 return Vector3.zero;
             }
-            return cam.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, -cam.transform.position.z));
+            return BattleProjection.Pick(cam, screenPos, BattleStage.Active, out var p) ? (Vector3)p : Vector3.zero;
         }
 
         /// <summary>
