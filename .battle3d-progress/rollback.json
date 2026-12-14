@@ -1,0 +1,34 @@
+[
+  {
+    "start": {
+      "test": true,
+      "state": "Preparing",
+      "level": 1,
+      "path": "路径 13 格：(3,0) → (3,1) → (3,2) → (3,3) → (3,4) → (3,5) → (3,6) → (3,7) → (3,8) → (3,9) → (3,10) → (3,11) → (3,12)",
+      "Gold": 100,
+      "Hp": 10
+    },
+    "sim": {
+      "Id": 1,
+      "Speed": 1,
+      "routed": true,
+      "normal": true,
+      "power": true,
+      "rejected": true,
+      "remainder": 24,
+      "path": "路径 15 格：(3,0) → (3,1) → (3,2) → (3,3) → (3,4) → (3,5) → (4,5) → (4,6) → (4,7) → (3,7) → (3,8) → (3,9) → (3,10) → (3,11) → (3,12)",
+      "state": "RoundRunning",
+      "Gold": 24,
+      "GoldCarry": 0,
+      "Hp": 10,
+      "towers": [
+        "Tower_Normal0@3,6 $32",
+        "Tower_Power0@2,5 $44"
+      ],
+      "LevelElapsedMs": 4000,
+      "metrics": "{\"runId\":\"ee7ba28eac234d0688ca65e9a26ada3f\",\"expectedWaveCount\":25,\"completedWaveCount\":0,\"expectedEnemyCount\":10236,\"successfulSpawned\":15,\"killed\":0,\"leaked\":0,\"bossLeaked\":0,\"hp\":10,\"maxHp\":10,\"victory\":false,\"debugOverride\":false,\"combatElapsedSeconds\":3.9833335410803558,\"levelElapsedSeconds\":4.000000208616257,\"waves\":[{\"ordinal\":1,\"expected\":31,\"successfulSpawned\":15,\"killed\":0,\"leaked\":0,\"bossLeaked\":0,\"gold\":0,\"hp\":0,\"clearGold\":0,\"peakAlive\":15,\"killGold\":0.0,\"combatStartSeconds\":0.0,\"combatEndSeconds\":0.0,\"levelEndSeconds\":0.0}]}",
+      "stars": 0,
+      "next": true
+    }
+  }
+]

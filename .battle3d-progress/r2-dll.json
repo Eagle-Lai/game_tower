@@ -1,0 +1,87 @@
+[
+  {
+    "name": "FTProject.LubanLib",
+    "identity": "FTProject.LubanLib",
+    "size": 56832,
+    "shippedSize": 56320,
+    "editor": [],
+    "references": [],
+    "entry": false,
+    "stage": false,
+    "projection": false,
+    "models": false,
+    "count": 35
+  },
+  {
+    "name": "FTProject.Gen",
+    "identity": "FTProject.Gen",
+    "size": 55808,
+    "shippedSize": 55296,
+    "editor": [],
+    "references": [
+      "FTProject.LubanLib"
+    ],
+    "entry": false,
+    "stage": false,
+    "projection": false,
+    "models": false,
+    "count": 33
+  },
+  {
+    "name": "FTProject.ThirdParty.SuperScrollView",
+    "identity": "FTProject.ThirdParty.SuperScrollView",
+    "size": 41472,
+    "shippedSize": 41472,
+    "editor": [],
+    "references": [],
+    "entry": false,
+    "stage": false,
+    "projection": false,
+    "models": false,
+    "count": 18
+  },
+  {
+    "name": "FTProject.ThirdParty.Reporter",
+    "identity": "FTProject.ThirdParty.Reporter",
+    "size": 44032,
+    "shippedSize": 44032,
+    "editor": [],
+    "references": [],
+    "entry": false,
+    "stage": false,
+    "projection": false,
+    "models": false,
+    "count": 18
+  },
+  {
+    "name": "FTProject.Runtime",
+    "identity": "FTProject.Runtime",
+    "size": 537088,
+    "shippedSize": 496128,
+    "editor": [],
+    "references": [
+      "FTProject.Gen",
+      "FTProject.LubanLib",
+      "FTProject.ThirdParty.SuperScrollView",
+      "FTProject.ThirdParty.Reporter"
+    ],
+    "entry": true,
+    "stage": true,
+    "projection": true,
+    "models": true,
+    "count": 278
+  },
+  {
+    "name": "Assembly-CSharp",
+    "identity": "Assembly-CSharp",
+    "size": 6656,
+    "shippedSize": 6144,
+    "editor": [],
+    "references": [],
+    "entry": false,
+    "stage": false,
+    "projection": false,
+    "models": false,
+    "count": 11
+  }
+]

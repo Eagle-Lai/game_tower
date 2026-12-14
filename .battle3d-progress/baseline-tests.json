@@ -1,0 +1,720 @@
+{
+  "runId": "63bae324-b9d1-4a76-aa05-27e179718960",
+  "status": "completed",
+  "message": null,
+  "startTime": "2026-12-13T12:58:54.8583518Z",
+  "endTime": "2026-12-13T12:59:00.8228333Z",
+  "durationMs": 5964,
+  "summary": {
+    "total": 78,
+    "completed": 78,
+    "passed": 78,
+    "failed": 0,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "name": "AirCapableExplosionRespectsCapabilityAndRadius",
+      "fullName": "FTProject.Tests.CombatTargetingAndSlowTests.AirCapableExplosionRespectsCapabilityAndRadius",
+      "status": "Passed",
+      "durationMs": 31.215799999999998,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "AirCapableTowerPicksFlyingEvenWhenGroundIsNearest",
+      "fullName": "FTProject.Tests.CombatTargetingAndSlowTests.AirCapableTowerPicksFlyingEvenWhenGroundIsNearest",
+      "status": "Passed",
+      "durationMs": 2.0376000000000003,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "AirPriorityFallsBackToGroundWhenNoFlyingInRange",
+      "fullName": "FTProject.Tests.CombatTargetingAndSlowTests.AirPriorityFallsBackToGroundWhenNoFlyingInRange",
+      "status": "Passed",
+      "durationMs": 0.59929999999999994,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "AirPriorityOutranksTargetModeHighestHp",
+      "fullName": "FTProject.Tests.CombatTargetingAndSlowTests.AirPriorityOutranksTargetModeHighestHp",
+      "status": "Passed",
+      "durationMs": 1.9109,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "AirProbeReturnsNullWhenOnlyGroundIsInRange",
+      "fullName": "FTProject.Tests.CombatTargetingAndSlowTests.AirProbeReturnsNullWhenOnlyGroundIsInRange",
+      "status": "Passed",
+      "durationMs": 0.9766,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "EqualAuraRefreshesAndStrongerEffectHasItsOwnDuration",
+      "fullName": "FTProject.Tests.CombatTargetingAndSlowTests.EqualAuraRefreshesAndStrongerEffectHasItsOwnDuration",
+      "status": "Passed",
+      "durationMs": 1.1593,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "EveryAchievementUsesFiveSlots(-1,\"☆☆☆☆☆\")",
+      "fullName": "FTProject.Tests.CombatTargetingAndSlowTests.EveryAchievementUsesFiveSlots(-1,\"☆☆☆☆☆\")",
+      "status": "Passed",
+      "durationMs": 1.5682,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "EveryAchievementUsesFiveSlots(0,\"☆☆☆☆☆\")",
+      "fullName": "FTProject.Tests.CombatTargetingAndSlowTests.EveryAchievementUsesFiveSlots(0,\"☆☆☆☆☆\")",
+      "status": "Passed",
+      "durationMs": 0.3654,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "EveryAchievementUsesFiveSlots(3,\"★★★☆☆\")",
+      "fullName": "FTProject.Tests.CombatTargetingAndSlowTests.EveryAchievementUsesFiveSlots(3,\"★★★☆☆\")",
+      "status": "Passed",
+      "durationMs": 0.2129,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "EveryAchievementUsesFiveSlots(4,\"★★★★☆\")",
+      "fullName": "FTProject.Tests.CombatTargetingAndSlowTests.EveryAchievementUsesFiveSlots(4,\"★★★★☆\")",
+      "status": "Passed",
+      "durationMs": 0.37829999999999997,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "EveryAchievementUsesFiveSlots(5,\"★★★★★\")",
+      "fullName": "FTProject.Tests.CombatTargetingAndSlowTests.EveryAchievementUsesFiveSlots(5,\"★★★★★\")",
+      "status": "Passed",
+      "durationMs": 0.2633,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "EveryAchievementUsesFiveSlots(8,\"★★★★★\")",
+      "fullName": "FTProject.Tests.CombatTargetingAndSlowTests.EveryAchievementUsesFiveSlots(8,\"★★★★★\")",
+      "status": "Passed",
+      "durationMs": 0.1809,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "FlyingTierKeepsTargetModeOrdering",
+      "fullName": "FTProject.Tests.CombatTargetingAndSlowTests.FlyingTierKeepsTargetModeOrdering",
+      "status": "Passed",
+      "durationMs": 0.7036,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "GroundExplosionAgainstPureAirHitsNothing",
+      "fullName": "FTProject.Tests.CombatTargetingAndSlowTests.GroundExplosionAgainstPureAirHitsNothing",
+      "status": "Passed",
+      "durationMs": 0.5625,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "GroundExplosionCannotDamageNearbyFlyingEnemy",
+      "fullName": "FTProject.Tests.CombatTargetingAndSlowTests.GroundExplosionCannotDamageNearbyFlyingEnemy",
+      "status": "Passed",
+      "durationMs": 0.61169999999999991,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "GroundOnlyTowerStillIgnoresFlying",
+      "fullName": "FTProject.Tests.CombatTargetingAndSlowTests.GroundOnlyTowerStillIgnoresFlying",
+      "status": "Passed",
+      "durationMs": 0.5433,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "RecycledEnemyDoesNotRetainSlowOrDot",
+      "fullName": "FTProject.Tests.CombatTargetingAndSlowTests.RecycledEnemyDoesNotRetainSlowOrDot",
+      "status": "Passed",
+      "durationMs": 1.3273,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "WeakAuraCannotExtendStrongEffectAndReappliesOnNextPulse",
+      "fullName": "FTProject.Tests.CombatTargetingAndSlowTests.WeakAuraCannotExtendStrongEffectAndReappliesOnNextPulse",
+      "status": "Passed",
+      "durationMs": 1.6707,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "ExtraWallThatSealsTheOnlyRouteIsRejectedAndRolledBack",
+      "fullName": "FTProject.Tests.PlacementPathPreviewTests.ExtraWallThatSealsTheOnlyRouteIsRejectedAndRolledBack",
+      "status": "Passed",
+      "durationMs": 6.2653,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "PreviewDoesNotTouchAppliedPathOrBroadcastRefresh",
+      "fullName": "FTProject.Tests.PlacementPathPreviewTests.PreviewDoesNotTouchAppliedPathOrBroadcastRefresh",
+      "status": "Passed",
+      "durationMs": 3.4791000000000003,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "PreviewPathEqualsPathAppliedAfterBuilding",
+      "fullName": "FTProject.Tests.PlacementPathPreviewTests.PreviewPathEqualsPathAppliedAfterBuilding",
+      "status": "Passed",
+      "durationMs": 3.701,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "RemainingPathTouchesReportsOnlyCellsNotYetPassed",
+      "fullName": "FTProject.Tests.PlacementPathPreviewTests.RemainingPathTouchesReportsOnlyCellsNotYetPassed",
+      "status": "Passed",
+      "durationMs": 1.7857,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "ConfiguredCooldownsKeepTheirRateAcrossFrameRatesAndSpeeds(30,1)",
+      "fullName": "FTProject.Tests.TowerCadenceTests.ConfiguredCooldownsKeepTheirRateAcrossFrameRatesAndSpeeds(30,1)",
+      "status": "Passed",
+      "durationMs": 3.3192999999999997,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "ConfiguredCooldownsKeepTheirRateAcrossFrameRatesAndSpeeds(30,3)",
+      "fullName": "FTProject.Tests.TowerCadenceTests.ConfiguredCooldownsKeepTheirRateAcrossFrameRatesAndSpeeds(30,3)",
+      "status": "Passed",
+      "durationMs": 0.4476,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "ConfiguredCooldownsKeepTheirRateAcrossFrameRatesAndSpeeds(60,1)",
+      "fullName": "FTProject.Tests.TowerCadenceTests.ConfiguredCooldownsKeepTheirRateAcrossFrameRatesAndSpeeds(60,1)",
+      "status": "Passed",
+      "durationMs": 0.9027,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "ConfiguredCooldownsKeepTheirRateAcrossFrameRatesAndSpeeds(60,3)",
+      "fullName": "FTProject.Tests.TowerCadenceTests.ConfiguredCooldownsKeepTheirRateAcrossFrameRatesAndSpeeds(60,3)",
+      "status": "Passed",
+      "durationMs": 0.57,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "ConfiguredCooldownsKeepTheirRateAcrossFrameRatesAndSpeeds(144,3)",
+      "fullName": "FTProject.Tests.TowerCadenceTests.ConfiguredCooldownsKeepTheirRateAcrossFrameRatesAndSpeeds(144,3)",
+      "status": "Passed",
+      "durationMs": 1.0872,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "LongFrameConsumesEveryElapsedCooldownAndCarriesRemainder",
+      "fullName": "FTProject.Tests.TowerCadenceTests.LongFrameConsumesEveryElapsedCooldownAndCarriesRemainder",
+      "status": "Passed",
+      "durationMs": 0.4164,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "PauseDoesNotAdvanceOrConsumeRestoredTimer",
+      "fullName": "FTProject.Tests.TowerCadenceTests.PauseDoesNotAdvanceOrConsumeRestoredTimer",
+      "status": "Passed",
+      "durationMs": 0.3025,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "FailedReplacementRetainsOldPrimaryAndHistoryAfterReopen(False)",
+      "fullName": "FTProject.Tests.WaveHistoryPersistenceTests.FailedReplacementRetainsOldPrimaryAndHistoryAfterReopen(False)",
+      "status": "Passed",
+      "durationMs": 55.1797,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "FailedReplacementRetainsOldPrimaryAndHistoryAfterReopen(True)",
+      "fullName": "FTProject.Tests.WaveHistoryPersistenceTests.FailedReplacementRetainsOldPrimaryAndHistoryAfterReopen(True)",
+      "status": "Passed",
+      "durationMs": 44.619,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "LegacyBookAndMismatchedPairCannotAttachForeignHistory",
+      "fullName": "FTProject.Tests.WaveHistoryPersistenceTests.LegacyBookAndMismatchedPairCannotAttachForeignHistory",
+      "status": "Passed",
+      "durationMs": 11.159699999999999,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "NewRunAndCompletedReplayReplaceOnlyTheirOwnHistory(False)",
+      "fullName": "FTProject.Tests.WaveHistoryPersistenceTests.NewRunAndCompletedReplayReplaceOnlyTheirOwnHistory(False)",
+      "status": "Passed",
+      "durationMs": 43.3864,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "NewRunAndCompletedReplayReplaceOnlyTheirOwnHistory(True)",
+      "fullName": "FTProject.Tests.WaveHistoryPersistenceTests.NewRunAndCompletedReplayReplaceOnlyTheirOwnHistory(True)",
+      "status": "Passed",
+      "durationMs": 31.6464,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "ReopenRestoresCompleteIndependentPairAndOtherLevel(False)",
+      "fullName": "FTProject.Tests.WaveHistoryPersistenceTests.ReopenRestoresCompleteIndependentPairAndOtherLevel(False)",
+      "status": "Passed",
+      "durationMs": 19.2181,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "ReopenRestoresCompleteIndependentPairAndOtherLevel(True)",
+      "fullName": "FTProject.Tests.WaveHistoryPersistenceTests.ReopenRestoresCompleteIndependentPairAndOtherLevel(True)",
+      "status": "Passed",
+      "durationMs": 22.7417,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "CheckpointCaptureKeepsIndependentCompletedWaveStatistics",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.CheckpointCaptureKeepsIndependentCompletedWaveStatistics",
+      "status": "Passed",
+      "durationMs": 3.5294,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "DisplayedWaveNumberUsesTheSameCursorInPreparationAndCombat(Preparing)",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.DisplayedWaveNumberUsesTheSameCursorInPreparationAndCombat(Preparing)",
+      "status": "Passed",
+      "durationMs": 12.1599,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "DisplayedWaveNumberUsesTheSameCursorInPreparationAndCombat(RoundRunning)",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.DisplayedWaveNumberUsesTheSameCursorInPreparationAndCombat(RoundRunning)",
+      "status": "Passed",
+      "durationMs": 2.9148,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "FirstWavePreparationAndRunningCannotGoBackFurther",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.FirstWavePreparationAndRunningCannotGoBackFurther",
+      "status": "Passed",
+      "durationMs": 3.422,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "HistoryRejectsMismatchedPerWaveAndGlobalAccounting(\"ordinal\")",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.HistoryRejectsMismatchedPerWaveAndGlobalAccounting(\"ordinal\")",
+      "status": "Passed",
+      "durationMs": 5.2353,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "HistoryRejectsMismatchedPerWaveAndGlobalAccounting(\"spawned\")",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.HistoryRejectsMismatchedPerWaveAndGlobalAccounting(\"spawned\")",
+      "status": "Passed",
+      "durationMs": 2.4827999999999997,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "HistoryRejectsMismatchedPerWaveAndGlobalAccounting(\"killed\")",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.HistoryRejectsMismatchedPerWaveAndGlobalAccounting(\"killed\")",
+      "status": "Passed",
+      "durationMs": 3.1462,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "HistoryRejectsMismatchedPerWaveAndGlobalAccounting(\"leaked\")",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.HistoryRejectsMismatchedPerWaveAndGlobalAccounting(\"leaked\")",
+      "status": "Passed",
+      "durationMs": 2.2952,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "HistoryRejectsMismatchedPerWaveAndGlobalAccounting(\"boss\")",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.HistoryRejectsMismatchedPerWaveAndGlobalAccounting(\"boss\")",
+      "status": "Passed",
+      "durationMs": 3.3952999999999998,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "InvalidOrBusyHistoryCannotChangePlayerData(\"run\")",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.InvalidOrBusyHistoryCannotChangePlayerData(\"run\")",
+      "status": "Passed",
+      "durationMs": 3.8481,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "InvalidOrBusyHistoryCannotChangePlayerData(\"level\")",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.InvalidOrBusyHistoryCannotChangePlayerData(\"level\")",
+      "status": "Passed",
+      "durationMs": 3.3909000000000002,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "InvalidOrBusyHistoryCannotChangePlayerData(\"round\")",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.InvalidOrBusyHistoryCannotChangePlayerData(\"round\")",
+      "status": "Passed",
+      "durationMs": 3.1205,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "InvalidOrBusyHistoryCannotChangePlayerData(\"metrics\")",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.InvalidOrBusyHistoryCannotChangePlayerData(\"metrics\")",
+      "status": "Passed",
+      "durationMs": 2.8961,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "InvalidOrBusyHistoryCannotChangePlayerData(\"hp\")",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.InvalidOrBusyHistoryCannotChangePlayerData(\"hp\")",
+      "status": "Passed",
+      "durationMs": 2.3324000000000003,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "InvalidOrBusyHistoryCannotChangePlayerData(\"carry\")",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.InvalidOrBusyHistoryCannotChangePlayerData(\"carry\")",
+      "status": "Passed",
+      "durationMs": 2.0817,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "InvalidOrBusyHistoryCannotChangePlayerData(\"timer\")",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.InvalidOrBusyHistoryCannotChangePlayerData(\"timer\")",
+      "status": "Passed",
+      "durationMs": 2.395,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "InvalidOrBusyHistoryCannotChangePlayerData(\"modal\")",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.InvalidOrBusyHistoryCannotChangePlayerData(\"modal\")",
+      "status": "Passed",
+      "durationMs": 1.8986999999999998,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "InvalidOrBusyHistoryCannotChangePlayerData(\"restoring\")",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.InvalidOrBusyHistoryCannotChangePlayerData(\"restoring\")",
+      "status": "Passed",
+      "durationMs": 2.5519000000000003,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "InvalidOrBusyHistoryCannotChangePlayerData(\"settled\")",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.InvalidOrBusyHistoryCannotChangePlayerData(\"settled\")",
+      "status": "Passed",
+      "durationMs": 2.6136000000000004,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "InvalidRepeatedClockCannotBeUsedAsCheckpoint(double.NaN)",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.InvalidRepeatedClockCannotBeUsedAsCheckpoint(double.NaN)",
+      "status": "Passed",
+      "durationMs": 3.3323,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "InvalidRepeatedClockCannotBeUsedAsCheckpoint(double.PositiveInfinity)",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.InvalidRepeatedClockCannotBeUsedAsCheckpoint(double.PositiveInfinity)",
+      "status": "Passed",
+      "durationMs": 3.6458,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "InvalidRepeatedClockCannotBeUsedAsCheckpoint(-1.0d)",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.InvalidRepeatedClockCannotBeUsedAsCheckpoint(-1.0d)",
+      "status": "Passed",
+      "durationMs": 2.7181,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "InvalidRepeatedClockCannotBeUsedAsCheckpoint(1.0d)",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.InvalidRepeatedClockCannotBeUsedAsCheckpoint(1.0d)",
+      "status": "Passed",
+      "durationMs": 2.6386000000000003,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "LayoutCaptureAndResourceRestorePreserveFractionalGoldAndClock",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.LayoutCaptureAndResourceRestorePreserveFractionalGoldAndClock",
+      "status": "Passed",
+      "durationMs": 3.5644,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "PauseAndResumeCannotRechargeTheCurrentFrame",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.PauseAndResumeCannotRechargeTheCurrentFrame",
+      "status": "Passed",
+      "durationMs": 3.2177,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "PreviousWaveRequiresLiveRunAndImmediateHistory(Preparing,True)",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.PreviousWaveRequiresLiveRunAndImmediateHistory(Preparing,True)",
+      "status": "Passed",
+      "durationMs": 5.2227000000000006,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "PreviousWaveRequiresLiveRunAndImmediateHistory(RoundRunning,True)",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.PreviousWaveRequiresLiveRunAndImmediateHistory(RoundRunning,True)",
+      "status": "Passed",
+      "durationMs": 2.731,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "PreviousWaveRequiresLiveRunAndImmediateHistory(None,False)",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.PreviousWaveRequiresLiveRunAndImmediateHistory(None,False)",
+      "status": "Passed",
+      "durationMs": 3.2617000000000003,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "PreviousWaveRequiresLiveRunAndImmediateHistory(Loading,False)",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.PreviousWaveRequiresLiveRunAndImmediateHistory(Loading,False)",
+      "status": "Passed",
+      "durationMs": 2.3067,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "PreviousWaveRequiresLiveRunAndImmediateHistory(GameOver,False)",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.PreviousWaveRequiresLiveRunAndImmediateHistory(GameOver,False)",
+      "status": "Passed",
+      "durationMs": 2.2445999999999997,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "RetryingRestoresFractionalRewardsWithoutDuplicatingWaveIncome",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.RetryingRestoresFractionalRewardsWithoutDuplicatingWaveIncome",
+      "status": "Passed",
+      "durationMs": 2.271,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "RewardRoundingNeverCreatesAnInvalidCheckpointCarry(0.99999f)",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.RewardRoundingNeverCreatesAnInvalidCheckpointCarry(0.99999f)",
+      "status": "Passed",
+      "durationMs": 2.3376,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "RewardRoundingNeverCreatesAnInvalidCheckpointCarry(0.9999999f)",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.RewardRoundingNeverCreatesAnInvalidCheckpointCarry(0.9999999f)",
+      "status": "Passed",
+      "durationMs": 1.5942,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "RewardRoundingNeverCreatesAnInvalidCheckpointCarry(1.0f)",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.RewardRoundingNeverCreatesAnInvalidCheckpointCarry(1.0f)",
+      "status": "Passed",
+      "durationMs": 2.4773,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "RewardRoundingNeverCreatesAnInvalidCheckpointCarry(1.00001f)",
+      "fullName": "FTProject.Tests.WaveRestartCheckpointTests.RewardRoundingNeverCreatesAnInvalidCheckpointCarry(1.00001f)",
+      "status": "Passed",
+      "durationMs": 1.5773,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "JsonLegacyAndNewSaveRoundTripWithoutChangingProgress(False)",
+      "fullName": "FTProject.Tests.AudioPreferencesPersistenceTests.JsonLegacyAndNewSaveRoundTripWithoutChangingProgress(False)",
+      "status": "Passed",
+      "durationMs": 16.155099999999997,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "JsonLegacyAndNewSaveRoundTripWithoutChangingProgress(True)",
+      "fullName": "FTProject.Tests.AudioPreferencesPersistenceTests.JsonLegacyAndNewSaveRoundTripWithoutChangingProgress(True)",
+      "status": "Passed",
+      "durationMs": 24.5907,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "NormalizationPreservesZeroMuteAndHandlesNonFiniteValues",
+      "fullName": "FTProject.Tests.AudioPreferencesPersistenceTests.NormalizationPreservesZeroMuteAndHandlesNonFiniteValues",
+      "status": "Passed",
+      "durationMs": 1.4058,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "SqliteUsesInvariantValuesAndAtomicRollback",
+      "fullName": "FTProject.Tests.AudioPreferencesPersistenceTests.SqliteUsesInvariantValuesAndAtomicRollback",
+      "status": "Passed",
+      "durationMs": 19.659,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "CurrentJsonIgnoresOldSoundFieldsAndPreservesLanguageAndProgress",
+      "fullName": "FTProject.Tests.SoundRemovalPersistenceTests.CurrentJsonIgnoresOldSoundFieldsAndPreservesLanguageAndProgress",
+      "status": "Passed",
+      "durationMs": 20.388099999999998,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "SqliteSettingsWorkForNewAndLegacyDatabases(False)",
+      "fullName": "FTProject.Tests.SoundRemovalPersistenceTests.SqliteSettingsWorkForNewAndLegacyDatabases(False)",
+      "status": "Passed",
+      "durationMs": 20.9495,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    },
+    {
+      "name": "SqliteSettingsWorkForNewAndLegacyDatabases(True)",
+      "fullName": "FTProject.Tests.SoundRemovalPersistenceTests.SqliteSettingsWorkForNewAndLegacyDatabases(True)",
+      "status": "Passed",
+      "durationMs": 18.9203,
+      "message": null,
+      "stackTrace": null,
+      "testMode": "EditMode"
+    }
+  ]
+}

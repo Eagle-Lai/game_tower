@@ -1,0 +1,53 @@
+{
+  "script": "if (!SaveManager.IsTestStorage || !GameClock.IsManualSimulation) throw new Exception(\"Not isolated\");\nvar f=GameFlowManager.Instance;var p=PlayerDataManager.Instance;var tm=TowerManager.Instance;var a=AStarManager.Instance;\nint id=f.Level.RoundIds.SelectMany(i=>Configs.GetRound(i).WaveIds).SelectMany(i=>Configs.GetWaveGroup(i).EnemyIds).First(i=>Configs.GetEnemy(i).IsFlying);\nvar src=f.Map.HasAirSpawn ? f.boardView.CellCenter(f.Map.AirSpawnRow,f.Map.AirSpawnCol) : f.boardView.SpawnCell.Center;\nvar air=EnemyManager.Instance.Spawn(id);\nvar model=GameObject.Find(\"Presentation3D/Enemies\").GetComponentsInChildren<BattleModel>().First(o=>o.name.StartsWith(\"B3D_\"+air.Config.ResName));\nbool spawn=Vector2.Distance(air.Position,src)<.001f && model.transform.position.y>.6f;\nvar end=f.boardView.EndCell.Center;\nvar ground=a.CurrentPathLength;\nfloat dt=1f/60;\nfor(int i=0;i<60;i++){\n GameClock.StepManualFrame(dt); TimerManager.Instance.Update(dt); EventDispatcher.TriggerEvent(EventName.UpdateEvent); f.StepManualSimulation();\n}\nVector2 expected=Vector2.MoveTowards(src,end,air.Config.Speed);\nfloat dist=Vector2.Distance(air.Position,expected);\nreturn new{level=f.Level.Id,air.Config.ResName,ground,src=src.ToString(),end=end.ToString(),spawn,dist,altitude=model.transform.position.y,delta=Vector2.Distance(BattleProjection.ToLogic(model.transform.position),air.Position),air.IsAlive};",
+  "samples": [
+    {
+      "level": 18,
+      "ResName": "Enemy_MohawkBat",
+      "ground": 7,
+      "src": "(-8.00, 4.00)",
+      "end": "(0.00, -1.00)",
+      "spawn": true,
+      "dist": 0.0000063618013,
+      "altitude": 0.8990173,
+      "delta": 0,
+      "IsAlive": true
+    },
+    {
+      "level": 28,
+      "ResName": "Enemy_DreadEye",
+      "ground": 3,
+      "src": "(8.00, 4.00)",
+      "end": "(-6.00, 4.00)",
+      "spawn": true,
+      "dist": 0.00000762939453,
+      "altitude": 0.8990173,
+      "delta": 0,
+      "IsAlive": true
+    },
+    {
+      "level": 30,
+      "ResName": "Enemy_FlyingDemon",
+      "ground": 19,
+      "src": "(-8.00, 0.00)",
+      "end": "(8.00, 0.00)",
+      "spawn": true,
+      "dist": 0.00000762939453,
+      "altitude": 0.8990173,
+      "delta": 0,
+      "IsAlive": true
+    },
+    {
+      "level": 1,
+      "ResName": "Enemy_Bat",
+      "ground": 15,
+      "src": "(-6.00, 0.00)",
+      "end": "(6.00, 0.00)",
+      "spawn": true,
+      "dist": 0.00000762939453,
+      "altitude": 0.8990173,
+      "delta": 0,
+      "IsAlive": true
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "main": "Assets/Scenes/Main.unity",
+  "shader": "FT/BattleSurface",
+  "isSupported": true,
+  "errors": [],
+  "textures": [
+    {
+      "path": "Assets/Art/Battle3D/Textures/Palette.png",
+      "width": 512,
+      "height": 512,
+      "editor": "RGB24",
+      "android": "RGB24",
+      "mipmapEnabled": false,
+      "isReadable": false
+    },
+    {
+      "path": "Assets/_UIAssets/LevelPreviews/LevelPreview_001.png",
+      "width": 1024,
+      "height": 576,
+      "editor": "RGB24",
+      "android": "RGB24",
+      "mipmapEnabled": false,
+      "isReadable": false
+    },
+    {
+      "path": "Assets/_UIAssets/UI/TacticalForge/Portraits/Enemy_Hen.png",
+      "width": 512,
+      "height": 512,
+      "editor": "ETC2_RGBA8",
+      "android": "ETC2_RGBA8",
+      "mipmapEnabled": false,
+      "isReadable": false
+    }
+  ],
+  "cecil": [
+    "Unity.Burst.Cecil.Pdb",
+    "Unity.Burst.Cecil.Mdb",
+    "Unity.Burst.Cecil",
+    "dnlib",
+    "Unity.Burst.Cecil.Rocks"
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "rollback": {
+    "started": "RoundRunning",
+    "money": 24,
+    "can": true,
+    "ok": true,
+    "state": "Preparing",
+    "Gold": 24,
+    "Hp": 10,
+    "Count": 2,
+    "PooledCount": 15,
+    "views": 0,
+    "Active": false
+  },
+  "old": {
+    "Active": false,
+    "Count": 9,
+    "towers": [
+      "Tower_Normal0 $32",
+      "Tower_Normal1 $60",
+      "Tower_Normal2 $100",
+      "Tower_Power0 $44",
+      "Tower_Power1 $84",
+      "Tower_Power2 $139",
+      "Tower_Retard0 $30",
+      "Tower_Retard1 $70",
+      "Tower_Retard2 $130"
+    ],
+    "Gold": 100,
+    "CanRestartCurrentWave": true,
+    "stored": true,
+    "history": 1
+  },
+  "resumed": {
+    "Active": true,
+    "count": 9,
+    "arr": [
+      "Tower_Normal0 $32",
+      "Tower_Normal1 $60",
+      "Tower_Normal2 $100",
+      "Tower_Power0 $44",
+      "Tower_Power1 $84",
+      "Tower_Power2 $139",
+      "Tower_Retard0 $30",
+      "Tower_Retard1 $70",
+      "Tower_Retard2 $130"
+    ],
+    "Gold": 100,
+    "stored": true,
+    "loaded": 1,
+    "can": true,
+    "ok": true,
+    "Count": 9
+  },
+  "setup": "if (!SaveManager.IsTestStorage || !GameClock.IsManualSimulation) throw new Exception(\"Not isolated\");\nvar f=GameFlowManager.Instance;var p=PlayerDataManager.Instance;var tm=TowerManager.Instance;var a=AStarManager.Instance;\nfor(int type=1;type<=3;type++)\nfor(int rank=1;rank<=3;rank++){\n int cost=0;\n for(int i=1;i<=rank;i++)cost+=Configs.GetTowerByTypeAndLevel(type,i).Prices;\n tm.RestoreTower(type,rank,1+2*(type-1),2+4*(rank-1),cost);\n}\na.ProcessRefresh();\nEventDispatcher.TriggerEvent(EventName.StartRoundRequestEvent);\nreturn new{BattleStage.Active,tm.Count, towers=tm.Towers.Select(t=>t.Config.ResName+\" $\"+t.InvestedGold).ToArray(),p.Gold,f.CanRestartCurrentWave,stored=LevelLayoutStore.TryGet(1,out var save,out var hist), history=hist?.checkpoints?.Count};",
+  "verification": "if (!SaveManager.IsTestStorage || !GameClock.IsManualSimulation) throw new Exception(\"Not isolated\");\nvar f=GameFlowManager.Instance;var p=PlayerDataManager.Instance;var tm=TowerManager.Instance;var a=AStarManager.Instance;\nvar count=tm.Count;var arr=tm.Towers.Select(t=>t.Config.ResName+\" $\"+t.InvestedGold).ToArray();\nvar stored=LevelLayoutStore.TryGet(1,out var save,out var hist);\nvar loaded=hist?.checkpoints?.Count;\nEventDispatcher.TriggerEvent(EventName.StartRoundRequestEvent);\nvar can=f.CanRestartCurrentWave;\nvar ok=f.RestartCurrentWave();a.ProcessRefresh();\nreturn new{BattleStage.Active,count,arr,p.Gold,stored,loaded,can,ok,tm.Count};"
+}

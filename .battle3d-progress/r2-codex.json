@@ -1,0 +1,43 @@
+{
+  "original": {
+    "tower": {
+      "icons": [
+        "tower-normal",
+        "tower-power",
+        "tower-retard"
+      ],
+      "compare": 3
+    },
+    "monster": {
+      "count": 107,
+      "missing": 86,
+      "unique": 21,
+      "name": "Zombie"
+    }
+  },
+  "revised": {
+    "tower": {
+      "icons": [
+        "tower-normal",
+        "tower-power",
+        "tower-retard"
+      ],
+      "compare": 3
+    },
+    "monster": {
+      "count": 107,
+      "missing": 0,
+      "unique": 107,
+      "name": "Zombie"
+    }
+  },
+  "sources": "Assets/_UIAssets/UI/TacticalForge/Portraits. Preserved 23 references. Added 86 matching GUIDs per UI prefab.",
+  "generatorChecks": {
+    "SceneMainBuilder": "BuildSceneLauncher passes boardView, placement, arrowView through launcher. Presentation3D created dynamically after InitLevel. Rebuild rewrites Main incl. backup/main_before_builder, not 3D.",
+    "BattlePrefabBuilder": "Delegates to MonsterPrefabBuilder",
+    "MonsterPrefabBuilder": "Assets/Prefabs/Enemy",
+    "TowerPrefabConverter": "Assets/Prefabs/Tower, _UI_Source",
+    "EnemyDirectionPrefabBuilder": "Enemy/Enemy_AdvancedHen and Enemy_Monkey, legacy directional assets",
+    "scope": "Read-only inspection. Regeneration deliberately not run."
+  }
+}

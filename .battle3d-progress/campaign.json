@@ -1,0 +1,11005 @@
+{
+ "errors": [],
+ "distribution": {
+  "1": 600,
+  "2": 150
+ },
+ "keys": 107,
+ "air": 8,
+ "towers": 270,
+ "towerKeys": [
+  "Tower_Normal0",
+  "Tower_Normal1",
+  "Tower_Normal2",
+  "Tower_Power0",
+  "Tower_Power1",
+  "Tower_Power2",
+  "Tower_Retard0",
+  "Tower_Retard1",
+  "Tower_Retard2"
+ ],
+ "unused": [
+  "BlackBear",
+  "BoarMounted",
+  "BullyRooster",
+  "GreenScorpion",
+  "LittleBunny",
+  "MossQueenMounted",
+  "PossessedWarg",
+  "PossessedWolf",
+  "ShardLizard",
+  "TreasureChest",
+  "WildGoat",
+  "WolfMounfed"
+ ],
+ "usage": {
+  "Enemy_Chicken": {
+   "levelFirstWave": {
+    "1": 1,
+    "11": 3,
+    "27": 3
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Birds"
+  },
+  "Enemy_Larva": {
+   "levelFirstWave": {
+    "1": 3,
+    "5": 3,
+    "9": 3,
+    "13": 3,
+    "16": 3,
+    "20": 3,
+    "24": 3,
+    "29": 3
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Insects"
+  },
+  "Enemy_Crawler": {
+   "levelFirstWave": {
+    "1": 5,
+    "10": 3,
+    "15": 3,
+    "21": 3
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Insects"
+  },
+  "Enemy_Bat": {
+   "levelFirstWave": {
+    "1": 5,
+    "6": 5,
+    "14": 5,
+    "21": 5,
+    "29": 5
+   },
+   "isFlying": [
+    1
+   ],
+   "family": "Bats"
+  },
+  "Enemy_Scarab": {
+   "levelFirstWave": {
+    "1": 11,
+    "17": 1
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Insects"
+  },
+  "Enemy_Rat": {
+   "levelFirstWave": {
+    "1": 25,
+    "7": 1,
+    "22": 1
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Rats"
+  },
+  "Enemy_Chick": {
+   "levelFirstWave": {
+    "2": 1,
+    "6": 3,
+    "18": 3,
+    "23": 3
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Birds"
+  },
+  "Enemy_Caterpillar": {
+   "levelFirstWave": {
+    "2": 3,
+    "8": 3,
+    "17": 3,
+    "25": 3
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Insects"
+  },
+  "Enemy_Hen": {
+   "levelFirstWave": {
+    "2": 5,
+    "12": 1
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Birds"
+  },
+  "Enemy_EvilEye": {
+   "levelFirstWave": {
+    "2": 5,
+    "9": 5,
+    "15": 5,
+    "23": 5
+   },
+   "isFlying": [
+    1
+   ],
+   "family": "Bats"
+  },
+  "Enemy_PurpleScarab": {
+   "levelFirstWave": {
+    "2": 11,
+    "17": 5
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Insects"
+  },
+  "Enemy_Pig": {
+   "levelFirstWave": {
+    "2": 25,
+    "19": 1
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Pigs"
+  },
+  "Enemy_Duck": {
+   "levelFirstWave": {
+    "3": 1
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Birds"
+  },
+  "Enemy_MeatBug": {
+   "levelFirstWave": {
+    "3": 3,
+    "7": 3,
+    "19": 3,
+    "26": 3
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Insects"
+  },
+  "Enemy_Goose": {
+   "levelFirstWave": {
+    "3": 5
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Birds"
+  },
+  "Enemy_MohawkBat": {
+   "levelFirstWave": {
+    "3": 5,
+    "11": 5,
+    "18": 5,
+    "27": 5
+   },
+   "isFlying": [
+    1
+   ],
+   "family": "Bats"
+  },
+  "Enemy_Ox": {
+   "levelFirstWave": {
+    "3": 11,
+    "18": 11
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Cattle"
+  },
+  "Enemy_Bull": {
+   "levelFirstWave": {
+    "3": 25
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Cattle"
+  },
+  "Enemy_Rooster": {
+   "levelFirstWave": {
+    "4": 1
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Birds"
+  },
+  "Enemy_CaveCaterpillar": {
+   "levelFirstWave": {
+    "4": 3,
+    "14": 3,
+    "28": 3
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Insects"
+  },
+  "Enemy_Turkey": {
+   "levelFirstWave": {
+    "4": 5,
+    "25": 1
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Birds"
+  },
+  "Enemy_DreadEye": {
+   "levelFirstWave": {
+    "4": 5,
+    "12": 5,
+    "20": 5,
+    "28": 5
+   },
+   "isFlying": [
+    1
+   ],
+   "family": "Bats"
+  },
+  "Enemy_Cow": {
+   "levelFirstWave": {
+    "4": 11,
+    "18": 1
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Cattle"
+  },
+  "Enemy_Bear": {
+   "levelFirstWave": {
+    "4": 25
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Dogs"
+  },
+  "Enemy_Bunny": {
+   "levelFirstWave": {
+    "5": 1,
+    "21": 1
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Bunnies"
+  },
+  "Enemy_DarkBunny": {
+   "levelFirstWave": {
+    "5": 5,
+    "21": 5
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Bunnies"
+  },
+  "Enemy_Wasp": {
+   "levelFirstWave": {
+    "5": 5,
+    "10": 5,
+    "16": 5,
+    "24": 5
+   },
+   "isFlying": [
+    1
+   ],
+   "family": "Insects"
+  },
+  "Enemy_Ram": {
+   "levelFirstWave": {
+    "5": 11
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Cattle"
+  },
+  "Enemy_Wolf": {
+   "levelFirstWave": {
+    "5": 25,
+    "15": 1
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Dogs"
+  },
+  "Enemy_Piggy": {
+   "levelFirstWave": {
+    "6": 1
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Pigs"
+  },
+  "Enemy_Hog": {
+   "levelFirstWave": {
+    "6": 5,
+    "19": 5
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Pigs"
+  },
+  "Enemy_Boar": {
+   "levelFirstWave": {
+    "6": 11
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Pigs"
+  },
+  "Enemy_RoyalBoar": {
+   "levelFirstWave": {
+    "6": 25
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Pigs"
+  },
+  "Enemy_CaveRat": {
+   "levelFirstWave": {
+    "7": 5,
+    "13": 1,
+    "22": 5
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Rats"
+  },
+  "Enemy_Ghost": {
+   "levelFirstWave": {
+    "7": 5,
+    "19": 5,
+    "26": 5
+   },
+   "isFlying": [
+    1
+   ],
+   "family": "Rats"
+  },
+  "Enemy_Porcupine": {
+   "levelFirstWave": {
+    "7": 11,
+    "21": 11
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Rats"
+  },
+  "Enemy_RatKing": {
+   "levelFirstWave": {
+    "7": 25
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Rats"
+  },
+  "Enemy_Pug": {
+   "levelFirstWave": {
+    "8": 1
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Dogs"
+  },
+  "Enemy_Husky": {
+   "levelFirstWave": {
+    "8": 5,
+    "20": 1
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Dogs"
+  },
+  "Enemy_MosquitoParasite": {
+   "levelFirstWave": {
+    "8": 5,
+    "17": 5,
+    "25": 5
+   },
+   "isFlying": [
+    1
+   ],
+   "family": "Parasites"
+  },
+  "Enemy_Watchdog": {
+   "levelFirstWave": {
+    "8": 11,
+    "20": 5
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Dogs"
+  },
+  "Enemy_Cerberus": {
+   "levelFirstWave": {
+    "8": 25
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Dogs"
+  },
+  "Enemy_Sheep": {
+   "levelFirstWave": {
+    "9": 1,
+    "18": 5
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Cattle"
+  },
+  "Enemy_Goat": {
+   "levelFirstWave": {
+    "9": 5,
+    "25": 11
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Cattle"
+  },
+  "Enemy_Burro": {
+   "levelFirstWave": {
+    "9": 11
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Cattle"
+  },
+  "Enemy_Horse": {
+   "levelFirstWave": {
+    "9": 25,
+    "27": 5
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Horses"
+  },
+  "Enemy_GreenParasite": {
+   "levelFirstWave": {
+    "10": 1
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Parasites"
+  },
+  "Enemy_FancyParasite": {
+   "levelFirstWave": {
+    "10": 5
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Parasites"
+  },
+  "Enemy_IceParasite": {
+   "levelFirstWave": {
+    "10": 11,
+    "24": 11
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Parasites"
+  },
+  "Enemy_VolcanoParasite": {
+   "levelFirstWave": {
+    "10": 25
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Parasites"
+  },
+  "Enemy_Monkey": {
+   "levelFirstWave": {
+    "11": 1,
+    "28": 1
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Apes"
+  },
+  "Enemy_Pony": {
+   "levelFirstWave": {
+    "11": 5,
+    "27": 1
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Horses"
+  },
+  "Enemy_Donkey": {
+   "levelFirstWave": {
+    "11": 11,
+    "27": 11
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Cattle"
+  },
+  "Enemy_Ogre": {
+   "levelFirstWave": {
+    "11": 25
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Giants"
+  },
+  "Enemy_SlugQueen": {
+   "levelFirstWave": {
+    "12": 3,
+    "22": 3,
+    "30": 3
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Insects"
+  },
+  "Enemy_Gobbler": {
+   "levelFirstWave": {
+    "12": 5
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Birds"
+  },
+  "Enemy_ForestTurkey": {
+   "levelFirstWave": {
+    "12": 11
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Birds"
+  },
+  "Enemy_Troll": {
+   "levelFirstWave": {
+    "12": 25
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Giants"
+  },
+  "Enemy_CrystalLizard": {
+   "levelFirstWave": {
+    "13": 5
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Rats"
+  },
+  "Enemy_FlyingDemon": {
+   "levelFirstWave": {
+    "13": 5,
+    "22": 5,
+    "30": 5
+   },
+   "isFlying": [
+    1
+   ],
+   "family": "Rats"
+  },
+  "Enemy_InfectedRat": {
+   "levelFirstWave": {
+    "13": 11
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Rats"
+  },
+  "Enemy_Juggernaut": {
+   "levelFirstWave": {
+    "13": 25
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Giants"
+  },
+  "Enemy_Swine": {
+   "levelFirstWave": {
+    "14": 1
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Pigs"
+  },
+  "Enemy_Porky": {
+   "levelFirstWave": {
+    "14": 5
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Pigs"
+  },
+  "Enemy_MinerBoar": {
+   "levelFirstWave": {
+    "14": 11
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Pigs"
+  },
+  "Enemy_PirateBoar": {
+   "levelFirstWave": {
+    "14": 25
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Pigs"
+  },
+  "Enemy_WolfHound": {
+   "levelFirstWave": {
+    "15": 5
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Dogs"
+  },
+  "Enemy_Warg": {
+   "levelFirstWave": {
+    "15": 11
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Dogs"
+  },
+  "Enemy_Tiger": {
+   "levelFirstWave": {
+    "15": 25
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Felines"
+  },
+  "Enemy_Panther": {
+   "levelFirstWave": {
+    "16": 1
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Felines"
+  },
+  "Enemy_Lion": {
+   "levelFirstWave": {
+    "16": 5
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Felines"
+  },
+  "Enemy_SabretoothTiger": {
+   "levelFirstWave": {
+    "16": 11
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Felines"
+  },
+  "Enemy_BattlePanther": {
+   "levelFirstWave": {
+    "16": 25
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Felines"
+  },
+  "Enemy_ScarabMounted": {
+   "levelFirstWave": {
+    "17": 11
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Mounts"
+  },
+  "Enemy_BugQueen": {
+   "levelFirstWave": {
+    "17": 25
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Insects"
+  },
+  "Enemy_BullMounted": {
+   "levelFirstWave": {
+    "18": 25
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Mounts"
+  },
+  "Enemy_BlackBoar": {
+   "levelFirstWave": {
+    "19": 11
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Pigs"
+  },
+  "Enemy_Butcher": {
+   "levelFirstWave": {
+    "19": 25
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Giants"
+  },
+  "Enemy_BlackWolf": {
+   "levelFirstWave": {
+    "20": 11
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Dogs"
+  },
+  "Enemy_Nightmare": {
+   "levelFirstWave": {
+    "20": 25
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Dogs"
+  },
+  "Enemy_Mimic": {
+   "levelFirstWave": {
+    "21": 25,
+    "28": 11
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Inanimate"
+  },
+  "Enemy_BlueScorpion": {
+   "levelFirstWave": {
+    "22": 11
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Scorpions"
+  },
+  "Enemy_RedScorpion": {
+   "levelFirstWave": {
+    "22": 25
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Scorpions"
+  },
+  "Enemy_WinterWolfTypeA": {
+   "levelFirstWave": {
+    "23": 1
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Dogs"
+  },
+  "Enemy_WinterWolfTypeB": {
+   "levelFirstWave": {
+    "23": 5
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Dogs"
+  },
+  "Enemy_WinterBoar": {
+   "levelFirstWave": {
+    "23": 11
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Pigs"
+  },
+  "Enemy_WinterOgre": {
+   "levelFirstWave": {
+    "23": 25
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Giants"
+  },
+  "Enemy_MechanicalParasiteTypeA": {
+   "levelFirstWave": {
+    "24": 1
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Parasites"
+  },
+  "Enemy_MechanicalParasiteTypeB": {
+   "levelFirstWave": {
+    "24": 5
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Parasites"
+  },
+  "Enemy_Dreadnought": {
+   "levelFirstWave": {
+    "24": 25
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Giants"
+  },
+  "Enemy_WildRooster": {
+   "levelFirstWave": {
+    "25": 5
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Birds"
+  },
+  "Enemy_BearMounted": {
+   "levelFirstWave": {
+    "25": 25
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Mounts"
+  },
+  "Enemy_PossessedRat": {
+   "levelFirstWave": {
+    "26": 1
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Rats"
+  },
+  "Enemy_PossessedWatchdog": {
+   "levelFirstWave": {
+    "26": 5
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Dogs"
+  },
+  "Enemy_PossessedBlackBoar": {
+   "levelFirstWave": {
+    "26": 11
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Pigs"
+  },
+  "Enemy_PossessedBlackBear": {
+   "levelFirstWave": {
+    "26": 25
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Dogs"
+  },
+  "Enemy_Maneater": {
+   "levelFirstWave": {
+    "27": 25
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Giants"
+  },
+  "Enemy_MimicChest": {
+   "levelFirstWave": {
+    "28": 5
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Inanimate"
+  },
+  "Enemy_Punisher": {
+   "levelFirstWave": {
+    "28": 25
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Giants"
+  },
+  "Enemy_WhiteWolf": {
+   "levelFirstWave": {
+    "29": 1
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Dogs"
+  },
+  "Enemy_WinterWarg": {
+   "levelFirstWave": {
+    "29": 5
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Dogs"
+  },
+  "Enemy_WinterBear": {
+   "levelFirstWave": {
+    "29": 11
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Dogs"
+  },
+  "Enemy_Cannibal": {
+   "levelFirstWave": {
+    "29": 25
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Giants"
+  },
+  "Enemy_Drake": {
+   "levelFirstWave": {
+    "30": 1
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Birds"
+  },
+  "Enemy_AdvancedHen": {
+   "levelFirstWave": {
+    "30": 5
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Birds"
+  },
+  "Enemy_MossQueen": {
+   "levelFirstWave": {
+    "30": 11
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Insects"
+  },
+  "Enemy_Zombie": {
+   "levelFirstWave": {
+    "30": 25
+   },
+   "isFlying": [
+    0
+   ],
+   "family": "Giants"
+  }
+ },
+ "waves": [
+  {
+   "level": 1,
+   "seq": 1,
+   "roundId": 1,
+   "category": 1,
+   "count": 31,
+   "composition": {
+    "Enemy_Chicken": 31
+   }
+  },
+  {
+   "level": 1,
+   "seq": 2,
+   "roundId": 2,
+   "category": 1,
+   "count": 37,
+   "composition": {
+    "Enemy_Chicken": 37
+   }
+  },
+  {
+   "level": 1,
+   "seq": 3,
+   "roundId": 3,
+   "category": 1,
+   "count": 43,
+   "composition": {
+    "Enemy_Chicken": 31,
+    "Enemy_Larva": 12
+   }
+  },
+  {
+   "level": 1,
+   "seq": 4,
+   "roundId": 4,
+   "category": 1,
+   "count": 49,
+   "composition": {
+    "Enemy_Chicken": 35,
+    "Enemy_Larva": 14
+   }
+  },
+  {
+   "level": 1,
+   "seq": 5,
+   "roundId": 5,
+   "category": 2,
+   "count": 231,
+   "composition": {
+    "Enemy_Chicken": 118,
+    "Enemy_Larva": 63,
+    "Enemy_Crawler": 42,
+    "Enemy_Bat": 8
+   }
+  },
+  {
+   "level": 1,
+   "seq": 6,
+   "roundId": 6,
+   "category": 1,
+   "count": 256,
+   "composition": {
+    "Enemy_Chicken": 126,
+    "Enemy_Larva": 72,
+    "Enemy_Crawler": 46,
+    "Enemy_Bat": 12
+   }
+  },
+  {
+   "level": 1,
+   "seq": 7,
+   "roundId": 7,
+   "category": 1,
+   "count": 281,
+   "composition": {
+    "Enemy_Chicken": 139,
+    "Enemy_Larva": 76,
+    "Enemy_Crawler": 50,
+    "Enemy_Bat": 16
+   }
+  },
+  {
+   "level": 1,
+   "seq": 8,
+   "roundId": 8,
+   "category": 1,
+   "count": 306,
+   "composition": {
+    "Enemy_Chicken": 147,
+    "Enemy_Larva": 84,
+    "Enemy_Crawler": 55,
+    "Enemy_Bat": 20
+   }
+  },
+  {
+   "level": 1,
+   "seq": 9,
+   "roundId": 9,
+   "category": 1,
+   "count": 331,
+   "composition": {
+    "Enemy_Chicken": 160,
+    "Enemy_Larva": 88,
+    "Enemy_Crawler": 59,
+    "Enemy_Bat": 24
+   }
+  },
+  {
+   "level": 1,
+   "seq": 10,
+   "roundId": 10,
+   "category": 2,
+   "count": 356,
+   "composition": {
+    "Enemy_Chicken": 168,
+    "Enemy_Larva": 97,
+    "Enemy_Crawler": 63,
+    "Enemy_Bat": 28
+   }
+  },
+  {
+   "level": 1,
+   "seq": 11,
+   "roundId": 11,
+   "category": 1,
+   "count": 381,
+   "composition": {
+    "Enemy_Chicken": 164,
+    "Enemy_Larva": 92,
+    "Enemy_Crawler": 55,
+    "Enemy_Scarab": 38,
+    "Enemy_Bat": 32
+   }
+  },
+  {
+   "level": 1,
+   "seq": 12,
+   "roundId": 12,
+   "category": 1,
+   "count": 406,
+   "composition": {
+    "Enemy_Chicken": 172,
+    "Enemy_Larva": 97,
+    "Enemy_Crawler": 59,
+    "Enemy_Scarab": 42,
+    "Enemy_Bat": 36
+   }
+  },
+  {
+   "level": 1,
+   "seq": 13,
+   "roundId": 13,
+   "category": 1,
+   "count": 431,
+   "composition": {
+    "Enemy_Chicken": 181,
+    "Enemy_Larva": 105,
+    "Enemy_Crawler": 59,
+    "Enemy_Scarab": 46,
+    "Enemy_Bat": 40
+   }
+  },
+  {
+   "level": 1,
+   "seq": 14,
+   "roundId": 14,
+   "category": 1,
+   "count": 456,
+   "composition": {
+    "Enemy_Chicken": 194,
+    "Enemy_Larva": 109,
+    "Enemy_Crawler": 63,
+    "Enemy_Scarab": 46,
+    "Enemy_Bat": 44
+   }
+  },
+  {
+   "level": 1,
+   "seq": 15,
+   "roundId": 15,
+   "category": 2,
+   "count": 481,
+   "composition": {
+    "Enemy_Chicken": 202,
+    "Enemy_Larva": 114,
+    "Enemy_Crawler": 67,
+    "Enemy_Scarab": 50,
+    "Enemy_Bat": 48
+   }
+  },
+  {
+   "level": 1,
+   "seq": 16,
+   "roundId": 16,
+   "category": 1,
+   "count": 506,
+   "composition": {
+    "Enemy_Chicken": 210,
+    "Enemy_Larva": 122,
+    "Enemy_Crawler": 72,
+    "Enemy_Scarab": 50,
+    "Enemy_Bat": 52
+   }
+  },
+  {
+   "level": 1,
+   "seq": 17,
+   "roundId": 17,
+   "category": 1,
+   "count": 531,
+   "composition": {
+    "Enemy_Chicken": 218,
+    "Enemy_Larva": 126,
+    "Enemy_Crawler": 76,
+    "Enemy_Scarab": 55,
+    "Enemy_Bat": 56
+   }
+  },
+  {
+   "level": 1,
+   "seq": 18,
+   "roundId": 18,
+   "category": 1,
+   "count": 556,
+   "composition": {
+    "Enemy_Chicken": 231,
+    "Enemy_Larva": 130,
+    "Enemy_Crawler": 76,
+    "Enemy_Scarab": 59,
+    "Enemy_Bat": 60
+   }
+  },
+  {
+   "level": 1,
+   "seq": 19,
+   "roundId": 19,
+   "category": 1,
+   "count": 581,
+   "composition": {
+    "Enemy_Chicken": 239,
+    "Enemy_Larva": 139,
+    "Enemy_Crawler": 80,
+    "Enemy_Scarab": 59,
+    "Enemy_Bat": 64
+   }
+  },
+  {
+   "level": 1,
+   "seq": 20,
+   "roundId": 20,
+   "category": 2,
+   "count": 606,
+   "composition": {
+    "Enemy_Chicken": 248,
+    "Enemy_Larva": 143,
+    "Enemy_Crawler": 84,
+    "Enemy_Scarab": 63,
+    "Enemy_Bat": 68
+   }
+  },
+  {
+   "level": 1,
+   "seq": 21,
+   "roundId": 401,
+   "category": 1,
+   "count": 626,
+   "composition": {
+    "Enemy_Chicken": 261,
+    "Enemy_Larva": 147,
+    "Enemy_Crawler": 88,
+    "Enemy_Scarab": 63,
+    "Enemy_Bat": 67
+   }
+  },
+  {
+   "level": 1,
+   "seq": 22,
+   "roundId": 402,
+   "category": 1,
+   "count": 651,
+   "composition": {
+    "Enemy_Chicken": 265,
+    "Enemy_Larva": 156,
+    "Enemy_Crawler": 92,
+    "Enemy_Scarab": 67,
+    "Enemy_Bat": 71
+   }
+  },
+  {
+   "level": 1,
+   "seq": 23,
+   "roundId": 403,
+   "category": 1,
+   "count": 676,
+   "composition": {
+    "Enemy_Chicken": 277,
+    "Enemy_Larva": 160,
+    "Enemy_Crawler": 93,
+    "Enemy_Scarab": 71,
+    "Enemy_Bat": 75
+   }
+  },
+  {
+   "level": 1,
+   "seq": 24,
+   "roundId": 404,
+   "category": 1,
+   "count": 701,
+   "composition": {
+    "Enemy_Chicken": 290,
+    "Enemy_Larva": 164,
+    "Enemy_Crawler": 97,
+    "Enemy_Scarab": 71,
+    "Enemy_Bat": 79
+   }
+  },
+  {
+   "level": 1,
+   "seq": 25,
+   "roundId": 405,
+   "category": 2,
+   "count": 726,
+   "composition": {
+    "Enemy_Chicken": 277,
+    "Enemy_Larva": 164,
+    "Enemy_Crawler": 101,
+    "Enemy_Scarab": 88,
+    "Enemy_Rat": 13,
+    "Enemy_Bat": 83
+   }
+  },
+  {
+   "level": 2,
+   "seq": 1,
+   "roundId": 2001,
+   "category": 1,
+   "count": 31,
+   "composition": {
+    "Enemy_Chick": 31
+   }
+  },
+  {
+   "level": 2,
+   "seq": 2,
+   "roundId": 2002,
+   "category": 1,
+   "count": 37,
+   "composition": {
+    "Enemy_Chick": 37
+   }
+  },
+  {
+   "level": 2,
+   "seq": 3,
+   "roundId": 2003,
+   "category": 1,
+   "count": 43,
+   "composition": {
+    "Enemy_Chick": 31,
+    "Enemy_Caterpillar": 12
+   }
+  },
+  {
+   "level": 2,
+   "seq": 4,
+   "roundId": 2004,
+   "category": 1,
+   "count": 49,
+   "composition": {
+    "Enemy_Chick": 35,
+    "Enemy_Caterpillar": 14
+   }
+  },
+  {
+   "level": 2,
+   "seq": 5,
+   "roundId": 2005,
+   "category": 2,
+   "count": 231,
+   "composition": {
+    "Enemy_Chick": 118,
+    "Enemy_Caterpillar": 63,
+    "Enemy_Hen": 42,
+    "Enemy_EvilEye": 8
+   }
+  },
+  {
+   "level": 2,
+   "seq": 6,
+   "roundId": 2006,
+   "category": 1,
+   "count": 256,
+   "composition": {
+    "Enemy_Chick": 126,
+    "Enemy_Caterpillar": 72,
+    "Enemy_Hen": 46,
+    "Enemy_EvilEye": 12
+   }
+  },
+  {
+   "level": 2,
+   "seq": 7,
+   "roundId": 2007,
+   "category": 1,
+   "count": 281,
+   "composition": {
+    "Enemy_Chick": 139,
+    "Enemy_Caterpillar": 76,
+    "Enemy_Hen": 50,
+    "Enemy_EvilEye": 16
+   }
+  },
+  {
+   "level": 2,
+   "seq": 8,
+   "roundId": 2008,
+   "category": 1,
+   "count": 306,
+   "composition": {
+    "Enemy_Chick": 147,
+    "Enemy_Caterpillar": 84,
+    "Enemy_Hen": 55,
+    "Enemy_EvilEye": 20
+   }
+  },
+  {
+   "level": 2,
+   "seq": 9,
+   "roundId": 2009,
+   "category": 1,
+   "count": 331,
+   "composition": {
+    "Enemy_Chick": 160,
+    "Enemy_Caterpillar": 88,
+    "Enemy_Hen": 59,
+    "Enemy_EvilEye": 24
+   }
+  },
+  {
+   "level": 2,
+   "seq": 10,
+   "roundId": 2010,
+   "category": 2,
+   "count": 356,
+   "composition": {
+    "Enemy_Chick": 168,
+    "Enemy_Caterpillar": 97,
+    "Enemy_Hen": 63,
+    "Enemy_EvilEye": 28
+   }
+  },
+  {
+   "level": 2,
+   "seq": 11,
+   "roundId": 2011,
+   "category": 1,
+   "count": 381,
+   "composition": {
+    "Enemy_Chick": 164,
+    "Enemy_Caterpillar": 92,
+    "Enemy_Hen": 55,
+    "Enemy_PurpleScarab": 38,
+    "Enemy_EvilEye": 32
+   }
+  },
+  {
+   "level": 2,
+   "seq": 12,
+   "roundId": 2012,
+   "category": 1,
+   "count": 406,
+   "composition": {
+    "Enemy_Chick": 172,
+    "Enemy_Caterpillar": 97,
+    "Enemy_Hen": 59,
+    "Enemy_PurpleScarab": 42,
+    "Enemy_EvilEye": 36
+   }
+  },
+  {
+   "level": 2,
+   "seq": 13,
+   "roundId": 2013,
+   "category": 1,
+   "count": 431,
+   "composition": {
+    "Enemy_Chick": 181,
+    "Enemy_Caterpillar": 105,
+    "Enemy_Hen": 59,
+    "Enemy_PurpleScarab": 46,
+    "Enemy_EvilEye": 40
+   }
+  },
+  {
+   "level": 2,
+   "seq": 14,
+   "roundId": 2014,
+   "category": 1,
+   "count": 456,
+   "composition": {
+    "Enemy_Chick": 194,
+    "Enemy_Caterpillar": 109,
+    "Enemy_Hen": 63,
+    "Enemy_PurpleScarab": 46,
+    "Enemy_EvilEye": 44
+   }
+  },
+  {
+   "level": 2,
+   "seq": 15,
+   "roundId": 2015,
+   "category": 2,
+   "count": 481,
+   "composition": {
+    "Enemy_Chick": 202,
+    "Enemy_Caterpillar": 114,
+    "Enemy_Hen": 67,
+    "Enemy_PurpleScarab": 50,
+    "Enemy_EvilEye": 48
+   }
+  },
+  {
+   "level": 2,
+   "seq": 16,
+   "roundId": 2016,
+   "category": 1,
+   "count": 506,
+   "composition": {
+    "Enemy_Chick": 210,
+    "Enemy_Caterpillar": 122,
+    "Enemy_Hen": 72,
+    "Enemy_PurpleScarab": 50,
+    "Enemy_EvilEye": 52
+   }
+  },
+  {
+   "level": 2,
+   "seq": 17,
+   "roundId": 2017,
+   "category": 1,
+   "count": 531,
+   "composition": {
+    "Enemy_Chick": 218,
+    "Enemy_Caterpillar": 126,
+    "Enemy_Hen": 76,
+    "Enemy_PurpleScarab": 55,
+    "Enemy_EvilEye": 56
+   }
+  },
+  {
+   "level": 2,
+   "seq": 18,
+   "roundId": 2018,
+   "category": 1,
+   "count": 556,
+   "composition": {
+    "Enemy_Chick": 231,
+    "Enemy_Caterpillar": 130,
+    "Enemy_Hen": 76,
+    "Enemy_PurpleScarab": 59,
+    "Enemy_EvilEye": 60
+   }
+  },
+  {
+   "level": 2,
+   "seq": 19,
+   "roundId": 2019,
+   "category": 1,
+   "count": 581,
+   "composition": {
+    "Enemy_Chick": 239,
+    "Enemy_Caterpillar": 139,
+    "Enemy_Hen": 80,
+    "Enemy_PurpleScarab": 59,
+    "Enemy_EvilEye": 64
+   }
+  },
+  {
+   "level": 2,
+   "seq": 20,
+   "roundId": 2020,
+   "category": 2,
+   "count": 606,
+   "composition": {
+    "Enemy_Chick": 248,
+    "Enemy_Caterpillar": 143,
+    "Enemy_Hen": 84,
+    "Enemy_PurpleScarab": 63,
+    "Enemy_EvilEye": 68
+   }
+  },
+  {
+   "level": 2,
+   "seq": 21,
+   "roundId": 2401,
+   "category": 1,
+   "count": 626,
+   "composition": {
+    "Enemy_Chick": 261,
+    "Enemy_Caterpillar": 147,
+    "Enemy_Hen": 88,
+    "Enemy_PurpleScarab": 63,
+    "Enemy_EvilEye": 67
+   }
+  },
+  {
+   "level": 2,
+   "seq": 22,
+   "roundId": 2402,
+   "category": 1,
+   "count": 651,
+   "composition": {
+    "Enemy_Chick": 265,
+    "Enemy_Caterpillar": 156,
+    "Enemy_Hen": 92,
+    "Enemy_PurpleScarab": 67,
+    "Enemy_EvilEye": 71
+   }
+  },
+  {
+   "level": 2,
+   "seq": 23,
+   "roundId": 2403,
+   "category": 1,
+   "count": 676,
+   "composition": {
+    "Enemy_Chick": 277,
+    "Enemy_Caterpillar": 160,
+    "Enemy_Hen": 93,
+    "Enemy_PurpleScarab": 71,
+    "Enemy_EvilEye": 75
+   }
+  },
+  {
+   "level": 2,
+   "seq": 24,
+   "roundId": 2404,
+   "category": 1,
+   "count": 701,
+   "composition": {
+    "Enemy_Chick": 290,
+    "Enemy_Caterpillar": 164,
+    "Enemy_Hen": 97,
+    "Enemy_PurpleScarab": 71,
+    "Enemy_EvilEye": 79
+   }
+  },
+  {
+   "level": 2,
+   "seq": 25,
+   "roundId": 2405,
+   "category": 2,
+   "count": 726,
+   "composition": {
+    "Enemy_Chick": 277,
+    "Enemy_Caterpillar": 164,
+    "Enemy_Hen": 101,
+    "Enemy_PurpleScarab": 88,
+    "Enemy_Pig": 13,
+    "Enemy_EvilEye": 83
+   }
+  },
+  {
+   "level": 3,
+   "seq": 1,
+   "roundId": 41,
+   "category": 1,
+   "count": 31,
+   "composition": {
+    "Enemy_Duck": 31
+   }
+  },
+  {
+   "level": 3,
+   "seq": 2,
+   "roundId": 42,
+   "category": 1,
+   "count": 37,
+   "composition": {
+    "Enemy_Duck": 37
+   }
+  },
+  {
+   "level": 3,
+   "seq": 3,
+   "roundId": 43,
+   "category": 1,
+   "count": 43,
+   "composition": {
+    "Enemy_Duck": 31,
+    "Enemy_MeatBug": 12
+   }
+  },
+  {
+   "level": 3,
+   "seq": 4,
+   "roundId": 44,
+   "category": 1,
+   "count": 49,
+   "composition": {
+    "Enemy_Duck": 35,
+    "Enemy_MeatBug": 14
+   }
+  },
+  {
+   "level": 3,
+   "seq": 5,
+   "roundId": 45,
+   "category": 2,
+   "count": 231,
+   "composition": {
+    "Enemy_Duck": 118,
+    "Enemy_MeatBug": 63,
+    "Enemy_Goose": 42,
+    "Enemy_MohawkBat": 8
+   }
+  },
+  {
+   "level": 3,
+   "seq": 6,
+   "roundId": 46,
+   "category": 1,
+   "count": 256,
+   "composition": {
+    "Enemy_Duck": 126,
+    "Enemy_MeatBug": 72,
+    "Enemy_Goose": 46,
+    "Enemy_MohawkBat": 12
+   }
+  },
+  {
+   "level": 3,
+   "seq": 7,
+   "roundId": 47,
+   "category": 1,
+   "count": 281,
+   "composition": {
+    "Enemy_Duck": 139,
+    "Enemy_MeatBug": 76,
+    "Enemy_Goose": 50,
+    "Enemy_MohawkBat": 16
+   }
+  },
+  {
+   "level": 3,
+   "seq": 8,
+   "roundId": 48,
+   "category": 1,
+   "count": 306,
+   "composition": {
+    "Enemy_Duck": 147,
+    "Enemy_MeatBug": 84,
+    "Enemy_Goose": 55,
+    "Enemy_MohawkBat": 20
+   }
+  },
+  {
+   "level": 3,
+   "seq": 9,
+   "roundId": 49,
+   "category": 1,
+   "count": 331,
+   "composition": {
+    "Enemy_Duck": 160,
+    "Enemy_MeatBug": 88,
+    "Enemy_Goose": 59,
+    "Enemy_MohawkBat": 24
+   }
+  },
+  {
+   "level": 3,
+   "seq": 10,
+   "roundId": 50,
+   "category": 2,
+   "count": 356,
+   "composition": {
+    "Enemy_Duck": 168,
+    "Enemy_MeatBug": 97,
+    "Enemy_Goose": 63,
+    "Enemy_MohawkBat": 28
+   }
+  },
+  {
+   "level": 3,
+   "seq": 11,
+   "roundId": 51,
+   "category": 1,
+   "count": 381,
+   "composition": {
+    "Enemy_Duck": 164,
+    "Enemy_MeatBug": 92,
+    "Enemy_Goose": 55,
+    "Enemy_Ox": 38,
+    "Enemy_MohawkBat": 32
+   }
+  },
+  {
+   "level": 3,
+   "seq": 12,
+   "roundId": 52,
+   "category": 1,
+   "count": 406,
+   "composition": {
+    "Enemy_Duck": 172,
+    "Enemy_MeatBug": 97,
+    "Enemy_Goose": 59,
+    "Enemy_Ox": 42,
+    "Enemy_MohawkBat": 36
+   }
+  },
+  {
+   "level": 3,
+   "seq": 13,
+   "roundId": 53,
+   "category": 1,
+   "count": 431,
+   "composition": {
+    "Enemy_Duck": 181,
+    "Enemy_MeatBug": 105,
+    "Enemy_Goose": 59,
+    "Enemy_Ox": 46,
+    "Enemy_MohawkBat": 40
+   }
+  },
+  {
+   "level": 3,
+   "seq": 14,
+   "roundId": 54,
+   "category": 1,
+   "count": 456,
+   "composition": {
+    "Enemy_Duck": 194,
+    "Enemy_MeatBug": 109,
+    "Enemy_Goose": 63,
+    "Enemy_Ox": 46,
+    "Enemy_MohawkBat": 44
+   }
+  },
+  {
+   "level": 3,
+   "seq": 15,
+   "roundId": 55,
+   "category": 2,
+   "count": 481,
+   "composition": {
+    "Enemy_Duck": 202,
+    "Enemy_MeatBug": 114,
+    "Enemy_Goose": 67,
+    "Enemy_Ox": 50,
+    "Enemy_MohawkBat": 48
+   }
+  },
+  {
+   "level": 3,
+   "seq": 16,
+   "roundId": 56,
+   "category": 1,
+   "count": 506,
+   "composition": {
+    "Enemy_Duck": 210,
+    "Enemy_MeatBug": 122,
+    "Enemy_Goose": 72,
+    "Enemy_Ox": 50,
+    "Enemy_MohawkBat": 52
+   }
+  },
+  {
+   "level": 3,
+   "seq": 17,
+   "roundId": 57,
+   "category": 1,
+   "count": 531,
+   "composition": {
+    "Enemy_Duck": 218,
+    "Enemy_MeatBug": 126,
+    "Enemy_Goose": 76,
+    "Enemy_Ox": 55,
+    "Enemy_MohawkBat": 56
+   }
+  },
+  {
+   "level": 3,
+   "seq": 18,
+   "roundId": 58,
+   "category": 1,
+   "count": 556,
+   "composition": {
+    "Enemy_Duck": 231,
+    "Enemy_MeatBug": 130,
+    "Enemy_Goose": 76,
+    "Enemy_Ox": 59,
+    "Enemy_MohawkBat": 60
+   }
+  },
+  {
+   "level": 3,
+   "seq": 19,
+   "roundId": 59,
+   "category": 1,
+   "count": 581,
+   "composition": {
+    "Enemy_Duck": 239,
+    "Enemy_MeatBug": 139,
+    "Enemy_Goose": 80,
+    "Enemy_Ox": 59,
+    "Enemy_MohawkBat": 64
+   }
+  },
+  {
+   "level": 3,
+   "seq": 20,
+   "roundId": 60,
+   "category": 2,
+   "count": 606,
+   "composition": {
+    "Enemy_Duck": 248,
+    "Enemy_MeatBug": 143,
+    "Enemy_Goose": 84,
+    "Enemy_Ox": 63,
+    "Enemy_MohawkBat": 68
+   }
+  },
+  {
+   "level": 3,
+   "seq": 21,
+   "roundId": 411,
+   "category": 1,
+   "count": 626,
+   "composition": {
+    "Enemy_Duck": 261,
+    "Enemy_MeatBug": 147,
+    "Enemy_Goose": 88,
+    "Enemy_Ox": 63,
+    "Enemy_MohawkBat": 67
+   }
+  },
+  {
+   "level": 3,
+   "seq": 22,
+   "roundId": 412,
+   "category": 1,
+   "count": 651,
+   "composition": {
+    "Enemy_Duck": 265,
+    "Enemy_MeatBug": 156,
+    "Enemy_Goose": 92,
+    "Enemy_Ox": 67,
+    "Enemy_MohawkBat": 71
+   }
+  },
+  {
+   "level": 3,
+   "seq": 23,
+   "roundId": 413,
+   "category": 1,
+   "count": 676,
+   "composition": {
+    "Enemy_Duck": 277,
+    "Enemy_MeatBug": 160,
+    "Enemy_Goose": 93,
+    "Enemy_Ox": 71,
+    "Enemy_MohawkBat": 75
+   }
+  },
+  {
+   "level": 3,
+   "seq": 24,
+   "roundId": 414,
+   "category": 1,
+   "count": 701,
+   "composition": {
+    "Enemy_Duck": 290,
+    "Enemy_MeatBug": 164,
+    "Enemy_Goose": 97,
+    "Enemy_Ox": 71,
+    "Enemy_MohawkBat": 79
+   }
+  },
+  {
+   "level": 3,
+   "seq": 25,
+   "roundId": 415,
+   "category": 2,
+   "count": 726,
+   "composition": {
+    "Enemy_Duck": 277,
+    "Enemy_MeatBug": 164,
+    "Enemy_Goose": 101,
+    "Enemy_Ox": 88,
+    "Enemy_Bull": 13,
+    "Enemy_MohawkBat": 83
+   }
+  },
+  {
+   "level": 4,
+   "seq": 1,
+   "roundId": 61,
+   "category": 1,
+   "count": 31,
+   "composition": {
+    "Enemy_Rooster": 31
+   }
+  },
+  {
+   "level": 4,
+   "seq": 2,
+   "roundId": 62,
+   "category": 1,
+   "count": 37,
+   "composition": {
+    "Enemy_Rooster": 37
+   }
+  },
+  {
+   "level": 4,
+   "seq": 3,
+   "roundId": 63,
+   "category": 1,
+   "count": 43,
+   "composition": {
+    "Enemy_Rooster": 31,
+    "Enemy_CaveCaterpillar": 12
+   }
+  },
+  {
+   "level": 4,
+   "seq": 4,
+   "roundId": 64,
+   "category": 1,
+   "count": 49,
+   "composition": {
+    "Enemy_Rooster": 35,
+    "Enemy_CaveCaterpillar": 14
+   }
+  },
+  {
+   "level": 4,
+   "seq": 5,
+   "roundId": 65,
+   "category": 2,
+   "count": 231,
+   "composition": {
+    "Enemy_Rooster": 118,
+    "Enemy_CaveCaterpillar": 63,
+    "Enemy_Turkey": 42,
+    "Enemy_DreadEye": 8
+   }
+  },
+  {
+   "level": 4,
+   "seq": 6,
+   "roundId": 66,
+   "category": 1,
+   "count": 256,
+   "composition": {
+    "Enemy_Rooster": 126,
+    "Enemy_CaveCaterpillar": 72,
+    "Enemy_Turkey": 46,
+    "Enemy_DreadEye": 12
+   }
+  },
+  {
+   "level": 4,
+   "seq": 7,
+   "roundId": 67,
+   "category": 1,
+   "count": 281,
+   "composition": {
+    "Enemy_Rooster": 139,
+    "Enemy_CaveCaterpillar": 76,
+    "Enemy_Turkey": 50,
+    "Enemy_DreadEye": 16
+   }
+  },
+  {
+   "level": 4,
+   "seq": 8,
+   "roundId": 68,
+   "category": 1,
+   "count": 306,
+   "composition": {
+    "Enemy_Rooster": 147,
+    "Enemy_CaveCaterpillar": 84,
+    "Enemy_Turkey": 55,
+    "Enemy_DreadEye": 20
+   }
+  },
+  {
+   "level": 4,
+   "seq": 9,
+   "roundId": 69,
+   "category": 1,
+   "count": 331,
+   "composition": {
+    "Enemy_Rooster": 160,
+    "Enemy_CaveCaterpillar": 88,
+    "Enemy_Turkey": 59,
+    "Enemy_DreadEye": 24
+   }
+  },
+  {
+   "level": 4,
+   "seq": 10,
+   "roundId": 70,
+   "category": 2,
+   "count": 356,
+   "composition": {
+    "Enemy_Rooster": 168,
+    "Enemy_CaveCaterpillar": 97,
+    "Enemy_Turkey": 63,
+    "Enemy_DreadEye": 28
+   }
+  },
+  {
+   "level": 4,
+   "seq": 11,
+   "roundId": 71,
+   "category": 1,
+   "count": 381,
+   "composition": {
+    "Enemy_Rooster": 164,
+    "Enemy_CaveCaterpillar": 92,
+    "Enemy_Turkey": 55,
+    "Enemy_Cow": 38,
+    "Enemy_DreadEye": 32
+   }
+  },
+  {
+   "level": 4,
+   "seq": 12,
+   "roundId": 72,
+   "category": 1,
+   "count": 406,
+   "composition": {
+    "Enemy_Rooster": 172,
+    "Enemy_CaveCaterpillar": 97,
+    "Enemy_Turkey": 59,
+    "Enemy_Cow": 42,
+    "Enemy_DreadEye": 36
+   }
+  },
+  {
+   "level": 4,
+   "seq": 13,
+   "roundId": 73,
+   "category": 1,
+   "count": 431,
+   "composition": {
+    "Enemy_Rooster": 181,
+    "Enemy_CaveCaterpillar": 105,
+    "Enemy_Turkey": 59,
+    "Enemy_Cow": 46,
+    "Enemy_DreadEye": 40
+   }
+  },
+  {
+   "level": 4,
+   "seq": 14,
+   "roundId": 74,
+   "category": 1,
+   "count": 456,
+   "composition": {
+    "Enemy_Rooster": 194,
+    "Enemy_CaveCaterpillar": 109,
+    "Enemy_Turkey": 63,
+    "Enemy_Cow": 46,
+    "Enemy_DreadEye": 44
+   }
+  },
+  {
+   "level": 4,
+   "seq": 15,
+   "roundId": 75,
+   "category": 2,
+   "count": 481,
+   "composition": {
+    "Enemy_Rooster": 202,
+    "Enemy_CaveCaterpillar": 114,
+    "Enemy_Turkey": 67,
+    "Enemy_Cow": 50,
+    "Enemy_DreadEye": 48
+   }
+  },
+  {
+   "level": 4,
+   "seq": 16,
+   "roundId": 76,
+   "category": 1,
+   "count": 506,
+   "composition": {
+    "Enemy_Rooster": 210,
+    "Enemy_CaveCaterpillar": 122,
+    "Enemy_Turkey": 72,
+    "Enemy_Cow": 50,
+    "Enemy_DreadEye": 52
+   }
+  },
+  {
+   "level": 4,
+   "seq": 17,
+   "roundId": 77,
+   "category": 1,
+   "count": 531,
+   "composition": {
+    "Enemy_Rooster": 218,
+    "Enemy_CaveCaterpillar": 126,
+    "Enemy_Turkey": 76,
+    "Enemy_Cow": 55,
+    "Enemy_DreadEye": 56
+   }
+  },
+  {
+   "level": 4,
+   "seq": 18,
+   "roundId": 78,
+   "category": 1,
+   "count": 556,
+   "composition": {
+    "Enemy_Rooster": 231,
+    "Enemy_CaveCaterpillar": 130,
+    "Enemy_Turkey": 76,
+    "Enemy_Cow": 59,
+    "Enemy_DreadEye": 60
+   }
+  },
+  {
+   "level": 4,
+   "seq": 19,
+   "roundId": 79,
+   "category": 1,
+   "count": 581,
+   "composition": {
+    "Enemy_Rooster": 239,
+    "Enemy_CaveCaterpillar": 139,
+    "Enemy_Turkey": 80,
+    "Enemy_Cow": 59,
+    "Enemy_DreadEye": 64
+   }
+  },
+  {
+   "level": 4,
+   "seq": 20,
+   "roundId": 80,
+   "category": 2,
+   "count": 606,
+   "composition": {
+    "Enemy_Rooster": 248,
+    "Enemy_CaveCaterpillar": 143,
+    "Enemy_Turkey": 84,
+    "Enemy_Cow": 63,
+    "Enemy_DreadEye": 68
+   }
+  },
+  {
+   "level": 4,
+   "seq": 21,
+   "roundId": 416,
+   "category": 1,
+   "count": 626,
+   "composition": {
+    "Enemy_Rooster": 261,
+    "Enemy_CaveCaterpillar": 147,
+    "Enemy_Turkey": 88,
+    "Enemy_Cow": 63,
+    "Enemy_DreadEye": 67
+   }
+  },
+  {
+   "level": 4,
+   "seq": 22,
+   "roundId": 417,
+   "category": 1,
+   "count": 651,
+   "composition": {
+    "Enemy_Rooster": 265,
+    "Enemy_CaveCaterpillar": 156,
+    "Enemy_Turkey": 92,
+    "Enemy_Cow": 67,
+    "Enemy_DreadEye": 71
+   }
+  },
+  {
+   "level": 4,
+   "seq": 23,
+   "roundId": 418,
+   "category": 1,
+   "count": 676,
+   "composition": {
+    "Enemy_Rooster": 277,
+    "Enemy_CaveCaterpillar": 160,
+    "Enemy_Turkey": 93,
+    "Enemy_Cow": 71,
+    "Enemy_DreadEye": 75
+   }
+  },
+  {
+   "level": 4,
+   "seq": 24,
+   "roundId": 419,
+   "category": 1,
+   "count": 701,
+   "composition": {
+    "Enemy_Rooster": 290,
+    "Enemy_CaveCaterpillar": 164,
+    "Enemy_Turkey": 97,
+    "Enemy_Cow": 71,
+    "Enemy_DreadEye": 79
+   }
+  },
+  {
+   "level": 4,
+   "seq": 25,
+   "roundId": 420,
+   "category": 2,
+   "count": 726,
+   "composition": {
+    "Enemy_Rooster": 277,
+    "Enemy_CaveCaterpillar": 164,
+    "Enemy_Turkey": 101,
+    "Enemy_Cow": 88,
+    "Enemy_Bear": 13,
+    "Enemy_DreadEye": 83
+   }
+  },
+  {
+   "level": 5,
+   "seq": 1,
+   "roundId": 81,
+   "category": 1,
+   "count": 31,
+   "composition": {
+    "Enemy_Bunny": 31
+   }
+  },
+  {
+   "level": 5,
+   "seq": 2,
+   "roundId": 82,
+   "category": 1,
+   "count": 37,
+   "composition": {
+    "Enemy_Bunny": 37
+   }
+  },
+  {
+   "level": 5,
+   "seq": 3,
+   "roundId": 83,
+   "category": 1,
+   "count": 43,
+   "composition": {
+    "Enemy_Bunny": 31,
+    "Enemy_Larva": 12
+   }
+  },
+  {
+   "level": 5,
+   "seq": 4,
+   "roundId": 84,
+   "category": 1,
+   "count": 49,
+   "composition": {
+    "Enemy_Bunny": 35,
+    "Enemy_Larva": 14
+   }
+  },
+  {
+   "level": 5,
+   "seq": 5,
+   "roundId": 85,
+   "category": 2,
+   "count": 231,
+   "composition": {
+    "Enemy_Bunny": 118,
+    "Enemy_Larva": 63,
+    "Enemy_DarkBunny": 42,
+    "Enemy_Wasp": 8
+   }
+  },
+  {
+   "level": 5,
+   "seq": 6,
+   "roundId": 86,
+   "category": 1,
+   "count": 256,
+   "composition": {
+    "Enemy_Bunny": 126,
+    "Enemy_Larva": 72,
+    "Enemy_DarkBunny": 46,
+    "Enemy_Wasp": 12
+   }
+  },
+  {
+   "level": 5,
+   "seq": 7,
+   "roundId": 87,
+   "category": 1,
+   "count": 281,
+   "composition": {
+    "Enemy_Bunny": 139,
+    "Enemy_Larva": 76,
+    "Enemy_DarkBunny": 50,
+    "Enemy_Wasp": 16
+   }
+  },
+  {
+   "level": 5,
+   "seq": 8,
+   "roundId": 88,
+   "category": 1,
+   "count": 306,
+   "composition": {
+    "Enemy_Bunny": 147,
+    "Enemy_Larva": 84,
+    "Enemy_DarkBunny": 55,
+    "Enemy_Wasp": 20
+   }
+  },
+  {
+   "level": 5,
+   "seq": 9,
+   "roundId": 89,
+   "category": 1,
+   "count": 331,
+   "composition": {
+    "Enemy_Bunny": 160,
+    "Enemy_Larva": 88,
+    "Enemy_DarkBunny": 59,
+    "Enemy_Wasp": 24
+   }
+  },
+  {
+   "level": 5,
+   "seq": 10,
+   "roundId": 90,
+   "category": 2,
+   "count": 356,
+   "composition": {
+    "Enemy_Bunny": 168,
+    "Enemy_Larva": 97,
+    "Enemy_DarkBunny": 63,
+    "Enemy_Wasp": 28
+   }
+  },
+  {
+   "level": 5,
+   "seq": 11,
+   "roundId": 91,
+   "category": 1,
+   "count": 381,
+   "composition": {
+    "Enemy_Bunny": 164,
+    "Enemy_Larva": 92,
+    "Enemy_DarkBunny": 55,
+    "Enemy_Ram": 38,
+    "Enemy_Wasp": 32
+   }
+  },
+  {
+   "level": 5,
+   "seq": 12,
+   "roundId": 92,
+   "category": 1,
+   "count": 406,
+   "composition": {
+    "Enemy_Bunny": 172,
+    "Enemy_Larva": 97,
+    "Enemy_DarkBunny": 59,
+    "Enemy_Ram": 42,
+    "Enemy_Wasp": 36
+   }
+  },
+  {
+   "level": 5,
+   "seq": 13,
+   "roundId": 93,
+   "category": 1,
+   "count": 431,
+   "composition": {
+    "Enemy_Bunny": 181,
+    "Enemy_Larva": 105,
+    "Enemy_DarkBunny": 59,
+    "Enemy_Ram": 46,
+    "Enemy_Wasp": 40
+   }
+  },
+  {
+   "level": 5,
+   "seq": 14,
+   "roundId": 94,
+   "category": 1,
+   "count": 456,
+   "composition": {
+    "Enemy_Bunny": 194,
+    "Enemy_Larva": 109,
+    "Enemy_DarkBunny": 63,
+    "Enemy_Ram": 46,
+    "Enemy_Wasp": 44
+   }
+  },
+  {
+   "level": 5,
+   "seq": 15,
+   "roundId": 95,
+   "category": 2,
+   "count": 481,
+   "composition": {
+    "Enemy_Bunny": 202,
+    "Enemy_Larva": 114,
+    "Enemy_DarkBunny": 67,
+    "Enemy_Ram": 50,
+    "Enemy_Wasp": 48
+   }
+  },
+  {
+   "level": 5,
+   "seq": 16,
+   "roundId": 96,
+   "category": 1,
+   "count": 506,
+   "composition": {
+    "Enemy_Bunny": 210,
+    "Enemy_Larva": 122,
+    "Enemy_DarkBunny": 72,
+    "Enemy_Ram": 50,
+    "Enemy_Wasp": 52
+   }
+  },
+  {
+   "level": 5,
+   "seq": 17,
+   "roundId": 97,
+   "category": 1,
+   "count": 531,
+   "composition": {
+    "Enemy_Bunny": 218,
+    "Enemy_Larva": 126,
+    "Enemy_DarkBunny": 76,
+    "Enemy_Ram": 55,
+    "Enemy_Wasp": 56
+   }
+  },
+  {
+   "level": 5,
+   "seq": 18,
+   "roundId": 98,
+   "category": 1,
+   "count": 556,
+   "composition": {
+    "Enemy_Bunny": 231,
+    "Enemy_Larva": 130,
+    "Enemy_DarkBunny": 76,
+    "Enemy_Ram": 59,
+    "Enemy_Wasp": 60
+   }
+  },
+  {
+   "level": 5,
+   "seq": 19,
+   "roundId": 99,
+   "category": 1,
+   "count": 581,
+   "composition": {
+    "Enemy_Bunny": 239,
+    "Enemy_Larva": 139,
+    "Enemy_DarkBunny": 80,
+    "Enemy_Ram": 59,
+    "Enemy_Wasp": 64
+   }
+  },
+  {
+   "level": 5,
+   "seq": 20,
+   "roundId": 100,
+   "category": 2,
+   "count": 606,
+   "composition": {
+    "Enemy_Bunny": 248,
+    "Enemy_Larva": 143,
+    "Enemy_DarkBunny": 84,
+    "Enemy_Ram": 63,
+    "Enemy_Wasp": 68
+   }
+  },
+  {
+   "level": 5,
+   "seq": 21,
+   "roundId": 421,
+   "category": 1,
+   "count": 626,
+   "composition": {
+    "Enemy_Bunny": 261,
+    "Enemy_Larva": 147,
+    "Enemy_DarkBunny": 88,
+    "Enemy_Ram": 63,
+    "Enemy_Wasp": 67
+   }
+  },
+  {
+   "level": 5,
+   "seq": 22,
+   "roundId": 422,
+   "category": 1,
+   "count": 651,
+   "composition": {
+    "Enemy_Bunny": 265,
+    "Enemy_Larva": 156,
+    "Enemy_DarkBunny": 92,
+    "Enemy_Ram": 67,
+    "Enemy_Wasp": 71
+   }
+  },
+  {
+   "level": 5,
+   "seq": 23,
+   "roundId": 423,
+   "category": 1,
+   "count": 676,
+   "composition": {
+    "Enemy_Bunny": 277,
+    "Enemy_Larva": 160,
+    "Enemy_DarkBunny": 93,
+    "Enemy_Ram": 71,
+    "Enemy_Wasp": 75
+   }
+  },
+  {
+   "level": 5,
+   "seq": 24,
+   "roundId": 424,
+   "category": 1,
+   "count": 701,
+   "composition": {
+    "Enemy_Bunny": 290,
+    "Enemy_Larva": 164,
+    "Enemy_DarkBunny": 97,
+    "Enemy_Ram": 71,
+    "Enemy_Wasp": 79
+   }
+  },
+  {
+   "level": 5,
+   "seq": 25,
+   "roundId": 425,
+   "category": 2,
+   "count": 726,
+   "composition": {
+    "Enemy_Bunny": 277,
+    "Enemy_Larva": 164,
+    "Enemy_DarkBunny": 101,
+    "Enemy_Ram": 88,
+    "Enemy_Wolf": 13,
+    "Enemy_Wasp": 83
+   }
+  },
+  {
+   "level": 6,
+   "seq": 1,
+   "roundId": 101,
+   "category": 1,
+   "count": 31,
+   "composition": {
+    "Enemy_Piggy": 31
+   }
+  },
+  {
+   "level": 6,
+   "seq": 2,
+   "roundId": 102,
+   "category": 1,
+   "count": 37,
+   "composition": {
+    "Enemy_Piggy": 37
+   }
+  },
+  {
+   "level": 6,
+   "seq": 3,
+   "roundId": 103,
+   "category": 1,
+   "count": 43,
+   "composition": {
+    "Enemy_Piggy": 31,
+    "Enemy_Chick": 12
+   }
+  },
+  {
+   "level": 6,
+   "seq": 4,
+   "roundId": 104,
+   "category": 1,
+   "count": 49,
+   "composition": {
+    "Enemy_Piggy": 35,
+    "Enemy_Chick": 14
+   }
+  },
+  {
+   "level": 6,
+   "seq": 5,
+   "roundId": 105,
+   "category": 2,
+   "count": 231,
+   "composition": {
+    "Enemy_Piggy": 118,
+    "Enemy_Chick": 63,
+    "Enemy_Hog": 42,
+    "Enemy_Bat": 8
+   }
+  },
+  {
+   "level": 6,
+   "seq": 6,
+   "roundId": 106,
+   "category": 1,
+   "count": 256,
+   "composition": {
+    "Enemy_Piggy": 126,
+    "Enemy_Chick": 72,
+    "Enemy_Hog": 46,
+    "Enemy_Bat": 12
+   }
+  },
+  {
+   "level": 6,
+   "seq": 7,
+   "roundId": 107,
+   "category": 1,
+   "count": 281,
+   "composition": {
+    "Enemy_Piggy": 139,
+    "Enemy_Chick": 76,
+    "Enemy_Hog": 50,
+    "Enemy_Bat": 16
+   }
+  },
+  {
+   "level": 6,
+   "seq": 8,
+   "roundId": 108,
+   "category": 1,
+   "count": 306,
+   "composition": {
+    "Enemy_Piggy": 147,
+    "Enemy_Chick": 84,
+    "Enemy_Hog": 55,
+    "Enemy_Bat": 20
+   }
+  },
+  {
+   "level": 6,
+   "seq": 9,
+   "roundId": 109,
+   "category": 1,
+   "count": 331,
+   "composition": {
+    "Enemy_Piggy": 160,
+    "Enemy_Chick": 88,
+    "Enemy_Hog": 59,
+    "Enemy_Bat": 24
+   }
+  },
+  {
+   "level": 6,
+   "seq": 10,
+   "roundId": 110,
+   "category": 2,
+   "count": 356,
+   "composition": {
+    "Enemy_Piggy": 168,
+    "Enemy_Chick": 97,
+    "Enemy_Hog": 63,
+    "Enemy_Bat": 28
+   }
+  },
+  {
+   "level": 6,
+   "seq": 11,
+   "roundId": 111,
+   "category": 1,
+   "count": 381,
+   "composition": {
+    "Enemy_Piggy": 164,
+    "Enemy_Chick": 92,
+    "Enemy_Hog": 55,
+    "Enemy_Boar": 38,
+    "Enemy_Bat": 32
+   }
+  },
+  {
+   "level": 6,
+   "seq": 12,
+   "roundId": 112,
+   "category": 1,
+   "count": 406,
+   "composition": {
+    "Enemy_Piggy": 172,
+    "Enemy_Chick": 97,
+    "Enemy_Hog": 59,
+    "Enemy_Boar": 42,
+    "Enemy_Bat": 36
+   }
+  },
+  {
+   "level": 6,
+   "seq": 13,
+   "roundId": 113,
+   "category": 1,
+   "count": 431,
+   "composition": {
+    "Enemy_Piggy": 181,
+    "Enemy_Chick": 105,
+    "Enemy_Hog": 59,
+    "Enemy_Boar": 46,
+    "Enemy_Bat": 40
+   }
+  },
+  {
+   "level": 6,
+   "seq": 14,
+   "roundId": 114,
+   "category": 1,
+   "count": 456,
+   "composition": {
+    "Enemy_Piggy": 194,
+    "Enemy_Chick": 109,
+    "Enemy_Hog": 63,
+    "Enemy_Boar": 46,
+    "Enemy_Bat": 44
+   }
+  },
+  {
+   "level": 6,
+   "seq": 15,
+   "roundId": 115,
+   "category": 2,
+   "count": 481,
+   "composition": {
+    "Enemy_Piggy": 202,
+    "Enemy_Chick": 114,
+    "Enemy_Hog": 67,
+    "Enemy_Boar": 50,
+    "Enemy_Bat": 48
+   }
+  },
+  {
+   "level": 6,
+   "seq": 16,
+   "roundId": 116,
+   "category": 1,
+   "count": 506,
+   "composition": {
+    "Enemy_Piggy": 210,
+    "Enemy_Chick": 122,
+    "Enemy_Hog": 72,
+    "Enemy_Boar": 50,
+    "Enemy_Bat": 52
+   }
+  },
+  {
+   "level": 6,
+   "seq": 17,
+   "roundId": 117,
+   "category": 1,
+   "count": 531,
+   "composition": {
+    "Enemy_Piggy": 218,
+    "Enemy_Chick": 126,
+    "Enemy_Hog": 76,
+    "Enemy_Boar": 55,
+    "Enemy_Bat": 56
+   }
+  },
+  {
+   "level": 6,
+   "seq": 18,
+   "roundId": 118,
+   "category": 1,
+   "count": 556,
+   "composition": {
+    "Enemy_Piggy": 231,
+    "Enemy_Chick": 130,
+    "Enemy_Hog": 76,
+    "Enemy_Boar": 59,
+    "Enemy_Bat": 60
+   }
+  },
+  {
+   "level": 6,
+   "seq": 19,
+   "roundId": 119,
+   "category": 1,
+   "count": 581,
+   "composition": {
+    "Enemy_Piggy": 239,
+    "Enemy_Chick": 139,
+    "Enemy_Hog": 80,
+    "Enemy_Boar": 59,
+    "Enemy_Bat": 64
+   }
+  },
+  {
+   "level": 6,
+   "seq": 20,
+   "roundId": 120,
+   "category": 2,
+   "count": 606,
+   "composition": {
+    "Enemy_Piggy": 248,
+    "Enemy_Chick": 143,
+    "Enemy_Hog": 84,
+    "Enemy_Boar": 63,
+    "Enemy_Bat": 68
+   }
+  },
+  {
+   "level": 6,
+   "seq": 21,
+   "roundId": 426,
+   "category": 1,
+   "count": 626,
+   "composition": {
+    "Enemy_Piggy": 261,
+    "Enemy_Chick": 147,
+    "Enemy_Hog": 88,
+    "Enemy_Boar": 63,
+    "Enemy_Bat": 67
+   }
+  },
+  {
+   "level": 6,
+   "seq": 22,
+   "roundId": 427,
+   "category": 1,
+   "count": 651,
+   "composition": {
+    "Enemy_Piggy": 265,
+    "Enemy_Chick": 156,
+    "Enemy_Hog": 92,
+    "Enemy_Boar": 67,
+    "Enemy_Bat": 71
+   }
+  },
+  {
+   "level": 6,
+   "seq": 23,
+   "roundId": 428,
+   "category": 1,
+   "count": 676,
+   "composition": {
+    "Enemy_Piggy": 277,
+    "Enemy_Chick": 160,
+    "Enemy_Hog": 93,
+    "Enemy_Boar": 71,
+    "Enemy_Bat": 75
+   }
+  },
+  {
+   "level": 6,
+   "seq": 24,
+   "roundId": 429,
+   "category": 1,
+   "count": 701,
+   "composition": {
+    "Enemy_Piggy": 290,
+    "Enemy_Chick": 164,
+    "Enemy_Hog": 97,
+    "Enemy_Boar": 71,
+    "Enemy_Bat": 79
+   }
+  },
+  {
+   "level": 6,
+   "seq": 25,
+   "roundId": 430,
+   "category": 2,
+   "count": 726,
+   "composition": {
+    "Enemy_Piggy": 277,
+    "Enemy_Chick": 164,
+    "Enemy_Hog": 101,
+    "Enemy_Boar": 88,
+    "Enemy_RoyalBoar": 13,
+    "Enemy_Bat": 83
+   }
+  },
+  {
+   "level": 7,
+   "seq": 1,
+   "roundId": 121,
+   "category": 1,
+   "count": 31,
+   "composition": {
+    "Enemy_Rat": 31
+   }
+  },
+  {
+   "level": 7,
+   "seq": 2,
+   "roundId": 122,
+   "category": 1,
+   "count": 37,
+   "composition": {
+    "Enemy_Rat": 37
+   }
+  },
+  {
+   "level": 7,
+   "seq": 3,
+   "roundId": 123,
+   "category": 1,
+   "count": 43,
+   "composition": {
+    "Enemy_Rat": 31,
+    "Enemy_MeatBug": 12
+   }
+  },
+  {
+   "level": 7,
+   "seq": 4,
+   "roundId": 124,
+   "category": 1,
+   "count": 49,
+   "composition": {
+    "Enemy_Rat": 35,
+    "Enemy_MeatBug": 14
+   }
+  },
+  {
+   "level": 7,
+   "seq": 5,
+   "roundId": 125,
+   "category": 2,
+   "count": 231,
+   "composition": {
+    "Enemy_Rat": 118,
+    "Enemy_MeatBug": 63,
+    "Enemy_CaveRat": 42,
+    "Enemy_Ghost": 8
+   }
+  },
+  {
+   "level": 7,
+   "seq": 6,
+   "roundId": 126,
+   "category": 1,
+   "count": 256,
+   "composition": {
+    "Enemy_Rat": 126,
+    "Enemy_MeatBug": 72,
+    "Enemy_CaveRat": 46,
+    "Enemy_Ghost": 12
+   }
+  },
+  {
+   "level": 7,
+   "seq": 7,
+   "roundId": 127,
+   "category": 1,
+   "count": 281,
+   "composition": {
+    "Enemy_Rat": 139,
+    "Enemy_MeatBug": 76,
+    "Enemy_CaveRat": 50,
+    "Enemy_Ghost": 16
+   }
+  },
+  {
+   "level": 7,
+   "seq": 8,
+   "roundId": 128,
+   "category": 1,
+   "count": 306,
+   "composition": {
+    "Enemy_Rat": 147,
+    "Enemy_MeatBug": 84,
+    "Enemy_CaveRat": 55,
+    "Enemy_Ghost": 20
+   }
+  },
+  {
+   "level": 7,
+   "seq": 9,
+   "roundId": 129,
+   "category": 1,
+   "count": 331,
+   "composition": {
+    "Enemy_Rat": 160,
+    "Enemy_MeatBug": 88,
+    "Enemy_CaveRat": 59,
+    "Enemy_Ghost": 24
+   }
+  },
+  {
+   "level": 7,
+   "seq": 10,
+   "roundId": 130,
+   "category": 2,
+   "count": 356,
+   "composition": {
+    "Enemy_Rat": 168,
+    "Enemy_MeatBug": 97,
+    "Enemy_CaveRat": 63,
+    "Enemy_Ghost": 28
+   }
+  },
+  {
+   "level": 7,
+   "seq": 11,
+   "roundId": 131,
+   "category": 1,
+   "count": 381,
+   "composition": {
+    "Enemy_Rat": 164,
+    "Enemy_MeatBug": 92,
+    "Enemy_CaveRat": 55,
+    "Enemy_Porcupine": 38,
+    "Enemy_Ghost": 32
+   }
+  },
+  {
+   "level": 7,
+   "seq": 12,
+   "roundId": 132,
+   "category": 1,
+   "count": 406,
+   "composition": {
+    "Enemy_Rat": 172,
+    "Enemy_MeatBug": 97,
+    "Enemy_CaveRat": 59,
+    "Enemy_Porcupine": 42,
+    "Enemy_Ghost": 36
+   }
+  },
+  {
+   "level": 7,
+   "seq": 13,
+   "roundId": 133,
+   "category": 1,
+   "count": 431,
+   "composition": {
+    "Enemy_Rat": 181,
+    "Enemy_MeatBug": 105,
+    "Enemy_CaveRat": 59,
+    "Enemy_Porcupine": 46,
+    "Enemy_Ghost": 40
+   }
+  },
+  {
+   "level": 7,
+   "seq": 14,
+   "roundId": 134,
+   "category": 1,
+   "count": 456,
+   "composition": {
+    "Enemy_Rat": 194,
+    "Enemy_MeatBug": 109,
+    "Enemy_CaveRat": 63,
+    "Enemy_Porcupine": 46,
+    "Enemy_Ghost": 44
+   }
+  },
+  {
+   "level": 7,
+   "seq": 15,
+   "roundId": 135,
+   "category": 2,
+   "count": 481,
+   "composition": {
+    "Enemy_Rat": 202,
+    "Enemy_MeatBug": 114,
+    "Enemy_CaveRat": 67,
+    "Enemy_Porcupine": 50,
+    "Enemy_Ghost": 48
+   }
+  },
+  {
+   "level": 7,
+   "seq": 16,
+   "roundId": 136,
+   "category": 1,
+   "count": 506,
+   "composition": {
+    "Enemy_Rat": 210,
+    "Enemy_MeatBug": 122,
+    "Enemy_CaveRat": 72,
+    "Enemy_Porcupine": 50,
+    "Enemy_Ghost": 52
+   }
+  },
+  {
+   "level": 7,
+   "seq": 17,
+   "roundId": 137,
+   "category": 1,
+   "count": 531,
+   "composition": {
+    "Enemy_Rat": 218,
+    "Enemy_MeatBug": 126,
+    "Enemy_CaveRat": 76,
+    "Enemy_Porcupine": 55,
+    "Enemy_Ghost": 56
+   }
+  },
+  {
+   "level": 7,
+   "seq": 18,
+   "roundId": 138,
+   "category": 1,
+   "count": 556,
+   "composition": {
+    "Enemy_Rat": 231,
+    "Enemy_MeatBug": 130,
+    "Enemy_CaveRat": 76,
+    "Enemy_Porcupine": 59,
+    "Enemy_Ghost": 60
+   }
+  },
+  {
+   "level": 7,
+   "seq": 19,
+   "roundId": 139,
+   "category": 1,
+   "count": 581,
+   "composition": {
+    "Enemy_Rat": 239,
+    "Enemy_MeatBug": 139,
+    "Enemy_CaveRat": 80,
+    "Enemy_Porcupine": 59,
+    "Enemy_Ghost": 64
+   }
+  },
+  {
+   "level": 7,
+   "seq": 20,
+   "roundId": 140,
+   "category": 2,
+   "count": 606,
+   "composition": {
+    "Enemy_Rat": 248,
+    "Enemy_MeatBug": 143,
+    "Enemy_CaveRat": 84,
+    "Enemy_Porcupine": 63,
+    "Enemy_Ghost": 68
+   }
+  },
+  {
+   "level": 7,
+   "seq": 21,
+   "roundId": 431,
+   "category": 1,
+   "count": 626,
+   "composition": {
+    "Enemy_Rat": 261,
+    "Enemy_MeatBug": 147,
+    "Enemy_CaveRat": 88,
+    "Enemy_Porcupine": 63,
+    "Enemy_Ghost": 67
+   }
+  },
+  {
+   "level": 7,
+   "seq": 22,
+   "roundId": 432,
+   "category": 1,
+   "count": 651,
+   "composition": {
+    "Enemy_Rat": 265,
+    "Enemy_MeatBug": 156,
+    "Enemy_CaveRat": 92,
+    "Enemy_Porcupine": 67,
+    "Enemy_Ghost": 71
+   }
+  },
+  {
+   "level": 7,
+   "seq": 23,
+   "roundId": 433,
+   "category": 1,
+   "count": 676,
+   "composition": {
+    "Enemy_Rat": 277,
+    "Enemy_MeatBug": 160,
+    "Enemy_CaveRat": 93,
+    "Enemy_Porcupine": 71,
+    "Enemy_Ghost": 75
+   }
+  },
+  {
+   "level": 7,
+   "seq": 24,
+   "roundId": 434,
+   "category": 1,
+   "count": 701,
+   "composition": {
+    "Enemy_Rat": 290,
+    "Enemy_MeatBug": 164,
+    "Enemy_CaveRat": 97,
+    "Enemy_Porcupine": 71,
+    "Enemy_Ghost": 79
+   }
+  },
+  {
+   "level": 7,
+   "seq": 25,
+   "roundId": 435,
+   "category": 2,
+   "count": 726,
+   "composition": {
+    "Enemy_Rat": 277,
+    "Enemy_MeatBug": 164,
+    "Enemy_CaveRat": 101,
+    "Enemy_Porcupine": 88,
+    "Enemy_RatKing": 13,
+    "Enemy_Ghost": 83
+   }
+  },
+  {
+   "level": 8,
+   "seq": 1,
+   "roundId": 141,
+   "category": 1,
+   "count": 31,
+   "composition": {
+    "Enemy_Pug": 31
+   }
+  },
+  {
+   "level": 8,
+   "seq": 2,
+   "roundId": 142,
+   "category": 1,
+   "count": 37,
+   "composition": {
+    "Enemy_Pug": 37
+   }
+  },
+  {
+   "level": 8,
+   "seq": 3,
+   "roundId": 143,
+   "category": 1,
+   "count": 43,
+   "composition": {
+    "Enemy_Pug": 31,
+    "Enemy_Caterpillar": 12
+   }
+  },
+  {
+   "level": 8,
+   "seq": 4,
+   "roundId": 144,
+   "category": 1,
+   "count": 49,
+   "composition": {
+    "Enemy_Pug": 35,
+    "Enemy_Caterpillar": 14
+   }
+  },
+  {
+   "level": 8,
+   "seq": 5,
+   "roundId": 145,
+   "category": 2,
+   "count": 231,
+   "composition": {
+    "Enemy_Pug": 118,
+    "Enemy_Caterpillar": 63,
+    "Enemy_Husky": 42,
+    "Enemy_MosquitoParasite": 8
+   }
+  },
+  {
+   "level": 8,
+   "seq": 6,
+   "roundId": 146,
+   "category": 1,
+   "count": 256,
+   "composition": {
+    "Enemy_Pug": 126,
+    "Enemy_Caterpillar": 72,
+    "Enemy_Husky": 46,
+    "Enemy_MosquitoParasite": 12
+   }
+  },
+  {
+   "level": 8,
+   "seq": 7,
+   "roundId": 147,
+   "category": 1,
+   "count": 281,
+   "composition": {
+    "Enemy_Pug": 139,
+    "Enemy_Caterpillar": 76,
+    "Enemy_Husky": 50,
+    "Enemy_MosquitoParasite": 16
+   }
+  },
+  {
+   "level": 8,
+   "seq": 8,
+   "roundId": 148,
+   "category": 1,
+   "count": 306,
+   "composition": {
+    "Enemy_Pug": 147,
+    "Enemy_Caterpillar": 84,
+    "Enemy_Husky": 55,
+    "Enemy_MosquitoParasite": 20
+   }
+  },
+  {
+   "level": 8,
+   "seq": 9,
+   "roundId": 149,
+   "category": 1,
+   "count": 331,
+   "composition": {
+    "Enemy_Pug": 160,
+    "Enemy_Caterpillar": 88,
+    "Enemy_Husky": 59,
+    "Enemy_MosquitoParasite": 24
+   }
+  },
+  {
+   "level": 8,
+   "seq": 10,
+   "roundId": 150,
+   "category": 2,
+   "count": 356,
+   "composition": {
+    "Enemy_Pug": 168,
+    "Enemy_Caterpillar": 97,
+    "Enemy_Husky": 63,
+    "Enemy_MosquitoParasite": 28
+   }
+  },
+  {
+   "level": 8,
+   "seq": 11,
+   "roundId": 151,
+   "category": 1,
+   "count": 381,
+   "composition": {
+    "Enemy_Pug": 164,
+    "Enemy_Caterpillar": 92,
+    "Enemy_Husky": 55,
+    "Enemy_Watchdog": 38,
+    "Enemy_MosquitoParasite": 32
+   }
+  },
+  {
+   "level": 8,
+   "seq": 12,
+   "roundId": 152,
+   "category": 1,
+   "count": 406,
+   "composition": {
+    "Enemy_Pug": 172,
+    "Enemy_Caterpillar": 97,
+    "Enemy_Husky": 59,
+    "Enemy_Watchdog": 42,
+    "Enemy_MosquitoParasite": 36
+   }
+  },
+  {
+   "level": 8,
+   "seq": 13,
+   "roundId": 153,
+   "category": 1,
+   "count": 431,
+   "composition": {
+    "Enemy_Pug": 181,
+    "Enemy_Caterpillar": 105,
+    "Enemy_Husky": 59,
+    "Enemy_Watchdog": 46,
+    "Enemy_MosquitoParasite": 40
+   }
+  },
+  {
+   "level": 8,
+   "seq": 14,
+   "roundId": 154,
+   "category": 1,
+   "count": 456,
+   "composition": {
+    "Enemy_Pug": 194,
+    "Enemy_Caterpillar": 109,
+    "Enemy_Husky": 63,
+    "Enemy_Watchdog": 46,
+    "Enemy_MosquitoParasite": 44
+   }
+  },
+  {
+   "level": 8,
+   "seq": 15,
+   "roundId": 155,
+   "category": 2,
+   "count": 481,
+   "composition": {
+    "Enemy_Pug": 202,
+    "Enemy_Caterpillar": 114,
+    "Enemy_Husky": 67,
+    "Enemy_Watchdog": 50,
+    "Enemy_MosquitoParasite": 48
+   }
+  },
+  {
+   "level": 8,
+   "seq": 16,
+   "roundId": 156,
+   "category": 1,
+   "count": 506,
+   "composition": {
+    "Enemy_Pug": 210,
+    "Enemy_Caterpillar": 122,
+    "Enemy_Husky": 72,
+    "Enemy_Watchdog": 50,
+    "Enemy_MosquitoParasite": 52
+   }
+  },
+  {
+   "level": 8,
+   "seq": 17,
+   "roundId": 157,
+   "category": 1,
+   "count": 531,
+   "composition": {
+    "Enemy_Pug": 218,
+    "Enemy_Caterpillar": 126,
+    "Enemy_Husky": 76,
+    "Enemy_Watchdog": 55,
+    "Enemy_MosquitoParasite": 56
+   }
+  },
+  {
+   "level": 8,
+   "seq": 18,
+   "roundId": 158,
+   "category": 1,
+   "count": 556,
+   "composition": {
+    "Enemy_Pug": 231,
+    "Enemy_Caterpillar": 130,
+    "Enemy_Husky": 76,
+    "Enemy_Watchdog": 59,
+    "Enemy_MosquitoParasite": 60
+   }
+  },
+  {
+   "level": 8,
+   "seq": 19,
+   "roundId": 159,
+   "category": 1,
+   "count": 581,
+   "composition": {
+    "Enemy_Pug": 239,
+    "Enemy_Caterpillar": 139,
+    "Enemy_Husky": 80,
+    "Enemy_Watchdog": 59,
+    "Enemy_MosquitoParasite": 64
+   }
+  },
+  {
+   "level": 8,
+   "seq": 20,
+   "roundId": 160,
+   "category": 2,
+   "count": 606,
+   "composition": {
+    "Enemy_Pug": 248,
+    "Enemy_Caterpillar": 143,
+    "Enemy_Husky": 84,
+    "Enemy_Watchdog": 63,
+    "Enemy_MosquitoParasite": 68
+   }
+  },
+  {
+   "level": 8,
+   "seq": 21,
+   "roundId": 436,
+   "category": 1,
+   "count": 626,
+   "composition": {
+    "Enemy_Pug": 261,
+    "Enemy_Caterpillar": 147,
+    "Enemy_Husky": 88,
+    "Enemy_Watchdog": 63,
+    "Enemy_MosquitoParasite": 67
+   }
+  },
+  {
+   "level": 8,
+   "seq": 22,
+   "roundId": 437,
+   "category": 1,
+   "count": 651,
+   "composition": {
+    "Enemy_Pug": 265,
+    "Enemy_Caterpillar": 156,
+    "Enemy_Husky": 92,
+    "Enemy_Watchdog": 67,
+    "Enemy_MosquitoParasite": 71
+   }
+  },
+  {
+   "level": 8,
+   "seq": 23,
+   "roundId": 438,
+   "category": 1,
+   "count": 676,
+   "composition": {
+    "Enemy_Pug": 277,
+    "Enemy_Caterpillar": 160,
+    "Enemy_Husky": 93,
+    "Enemy_Watchdog": 71,
+    "Enemy_MosquitoParasite": 75
+   }
+  },
+  {
+   "level": 8,
+   "seq": 24,
+   "roundId": 439,
+   "category": 1,
+   "count": 701,
+   "composition": {
+    "Enemy_Pug": 290,
+    "Enemy_Caterpillar": 164,
+    "Enemy_Husky": 97,
+    "Enemy_Watchdog": 71,
+    "Enemy_MosquitoParasite": 79
+   }
+  },
+  {
+   "level": 8,
+   "seq": 25,
+   "roundId": 440,
+   "category": 2,
+   "count": 726,
+   "composition": {
+    "Enemy_Pug": 277,
+    "Enemy_Caterpillar": 164,
+    "Enemy_Husky": 101,
+    "Enemy_Watchdog": 88,
+    "Enemy_Cerberus": 13,
+    "Enemy_MosquitoParasite": 83
+   }
+  },
+  {
+   "level": 9,
+   "seq": 1,
+   "roundId": 161,
+   "category": 1,
+   "count": 31,
+   "composition": {
+    "Enemy_Sheep": 31
+   }
+  },
+  {
+   "level": 9,
+   "seq": 2,
+   "roundId": 162,
+   "category": 1,
+   "count": 37,
+   "composition": {
+    "Enemy_Sheep": 37
+   }
+  },
+  {
+   "level": 9,
+   "seq": 3,
+   "roundId": 163,
+   "category": 1,
+   "count": 43,
+   "composition": {
+    "Enemy_Sheep": 31,
+    "Enemy_Larva": 12
+   }
+  },
+  {
+   "level": 9,
+   "seq": 4,
+   "roundId": 164,
+   "category": 1,
+   "count": 49,
+   "composition": {
+    "Enemy_Sheep": 35,
+    "Enemy_Larva": 14
+   }
+  },
+  {
+   "level": 9,
+   "seq": 5,
+   "roundId": 165,
+   "category": 2,
+   "count": 231,
+   "composition": {
+    "Enemy_Sheep": 118,
+    "Enemy_Larva": 63,
+    "Enemy_Goat": 42,
+    "Enemy_EvilEye": 8
+   }
+  },
+  {
+   "level": 9,
+   "seq": 6,
+   "roundId": 166,
+   "category": 1,
+   "count": 256,
+   "composition": {
+    "Enemy_Sheep": 126,
+    "Enemy_Larva": 72,
+    "Enemy_Goat": 46,
+    "Enemy_EvilEye": 12
+   }
+  },
+  {
+   "level": 9,
+   "seq": 7,
+   "roundId": 167,
+   "category": 1,
+   "count": 281,
+   "composition": {
+    "Enemy_Sheep": 139,
+    "Enemy_Larva": 76,
+    "Enemy_Goat": 50,
+    "Enemy_EvilEye": 16
+   }
+  },
+  {
+   "level": 9,
+   "seq": 8,
+   "roundId": 168,
+   "category": 1,
+   "count": 306,
+   "composition": {
+    "Enemy_Sheep": 147,
+    "Enemy_Larva": 84,
+    "Enemy_Goat": 55,
+    "Enemy_EvilEye": 20
+   }
+  },
+  {
+   "level": 9,
+   "seq": 9,
+   "roundId": 169,
+   "category": 1,
+   "count": 331,
+   "composition": {
+    "Enemy_Sheep": 160,
+    "Enemy_Larva": 88,
+    "Enemy_Goat": 59,
+    "Enemy_EvilEye": 24
+   }
+  },
+  {
+   "level": 9,
+   "seq": 10,
+   "roundId": 170,
+   "category": 2,
+   "count": 356,
+   "composition": {
+    "Enemy_Sheep": 168,
+    "Enemy_Larva": 97,
+    "Enemy_Goat": 63,
+    "Enemy_EvilEye": 28
+   }
+  },
+  {
+   "level": 9,
+   "seq": 11,
+   "roundId": 171,
+   "category": 1,
+   "count": 381,
+   "composition": {
+    "Enemy_Sheep": 164,
+    "Enemy_Larva": 92,
+    "Enemy_Goat": 55,
+    "Enemy_Burro": 38,
+    "Enemy_EvilEye": 32
+   }
+  },
+  {
+   "level": 9,
+   "seq": 12,
+   "roundId": 172,
+   "category": 1,
+   "count": 406,
+   "composition": {
+    "Enemy_Sheep": 172,
+    "Enemy_Larva": 97,
+    "Enemy_Goat": 59,
+    "Enemy_Burro": 42,
+    "Enemy_EvilEye": 36
+   }
+  },
+  {
+   "level": 9,
+   "seq": 13,
+   "roundId": 173,
+   "category": 1,
+   "count": 431,
+   "composition": {
+    "Enemy_Sheep": 181,
+    "Enemy_Larva": 105,
+    "Enemy_Goat": 59,
+    "Enemy_Burro": 46,
+    "Enemy_EvilEye": 40
+   }
+  },
+  {
+   "level": 9,
+   "seq": 14,
+   "roundId": 174,
+   "category": 1,
+   "count": 456,
+   "composition": {
+    "Enemy_Sheep": 194,
+    "Enemy_Larva": 109,
+    "Enemy_Goat": 63,
+    "Enemy_Burro": 46,
+    "Enemy_EvilEye": 44
+   }
+  },
+  {
+   "level": 9,
+   "seq": 15,
+   "roundId": 175,
+   "category": 2,
+   "count": 481,
+   "composition": {
+    "Enemy_Sheep": 202,
+    "Enemy_Larva": 114,
+    "Enemy_Goat": 67,
+    "Enemy_Burro": 50,
+    "Enemy_EvilEye": 48
+   }
+  },
+  {
+   "level": 9,
+   "seq": 16,
+   "roundId": 176,
+   "category": 1,
+   "count": 506,
+   "composition": {
+    "Enemy_Sheep": 210,
+    "Enemy_Larva": 122,
+    "Enemy_Goat": 72,
+    "Enemy_Burro": 50,
+    "Enemy_EvilEye": 52
+   }
+  },
+  {
+   "level": 9,
+   "seq": 17,
+   "roundId": 177,
+   "category": 1,
+   "count": 531,
+   "composition": {
+    "Enemy_Sheep": 218,
+    "Enemy_Larva": 126,
+    "Enemy_Goat": 76,
+    "Enemy_Burro": 55,
+    "Enemy_EvilEye": 56
+   }
+  },
+  {
+   "level": 9,
+   "seq": 18,
+   "roundId": 178,
+   "category": 1,
+   "count": 556,
+   "composition": {
+    "Enemy_Sheep": 231,
+    "Enemy_Larva": 130,
+    "Enemy_Goat": 76,
+    "Enemy_Burro": 59,
+    "Enemy_EvilEye": 60
+   }
+  },
+  {
+   "level": 9,
+   "seq": 19,
+   "roundId": 179,
+   "category": 1,
+   "count": 581,
+   "composition": {
+    "Enemy_Sheep": 239,
+    "Enemy_Larva": 139,
+    "Enemy_Goat": 80,
+    "Enemy_Burro": 59,
+    "Enemy_EvilEye": 64
+   }
+  },
+  {
+   "level": 9,
+   "seq": 20,
+   "roundId": 180,
+   "category": 2,
+   "count": 606,
+   "composition": {
+    "Enemy_Sheep": 248,
+    "Enemy_Larva": 143,
+    "Enemy_Goat": 84,
+    "Enemy_Burro": 63,
+    "Enemy_EvilEye": 68
+   }
+  },
+  {
+   "level": 9,
+   "seq": 21,
+   "roundId": 441,
+   "category": 1,
+   "count": 626,
+   "composition": {
+    "Enemy_Sheep": 261,
+    "Enemy_Larva": 147,
+    "Enemy_Goat": 88,
+    "Enemy_Burro": 63,
+    "Enemy_EvilEye": 67
+   }
+  },
+  {
+   "level": 9,
+   "seq": 22,
+   "roundId": 442,
+   "category": 1,
+   "count": 651,
+   "composition": {
+    "Enemy_Sheep": 265,
+    "Enemy_Larva": 156,
+    "Enemy_Goat": 92,
+    "Enemy_Burro": 67,
+    "Enemy_EvilEye": 71
+   }
+  },
+  {
+   "level": 9,
+   "seq": 23,
+   "roundId": 443,
+   "category": 1,
+   "count": 676,
+   "composition": {
+    "Enemy_Sheep": 277,
+    "Enemy_Larva": 160,
+    "Enemy_Goat": 93,
+    "Enemy_Burro": 71,
+    "Enemy_EvilEye": 75
+   }
+  },
+  {
+   "level": 9,
+   "seq": 24,
+   "roundId": 444,
+   "category": 1,
+   "count": 701,
+   "composition": {
+    "Enemy_Sheep": 290,
+    "Enemy_Larva": 164,
+    "Enemy_Goat": 97,
+    "Enemy_Burro": 71,
+    "Enemy_EvilEye": 79
+   }
+  },
+  {
+   "level": 9,
+   "seq": 25,
+   "roundId": 445,
+   "category": 2,
+   "count": 726,
+   "composition": {
+    "Enemy_Sheep": 277,
+    "Enemy_Larva": 164,
+    "Enemy_Goat": 101,
+    "Enemy_Burro": 88,
+    "Enemy_Horse": 13,
+    "Enemy_EvilEye": 83
+   }
+  },
+  {
+   "level": 10,
+   "seq": 1,
+   "roundId": 181,
+   "category": 1,
+   "count": 31,
+   "composition": {
+    "Enemy_GreenParasite": 31
+   }
+  },
+  {
+   "level": 10,
+   "seq": 2,
+   "roundId": 182,
+   "category": 1,
+   "count": 37,
+   "composition": {
+    "Enemy_GreenParasite": 37
+   }
+  },
+  {
+   "level": 10,
+   "seq": 3,
+   "roundId": 183,
+   "category": 1,
+   "count": 43,
+   "composition": {
+    "Enemy_GreenParasite": 31,
+    "Enemy_Crawler": 12
+   }
+  },
+  {
+   "level": 10,
+   "seq": 4,
+   "roundId": 184,
+   "category": 1,
+   "count": 49,
+   "composition": {
+    "Enemy_GreenParasite": 35,
+    "Enemy_Crawler": 14
+   }
+  },
+  {
+   "level": 10,
+   "seq": 5,
+   "roundId": 185,
+   "category": 2,
+   "count": 231,
+   "composition": {
+    "Enemy_GreenParasite": 118,
+    "Enemy_Crawler": 63,
+    "Enemy_FancyParasite": 42,
+    "Enemy_Wasp": 8
+   }
+  },
+  {
+   "level": 10,
+   "seq": 6,
+   "roundId": 186,
+   "category": 1,
+   "count": 256,
+   "composition": {
+    "Enemy_GreenParasite": 126,
+    "Enemy_Crawler": 72,
+    "Enemy_FancyParasite": 46,
+    "Enemy_Wasp": 12
+   }
+  },
+  {
+   "level": 10,
+   "seq": 7,
+   "roundId": 187,
+   "category": 1,
+   "count": 281,
+   "composition": {
+    "Enemy_GreenParasite": 139,
+    "Enemy_Crawler": 76,
+    "Enemy_FancyParasite": 50,
+    "Enemy_Wasp": 16
+   }
+  },
+  {
+   "level": 10,
+   "seq": 8,
+   "roundId": 188,
+   "category": 1,
+   "count": 306,
+   "composition": {
+    "Enemy_GreenParasite": 147,
+    "Enemy_Crawler": 84,
+    "Enemy_FancyParasite": 55,
+    "Enemy_Wasp": 20
+   }
+  },
+  {
+   "level": 10,
+   "seq": 9,
+   "roundId": 189,
+   "category": 1,
+   "count": 331,
+   "composition": {
+    "Enemy_GreenParasite": 160,
+    "Enemy_Crawler": 88,
+    "Enemy_FancyParasite": 59,
+    "Enemy_Wasp": 24
+   }
+  },
+  {
+   "level": 10,
+   "seq": 10,
+   "roundId": 190,
+   "category": 2,
+   "count": 356,
+   "composition": {
+    "Enemy_GreenParasite": 168,
+    "Enemy_Crawler": 97,
+    "Enemy_FancyParasite": 63,
+    "Enemy_Wasp": 28
+   }
+  },
+  {
+   "level": 10,
+   "seq": 11,
+   "roundId": 191,
+   "category": 1,
+   "count": 381,
+   "composition": {
+    "Enemy_GreenParasite": 164,
+    "Enemy_Crawler": 92,
+    "Enemy_FancyParasite": 55,
+    "Enemy_IceParasite": 38,
+    "Enemy_Wasp": 32
+   }
+  },
+  {
+   "level": 10,
+   "seq": 12,
+   "roundId": 192,
+   "category": 1,
+   "count": 406,
+   "composition": {
+    "Enemy_GreenParasite": 172,
+    "Enemy_Crawler": 97,
+    "Enemy_FancyParasite": 59,
+    "Enemy_IceParasite": 42,
+    "Enemy_Wasp": 36
+   }
+  },
+  {
+   "level": 10,
+   "seq": 13,
+   "roundId": 193,
+   "category": 1,
+   "count": 431,
+   "composition": {
+    "Enemy_GreenParasite": 181,
+    "Enemy_Crawler": 105,
+    "Enemy_FancyParasite": 59,
+    "Enemy_IceParasite": 46,
+    "Enemy_Wasp": 40
+   }
+  },
+  {
+   "level": 10,
+   "seq": 14,
+   "roundId": 194,
+   "category": 1,
+   "count": 456,
+   "composition": {
+    "Enemy_GreenParasite": 194,
+    "Enemy_Crawler": 109,
+    "Enemy_FancyParasite": 63,
+    "Enemy_IceParasite": 46,
+    "Enemy_Wasp": 44
+   }
+  },
+  {
+   "level": 10,
+   "seq": 15,
+   "roundId": 195,
+   "category": 2,
+   "count": 481,
+   "composition": {
+    "Enemy_GreenParasite": 202,
+    "Enemy_Crawler": 114,
+    "Enemy_FancyParasite": 67,
+    "Enemy_IceParasite": 50,
+    "Enemy_Wasp": 48
+   }
+  },
+  {
+   "level": 10,
+   "seq": 16,
+   "roundId": 196,
+   "category": 1,
+   "count": 506,
+   "composition": {
+    "Enemy_GreenParasite": 210,
+    "Enemy_Crawler": 122,
+    "Enemy_FancyParasite": 72,
+    "Enemy_IceParasite": 50,
+    "Enemy_Wasp": 52
+   }
+  },
+  {
+   "level": 10,
+   "seq": 17,
+   "roundId": 197,
+   "category": 1,
+   "count": 531,
+   "composition": {
+    "Enemy_GreenParasite": 218,
+    "Enemy_Crawler": 126,
+    "Enemy_FancyParasite": 76,
+    "Enemy_IceParasite": 55,
+    "Enemy_Wasp": 56
+   }
+  },
+  {
+   "level": 10,
+   "seq": 18,
+   "roundId": 198,
+   "category": 1,
+   "count": 556,
+   "composition": {
+    "Enemy_GreenParasite": 231,
+    "Enemy_Crawler": 130,
+    "Enemy_FancyParasite": 76,
+    "Enemy_IceParasite": 59,
+    "Enemy_Wasp": 60
+   }
+  },
+  {
+   "level": 10,
+   "seq": 19,
+   "roundId": 199,
+   "category": 1,
+   "count": 581,
+   "composition": {
+    "Enemy_GreenParasite": 239,
+    "Enemy_Crawler": 139,
+    "Enemy_FancyParasite": 80,
+    "Enemy_IceParasite": 59,
+    "Enemy_Wasp": 64
+   }
+  },
+  {
+   "level": 10,
+   "seq": 20,
+   "roundId": 200,
+   "category": 2,
+   "count": 606,
+   "composition": {
+    "Enemy_GreenParasite": 248,
+    "Enemy_Crawler": 143,
+    "Enemy_FancyParasite": 84,
+    "Enemy_IceParasite": 63,
+    "Enemy_Wasp": 68
+   }
+  },
+  {
+   "level": 10,
+   "seq": 21,
+   "roundId": 446,
+   "category": 1,
+   "count": 626,
+   "composition": {
+    "Enemy_GreenParasite": 261,
+    "Enemy_Crawler": 147,
+    "Enemy_FancyParasite": 88,
+    "Enemy_IceParasite": 63,
+    "Enemy_Wasp": 67
+   }
+  },
+  {
+   "level": 10,
+   "seq": 22,
+   "roundId": 447,
+   "category": 1,
+   "count": 651,
+   "composition": {
+    "Enemy_GreenParasite": 265,
+    "Enemy_Crawler": 156,
+    "Enemy_FancyParasite": 92,
+    "Enemy_IceParasite": 67,
+    "Enemy_Wasp": 71
+   }
+  },
+  {
+   "level": 10,
+   "seq": 23,
+   "roundId": 448,
+   "category": 1,
+   "count": 676,
+   "composition": {
+    "Enemy_GreenParasite": 277,
+    "Enemy_Crawler": 160,
+    "Enemy_FancyParasite": 93,
+    "Enemy_IceParasite": 71,
+    "Enemy_Wasp": 75
+   }
+  },
+  {
+   "level": 10,
+   "seq": 24,
+   "roundId": 449,
+   "category": 1,
+   "count": 701,
+   "composition": {
+    "Enemy_GreenParasite": 290,
+    "Enemy_Crawler": 164,
+    "Enemy_FancyParasite": 97,
+    "Enemy_IceParasite": 71,
+    "Enemy_Wasp": 79
+   }
+  },
+  {
+   "level": 10,
+   "seq": 25,
+   "roundId": 450,
+   "category": 2,
+   "count": 726,
+   "composition": {
+    "Enemy_GreenParasite": 277,
+    "Enemy_Crawler": 164,
+    "Enemy_FancyParasite": 101,
+    "Enemy_IceParasite": 88,
+    "Enemy_VolcanoParasite": 13,
+    "Enemy_Wasp": 83
+   }
+  },
+  {
+   "level": 11,
+   "seq": 1,
+   "roundId": 201,
+   "category": 1,
+   "count": 31,
+   "composition": {
+    "Enemy_Monkey": 31
+   }
+  },
+  {
+   "level": 11,
+   "seq": 2,
+   "roundId": 202,
+   "category": 1,
+   "count": 37,
+   "composition": {
+    "Enemy_Monkey": 37
+   }
+  },
+  {
+   "level": 11,
+   "seq": 3,
+   "roundId": 203,
+   "category": 1,
+   "count": 43,
+   "composition": {
+    "Enemy_Monkey": 31,
+    "Enemy_Chicken": 12
+   }
+  },
+  {
+   "level": 11,
+   "seq": 4,
+   "roundId": 204,
+   "category": 1,
+   "count": 49,
+   "composition": {
+    "Enemy_Monkey": 35,
+    "Enemy_Chicken": 14
+   }
+  },
+  {
+   "level": 11,
+   "seq": 5,
+   "roundId": 205,
+   "category": 2,
+   "count": 231,
+   "composition": {
+    "Enemy_Monkey": 118,
+    "Enemy_Chicken": 63,
+    "Enemy_Pony": 42,
+    "Enemy_MohawkBat": 8
+   }
+  },
+  {
+   "level": 11,
+   "seq": 6,
+   "roundId": 206,
+   "category": 1,
+   "count": 256,
+   "composition": {
+    "Enemy_Monkey": 126,
+    "Enemy_Chicken": 72,
+    "Enemy_Pony": 46,
+    "Enemy_MohawkBat": 12
+   }
+  },
+  {
+   "level": 11,
+   "seq": 7,
+   "roundId": 207,
+   "category": 1,
+   "count": 281,
+   "composition": {
+    "Enemy_Monkey": 139,
+    "Enemy_Chicken": 76,
+    "Enemy_Pony": 50,
+    "Enemy_MohawkBat": 16
+   }
+  },
+  {
+   "level": 11,
+   "seq": 8,
+   "roundId": 208,
+   "category": 1,
+   "count": 306,
+   "composition": {
+    "Enemy_Monkey": 147,
+    "Enemy_Chicken": 84,
+    "Enemy_Pony": 55,
+    "Enemy_MohawkBat": 20
+   }
+  },
+  {
+   "level": 11,
+   "seq": 9,
+   "roundId": 209,
+   "category": 1,
+   "count": 331,
+   "composition": {
+    "Enemy_Monkey": 160,
+    "Enemy_Chicken": 88,
+    "Enemy_Pony": 59,
+    "Enemy_MohawkBat": 24
+   }
+  },
+  {
+   "level": 11,
+   "seq": 10,
+   "roundId": 210,
+   "category": 2,
+   "count": 356,
+   "composition": {
+    "Enemy_Monkey": 168,
+    "Enemy_Chicken": 97,
+    "Enemy_Pony": 63,
+    "Enemy_MohawkBat": 28
+   }
+  },
+  {
+   "level": 11,
+   "seq": 11,
+   "roundId": 211,
+   "category": 1,
+   "count": 381,
+   "composition": {
+    "Enemy_Monkey": 164,
+    "Enemy_Chicken": 92,
+    "Enemy_Pony": 55,
+    "Enemy_Donkey": 38,
+    "Enemy_MohawkBat": 32
+   }
+  },
+  {
+   "level": 11,
+   "seq": 12,
+   "roundId": 212,
+   "category": 1,
+   "count": 406,
+   "composition": {
+    "Enemy_Monkey": 172,
+    "Enemy_Chicken": 97,
+    "Enemy_Pony": 59,
+    "Enemy_Donkey": 42,
+    "Enemy_MohawkBat": 36
+   }
+  },
+  {
+   "level": 11,
+   "seq": 13,
+   "roundId": 213,
+   "category": 1,
+   "count": 431,
+   "composition": {
+    "Enemy_Monkey": 181,
+    "Enemy_Chicken": 105,
+    "Enemy_Pony": 59,
+    "Enemy_Donkey": 46,
+    "Enemy_MohawkBat": 40
+   }
+  },
+  {
+   "level": 11,
+   "seq": 14,
+   "roundId": 214,
+   "category": 1,
+   "count": 456,
+   "composition": {
+    "Enemy_Monkey": 194,
+    "Enemy_Chicken": 109,
+    "Enemy_Pony": 63,
+    "Enemy_Donkey": 46,
+    "Enemy_MohawkBat": 44
+   }
+  },
+  {
+   "level": 11,
+   "seq": 15,
+   "roundId": 215,
+   "category": 2,
+   "count": 481,
+   "composition": {
+    "Enemy_Monkey": 202,
+    "Enemy_Chicken": 114,
+    "Enemy_Pony": 67,
+    "Enemy_Donkey": 50,
+    "Enemy_MohawkBat": 48
+   }
+  },
+  {
+   "level": 11,
+   "seq": 16,
+   "roundId": 216,
+   "category": 1,
+   "count": 506,
+   "composition": {
+    "Enemy_Monkey": 210,
+    "Enemy_Chicken": 122,
+    "Enemy_Pony": 72,
+    "Enemy_Donkey": 50,
+    "Enemy_MohawkBat": 52
+   }
+  },
+  {
+   "level": 11,
+   "seq": 17,
+   "roundId": 217,
+   "category": 1,
+   "count": 531,
+   "composition": {
+    "Enemy_Monkey": 218,
+    "Enemy_Chicken": 126,
+    "Enemy_Pony": 76,
+    "Enemy_Donkey": 55,
+    "Enemy_MohawkBat": 56
+   }
+  },
+  {
+   "level": 11,
+   "seq": 18,
+   "roundId": 218,
+   "category": 1,
+   "count": 556,
+   "composition": {
+    "Enemy_Monkey": 231,
+    "Enemy_Chicken": 130,
+    "Enemy_Pony": 76,
+    "Enemy_Donkey": 59,
+    "Enemy_MohawkBat": 60
+   }
+  },
+  {
+   "level": 11,
+   "seq": 19,
+   "roundId": 219,
+   "category": 1,
+   "count": 581,
+   "composition": {
+    "Enemy_Monkey": 239,
+    "Enemy_Chicken": 139,
+    "Enemy_Pony": 80,
+    "Enemy_Donkey": 59,
+    "Enemy_MohawkBat": 64
+   }
+  },
+  {
+   "level": 11,
+   "seq": 20,
+   "roundId": 220,
+   "category": 2,
+   "count": 606,
+   "composition": {
+    "Enemy_Monkey": 248,
+    "Enemy_Chicken": 143,
+    "Enemy_Pony": 84,
+    "Enemy_Donkey": 63,
+    "Enemy_MohawkBat": 68
+   }
+  },
+  {
+   "level": 11,
+   "seq": 21,
+   "roundId": 451,
+   "category": 1,
+   "count": 626,
+   "composition": {
+    "Enemy_Monkey": 261,
+    "Enemy_Chicken": 147,
+    "Enemy_Pony": 88,
+    "Enemy_Donkey": 63,
+    "Enemy_MohawkBat": 67
+   }
+  },
+  {
+   "level": 11,
+   "seq": 22,
+   "roundId": 452,
+   "category": 1,
+   "count": 651,
+   "composition": {
+    "Enemy_Monkey": 265,
+    "Enemy_Chicken": 156,
+    "Enemy_Pony": 92,
+    "Enemy_Donkey": 67,
+    "Enemy_MohawkBat": 71
+   }
+  },
+  {
+   "level": 11,
+   "seq": 23,
+   "roundId": 453,
+   "category": 1,
+   "count": 676,
+   "composition": {
+    "Enemy_Monkey": 277,
+    "Enemy_Chicken": 160,
+    "Enemy_Pony": 93,
+    "Enemy_Donkey": 71,
+    "Enemy_MohawkBat": 75
+   }
+  },
+  {
+   "level": 11,
+   "seq": 24,
+   "roundId": 454,
+   "category": 1,
+   "count": 701,
+   "composition": {
+    "Enemy_Monkey": 290,
+    "Enemy_Chicken": 164,
+    "Enemy_Pony": 97,
+    "Enemy_Donkey": 71,
+    "Enemy_MohawkBat": 79
+   }
+  },
+  {
+   "level": 11,
+   "seq": 25,
+   "roundId": 455,
+   "category": 2,
+   "count": 726,
+   "composition": {
+    "Enemy_Monkey": 277,
+    "Enemy_Chicken": 164,
+    "Enemy_Pony": 101,
+    "Enemy_Donkey": 88,
+    "Enemy_Ogre": 13,
+    "Enemy_MohawkBat": 83
+   }
+  },
+  {
+   "level": 12,
+   "seq": 1,
+   "roundId": 221,
+   "category": 1,
+   "count": 31,
+   "composition": {
+    "Enemy_Hen": 31
+   }
+  },
+  {
+   "level": 12,
+   "seq": 2,
+   "roundId": 222,
+   "category": 1,
+   "count": 37,
+   "composition": {
+    "Enemy_Hen": 37
+   }
+  },
+  {
+   "level": 12,
+   "seq": 3,
+   "roundId": 223,
+   "category": 1,
+   "count": 43,
+   "composition": {
+    "Enemy_Hen": 31,
+    "Enemy_SlugQueen": 12
+   }
+  },
+  {
+   "level": 12,
+   "seq": 4,
+   "roundId": 224,
+   "category": 1,
+   "count": 49,
+   "composition": {
+    "Enemy_Hen": 35,
+    "Enemy_SlugQueen": 14
+   }
+  },
+  {
+   "level": 12,
+   "seq": 5,
+   "roundId": 225,
+   "category": 2,
+   "count": 231,
+   "composition": {
+    "Enemy_Hen": 118,
+    "Enemy_SlugQueen": 63,
+    "Enemy_Gobbler": 42,
+    "Enemy_DreadEye": 8
+   }
+  },
+  {
+   "level": 12,
+   "seq": 6,
+   "roundId": 226,
+   "category": 1,
+   "count": 256,
+   "composition": {
+    "Enemy_Hen": 126,
+    "Enemy_SlugQueen": 72,
+    "Enemy_Gobbler": 46,
+    "Enemy_DreadEye": 12
+   }
+  },
+  {
+   "level": 12,
+   "seq": 7,
+   "roundId": 227,
+   "category": 1,
+   "count": 281,
+   "composition": {
+    "Enemy_Hen": 139,
+    "Enemy_SlugQueen": 76,
+    "Enemy_Gobbler": 50,
+    "Enemy_DreadEye": 16
+   }
+  },
+  {
+   "level": 12,
+   "seq": 8,
+   "roundId": 228,
+   "category": 1,
+   "count": 306,
+   "composition": {
+    "Enemy_Hen": 147,
+    "Enemy_SlugQueen": 84,
+    "Enemy_Gobbler": 55,
+    "Enemy_DreadEye": 20
+   }
+  },
+  {
+   "level": 12,
+   "seq": 9,
+   "roundId": 229,
+   "category": 1,
+   "count": 331,
+   "composition": {
+    "Enemy_Hen": 160,
+    "Enemy_SlugQueen": 88,
+    "Enemy_Gobbler": 59,
+    "Enemy_DreadEye": 24
+   }
+  },
+  {
+   "level": 12,
+   "seq": 10,
+   "roundId": 230,
+   "category": 2,
+   "count": 356,
+   "composition": {
+    "Enemy_Hen": 168,
+    "Enemy_SlugQueen": 97,
+    "Enemy_Gobbler": 63,
+    "Enemy_DreadEye": 28
+   }
+  },
+  {
+   "level": 12,
+   "seq": 11,
+   "roundId": 231,
+   "category": 1,
+   "count": 381,
+   "composition": {
+    "Enemy_Hen": 164,
+    "Enemy_SlugQueen": 92,
+    "Enemy_Gobbler": 55,
+    "Enemy_ForestTurkey": 38,
+    "Enemy_DreadEye": 32
+   }
+  },
+  {
+   "level": 12,
+   "seq": 12,
+   "roundId": 232,
+   "category": 1,
+   "count": 406,
+   "composition": {
+    "Enemy_Hen": 172,
+    "Enemy_SlugQueen": 97,
+    "Enemy_Gobbler": 59,
+    "Enemy_ForestTurkey": 42,
+    "Enemy_DreadEye": 36
+   }
+  },
+  {
+   "level": 12,
+   "seq": 13,
+   "roundId": 233,
+   "category": 1,
+   "count": 431,
+   "composition": {
+    "Enemy_Hen": 181,
+    "Enemy_SlugQueen": 105,
+    "Enemy_Gobbler": 59,
+    "Enemy_ForestTurkey": 46,
+    "Enemy_DreadEye": 40
+   }
+  },
+  {
+   "level": 12,
+   "seq": 14,
+   "roundId": 234,
+   "category": 1,
+   "count": 456,
+   "composition": {
+    "Enemy_Hen": 194,
+    "Enemy_SlugQueen": 109,
+    "Enemy_Gobbler": 63,
+    "Enemy_ForestTurkey": 46,
+    "Enemy_DreadEye": 44
+   }
+  },
+  {
+   "level": 12,
+   "seq": 15,
+   "roundId": 235,
+   "category": 2,
+   "count": 481,
+   "composition": {
+    "Enemy_Hen": 202,
+    "Enemy_SlugQueen": 114,
+    "Enemy_Gobbler": 67,
+    "Enemy_ForestTurkey": 50,
+    "Enemy_DreadEye": 48
+   }
+  },
+  {
+   "level": 12,
+   "seq": 16,
+   "roundId": 236,
+   "category": 1,
+   "count": 506,
+   "composition": {
+    "Enemy_Hen": 210,
+    "Enemy_SlugQueen": 122,
+    "Enemy_Gobbler": 72,
+    "Enemy_ForestTurkey": 50,
+    "Enemy_DreadEye": 52
+   }
+  },
+  {
+   "level": 12,
+   "seq": 17,
+   "roundId": 237,
+   "category": 1,
+   "count": 531,
+   "composition": {
+    "Enemy_Hen": 218,
+    "Enemy_SlugQueen": 126,
+    "Enemy_Gobbler": 76,
+    "Enemy_ForestTurkey": 55,
+    "Enemy_DreadEye": 56
+   }
+  },
+  {
+   "level": 12,
+   "seq": 18,
+   "roundId": 238,
+   "category": 1,
+   "count": 556,
+   "composition": {
+    "Enemy_Hen": 231,
+    "Enemy_SlugQueen": 130,
+    "Enemy_Gobbler": 76,
+    "Enemy_ForestTurkey": 59,
+    "Enemy_DreadEye": 60
+   }
+  },
+  {
+   "level": 12,
+   "seq": 19,
+   "roundId": 239,
+   "category": 1,
+   "count": 581,
+   "composition": {
+    "Enemy_Hen": 239,
+    "Enemy_SlugQueen": 139,
+    "Enemy_Gobbler": 80,
+    "Enemy_ForestTurkey": 59,
+    "Enemy_DreadEye": 64
+   }
+  },
+  {
+   "level": 12,
+   "seq": 20,
+   "roundId": 240,
+   "category": 2,
+   "count": 606,
+   "composition": {
+    "Enemy_Hen": 248,
+    "Enemy_SlugQueen": 143,
+    "Enemy_Gobbler": 84,
+    "Enemy_ForestTurkey": 63,
+    "Enemy_DreadEye": 68
+   }
+  },
+  {
+   "level": 12,
+   "seq": 21,
+   "roundId": 456,
+   "category": 1,
+   "count": 626,
+   "composition": {
+    "Enemy_Hen": 261,
+    "Enemy_SlugQueen": 147,
+    "Enemy_Gobbler": 88,
+    "Enemy_ForestTurkey": 63,
+    "Enemy_DreadEye": 67
+   }
+  },
+  {
+   "level": 12,
+   "seq": 22,
+   "roundId": 457,
+   "category": 1,
+   "count": 651,
+   "composition": {
+    "Enemy_Hen": 265,
+    "Enemy_SlugQueen": 156,
+    "Enemy_Gobbler": 92,
+    "Enemy_ForestTurkey": 67,
+    "Enemy_DreadEye": 71
+   }
+  },
+  {
+   "level": 12,
+   "seq": 23,
+   "roundId": 458,
+   "category": 1,
+   "count": 676,
+   "composition": {
+    "Enemy_Hen": 277,
+    "Enemy_SlugQueen": 160,
+    "Enemy_Gobbler": 93,
+    "Enemy_ForestTurkey": 71,
+    "Enemy_DreadEye": 75
+   }
+  },
+  {
+   "level": 12,
+   "seq": 24,
+   "roundId": 459,
+   "category": 1,
+   "count": 701,
+   "composition": {
+    "Enemy_Hen": 290,
+    "Enemy_SlugQueen": 164,
+    "Enemy_Gobbler": 97,
+    "Enemy_ForestTurkey": 71,
+    "Enemy_DreadEye": 79
+   }
+  },
+  {
+   "level": 12,
+   "seq": 25,
+   "roundId": 460,
+   "category": 2,
+   "count": 726,
+   "composition": {
+    "Enemy_Hen": 277,
+    "Enemy_SlugQueen": 164,
+    "Enemy_Gobbler": 101,
+    "Enemy_ForestTurkey": 88,
+    "Enemy_Troll": 13,
+    "Enemy_DreadEye": 83
+   }
+  },
+  {
+   "level": 13,
+   "seq": 1,
+   "roundId": 241,
+   "category": 1,
+   "count": 31,
+   "composition": {
+    "Enemy_CaveRat": 31
+   }
+  },
+  {
+   "level": 13,
+   "seq": 2,
+   "roundId": 242,
+   "category": 1,
+   "count": 37,
+   "composition": {
+    "Enemy_CaveRat": 37
+   }
+  },
+  {
+   "level": 13,
+   "seq": 3,
+   "roundId": 243,
+   "category": 1,
+   "count": 43,
+   "composition": {
+    "Enemy_CaveRat": 31,
+    "Enemy_Larva": 12
+   }
+  },
+  {
+   "level": 13,
+   "seq": 4,
+   "roundId": 244,
+   "category": 1,
+   "count": 49,
+   "composition": {
+    "Enemy_CaveRat": 35,
+    "Enemy_Larva": 14
+   }
+  },
+  {
+   "level": 13,
+   "seq": 5,
+   "roundId": 245,
+   "category": 2,
+   "count": 231,
+   "composition": {
+    "Enemy_CaveRat": 118,
+    "Enemy_Larva": 63,
+    "Enemy_CrystalLizard": 42,
+    "Enemy_FlyingDemon": 8
+   }
+  },
+  {
+   "level": 13,
+   "seq": 6,
+   "roundId": 246,
+   "category": 1,
+   "count": 256,
+   "composition": {
+    "Enemy_CaveRat": 126,
+    "Enemy_Larva": 72,
+    "Enemy_CrystalLizard": 46,
+    "Enemy_FlyingDemon": 12
+   }
+  },
+  {
+   "level": 13,
+   "seq": 7,
+   "roundId": 247,
+   "category": 1,
+   "count": 281,
+   "composition": {
+    "Enemy_CaveRat": 139,
+    "Enemy_Larva": 76,
+    "Enemy_CrystalLizard": 50,
+    "Enemy_FlyingDemon": 16
+   }
+  },
+  {
+   "level": 13,
+   "seq": 8,
+   "roundId": 248,
+   "category": 1,
+   "count": 306,
+   "composition": {
+    "Enemy_CaveRat": 147,
+    "Enemy_Larva": 84,
+    "Enemy_CrystalLizard": 55,
+    "Enemy_FlyingDemon": 20
+   }
+  },
+  {
+   "level": 13,
+   "seq": 9,
+   "roundId": 249,
+   "category": 1,
+   "count": 331,
+   "composition": {
+    "Enemy_CaveRat": 160,
+    "Enemy_Larva": 88,
+    "Enemy_CrystalLizard": 59,
+    "Enemy_FlyingDemon": 24
+   }
+  },
+  {
+   "level": 13,
+   "seq": 10,
+   "roundId": 250,
+   "category": 2,
+   "count": 356,
+   "composition": {
+    "Enemy_CaveRat": 168,
+    "Enemy_Larva": 97,
+    "Enemy_CrystalLizard": 63,
+    "Enemy_FlyingDemon": 28
+   }
+  },
+  {
+   "level": 13,
+   "seq": 11,
+   "roundId": 251,
+   "category": 1,
+   "count": 381,
+   "composition": {
+    "Enemy_CaveRat": 164,
+    "Enemy_Larva": 92,
+    "Enemy_CrystalLizard": 55,
+    "Enemy_InfectedRat": 38,
+    "Enemy_FlyingDemon": 32
+   }
+  },
+  {
+   "level": 13,
+   "seq": 12,
+   "roundId": 252,
+   "category": 1,
+   "count": 406,
+   "composition": {
+    "Enemy_CaveRat": 172,
+    "Enemy_Larva": 97,
+    "Enemy_CrystalLizard": 59,
+    "Enemy_InfectedRat": 42,
+    "Enemy_FlyingDemon": 36
+   }
+  },
+  {
+   "level": 13,
+   "seq": 13,
+   "roundId": 253,
+   "category": 1,
+   "count": 431,
+   "composition": {
+    "Enemy_CaveRat": 181,
+    "Enemy_Larva": 105,
+    "Enemy_CrystalLizard": 59,
+    "Enemy_InfectedRat": 46,
+    "Enemy_FlyingDemon": 40
+   }
+  },
+  {
+   "level": 13,
+   "seq": 14,
+   "roundId": 254,
+   "category": 1,
+   "count": 456,
+   "composition": {
+    "Enemy_CaveRat": 194,
+    "Enemy_Larva": 109,
+    "Enemy_CrystalLizard": 63,
+    "Enemy_InfectedRat": 46,
+    "Enemy_FlyingDemon": 44
+   }
+  },
+  {
+   "level": 13,
+   "seq": 15,
+   "roundId": 255,
+   "category": 2,
+   "count": 481,
+   "composition": {
+    "Enemy_CaveRat": 202,
+    "Enemy_Larva": 114,
+    "Enemy_CrystalLizard": 67,
+    "Enemy_InfectedRat": 50,
+    "Enemy_FlyingDemon": 48
+   }
+  },
+  {
+   "level": 13,
+   "seq": 16,
+   "roundId": 256,
+   "category": 1,
+   "count": 506,
+   "composition": {
+    "Enemy_CaveRat": 210,
+    "Enemy_Larva": 122,
+    "Enemy_CrystalLizard": 72,
+    "Enemy_InfectedRat": 50,
+    "Enemy_FlyingDemon": 52
+   }
+  },
+  {
+   "level": 13,
+   "seq": 17,
+   "roundId": 257,
+   "category": 1,
+   "count": 531,
+   "composition": {
+    "Enemy_CaveRat": 218,
+    "Enemy_Larva": 126,
+    "Enemy_CrystalLizard": 76,
+    "Enemy_InfectedRat": 55,
+    "Enemy_FlyingDemon": 56
+   }
+  },
+  {
+   "level": 13,
+   "seq": 18,
+   "roundId": 258,
+   "category": 1,
+   "count": 556,
+   "composition": {
+    "Enemy_CaveRat": 231,
+    "Enemy_Larva": 130,
+    "Enemy_CrystalLizard": 76,
+    "Enemy_InfectedRat": 59,
+    "Enemy_FlyingDemon": 60
+   }
+  },
+  {
+   "level": 13,
+   "seq": 19,
+   "roundId": 259,
+   "category": 1,
+   "count": 581,
+   "composition": {
+    "Enemy_CaveRat": 239,
+    "Enemy_Larva": 139,
+    "Enemy_CrystalLizard": 80,
+    "Enemy_InfectedRat": 59,
+    "Enemy_FlyingDemon": 64
+   }
+  },
+  {
+   "level": 13,
+   "seq": 20,
+   "roundId": 260,
+   "category": 2,
+   "count": 606,
+   "composition": {
+    "Enemy_CaveRat": 248,
+    "Enemy_Larva": 143,
+    "Enemy_CrystalLizard": 84,
+    "Enemy_InfectedRat": 63,
+    "Enemy_FlyingDemon": 68
+   }
+  },
+  {
+   "level": 13,
+   "seq": 21,
+   "roundId": 461,
+   "category": 1,
+   "count": 626,
+   "composition": {
+    "Enemy_CaveRat": 261,
+    "Enemy_Larva": 147,
+    "Enemy_CrystalLizard": 88,
+    "Enemy_InfectedRat": 63,
+    "Enemy_FlyingDemon": 67
+   }
+  },
+  {
+   "level": 13,
+   "seq": 22,
+   "roundId": 462,
+   "category": 1,
+   "count": 651,
+   "composition": {
+    "Enemy_CaveRat": 265,
+    "Enemy_Larva": 156,
+    "Enemy_CrystalLizard": 92,
+    "Enemy_InfectedRat": 67,
+    "Enemy_FlyingDemon": 71
+   }
+  },
+  {
+   "level": 13,
+   "seq": 23,
+   "roundId": 463,
+   "category": 1,
+   "count": 676,
+   "composition": {
+    "Enemy_CaveRat": 277,
+    "Enemy_Larva": 160,
+    "Enemy_CrystalLizard": 93,
+    "Enemy_InfectedRat": 71,
+    "Enemy_FlyingDemon": 75
+   }
+  },
+  {
+   "level": 13,
+   "seq": 24,
+   "roundId": 464,
+   "category": 1,
+   "count": 701,
+   "composition": {
+    "Enemy_CaveRat": 290,
+    "Enemy_Larva": 164,
+    "Enemy_CrystalLizard": 97,
+    "Enemy_InfectedRat": 71,
+    "Enemy_FlyingDemon": 79
+   }
+  },
+  {
+   "level": 13,
+   "seq": 25,
+   "roundId": 465,
+   "category": 2,
+   "count": 726,
+   "composition": {
+    "Enemy_CaveRat": 277,
+    "Enemy_Larva": 164,
+    "Enemy_CrystalLizard": 101,
+    "Enemy_InfectedRat": 88,
+    "Enemy_Juggernaut": 13,
+    "Enemy_FlyingDemon": 83
+   }
+  },
+  {
+   "level": 14,
+   "seq": 1,
+   "roundId": 261,
+   "category": 1,
+   "count": 31,
+   "composition": {
+    "Enemy_Swine": 31
+   }
+  },
+  {
+   "level": 14,
+   "seq": 2,
+   "roundId": 262,
+   "category": 1,
+   "count": 37,
+   "composition": {
+    "Enemy_Swine": 37
+   }
+  },
+  {
+   "level": 14,
+   "seq": 3,
+   "roundId": 263,
+   "category": 1,
+   "count": 43,
+   "composition": {
+    "Enemy_Swine": 31,
+    "Enemy_CaveCaterpillar": 12
+   }
+  },
+  {
+   "level": 14,
+   "seq": 4,
+   "roundId": 264,
+   "category": 1,
+   "count": 49,
+   "composition": {
+    "Enemy_Swine": 35,
+    "Enemy_CaveCaterpillar": 14
+   }
+  },
+  {
+   "level": 14,
+   "seq": 5,
+   "roundId": 265,
+   "category": 2,
+   "count": 231,
+   "composition": {
+    "Enemy_Swine": 118,
+    "Enemy_CaveCaterpillar": 63,
+    "Enemy_Porky": 42,
+    "Enemy_Bat": 8
+   }
+  },
+  {
+   "level": 14,
+   "seq": 6,
+   "roundId": 266,
+   "category": 1,
+   "count": 256,
+   "composition": {
+    "Enemy_Swine": 126,
+    "Enemy_CaveCaterpillar": 72,
+    "Enemy_Porky": 46,
+    "Enemy_Bat": 12
+   }
+  },
+  {
+   "level": 14,
+   "seq": 7,
+   "roundId": 267,
+   "category": 1,
+   "count": 281,
+   "composition": {
+    "Enemy_Swine": 139,
+    "Enemy_CaveCaterpillar": 76,
+    "Enemy_Porky": 50,
+    "Enemy_Bat": 16
+   }
+  },
+  {
+   "level": 14,
+   "seq": 8,
+   "roundId": 268,
+   "category": 1,
+   "count": 306,
+   "composition": {
+    "Enemy_Swine": 147,
+    "Enemy_CaveCaterpillar": 84,
+    "Enemy_Porky": 55,
+    "Enemy_Bat": 20
+   }
+  },
+  {
+   "level": 14,
+   "seq": 9,
+   "roundId": 269,
+   "category": 1,
+   "count": 331,
+   "composition": {
+    "Enemy_Swine": 160,
+    "Enemy_CaveCaterpillar": 88,
+    "Enemy_Porky": 59,
+    "Enemy_Bat": 24
+   }
+  },
+  {
+   "level": 14,
+   "seq": 10,
+   "roundId": 270,
+   "category": 2,
+   "count": 356,
+   "composition": {
+    "Enemy_Swine": 168,
+    "Enemy_CaveCaterpillar": 97,
+    "Enemy_Porky": 63,
+    "Enemy_Bat": 28
+   }
+  },
+  {
+   "level": 14,
+   "seq": 11,
+   "roundId": 271,
+   "category": 1,
+   "count": 381,
+   "composition": {
+    "Enemy_Swine": 164,
+    "Enemy_CaveCaterpillar": 92,
+    "Enemy_Porky": 55,
+    "Enemy_MinerBoar": 38,
+    "Enemy_Bat": 32
+   }
+  },
+  {
+   "level": 14,
+   "seq": 12,
+   "roundId": 272,
+   "category": 1,
+   "count": 406,
+   "composition": {
+    "Enemy_Swine": 172,
+    "Enemy_CaveCaterpillar": 97,
+    "Enemy_Porky": 59,
+    "Enemy_MinerBoar": 42,
+    "Enemy_Bat": 36
+   }
+  },
+  {
+   "level": 14,
+   "seq": 13,
+   "roundId": 273,
+   "category": 1,
+   "count": 431,
+   "composition": {
+    "Enemy_Swine": 181,
+    "Enemy_CaveCaterpillar": 105,
+    "Enemy_Porky": 59,
+    "Enemy_MinerBoar": 46,
+    "Enemy_Bat": 40
+   }
+  },
+  {
+   "level": 14,
+   "seq": 14,
+   "roundId": 274,
+   "category": 1,
+   "count": 456,
+   "composition": {
+    "Enemy_Swine": 194,
+    "Enemy_CaveCaterpillar": 109,
+    "Enemy_Porky": 63,
+    "Enemy_MinerBoar": 46,
+    "Enemy_Bat": 44
+   }
+  },
+  {
+   "level": 14,
+   "seq": 15,
+   "roundId": 275,
+   "category": 2,
+   "count": 481,
+   "composition": {
+    "Enemy_Swine": 202,
+    "Enemy_CaveCaterpillar": 114,
+    "Enemy_Porky": 67,
+    "Enemy_MinerBoar": 50,
+    "Enemy_Bat": 48
+   }
+  },
+  {
+   "level": 14,
+   "seq": 16,
+   "roundId": 276,
+   "category": 1,
+   "count": 506,
+   "composition": {
+    "Enemy_Swine": 210,
+    "Enemy_CaveCaterpillar": 122,
+    "Enemy_Porky": 72,
+    "Enemy_MinerBoar": 50,
+    "Enemy_Bat": 52
+   }
+  },
+  {
+   "level": 14,
+   "seq": 17,
+   "roundId": 277,
+   "category": 1,
+   "count": 531,
+   "composition": {
+    "Enemy_Swine": 218,
+    "Enemy_CaveCaterpillar": 126,
+    "Enemy_Porky": 76,
+    "Enemy_MinerBoar": 55,
+    "Enemy_Bat": 56
+   }
+  },
+  {
+   "level": 14,
+   "seq": 18,
+   "roundId": 278,
+   "category": 1,
+   "count": 556,
+   "composition": {
+    "Enemy_Swine": 231,
+    "Enemy_CaveCaterpillar": 130,
+    "Enemy_Porky": 76,
+    "Enemy_MinerBoar": 59,
+    "Enemy_Bat": 60
+   }
+  },
+  {
+   "level": 14,
+   "seq": 19,
+   "roundId": 279,
+   "category": 1,
+   "count": 581,
+   "composition": {
+    "Enemy_Swine": 239,
+    "Enemy_CaveCaterpillar": 139,
+    "Enemy_Porky": 80,
+    "Enemy_MinerBoar": 59,
+    "Enemy_Bat": 64
+   }
+  },
+  {
+   "level": 14,
+   "seq": 20,
+   "roundId": 280,
+   "category": 2,
+   "count": 606,
+   "composition": {
+    "Enemy_Swine": 248,
+    "Enemy_CaveCaterpillar": 143,
+    "Enemy_Porky": 84,
+    "Enemy_MinerBoar": 63,
+    "Enemy_Bat": 68
+   }
+  },
+  {
+   "level": 14,
+   "seq": 21,
+   "roundId": 466,
+   "category": 1,
+   "count": 626,
+   "composition": {
+    "Enemy_Swine": 261,
+    "Enemy_CaveCaterpillar": 147,
+    "Enemy_Porky": 88,
+    "Enemy_MinerBoar": 63,
+    "Enemy_Bat": 67
+   }
+  },
+  {
+   "level": 14,
+   "seq": 22,
+   "roundId": 467,
+   "category": 1,
+   "count": 651,
+   "composition": {
+    "Enemy_Swine": 265,
+    "Enemy_CaveCaterpillar": 156,
+    "Enemy_Porky": 92,
+    "Enemy_MinerBoar": 67,
+    "Enemy_Bat": 71
+   }
+  },
+  {
+   "level": 14,
+   "seq": 23,
+   "roundId": 468,
+   "category": 1,
+   "count": 676,
+   "composition": {
+    "Enemy_Swine": 277,
+    "Enemy_CaveCaterpillar": 160,
+    "Enemy_Porky": 93,
+    "Enemy_MinerBoar": 71,
+    "Enemy_Bat": 75
+   }
+  },
+  {
+   "level": 14,
+   "seq": 24,
+   "roundId": 469,
+   "category": 1,
+   "count": 701,
+   "composition": {
+    "Enemy_Swine": 290,
+    "Enemy_CaveCaterpillar": 164,
+    "Enemy_Porky": 97,
+    "Enemy_MinerBoar": 71,
+    "Enemy_Bat": 79
+   }
+  },
+  {
+   "level": 14,
+   "seq": 25,
+   "roundId": 470,
+   "category": 2,
+   "count": 726,
+   "composition": {
+    "Enemy_Swine": 277,
+    "Enemy_CaveCaterpillar": 164,
+    "Enemy_Porky": 101,
+    "Enemy_MinerBoar": 88,
+    "Enemy_PirateBoar": 13,
+    "Enemy_Bat": 83
+   }
+  },
+  {
+   "level": 15,
+   "seq": 1,
+   "roundId": 281,
+   "category": 1,
+   "count": 31,
+   "composition": {
+    "Enemy_Wolf": 31
+   }
+  },
+  {
+   "level": 15,
+   "seq": 2,
+   "roundId": 282,
+   "category": 1,
+   "count": 37,
+   "composition": {
+    "Enemy_Wolf": 37
+   }
+  },
+  {
+   "level": 15,
+   "seq": 3,
+   "roundId": 283,
+   "category": 1,
+   "count": 43,
+   "composition": {
+    "Enemy_Wolf": 31,
+    "Enemy_Crawler": 12
+   }
+  },
+  {
+   "level": 15,
+   "seq": 4,
+   "roundId": 284,
+   "category": 1,
+   "count": 49,
+   "composition": {
+    "Enemy_Wolf": 35,
+    "Enemy_Crawler": 14
+   }
+  },
+  {
+   "level": 15,
+   "seq": 5,
+   "roundId": 285,
+   "category": 2,
+   "count": 231,
+   "composition": {
+    "Enemy_Wolf": 118,
+    "Enemy_Crawler": 63,
+    "Enemy_WolfHound": 42,
+    "Enemy_EvilEye": 8
+   }
+  },
+  {
+   "level": 15,
+   "seq": 6,
+   "roundId": 286,
+   "category": 1,
+   "count": 256,
+   "composition": {
+    "Enemy_Wolf": 126,
+    "Enemy_Crawler": 72,
+    "Enemy_WolfHound": 46,
+    "Enemy_EvilEye": 12
+   }
+  },
+  {
+   "level": 15,
+   "seq": 7,
+   "roundId": 287,
+   "category": 1,
+   "count": 281,
+   "composition": {
+    "Enemy_Wolf": 139,
+    "Enemy_Crawler": 76,
+    "Enemy_WolfHound": 50,
+    "Enemy_EvilEye": 16
+   }
+  },
+  {
+   "level": 15,
+   "seq": 8,
+   "roundId": 288,
+   "category": 1,
+   "count": 306,
+   "composition": {
+    "Enemy_Wolf": 147,
+    "Enemy_Crawler": 84,
+    "Enemy_WolfHound": 55,
+    "Enemy_EvilEye": 20
+   }
+  },
+  {
+   "level": 15,
+   "seq": 9,
+   "roundId": 289,
+   "category": 1,
+   "count": 331,
+   "composition": {
+    "Enemy_Wolf": 160,
+    "Enemy_Crawler": 88,
+    "Enemy_WolfHound": 59,
+    "Enemy_EvilEye": 24
+   }
+  },
+  {
+   "level": 15,
+   "seq": 10,
+   "roundId": 290,
+   "category": 2,
+   "count": 356,
+   "composition": {
+    "Enemy_Wolf": 168,
+    "Enemy_Crawler": 97,
+    "Enemy_WolfHound": 63,
+    "Enemy_EvilEye": 28
+   }
+  },
+  {
+   "level": 15,
+   "seq": 11,
+   "roundId": 291,
+   "category": 1,
+   "count": 381,
+   "composition": {
+    "Enemy_Wolf": 164,
+    "Enemy_Crawler": 92,
+    "Enemy_WolfHound": 55,
+    "Enemy_Warg": 38,
+    "Enemy_EvilEye": 32
+   }
+  },
+  {
+   "level": 15,
+   "seq": 12,
+   "roundId": 292,
+   "category": 1,
+   "count": 406,
+   "composition": {
+    "Enemy_Wolf": 172,
+    "Enemy_Crawler": 97,
+    "Enemy_WolfHound": 59,
+    "Enemy_Warg": 42,
+    "Enemy_EvilEye": 36
+   }
+  },
+  {
+   "level": 15,
+   "seq": 13,
+   "roundId": 293,
+   "category": 1,
+   "count": 431,
+   "composition": {
+    "Enemy_Wolf": 181,
+    "Enemy_Crawler": 105,
+    "Enemy_WolfHound": 59,
+    "Enemy_Warg": 46,
+    "Enemy_EvilEye": 40
+   }
+  },
+  {
+   "level": 15,
+   "seq": 14,
+   "roundId": 294,
+   "category": 1,
+   "count": 456,
+   "composition": {
+    "Enemy_Wolf": 194,
+    "Enemy_Crawler": 109,
+    "Enemy_WolfHound": 63,
+    "Enemy_Warg": 46,
+    "Enemy_EvilEye": 44
+   }
+  },
+  {
+   "level": 15,
+   "seq": 15,
+   "roundId": 295,
+   "category": 2,
+   "count": 481,
+   "composition": {
+    "Enemy_Wolf": 202,
+    "Enemy_Crawler": 114,
+    "Enemy_WolfHound": 67,
+    "Enemy_Warg": 50,
+    "Enemy_EvilEye": 48
+   }
+  },
+  {
+   "level": 15,
+   "seq": 16,
+   "roundId": 296,
+   "category": 1,
+   "count": 506,
+   "composition": {
+    "Enemy_Wolf": 210,
+    "Enemy_Crawler": 122,
+    "Enemy_WolfHound": 72,
+    "Enemy_Warg": 50,
+    "Enemy_EvilEye": 52
+   }
+  },
+  {
+   "level": 15,
+   "seq": 17,
+   "roundId": 297,
+   "category": 1,
+   "count": 531,
+   "composition": {
+    "Enemy_Wolf": 218,
+    "Enemy_Crawler": 126,
+    "Enemy_WolfHound": 76,
+    "Enemy_Warg": 55,
+    "Enemy_EvilEye": 56
+   }
+  },
+  {
+   "level": 15,
+   "seq": 18,
+   "roundId": 298,
+   "category": 1,
+   "count": 556,
+   "composition": {
+    "Enemy_Wolf": 231,
+    "Enemy_Crawler": 130,
+    "Enemy_WolfHound": 76,
+    "Enemy_Warg": 59,
+    "Enemy_EvilEye": 60
+   }
+  },
+  {
+   "level": 15,
+   "seq": 19,
+   "roundId": 299,
+   "category": 1,
+   "count": 581,
+   "composition": {
+    "Enemy_Wolf": 239,
+    "Enemy_Crawler": 139,
+    "Enemy_WolfHound": 80,
+    "Enemy_Warg": 59,
+    "Enemy_EvilEye": 64
+   }
+  },
+  {
+   "level": 15,
+   "seq": 20,
+   "roundId": 300,
+   "category": 2,
+   "count": 606,
+   "composition": {
+    "Enemy_Wolf": 248,
+    "Enemy_Crawler": 143,
+    "Enemy_WolfHound": 84,
+    "Enemy_Warg": 63,
+    "Enemy_EvilEye": 68
+   }
+  },
+  {
+   "level": 15,
+   "seq": 21,
+   "roundId": 471,
+   "category": 1,
+   "count": 626,
+   "composition": {
+    "Enemy_Wolf": 261,
+    "Enemy_Crawler": 147,
+    "Enemy_WolfHound": 88,
+    "Enemy_Warg": 63,
+    "Enemy_EvilEye": 67
+   }
+  },
+  {
+   "level": 15,
+   "seq": 22,
+   "roundId": 472,
+   "category": 1,
+   "count": 651,
+   "composition": {
+    "Enemy_Wolf": 265,
+    "Enemy_Crawler": 156,
+    "Enemy_WolfHound": 92,
+    "Enemy_Warg": 67,
+    "Enemy_EvilEye": 71
+   }
+  },
+  {
+   "level": 15,
+   "seq": 23,
+   "roundId": 473,
+   "category": 1,
+   "count": 676,
+   "composition": {
+    "Enemy_Wolf": 277,
+    "Enemy_Crawler": 160,
+    "Enemy_WolfHound": 93,
+    "Enemy_Warg": 71,
+    "Enemy_EvilEye": 75
+   }
+  },
+  {
+   "level": 15,
+   "seq": 24,
+   "roundId": 474,
+   "category": 1,
+   "count": 701,
+   "composition": {
+    "Enemy_Wolf": 290,
+    "Enemy_Crawler": 164,
+    "Enemy_WolfHound": 97,
+    "Enemy_Warg": 71,
+    "Enemy_EvilEye": 79
+   }
+  },
+  {
+   "level": 15,
+   "seq": 25,
+   "roundId": 475,
+   "category": 2,
+   "count": 726,
+   "composition": {
+    "Enemy_Wolf": 277,
+    "Enemy_Crawler": 164,
+    "Enemy_WolfHound": 101,
+    "Enemy_Warg": 88,
+    "Enemy_Tiger": 13,
+    "Enemy_EvilEye": 83
+   }
+  },
+  {
+   "level": 16,
+   "seq": 1,
+   "roundId": 301,
+   "category": 1,
+   "count": 31,
+   "composition": {
+    "Enemy_Panther": 31
+   }
+  },
+  {
+   "level": 16,
+   "seq": 2,
+   "roundId": 302,
+   "category": 1,
+   "count": 37,
+   "composition": {
+    "Enemy_Panther": 37
+   }
+  },
+  {
+   "level": 16,
+   "seq": 3,
+   "roundId": 303,
+   "category": 1,
+   "count": 43,
+   "composition": {
+    "Enemy_Panther": 31,
+    "Enemy_Larva": 12
+   }
+  },
+  {
+   "level": 16,
+   "seq": 4,
+   "roundId": 304,
+   "category": 1,
+   "count": 49,
+   "composition": {
+    "Enemy_Panther": 35,
+    "Enemy_Larva": 14
+   }
+  },
+  {
+   "level": 16,
+   "seq": 5,
+   "roundId": 305,
+   "category": 2,
+   "count": 231,
+   "composition": {
+    "Enemy_Panther": 118,
+    "Enemy_Larva": 63,
+    "Enemy_Lion": 42,
+    "Enemy_Wasp": 8
+   }
+  },
+  {
+   "level": 16,
+   "seq": 6,
+   "roundId": 306,
+   "category": 1,
+   "count": 256,
+   "composition": {
+    "Enemy_Panther": 126,
+    "Enemy_Larva": 72,
+    "Enemy_Lion": 46,
+    "Enemy_Wasp": 12
+   }
+  },
+  {
+   "level": 16,
+   "seq": 7,
+   "roundId": 307,
+   "category": 1,
+   "count": 281,
+   "composition": {
+    "Enemy_Panther": 139,
+    "Enemy_Larva": 76,
+    "Enemy_Lion": 50,
+    "Enemy_Wasp": 16
+   }
+  },
+  {
+   "level": 16,
+   "seq": 8,
+   "roundId": 308,
+   "category": 1,
+   "count": 306,
+   "composition": {
+    "Enemy_Panther": 147,
+    "Enemy_Larva": 84,
+    "Enemy_Lion": 55,
+    "Enemy_Wasp": 20
+   }
+  },
+  {
+   "level": 16,
+   "seq": 9,
+   "roundId": 309,
+   "category": 1,
+   "count": 331,
+   "composition": {
+    "Enemy_Panther": 160,
+    "Enemy_Larva": 88,
+    "Enemy_Lion": 59,
+    "Enemy_Wasp": 24
+   }
+  },
+  {
+   "level": 16,
+   "seq": 10,
+   "roundId": 310,
+   "category": 2,
+   "count": 356,
+   "composition": {
+    "Enemy_Panther": 168,
+    "Enemy_Larva": 97,
+    "Enemy_Lion": 63,
+    "Enemy_Wasp": 28
+   }
+  },
+  {
+   "level": 16,
+   "seq": 11,
+   "roundId": 311,
+   "category": 1,
+   "count": 381,
+   "composition": {
+    "Enemy_Panther": 164,
+    "Enemy_Larva": 92,
+    "Enemy_Lion": 55,
+    "Enemy_SabretoothTiger": 38,
+    "Enemy_Wasp": 32
+   }
+  },
+  {
+   "level": 16,
+   "seq": 12,
+   "roundId": 312,
+   "category": 1,
+   "count": 406,
+   "composition": {
+    "Enemy_Panther": 172,
+    "Enemy_Larva": 97,
+    "Enemy_Lion": 59,
+    "Enemy_SabretoothTiger": 42,
+    "Enemy_Wasp": 36
+   }
+  },
+  {
+   "level": 16,
+   "seq": 13,
+   "roundId": 313,
+   "category": 1,
+   "count": 431,
+   "composition": {
+    "Enemy_Panther": 181,
+    "Enemy_Larva": 105,
+    "Enemy_Lion": 59,
+    "Enemy_SabretoothTiger": 46,
+    "Enemy_Wasp": 40
+   }
+  },
+  {
+   "level": 16,
+   "seq": 14,
+   "roundId": 314,
+   "category": 1,
+   "count": 456,
+   "composition": {
+    "Enemy_Panther": 194,
+    "Enemy_Larva": 109,
+    "Enemy_Lion": 63,
+    "Enemy_SabretoothTiger": 46,
+    "Enemy_Wasp": 44
+   }
+  },
+  {
+   "level": 16,
+   "seq": 15,
+   "roundId": 315,
+   "category": 2,
+   "count": 481,
+   "composition": {
+    "Enemy_Panther": 202,
+    "Enemy_Larva": 114,
+    "Enemy_Lion": 67,
+    "Enemy_SabretoothTiger": 50,
+    "Enemy_Wasp": 48
+   }
+  },
+  {
+   "level": 16,
+   "seq": 16,
+   "roundId": 316,
+   "category": 1,
+   "count": 506,
+   "composition": {
+    "Enemy_Panther": 210,
+    "Enemy_Larva": 122,
+    "Enemy_Lion": 72,
+    "Enemy_SabretoothTiger": 50,
+    "Enemy_Wasp": 52
+   }
+  },
+  {
+   "level": 16,
+   "seq": 17,
+   "roundId": 317,
+   "category": 1,
+   "count": 531,
+   "composition": {
+    "Enemy_Panther": 218,
+    "Enemy_Larva": 126,
+    "Enemy_Lion": 76,
+    "Enemy_SabretoothTiger": 55,
+    "Enemy_Wasp": 56
+   }
+  },
+  {
+   "level": 16,
+   "seq": 18,
+   "roundId": 318,
+   "category": 1,
+   "count": 556,
+   "composition": {
+    "Enemy_Panther": 231,
+    "Enemy_Larva": 130,
+    "Enemy_Lion": 76,
+    "Enemy_SabretoothTiger": 59,
+    "Enemy_Wasp": 60
+   }
+  },
+  {
+   "level": 16,
+   "seq": 19,
+   "roundId": 319,
+   "category": 1,
+   "count": 581,
+   "composition": {
+    "Enemy_Panther": 239,
+    "Enemy_Larva": 139,
+    "Enemy_Lion": 80,
+    "Enemy_SabretoothTiger": 59,
+    "Enemy_Wasp": 64
+   }
+  },
+  {
+   "level": 16,
+   "seq": 20,
+   "roundId": 320,
+   "category": 2,
+   "count": 606,
+   "composition": {
+    "Enemy_Panther": 248,
+    "Enemy_Larva": 143,
+    "Enemy_Lion": 84,
+    "Enemy_SabretoothTiger": 63,
+    "Enemy_Wasp": 68
+   }
+  },
+  {
+   "level": 16,
+   "seq": 21,
+   "roundId": 476,
+   "category": 1,
+   "count": 626,
+   "composition": {
+    "Enemy_Panther": 261,
+    "Enemy_Larva": 147,
+    "Enemy_Lion": 88,
+    "Enemy_SabretoothTiger": 63,
+    "Enemy_Wasp": 67
+   }
+  },
+  {
+   "level": 16,
+   "seq": 22,
+   "roundId": 477,
+   "category": 1,
+   "count": 651,
+   "composition": {
+    "Enemy_Panther": 265,
+    "Enemy_Larva": 156,
+    "Enemy_Lion": 92,
+    "Enemy_SabretoothTiger": 67,
+    "Enemy_Wasp": 71
+   }
+  },
+  {
+   "level": 16,
+   "seq": 23,
+   "roundId": 478,
+   "category": 1,
+   "count": 676,
+   "composition": {
+    "Enemy_Panther": 277,
+    "Enemy_Larva": 160,
+    "Enemy_Lion": 93,
+    "Enemy_SabretoothTiger": 71,
+    "Enemy_Wasp": 75
+   }
+  },
+  {
+   "level": 16,
+   "seq": 24,
+   "roundId": 479,
+   "category": 1,
+   "count": 701,
+   "composition": {
+    "Enemy_Panther": 290,
+    "Enemy_Larva": 164,
+    "Enemy_Lion": 97,
+    "Enemy_SabretoothTiger": 71,
+    "Enemy_Wasp": 79
+   }
+  },
+  {
+   "level": 16,
+   "seq": 25,
+   "roundId": 480,
+   "category": 2,
+   "count": 726,
+   "composition": {
+    "Enemy_Panther": 277,
+    "Enemy_Larva": 164,
+    "Enemy_Lion": 101,
+    "Enemy_SabretoothTiger": 88,
+    "Enemy_BattlePanther": 13,
+    "Enemy_Wasp": 83
+   }
+  },
+  {
+   "level": 17,
+   "seq": 1,
+   "roundId": 321,
+   "category": 1,
+   "count": 31,
+   "composition": {
+    "Enemy_Scarab": 31
+   }
+  },
+  {
+   "level": 17,
+   "seq": 2,
+   "roundId": 322,
+   "category": 1,
+   "count": 37,
+   "composition": {
+    "Enemy_Scarab": 37
+   }
+  },
+  {
+   "level": 17,
+   "seq": 3,
+   "roundId": 323,
+   "category": 1,
+   "count": 43,
+   "composition": {
+    "Enemy_Scarab": 31,
+    "Enemy_Caterpillar": 12
+   }
+  },
+  {
+   "level": 17,
+   "seq": 4,
+   "roundId": 324,
+   "category": 1,
+   "count": 49,
+   "composition": {
+    "Enemy_Scarab": 35,
+    "Enemy_Caterpillar": 14
+   }
+  },
+  {
+   "level": 17,
+   "seq": 5,
+   "roundId": 325,
+   "category": 2,
+   "count": 231,
+   "composition": {
+    "Enemy_Scarab": 118,
+    "Enemy_Caterpillar": 63,
+    "Enemy_PurpleScarab": 42,
+    "Enemy_MosquitoParasite": 8
+   }
+  },
+  {
+   "level": 17,
+   "seq": 6,
+   "roundId": 326,
+   "category": 1,
+   "count": 256,
+   "composition": {
+    "Enemy_Scarab": 126,
+    "Enemy_Caterpillar": 72,
+    "Enemy_PurpleScarab": 46,
+    "Enemy_MosquitoParasite": 12
+   }
+  },
+  {
+   "level": 17,
+   "seq": 7,
+   "roundId": 327,
+   "category": 1,
+   "count": 281,
+   "composition": {
+    "Enemy_Scarab": 139,
+    "Enemy_Caterpillar": 76,
+    "Enemy_PurpleScarab": 50,
+    "Enemy_MosquitoParasite": 16
+   }
+  },
+  {
+   "level": 17,
+   "seq": 8,
+   "roundId": 328,
+   "category": 1,
+   "count": 306,
+   "composition": {
+    "Enemy_Scarab": 147,
+    "Enemy_Caterpillar": 84,
+    "Enemy_PurpleScarab": 55,
+    "Enemy_MosquitoParasite": 20
+   }
+  },
+  {
+   "level": 17,
+   "seq": 9,
+   "roundId": 329,
+   "category": 1,
+   "count": 331,
+   "composition": {
+    "Enemy_Scarab": 160,
+    "Enemy_Caterpillar": 88,
+    "Enemy_PurpleScarab": 59,
+    "Enemy_MosquitoParasite": 24
+   }
+  },
+  {
+   "level": 17,
+   "seq": 10,
+   "roundId": 330,
+   "category": 2,
+   "count": 356,
+   "composition": {
+    "Enemy_Scarab": 168,
+    "Enemy_Caterpillar": 97,
+    "Enemy_PurpleScarab": 63,
+    "Enemy_MosquitoParasite": 28
+   }
+  },
+  {
+   "level": 17,
+   "seq": 11,
+   "roundId": 331,
+   "category": 1,
+   "count": 381,
+   "composition": {
+    "Enemy_Scarab": 164,
+    "Enemy_Caterpillar": 92,
+    "Enemy_PurpleScarab": 55,
+    "Enemy_ScarabMounted": 38,
+    "Enemy_MosquitoParasite": 32
+   }
+  },
+  {
+   "level": 17,
+   "seq": 12,
+   "roundId": 332,
+   "category": 1,
+   "count": 406,
+   "composition": {
+    "Enemy_Scarab": 172,
+    "Enemy_Caterpillar": 97,
+    "Enemy_PurpleScarab": 59,
+    "Enemy_ScarabMounted": 42,
+    "Enemy_MosquitoParasite": 36
+   }
+  },
+  {
+   "level": 17,
+   "seq": 13,
+   "roundId": 333,
+   "category": 1,
+   "count": 431,
+   "composition": {
+    "Enemy_Scarab": 181,
+    "Enemy_Caterpillar": 105,
+    "Enemy_PurpleScarab": 59,
+    "Enemy_ScarabMounted": 46,
+    "Enemy_MosquitoParasite": 40
+   }
+  },
+  {
+   "level": 17,
+   "seq": 14,
+   "roundId": 334,
+   "category": 1,
+   "count": 456,
+   "composition": {
+    "Enemy_Scarab": 194,
+    "Enemy_Caterpillar": 109,
+    "Enemy_PurpleScarab": 63,
+    "Enemy_ScarabMounted": 46,
+    "Enemy_MosquitoParasite": 44
+   }
+  },
+  {
+   "level": 17,
+   "seq": 15,
+   "roundId": 335,
+   "category": 2,
+   "count": 481,
+   "composition": {
+    "Enemy_Scarab": 202,
+    "Enemy_Caterpillar": 114,
+    "Enemy_PurpleScarab": 67,
+    "Enemy_ScarabMounted": 50,
+    "Enemy_MosquitoParasite": 48
+   }
+  },
+  {
+   "level": 17,
+   "seq": 16,
+   "roundId": 336,
+   "category": 1,
+   "count": 506,
+   "composition": {
+    "Enemy_Scarab": 210,
+    "Enemy_Caterpillar": 122,
+    "Enemy_PurpleScarab": 72,
+    "Enemy_ScarabMounted": 50,
+    "Enemy_MosquitoParasite": 52
+   }
+  },
+  {
+   "level": 17,
+   "seq": 17,
+   "roundId": 337,
+   "category": 1,
+   "count": 531,
+   "composition": {
+    "Enemy_Scarab": 218,
+    "Enemy_Caterpillar": 126,
+    "Enemy_PurpleScarab": 76,
+    "Enemy_ScarabMounted": 55,
+    "Enemy_MosquitoParasite": 56
+   }
+  },
+  {
+   "level": 17,
+   "seq": 18,
+   "roundId": 338,
+   "category": 1,
+   "count": 556,
+   "composition": {
+    "Enemy_Scarab": 231,
+    "Enemy_Caterpillar": 130,
+    "Enemy_PurpleScarab": 76,
+    "Enemy_ScarabMounted": 59,
+    "Enemy_MosquitoParasite": 60
+   }
+  },
+  {
+   "level": 17,
+   "seq": 19,
+   "roundId": 339,
+   "category": 1,
+   "count": 581,
+   "composition": {
+    "Enemy_Scarab": 239,
+    "Enemy_Caterpillar": 139,
+    "Enemy_PurpleScarab": 80,
+    "Enemy_ScarabMounted": 59,
+    "Enemy_MosquitoParasite": 64
+   }
+  },
+  {
+   "level": 17,
+   "seq": 20,
+   "roundId": 340,
+   "category": 2,
+   "count": 606,
+   "composition": {
+    "Enemy_Scarab": 248,
+    "Enemy_Caterpillar": 143,
+    "Enemy_PurpleScarab": 84,
+    "Enemy_ScarabMounted": 63,
+    "Enemy_MosquitoParasite": 68
+   }
+  },
+  {
+   "level": 17,
+   "seq": 21,
+   "roundId": 481,
+   "category": 1,
+   "count": 626,
+   "composition": {
+    "Enemy_Scarab": 261,
+    "Enemy_Caterpillar": 147,
+    "Enemy_PurpleScarab": 88,
+    "Enemy_ScarabMounted": 63,
+    "Enemy_MosquitoParasite": 67
+   }
+  },
+  {
+   "level": 17,
+   "seq": 22,
+   "roundId": 482,
+   "category": 1,
+   "count": 651,
+   "composition": {
+    "Enemy_Scarab": 265,
+    "Enemy_Caterpillar": 156,
+    "Enemy_PurpleScarab": 92,
+    "Enemy_ScarabMounted": 67,
+    "Enemy_MosquitoParasite": 71
+   }
+  },
+  {
+   "level": 17,
+   "seq": 23,
+   "roundId": 483,
+   "category": 1,
+   "count": 676,
+   "composition": {
+    "Enemy_Scarab": 277,
+    "Enemy_Caterpillar": 160,
+    "Enemy_PurpleScarab": 93,
+    "Enemy_ScarabMounted": 71,
+    "Enemy_MosquitoParasite": 75
+   }
+  },
+  {
+   "level": 17,
+   "seq": 24,
+   "roundId": 484,
+   "category": 1,
+   "count": 701,
+   "composition": {
+    "Enemy_Scarab": 290,
+    "Enemy_Caterpillar": 164,
+    "Enemy_PurpleScarab": 97,
+    "Enemy_ScarabMounted": 71,
+    "Enemy_MosquitoParasite": 79
+   }
+  },
+  {
+   "level": 17,
+   "seq": 25,
+   "roundId": 485,
+   "category": 2,
+   "count": 726,
+   "composition": {
+    "Enemy_Scarab": 277,
+    "Enemy_Caterpillar": 164,
+    "Enemy_PurpleScarab": 101,
+    "Enemy_ScarabMounted": 88,
+    "Enemy_BugQueen": 13,
+    "Enemy_MosquitoParasite": 83
+   }
+  },
+  {
+   "level": 18,
+   "seq": 1,
+   "roundId": 341,
+   "category": 1,
+   "count": 31,
+   "composition": {
+    "Enemy_Cow": 31
+   }
+  },
+  {
+   "level": 18,
+   "seq": 2,
+   "roundId": 342,
+   "category": 1,
+   "count": 37,
+   "composition": {
+    "Enemy_Cow": 37
+   }
+  },
+  {
+   "level": 18,
+   "seq": 3,
+   "roundId": 343,
+   "category": 1,
+   "count": 43,
+   "composition": {
+    "Enemy_Cow": 31,
+    "Enemy_Chick": 12
+   }
+  },
+  {
+   "level": 18,
+   "seq": 4,
+   "roundId": 344,
+   "category": 1,
+   "count": 49,
+   "composition": {
+    "Enemy_Cow": 35,
+    "Enemy_Chick": 14
+   }
+  },
+  {
+   "level": 18,
+   "seq": 5,
+   "roundId": 345,
+   "category": 2,
+   "count": 231,
+   "composition": {
+    "Enemy_Cow": 118,
+    "Enemy_Chick": 63,
+    "Enemy_Sheep": 42,
+    "Enemy_MohawkBat": 8
+   }
+  },
+  {
+   "level": 18,
+   "seq": 6,
+   "roundId": 346,
+   "category": 1,
+   "count": 256,
+   "composition": {
+    "Enemy_Cow": 126,
+    "Enemy_Chick": 72,
+    "Enemy_Sheep": 46,
+    "Enemy_MohawkBat": 12
+   }
+  },
+  {
+   "level": 18,
+   "seq": 7,
+   "roundId": 347,
+   "category": 1,
+   "count": 281,
+   "composition": {
+    "Enemy_Cow": 139,
+    "Enemy_Chick": 76,
+    "Enemy_Sheep": 50,
+    "Enemy_MohawkBat": 16
+   }
+  },
+  {
+   "level": 18,
+   "seq": 8,
+   "roundId": 348,
+   "category": 1,
+   "count": 306,
+   "composition": {
+    "Enemy_Cow": 147,
+    "Enemy_Chick": 84,
+    "Enemy_Sheep": 55,
+    "Enemy_MohawkBat": 20
+   }
+  },
+  {
+   "level": 18,
+   "seq": 9,
+   "roundId": 349,
+   "category": 1,
+   "count": 331,
+   "composition": {
+    "Enemy_Cow": 160,
+    "Enemy_Chick": 88,
+    "Enemy_Sheep": 59,
+    "Enemy_MohawkBat": 24
+   }
+  },
+  {
+   "level": 18,
+   "seq": 10,
+   "roundId": 350,
+   "category": 2,
+   "count": 356,
+   "composition": {
+    "Enemy_Cow": 168,
+    "Enemy_Chick": 97,
+    "Enemy_Sheep": 63,
+    "Enemy_MohawkBat": 28
+   }
+  },
+  {
+   "level": 18,
+   "seq": 11,
+   "roundId": 351,
+   "category": 1,
+   "count": 381,
+   "composition": {
+    "Enemy_Cow": 164,
+    "Enemy_Chick": 92,
+    "Enemy_Sheep": 55,
+    "Enemy_Ox": 38,
+    "Enemy_MohawkBat": 32
+   }
+  },
+  {
+   "level": 18,
+   "seq": 12,
+   "roundId": 352,
+   "category": 1,
+   "count": 406,
+   "composition": {
+    "Enemy_Cow": 172,
+    "Enemy_Chick": 97,
+    "Enemy_Sheep": 59,
+    "Enemy_Ox": 42,
+    "Enemy_MohawkBat": 36
+   }
+  },
+  {
+   "level": 18,
+   "seq": 13,
+   "roundId": 353,
+   "category": 1,
+   "count": 431,
+   "composition": {
+    "Enemy_Cow": 181,
+    "Enemy_Chick": 105,
+    "Enemy_Sheep": 59,
+    "Enemy_Ox": 46,
+    "Enemy_MohawkBat": 40
+   }
+  },
+  {
+   "level": 18,
+   "seq": 14,
+   "roundId": 354,
+   "category": 1,
+   "count": 456,
+   "composition": {
+    "Enemy_Cow": 194,
+    "Enemy_Chick": 109,
+    "Enemy_Sheep": 63,
+    "Enemy_Ox": 46,
+    "Enemy_MohawkBat": 44
+   }
+  },
+  {
+   "level": 18,
+   "seq": 15,
+   "roundId": 355,
+   "category": 2,
+   "count": 481,
+   "composition": {
+    "Enemy_Cow": 202,
+    "Enemy_Chick": 114,
+    "Enemy_Sheep": 67,
+    "Enemy_Ox": 50,
+    "Enemy_MohawkBat": 48
+   }
+  },
+  {
+   "level": 18,
+   "seq": 16,
+   "roundId": 356,
+   "category": 1,
+   "count": 506,
+   "composition": {
+    "Enemy_Cow": 210,
+    "Enemy_Chick": 122,
+    "Enemy_Sheep": 72,
+    "Enemy_Ox": 50,
+    "Enemy_MohawkBat": 52
+   }
+  },
+  {
+   "level": 18,
+   "seq": 17,
+   "roundId": 357,
+   "category": 1,
+   "count": 531,
+   "composition": {
+    "Enemy_Cow": 218,
+    "Enemy_Chick": 126,
+    "Enemy_Sheep": 76,
+    "Enemy_Ox": 55,
+    "Enemy_MohawkBat": 56
+   }
+  },
+  {
+   "level": 18,
+   "seq": 18,
+   "roundId": 358,
+   "category": 1,
+   "count": 556,
+   "composition": {
+    "Enemy_Cow": 231,
+    "Enemy_Chick": 130,
+    "Enemy_Sheep": 76,
+    "Enemy_Ox": 59,
+    "Enemy_MohawkBat": 60
+   }
+  },
+  {
+   "level": 18,
+   "seq": 19,
+   "roundId": 359,
+   "category": 1,
+   "count": 581,
+   "composition": {
+    "Enemy_Cow": 239,
+    "Enemy_Chick": 139,
+    "Enemy_Sheep": 80,
+    "Enemy_Ox": 59,
+    "Enemy_MohawkBat": 64
+   }
+  },
+  {
+   "level": 18,
+   "seq": 20,
+   "roundId": 360,
+   "category": 2,
+   "count": 606,
+   "composition": {
+    "Enemy_Cow": 248,
+    "Enemy_Chick": 143,
+    "Enemy_Sheep": 84,
+    "Enemy_Ox": 63,
+    "Enemy_MohawkBat": 68
+   }
+  },
+  {
+   "level": 18,
+   "seq": 21,
+   "roundId": 486,
+   "category": 1,
+   "count": 626,
+   "composition": {
+    "Enemy_Cow": 261,
+    "Enemy_Chick": 147,
+    "Enemy_Sheep": 88,
+    "Enemy_Ox": 63,
+    "Enemy_MohawkBat": 67
+   }
+  },
+  {
+   "level": 18,
+   "seq": 22,
+   "roundId": 487,
+   "category": 1,
+   "count": 651,
+   "composition": {
+    "Enemy_Cow": 265,
+    "Enemy_Chick": 156,
+    "Enemy_Sheep": 92,
+    "Enemy_Ox": 67,
+    "Enemy_MohawkBat": 71
+   }
+  },
+  {
+   "level": 18,
+   "seq": 23,
+   "roundId": 488,
+   "category": 1,
+   "count": 676,
+   "composition": {
+    "Enemy_Cow": 277,
+    "Enemy_Chick": 160,
+    "Enemy_Sheep": 93,
+    "Enemy_Ox": 71,
+    "Enemy_MohawkBat": 75
+   }
+  },
+  {
+   "level": 18,
+   "seq": 24,
+   "roundId": 489,
+   "category": 1,
+   "count": 701,
+   "composition": {
+    "Enemy_Cow": 290,
+    "Enemy_Chick": 164,
+    "Enemy_Sheep": 97,
+    "Enemy_Ox": 71,
+    "Enemy_MohawkBat": 79
+   }
+  },
+  {
+   "level": 18,
+   "seq": 25,
+   "roundId": 490,
+   "category": 2,
+   "count": 726,
+   "composition": {
+    "Enemy_Cow": 277,
+    "Enemy_Chick": 164,
+    "Enemy_Sheep": 101,
+    "Enemy_Ox": 88,
+    "Enemy_BullMounted": 13,
+    "Enemy_MohawkBat": 83
+   }
+  },
+  {
+   "level": 19,
+   "seq": 1,
+   "roundId": 361,
+   "category": 1,
+   "count": 31,
+   "composition": {
+    "Enemy_Pig": 31
+   }
+  },
+  {
+   "level": 19,
+   "seq": 2,
+   "roundId": 362,
+   "category": 1,
+   "count": 37,
+   "composition": {
+    "Enemy_Pig": 37
+   }
+  },
+  {
+   "level": 19,
+   "seq": 3,
+   "roundId": 363,
+   "category": 1,
+   "count": 43,
+   "composition": {
+    "Enemy_Pig": 31,
+    "Enemy_MeatBug": 12
+   }
+  },
+  {
+   "level": 19,
+   "seq": 4,
+   "roundId": 364,
+   "category": 1,
+   "count": 49,
+   "composition": {
+    "Enemy_Pig": 35,
+    "Enemy_MeatBug": 14
+   }
+  },
+  {
+   "level": 19,
+   "seq": 5,
+   "roundId": 365,
+   "category": 2,
+   "count": 231,
+   "composition": {
+    "Enemy_Pig": 118,
+    "Enemy_MeatBug": 63,
+    "Enemy_Hog": 42,
+    "Enemy_Ghost": 8
+   }
+  },
+  {
+   "level": 19,
+   "seq": 6,
+   "roundId": 366,
+   "category": 1,
+   "count": 256,
+   "composition": {
+    "Enemy_Pig": 126,
+    "Enemy_MeatBug": 72,
+    "Enemy_Hog": 46,
+    "Enemy_Ghost": 12
+   }
+  },
+  {
+   "level": 19,
+   "seq": 7,
+   "roundId": 367,
+   "category": 1,
+   "count": 281,
+   "composition": {
+    "Enemy_Pig": 139,
+    "Enemy_MeatBug": 76,
+    "Enemy_Hog": 50,
+    "Enemy_Ghost": 16
+   }
+  },
+  {
+   "level": 19,
+   "seq": 8,
+   "roundId": 368,
+   "category": 1,
+   "count": 306,
+   "composition": {
+    "Enemy_Pig": 147,
+    "Enemy_MeatBug": 84,
+    "Enemy_Hog": 55,
+    "Enemy_Ghost": 20
+   }
+  },
+  {
+   "level": 19,
+   "seq": 9,
+   "roundId": 369,
+   "category": 1,
+   "count": 331,
+   "composition": {
+    "Enemy_Pig": 160,
+    "Enemy_MeatBug": 88,
+    "Enemy_Hog": 59,
+    "Enemy_Ghost": 24
+   }
+  },
+  {
+   "level": 19,
+   "seq": 10,
+   "roundId": 370,
+   "category": 2,
+   "count": 356,
+   "composition": {
+    "Enemy_Pig": 168,
+    "Enemy_MeatBug": 97,
+    "Enemy_Hog": 63,
+    "Enemy_Ghost": 28
+   }
+  },
+  {
+   "level": 19,
+   "seq": 11,
+   "roundId": 371,
+   "category": 1,
+   "count": 381,
+   "composition": {
+    "Enemy_Pig": 164,
+    "Enemy_MeatBug": 92,
+    "Enemy_Hog": 55,
+    "Enemy_BlackBoar": 38,
+    "Enemy_Ghost": 32
+   }
+  },
+  {
+   "level": 19,
+   "seq": 12,
+   "roundId": 372,
+   "category": 1,
+   "count": 406,
+   "composition": {
+    "Enemy_Pig": 172,
+    "Enemy_MeatBug": 97,
+    "Enemy_Hog": 59,
+    "Enemy_BlackBoar": 42,
+    "Enemy_Ghost": 36
+   }
+  },
+  {
+   "level": 19,
+   "seq": 13,
+   "roundId": 373,
+   "category": 1,
+   "count": 431,
+   "composition": {
+    "Enemy_Pig": 181,
+    "Enemy_MeatBug": 105,
+    "Enemy_Hog": 59,
+    "Enemy_BlackBoar": 46,
+    "Enemy_Ghost": 40
+   }
+  },
+  {
+   "level": 19,
+   "seq": 14,
+   "roundId": 374,
+   "category": 1,
+   "count": 456,
+   "composition": {
+    "Enemy_Pig": 194,
+    "Enemy_MeatBug": 109,
+    "Enemy_Hog": 63,
+    "Enemy_BlackBoar": 46,
+    "Enemy_Ghost": 44
+   }
+  },
+  {
+   "level": 19,
+   "seq": 15,
+   "roundId": 375,
+   "category": 2,
+   "count": 481,
+   "composition": {
+    "Enemy_Pig": 202,
+    "Enemy_MeatBug": 114,
+    "Enemy_Hog": 67,
+    "Enemy_BlackBoar": 50,
+    "Enemy_Ghost": 48
+   }
+  },
+  {
+   "level": 19,
+   "seq": 16,
+   "roundId": 376,
+   "category": 1,
+   "count": 506,
+   "composition": {
+    "Enemy_Pig": 210,
+    "Enemy_MeatBug": 122,
+    "Enemy_Hog": 72,
+    "Enemy_BlackBoar": 50,
+    "Enemy_Ghost": 52
+   }
+  },
+  {
+   "level": 19,
+   "seq": 17,
+   "roundId": 377,
+   "category": 1,
+   "count": 531,
+   "composition": {
+    "Enemy_Pig": 218,
+    "Enemy_MeatBug": 126,
+    "Enemy_Hog": 76,
+    "Enemy_BlackBoar": 55,
+    "Enemy_Ghost": 56
+   }
+  },
+  {
+   "level": 19,
+   "seq": 18,
+   "roundId": 378,
+   "category": 1,
+   "count": 556,
+   "composition": {
+    "Enemy_Pig": 231,
+    "Enemy_MeatBug": 130,
+    "Enemy_Hog": 76,
+    "Enemy_BlackBoar": 59,
+    "Enemy_Ghost": 60
+   }
+  },
+  {
+   "level": 19,
+   "seq": 19,
+   "roundId": 379,
+   "category": 1,
+   "count": 581,
+   "composition": {
+    "Enemy_Pig": 239,
+    "Enemy_MeatBug": 139,
+    "Enemy_Hog": 80,
+    "Enemy_BlackBoar": 59,
+    "Enemy_Ghost": 64
+   }
+  },
+  {
+   "level": 19,
+   "seq": 20,
+   "roundId": 380,
+   "category": 2,
+   "count": 606,
+   "composition": {
+    "Enemy_Pig": 248,
+    "Enemy_MeatBug": 143,
+    "Enemy_Hog": 84,
+    "Enemy_BlackBoar": 63,
+    "Enemy_Ghost": 68
+   }
+  },
+  {
+   "level": 19,
+   "seq": 21,
+   "roundId": 491,
+   "category": 1,
+   "count": 626,
+   "composition": {
+    "Enemy_Pig": 261,
+    "Enemy_MeatBug": 147,
+    "Enemy_Hog": 88,
+    "Enemy_BlackBoar": 63,
+    "Enemy_Ghost": 67
+   }
+  },
+  {
+   "level": 19,
+   "seq": 22,
+   "roundId": 492,
+   "category": 1,
+   "count": 651,
+   "composition": {
+    "Enemy_Pig": 265,
+    "Enemy_MeatBug": 156,
+    "Enemy_Hog": 92,
+    "Enemy_BlackBoar": 67,
+    "Enemy_Ghost": 71
+   }
+  },
+  {
+   "level": 19,
+   "seq": 23,
+   "roundId": 493,
+   "category": 1,
+   "count": 676,
+   "composition": {
+    "Enemy_Pig": 277,
+    "Enemy_MeatBug": 160,
+    "Enemy_Hog": 93,
+    "Enemy_BlackBoar": 71,
+    "Enemy_Ghost": 75
+   }
+  },
+  {
+   "level": 19,
+   "seq": 24,
+   "roundId": 494,
+   "category": 1,
+   "count": 701,
+   "composition": {
+    "Enemy_Pig": 290,
+    "Enemy_MeatBug": 164,
+    "Enemy_Hog": 97,
+    "Enemy_BlackBoar": 71,
+    "Enemy_Ghost": 79
+   }
+  },
+  {
+   "level": 19,
+   "seq": 25,
+   "roundId": 495,
+   "category": 2,
+   "count": 726,
+   "composition": {
+    "Enemy_Pig": 277,
+    "Enemy_MeatBug": 164,
+    "Enemy_Hog": 101,
+    "Enemy_BlackBoar": 88,
+    "Enemy_Butcher": 13,
+    "Enemy_Ghost": 83
+   }
+  },
+  {
+   "level": 20,
+   "seq": 1,
+   "roundId": 381,
+   "category": 1,
+   "count": 31,
+   "composition": {
+    "Enemy_Husky": 31
+   }
+  },
+  {
+   "level": 20,
+   "seq": 2,
+   "roundId": 382,
+   "category": 1,
+   "count": 37,
+   "composition": {
+    "Enemy_Husky": 37
+   }
+  },
+  {
+   "level": 20,
+   "seq": 3,
+   "roundId": 383,
+   "category": 1,
+   "count": 43,
+   "composition": {
+    "Enemy_Husky": 31,
+    "Enemy_Larva": 12
+   }
+  },
+  {
+   "level": 20,
+   "seq": 4,
+   "roundId": 384,
+   "category": 1,
+   "count": 49,
+   "composition": {
+    "Enemy_Husky": 35,
+    "Enemy_Larva": 14
+   }
+  },
+  {
+   "level": 20,
+   "seq": 5,
+   "roundId": 385,
+   "category": 2,
+   "count": 231,
+   "composition": {
+    "Enemy_Husky": 118,
+    "Enemy_Larva": 63,
+    "Enemy_Watchdog": 42,
+    "Enemy_DreadEye": 8
+   }
+  },
+  {
+   "level": 20,
+   "seq": 6,
+   "roundId": 386,
+   "category": 1,
+   "count": 256,
+   "composition": {
+    "Enemy_Husky": 126,
+    "Enemy_Larva": 72,
+    "Enemy_Watchdog": 46,
+    "Enemy_DreadEye": 12
+   }
+  },
+  {
+   "level": 20,
+   "seq": 7,
+   "roundId": 387,
+   "category": 1,
+   "count": 281,
+   "composition": {
+    "Enemy_Husky": 139,
+    "Enemy_Larva": 76,
+    "Enemy_Watchdog": 50,
+    "Enemy_DreadEye": 16
+   }
+  },
+  {
+   "level": 20,
+   "seq": 8,
+   "roundId": 388,
+   "category": 1,
+   "count": 306,
+   "composition": {
+    "Enemy_Husky": 147,
+    "Enemy_Larva": 84,
+    "Enemy_Watchdog": 55,
+    "Enemy_DreadEye": 20
+   }
+  },
+  {
+   "level": 20,
+   "seq": 9,
+   "roundId": 389,
+   "category": 1,
+   "count": 331,
+   "composition": {
+    "Enemy_Husky": 160,
+    "Enemy_Larva": 88,
+    "Enemy_Watchdog": 59,
+    "Enemy_DreadEye": 24
+   }
+  },
+  {
+   "level": 20,
+   "seq": 10,
+   "roundId": 390,
+   "category": 2,
+   "count": 356,
+   "composition": {
+    "Enemy_Husky": 168,
+    "Enemy_Larva": 97,
+    "Enemy_Watchdog": 63,
+    "Enemy_DreadEye": 28
+   }
+  },
+  {
+   "level": 20,
+   "seq": 11,
+   "roundId": 391,
+   "category": 1,
+   "count": 381,
+   "composition": {
+    "Enemy_Husky": 164,
+    "Enemy_Larva": 92,
+    "Enemy_Watchdog": 55,
+    "Enemy_BlackWolf": 38,
+    "Enemy_DreadEye": 32
+   }
+  },
+  {
+   "level": 20,
+   "seq": 12,
+   "roundId": 392,
+   "category": 1,
+   "count": 406,
+   "composition": {
+    "Enemy_Husky": 172,
+    "Enemy_Larva": 97,
+    "Enemy_Watchdog": 59,
+    "Enemy_BlackWolf": 42,
+    "Enemy_DreadEye": 36
+   }
+  },
+  {
+   "level": 20,
+   "seq": 13,
+   "roundId": 393,
+   "category": 1,
+   "count": 431,
+   "composition": {
+    "Enemy_Husky": 181,
+    "Enemy_Larva": 105,
+    "Enemy_Watchdog": 59,
+    "Enemy_BlackWolf": 46,
+    "Enemy_DreadEye": 40
+   }
+  },
+  {
+   "level": 20,
+   "seq": 14,
+   "roundId": 394,
+   "category": 1,
+   "count": 456,
+   "composition": {
+    "Enemy_Husky": 194,
+    "Enemy_Larva": 109,
+    "Enemy_Watchdog": 63,
+    "Enemy_BlackWolf": 46,
+    "Enemy_DreadEye": 44
+   }
+  },
+  {
+   "level": 20,
+   "seq": 15,
+   "roundId": 395,
+   "category": 2,
+   "count": 481,
+   "composition": {
+    "Enemy_Husky": 202,
+    "Enemy_Larva": 114,
+    "Enemy_Watchdog": 67,
+    "Enemy_BlackWolf": 50,
+    "Enemy_DreadEye": 48
+   }
+  },
+  {
+   "level": 20,
+   "seq": 16,
+   "roundId": 396,
+   "category": 1,
+   "count": 506,
+   "composition": {
+    "Enemy_Husky": 210,
+    "Enemy_Larva": 122,
+    "Enemy_Watchdog": 72,
+    "Enemy_BlackWolf": 50,
+    "Enemy_DreadEye": 52
+   }
+  },
+  {
+   "level": 20,
+   "seq": 17,
+   "roundId": 397,
+   "category": 1,
+   "count": 531,
+   "composition": {
+    "Enemy_Husky": 218,
+    "Enemy_Larva": 126,
+    "Enemy_Watchdog": 76,
+    "Enemy_BlackWolf": 55,
+    "Enemy_DreadEye": 56
+   }
+  },
+  {
+   "level": 20,
+   "seq": 18,
+   "roundId": 398,
+   "category": 1,
+   "count": 556,
+   "composition": {
+    "Enemy_Husky": 231,
+    "Enemy_Larva": 130,
+    "Enemy_Watchdog": 76,
+    "Enemy_BlackWolf": 59,
+    "Enemy_DreadEye": 60
+   }
+  },
+  {
+   "level": 20,
+   "seq": 19,
+   "roundId": 399,
+   "category": 1,
+   "count": 581,
+   "composition": {
+    "Enemy_Husky": 239,
+    "Enemy_Larva": 139,
+    "Enemy_Watchdog": 80,
+    "Enemy_BlackWolf": 59,
+    "Enemy_DreadEye": 64
+   }
+  },
+  {
+   "level": 20,
+   "seq": 20,
+   "roundId": 400,
+   "category": 2,
+   "count": 606,
+   "composition": {
+    "Enemy_Husky": 248,
+    "Enemy_Larva": 143,
+    "Enemy_Watchdog": 84,
+    "Enemy_BlackWolf": 63,
+    "Enemy_DreadEye": 68
+   }
+  },
+  {
+   "level": 20,
+   "seq": 21,
+   "roundId": 496,
+   "category": 1,
+   "count": 626,
+   "composition": {
+    "Enemy_Husky": 261,
+    "Enemy_Larva": 147,
+    "Enemy_Watchdog": 88,
+    "Enemy_BlackWolf": 63,
+    "Enemy_DreadEye": 67
+   }
+  },
+  {
+   "level": 20,
+   "seq": 22,
+   "roundId": 497,
+   "category": 1,
+   "count": 651,
+   "composition": {
+    "Enemy_Husky": 265,
+    "Enemy_Larva": 156,
+    "Enemy_Watchdog": 92,
+    "Enemy_BlackWolf": 67,
+    "Enemy_DreadEye": 71
+   }
+  },
+  {
+   "level": 20,
+   "seq": 23,
+   "roundId": 498,
+   "category": 1,
+   "count": 676,
+   "composition": {
+    "Enemy_Husky": 277,
+    "Enemy_Larva": 160,
+    "Enemy_Watchdog": 93,
+    "Enemy_BlackWolf": 71,
+    "Enemy_DreadEye": 75
+   }
+  },
+  {
+   "level": 20,
+   "seq": 24,
+   "roundId": 499,
+   "category": 1,
+   "count": 701,
+   "composition": {
+    "Enemy_Husky": 290,
+    "Enemy_Larva": 164,
+    "Enemy_Watchdog": 97,
+    "Enemy_BlackWolf": 71,
+    "Enemy_DreadEye": 79
+   }
+  },
+  {
+   "level": 20,
+   "seq": 25,
+   "roundId": 500,
+   "category": 2,
+   "count": 726,
+   "composition": {
+    "Enemy_Husky": 277,
+    "Enemy_Larva": 164,
+    "Enemy_Watchdog": 101,
+    "Enemy_BlackWolf": 88,
+    "Enemy_Nightmare": 13,
+    "Enemy_DreadEye": 83
+   }
+  },
+  {
+   "level": 21,
+   "seq": 1,
+   "roundId": 501,
+   "category": 1,
+   "count": 31,
+   "composition": {
+    "Enemy_Bunny": 31
+   }
+  },
+  {
+   "level": 21,
+   "seq": 2,
+   "roundId": 502,
+   "category": 1,
+   "count": 37,
+   "composition": {
+    "Enemy_Bunny": 37
+   }
+  },
+  {
+   "level": 21,
+   "seq": 3,
+   "roundId": 503,
+   "category": 1,
+   "count": 43,
+   "composition": {
+    "Enemy_Bunny": 31,
+    "Enemy_Crawler": 12
+   }
+  },
+  {
+   "level": 21,
+   "seq": 4,
+   "roundId": 504,
+   "category": 1,
+   "count": 49,
+   "composition": {
+    "Enemy_Bunny": 35,
+    "Enemy_Crawler": 14
+   }
+  },
+  {
+   "level": 21,
+   "seq": 5,
+   "roundId": 505,
+   "category": 2,
+   "count": 231,
+   "composition": {
+    "Enemy_Bunny": 118,
+    "Enemy_Crawler": 63,
+    "Enemy_DarkBunny": 42,
+    "Enemy_Bat": 8
+   }
+  },
+  {
+   "level": 21,
+   "seq": 6,
+   "roundId": 506,
+   "category": 1,
+   "count": 256,
+   "composition": {
+    "Enemy_Bunny": 126,
+    "Enemy_Crawler": 72,
+    "Enemy_DarkBunny": 46,
+    "Enemy_Bat": 12
+   }
+  },
+  {
+   "level": 21,
+   "seq": 7,
+   "roundId": 507,
+   "category": 1,
+   "count": 281,
+   "composition": {
+    "Enemy_Bunny": 139,
+    "Enemy_Crawler": 76,
+    "Enemy_DarkBunny": 50,
+    "Enemy_Bat": 16
+   }
+  },
+  {
+   "level": 21,
+   "seq": 8,
+   "roundId": 508,
+   "category": 1,
+   "count": 306,
+   "composition": {
+    "Enemy_Bunny": 147,
+    "Enemy_Crawler": 84,
+    "Enemy_DarkBunny": 55,
+    "Enemy_Bat": 20
+   }
+  },
+  {
+   "level": 21,
+   "seq": 9,
+   "roundId": 509,
+   "category": 1,
+   "count": 331,
+   "composition": {
+    "Enemy_Bunny": 160,
+    "Enemy_Crawler": 88,
+    "Enemy_DarkBunny": 59,
+    "Enemy_Bat": 24
+   }
+  },
+  {
+   "level": 21,
+   "seq": 10,
+   "roundId": 510,
+   "category": 2,
+   "count": 356,
+   "composition": {
+    "Enemy_Bunny": 168,
+    "Enemy_Crawler": 97,
+    "Enemy_DarkBunny": 63,
+    "Enemy_Bat": 28
+   }
+  },
+  {
+   "level": 21,
+   "seq": 11,
+   "roundId": 511,
+   "category": 1,
+   "count": 381,
+   "composition": {
+    "Enemy_Bunny": 164,
+    "Enemy_Crawler": 92,
+    "Enemy_DarkBunny": 55,
+    "Enemy_Porcupine": 38,
+    "Enemy_Bat": 32
+   }
+  },
+  {
+   "level": 21,
+   "seq": 12,
+   "roundId": 512,
+   "category": 1,
+   "count": 406,
+   "composition": {
+    "Enemy_Bunny": 172,
+    "Enemy_Crawler": 97,
+    "Enemy_DarkBunny": 59,
+    "Enemy_Porcupine": 42,
+    "Enemy_Bat": 36
+   }
+  },
+  {
+   "level": 21,
+   "seq": 13,
+   "roundId": 513,
+   "category": 1,
+   "count": 431,
+   "composition": {
+    "Enemy_Bunny": 181,
+    "Enemy_Crawler": 105,
+    "Enemy_DarkBunny": 59,
+    "Enemy_Porcupine": 46,
+    "Enemy_Bat": 40
+   }
+  },
+  {
+   "level": 21,
+   "seq": 14,
+   "roundId": 514,
+   "category": 1,
+   "count": 456,
+   "composition": {
+    "Enemy_Bunny": 194,
+    "Enemy_Crawler": 109,
+    "Enemy_DarkBunny": 63,
+    "Enemy_Porcupine": 46,
+    "Enemy_Bat": 44
+   }
+  },
+  {
+   "level": 21,
+   "seq": 15,
+   "roundId": 515,
+   "category": 2,
+   "count": 481,
+   "composition": {
+    "Enemy_Bunny": 202,
+    "Enemy_Crawler": 114,
+    "Enemy_DarkBunny": 67,
+    "Enemy_Porcupine": 50,
+    "Enemy_Bat": 48
+   }
+  },
+  {
+   "level": 21,
+   "seq": 16,
+   "roundId": 516,
+   "category": 1,
+   "count": 506,
+   "composition": {
+    "Enemy_Bunny": 210,
+    "Enemy_Crawler": 122,
+    "Enemy_DarkBunny": 72,
+    "Enemy_Porcupine": 50,
+    "Enemy_Bat": 52
+   }
+  },
+  {
+   "level": 21,
+   "seq": 17,
+   "roundId": 517,
+   "category": 1,
+   "count": 531,
+   "composition": {
+    "Enemy_Bunny": 218,
+    "Enemy_Crawler": 126,
+    "Enemy_DarkBunny": 76,
+    "Enemy_Porcupine": 55,
+    "Enemy_Bat": 56
+   }
+  },
+  {
+   "level": 21,
+   "seq": 18,
+   "roundId": 518,
+   "category": 1,
+   "count": 556,
+   "composition": {
+    "Enemy_Bunny": 231,
+    "Enemy_Crawler": 130,
+    "Enemy_DarkBunny": 76,
+    "Enemy_Porcupine": 59,
+    "Enemy_Bat": 60
+   }
+  },
+  {
+   "level": 21,
+   "seq": 19,
+   "roundId": 519,
+   "category": 1,
+   "count": 581,
+   "composition": {
+    "Enemy_Bunny": 239,
+    "Enemy_Crawler": 139,
+    "Enemy_DarkBunny": 80,
+    "Enemy_Porcupine": 59,
+    "Enemy_Bat": 64
+   }
+  },
+  {
+   "level": 21,
+   "seq": 20,
+   "roundId": 520,
+   "category": 2,
+   "count": 606,
+   "composition": {
+    "Enemy_Bunny": 248,
+    "Enemy_Crawler": 143,
+    "Enemy_DarkBunny": 84,
+    "Enemy_Porcupine": 63,
+    "Enemy_Bat": 68
+   }
+  },
+  {
+   "level": 21,
+   "seq": 21,
+   "roundId": 521,
+   "category": 1,
+   "count": 626,
+   "composition": {
+    "Enemy_Bunny": 261,
+    "Enemy_Crawler": 147,
+    "Enemy_DarkBunny": 88,
+    "Enemy_Porcupine": 63,
+    "Enemy_Bat": 67
+   }
+  },
+  {
+   "level": 21,
+   "seq": 22,
+   "roundId": 522,
+   "category": 1,
+   "count": 651,
+   "composition": {
+    "Enemy_Bunny": 265,
+    "Enemy_Crawler": 156,
+    "Enemy_DarkBunny": 92,
+    "Enemy_Porcupine": 67,
+    "Enemy_Bat": 71
+   }
+  },
+  {
+   "level": 21,
+   "seq": 23,
+   "roundId": 523,
+   "category": 1,
+   "count": 676,
+   "composition": {
+    "Enemy_Bunny": 277,
+    "Enemy_Crawler": 160,
+    "Enemy_DarkBunny": 93,
+    "Enemy_Porcupine": 71,
+    "Enemy_Bat": 75
+   }
+  },
+  {
+   "level": 21,
+   "seq": 24,
+   "roundId": 524,
+   "category": 1,
+   "count": 701,
+   "composition": {
+    "Enemy_Bunny": 290,
+    "Enemy_Crawler": 164,
+    "Enemy_DarkBunny": 97,
+    "Enemy_Porcupine": 71,
+    "Enemy_Bat": 79
+   }
+  },
+  {
+   "level": 21,
+   "seq": 25,
+   "roundId": 525,
+   "category": 2,
+   "count": 726,
+   "composition": {
+    "Enemy_Bunny": 277,
+    "Enemy_Crawler": 164,
+    "Enemy_DarkBunny": 101,
+    "Enemy_Porcupine": 88,
+    "Enemy_Mimic": 13,
+    "Enemy_Bat": 83
+   }
+  },
+  {
+   "level": 22,
+   "seq": 1,
+   "roundId": 526,
+   "category": 1,
+   "count": 31,
+   "composition": {
+    "Enemy_Rat": 31
+   }
+  },
+  {
+   "level": 22,
+   "seq": 2,
+   "roundId": 527,
+   "category": 1,
+   "count": 37,
+   "composition": {
+    "Enemy_Rat": 37
+   }
+  },
+  {
+   "level": 22,
+   "seq": 3,
+   "roundId": 528,
+   "category": 1,
+   "count": 43,
+   "composition": {
+    "Enemy_Rat": 31,
+    "Enemy_SlugQueen": 12
+   }
+  },
+  {
+   "level": 22,
+   "seq": 4,
+   "roundId": 529,
+   "category": 1,
+   "count": 49,
+   "composition": {
+    "Enemy_Rat": 35,
+    "Enemy_SlugQueen": 14
+   }
+  },
+  {
+   "level": 22,
+   "seq": 5,
+   "roundId": 530,
+   "category": 2,
+   "count": 231,
+   "composition": {
+    "Enemy_Rat": 118,
+    "Enemy_SlugQueen": 63,
+    "Enemy_CaveRat": 42,
+    "Enemy_FlyingDemon": 8
+   }
+  },
+  {
+   "level": 22,
+   "seq": 6,
+   "roundId": 531,
+   "category": 1,
+   "count": 256,
+   "composition": {
+    "Enemy_Rat": 126,
+    "Enemy_SlugQueen": 72,
+    "Enemy_CaveRat": 46,
+    "Enemy_FlyingDemon": 12
+   }
+  },
+  {
+   "level": 22,
+   "seq": 7,
+   "roundId": 532,
+   "category": 1,
+   "count": 281,
+   "composition": {
+    "Enemy_Rat": 139,
+    "Enemy_SlugQueen": 76,
+    "Enemy_CaveRat": 50,
+    "Enemy_FlyingDemon": 16
+   }
+  },
+  {
+   "level": 22,
+   "seq": 8,
+   "roundId": 533,
+   "category": 1,
+   "count": 306,
+   "composition": {
+    "Enemy_Rat": 147,
+    "Enemy_SlugQueen": 84,
+    "Enemy_CaveRat": 55,
+    "Enemy_FlyingDemon": 20
+   }
+  },
+  {
+   "level": 22,
+   "seq": 9,
+   "roundId": 534,
+   "category": 1,
+   "count": 331,
+   "composition": {
+    "Enemy_Rat": 160,
+    "Enemy_SlugQueen": 88,
+    "Enemy_CaveRat": 59,
+    "Enemy_FlyingDemon": 24
+   }
+  },
+  {
+   "level": 22,
+   "seq": 10,
+   "roundId": 535,
+   "category": 2,
+   "count": 356,
+   "composition": {
+    "Enemy_Rat": 168,
+    "Enemy_SlugQueen": 97,
+    "Enemy_CaveRat": 63,
+    "Enemy_FlyingDemon": 28
+   }
+  },
+  {
+   "level": 22,
+   "seq": 11,
+   "roundId": 536,
+   "category": 1,
+   "count": 381,
+   "composition": {
+    "Enemy_Rat": 164,
+    "Enemy_SlugQueen": 92,
+    "Enemy_CaveRat": 55,
+    "Enemy_BlueScorpion": 38,
+    "Enemy_FlyingDemon": 32
+   }
+  },
+  {
+   "level": 22,
+   "seq": 12,
+   "roundId": 537,
+   "category": 1,
+   "count": 406,
+   "composition": {
+    "Enemy_Rat": 172,
+    "Enemy_SlugQueen": 97,
+    "Enemy_CaveRat": 59,
+    "Enemy_BlueScorpion": 42,
+    "Enemy_FlyingDemon": 36
+   }
+  },
+  {
+   "level": 22,
+   "seq": 13,
+   "roundId": 538,
+   "category": 1,
+   "count": 431,
+   "composition": {
+    "Enemy_Rat": 181,
+    "Enemy_SlugQueen": 105,
+    "Enemy_CaveRat": 59,
+    "Enemy_BlueScorpion": 46,
+    "Enemy_FlyingDemon": 40
+   }
+  },
+  {
+   "level": 22,
+   "seq": 14,
+   "roundId": 539,
+   "category": 1,
+   "count": 456,
+   "composition": {
+    "Enemy_Rat": 194,
+    "Enemy_SlugQueen": 109,
+    "Enemy_CaveRat": 63,
+    "Enemy_BlueScorpion": 46,
+    "Enemy_FlyingDemon": 44
+   }
+  },
+  {
+   "level": 22,
+   "seq": 15,
+   "roundId": 540,
+   "category": 2,
+   "count": 481,
+   "composition": {
+    "Enemy_Rat": 202,
+    "Enemy_SlugQueen": 114,
+    "Enemy_CaveRat": 67,
+    "Enemy_BlueScorpion": 50,
+    "Enemy_FlyingDemon": 48
+   }
+  },
+  {
+   "level": 22,
+   "seq": 16,
+   "roundId": 541,
+   "category": 1,
+   "count": 506,
+   "composition": {
+    "Enemy_Rat": 210,
+    "Enemy_SlugQueen": 122,
+    "Enemy_CaveRat": 72,
+    "Enemy_BlueScorpion": 50,
+    "Enemy_FlyingDemon": 52
+   }
+  },
+  {
+   "level": 22,
+   "seq": 17,
+   "roundId": 542,
+   "category": 1,
+   "count": 531,
+   "composition": {
+    "Enemy_Rat": 218,
+    "Enemy_SlugQueen": 126,
+    "Enemy_CaveRat": 76,
+    "Enemy_BlueScorpion": 55,
+    "Enemy_FlyingDemon": 56
+   }
+  },
+  {
+   "level": 22,
+   "seq": 18,
+   "roundId": 543,
+   "category": 1,
+   "count": 556,
+   "composition": {
+    "Enemy_Rat": 231,
+    "Enemy_SlugQueen": 130,
+    "Enemy_CaveRat": 76,
+    "Enemy_BlueScorpion": 59,
+    "Enemy_FlyingDemon": 60
+   }
+  },
+  {
+   "level": 22,
+   "seq": 19,
+   "roundId": 544,
+   "category": 1,
+   "count": 581,
+   "composition": {
+    "Enemy_Rat": 239,
+    "Enemy_SlugQueen": 139,
+    "Enemy_CaveRat": 80,
+    "Enemy_BlueScorpion": 59,
+    "Enemy_FlyingDemon": 64
+   }
+  },
+  {
+   "level": 22,
+   "seq": 20,
+   "roundId": 545,
+   "category": 2,
+   "count": 606,
+   "composition": {
+    "Enemy_Rat": 248,
+    "Enemy_SlugQueen": 143,
+    "Enemy_CaveRat": 84,
+    "Enemy_BlueScorpion": 63,
+    "Enemy_FlyingDemon": 68
+   }
+  },
+  {
+   "level": 22,
+   "seq": 21,
+   "roundId": 546,
+   "category": 1,
+   "count": 626,
+   "composition": {
+    "Enemy_Rat": 261,
+    "Enemy_SlugQueen": 147,
+    "Enemy_CaveRat": 88,
+    "Enemy_BlueScorpion": 63,
+    "Enemy_FlyingDemon": 67
+   }
+  },
+  {
+   "level": 22,
+   "seq": 22,
+   "roundId": 547,
+   "category": 1,
+   "count": 651,
+   "composition": {
+    "Enemy_Rat": 265,
+    "Enemy_SlugQueen": 156,
+    "Enemy_CaveRat": 92,
+    "Enemy_BlueScorpion": 67,
+    "Enemy_FlyingDemon": 71
+   }
+  },
+  {
+   "level": 22,
+   "seq": 23,
+   "roundId": 548,
+   "category": 1,
+   "count": 676,
+   "composition": {
+    "Enemy_Rat": 277,
+    "Enemy_SlugQueen": 160,
+    "Enemy_CaveRat": 93,
+    "Enemy_BlueScorpion": 71,
+    "Enemy_FlyingDemon": 75
+   }
+  },
+  {
+   "level": 22,
+   "seq": 24,
+   "roundId": 549,
+   "category": 1,
+   "count": 701,
+   "composition": {
+    "Enemy_Rat": 290,
+    "Enemy_SlugQueen": 164,
+    "Enemy_CaveRat": 97,
+    "Enemy_BlueScorpion": 71,
+    "Enemy_FlyingDemon": 79
+   }
+  },
+  {
+   "level": 22,
+   "seq": 25,
+   "roundId": 550,
+   "category": 2,
+   "count": 726,
+   "composition": {
+    "Enemy_Rat": 277,
+    "Enemy_SlugQueen": 164,
+    "Enemy_CaveRat": 101,
+    "Enemy_BlueScorpion": 88,
+    "Enemy_RedScorpion": 13,
+    "Enemy_FlyingDemon": 83
+   }
+  },
+  {
+   "level": 23,
+   "seq": 1,
+   "roundId": 551,
+   "category": 1,
+   "count": 31,
+   "composition": {
+    "Enemy_WinterWolfTypeA": 31
+   }
+  },
+  {
+   "level": 23,
+   "seq": 2,
+   "roundId": 552,
+   "category": 1,
+   "count": 37,
+   "composition": {
+    "Enemy_WinterWolfTypeA": 37
+   }
+  },
+  {
+   "level": 23,
+   "seq": 3,
+   "roundId": 553,
+   "category": 1,
+   "count": 43,
+   "composition": {
+    "Enemy_WinterWolfTypeA": 31,
+    "Enemy_Chick": 12
+   }
+  },
+  {
+   "level": 23,
+   "seq": 4,
+   "roundId": 554,
+   "category": 1,
+   "count": 49,
+   "composition": {
+    "Enemy_WinterWolfTypeA": 35,
+    "Enemy_Chick": 14
+   }
+  },
+  {
+   "level": 23,
+   "seq": 5,
+   "roundId": 555,
+   "category": 2,
+   "count": 231,
+   "composition": {
+    "Enemy_WinterWolfTypeA": 118,
+    "Enemy_Chick": 63,
+    "Enemy_WinterWolfTypeB": 42,
+    "Enemy_EvilEye": 8
+   }
+  },
+  {
+   "level": 23,
+   "seq": 6,
+   "roundId": 556,
+   "category": 1,
+   "count": 256,
+   "composition": {
+    "Enemy_WinterWolfTypeA": 126,
+    "Enemy_Chick": 72,
+    "Enemy_WinterWolfTypeB": 46,
+    "Enemy_EvilEye": 12
+   }
+  },
+  {
+   "level": 23,
+   "seq": 7,
+   "roundId": 557,
+   "category": 1,
+   "count": 281,
+   "composition": {
+    "Enemy_WinterWolfTypeA": 139,
+    "Enemy_Chick": 76,
+    "Enemy_WinterWolfTypeB": 50,
+    "Enemy_EvilEye": 16
+   }
+  },
+  {
+   "level": 23,
+   "seq": 8,
+   "roundId": 558,
+   "category": 1,
+   "count": 306,
+   "composition": {
+    "Enemy_WinterWolfTypeA": 147,
+    "Enemy_Chick": 84,
+    "Enemy_WinterWolfTypeB": 55,
+    "Enemy_EvilEye": 20
+   }
+  },
+  {
+   "level": 23,
+   "seq": 9,
+   "roundId": 559,
+   "category": 1,
+   "count": 331,
+   "composition": {
+    "Enemy_WinterWolfTypeA": 160,
+    "Enemy_Chick": 88,
+    "Enemy_WinterWolfTypeB": 59,
+    "Enemy_EvilEye": 24
+   }
+  },
+  {
+   "level": 23,
+   "seq": 10,
+   "roundId": 560,
+   "category": 2,
+   "count": 356,
+   "composition": {
+    "Enemy_WinterWolfTypeA": 168,
+    "Enemy_Chick": 97,
+    "Enemy_WinterWolfTypeB": 63,
+    "Enemy_EvilEye": 28
+   }
+  },
+  {
+   "level": 23,
+   "seq": 11,
+   "roundId": 561,
+   "category": 1,
+   "count": 381,
+   "composition": {
+    "Enemy_WinterWolfTypeA": 164,
+    "Enemy_Chick": 92,
+    "Enemy_WinterWolfTypeB": 55,
+    "Enemy_WinterBoar": 38,
+    "Enemy_EvilEye": 32
+   }
+  },
+  {
+   "level": 23,
+   "seq": 12,
+   "roundId": 562,
+   "category": 1,
+   "count": 406,
+   "composition": {
+    "Enemy_WinterWolfTypeA": 172,
+    "Enemy_Chick": 97,
+    "Enemy_WinterWolfTypeB": 59,
+    "Enemy_WinterBoar": 42,
+    "Enemy_EvilEye": 36
+   }
+  },
+  {
+   "level": 23,
+   "seq": 13,
+   "roundId": 563,
+   "category": 1,
+   "count": 431,
+   "composition": {
+    "Enemy_WinterWolfTypeA": 181,
+    "Enemy_Chick": 105,
+    "Enemy_WinterWolfTypeB": 59,
+    "Enemy_WinterBoar": 46,
+    "Enemy_EvilEye": 40
+   }
+  },
+  {
+   "level": 23,
+   "seq": 14,
+   "roundId": 564,
+   "category": 1,
+   "count": 456,
+   "composition": {
+    "Enemy_WinterWolfTypeA": 194,
+    "Enemy_Chick": 109,
+    "Enemy_WinterWolfTypeB": 63,
+    "Enemy_WinterBoar": 46,
+    "Enemy_EvilEye": 44
+   }
+  },
+  {
+   "level": 23,
+   "seq": 15,
+   "roundId": 565,
+   "category": 2,
+   "count": 481,
+   "composition": {
+    "Enemy_WinterWolfTypeA": 202,
+    "Enemy_Chick": 114,
+    "Enemy_WinterWolfTypeB": 67,
+    "Enemy_WinterBoar": 50,
+    "Enemy_EvilEye": 48
+   }
+  },
+  {
+   "level": 23,
+   "seq": 16,
+   "roundId": 566,
+   "category": 1,
+   "count": 506,
+   "composition": {
+    "Enemy_WinterWolfTypeA": 210,
+    "Enemy_Chick": 122,
+    "Enemy_WinterWolfTypeB": 72,
+    "Enemy_WinterBoar": 50,
+    "Enemy_EvilEye": 52
+   }
+  },
+  {
+   "level": 23,
+   "seq": 17,
+   "roundId": 567,
+   "category": 1,
+   "count": 531,
+   "composition": {
+    "Enemy_WinterWolfTypeA": 218,
+    "Enemy_Chick": 126,
+    "Enemy_WinterWolfTypeB": 76,
+    "Enemy_WinterBoar": 55,
+    "Enemy_EvilEye": 56
+   }
+  },
+  {
+   "level": 23,
+   "seq": 18,
+   "roundId": 568,
+   "category": 1,
+   "count": 556,
+   "composition": {
+    "Enemy_WinterWolfTypeA": 231,
+    "Enemy_Chick": 130,
+    "Enemy_WinterWolfTypeB": 76,
+    "Enemy_WinterBoar": 59,
+    "Enemy_EvilEye": 60
+   }
+  },
+  {
+   "level": 23,
+   "seq": 19,
+   "roundId": 569,
+   "category": 1,
+   "count": 581,
+   "composition": {
+    "Enemy_WinterWolfTypeA": 239,
+    "Enemy_Chick": 139,
+    "Enemy_WinterWolfTypeB": 80,
+    "Enemy_WinterBoar": 59,
+    "Enemy_EvilEye": 64
+   }
+  },
+  {
+   "level": 23,
+   "seq": 20,
+   "roundId": 570,
+   "category": 2,
+   "count": 606,
+   "composition": {
+    "Enemy_WinterWolfTypeA": 248,
+    "Enemy_Chick": 143,
+    "Enemy_WinterWolfTypeB": 84,
+    "Enemy_WinterBoar": 63,
+    "Enemy_EvilEye": 68
+   }
+  },
+  {
+   "level": 23,
+   "seq": 21,
+   "roundId": 571,
+   "category": 1,
+   "count": 626,
+   "composition": {
+    "Enemy_WinterWolfTypeA": 261,
+    "Enemy_Chick": 147,
+    "Enemy_WinterWolfTypeB": 88,
+    "Enemy_WinterBoar": 63,
+    "Enemy_EvilEye": 67
+   }
+  },
+  {
+   "level": 23,
+   "seq": 22,
+   "roundId": 572,
+   "category": 1,
+   "count": 651,
+   "composition": {
+    "Enemy_WinterWolfTypeA": 265,
+    "Enemy_Chick": 156,
+    "Enemy_WinterWolfTypeB": 92,
+    "Enemy_WinterBoar": 67,
+    "Enemy_EvilEye": 71
+   }
+  },
+  {
+   "level": 23,
+   "seq": 23,
+   "roundId": 573,
+   "category": 1,
+   "count": 676,
+   "composition": {
+    "Enemy_WinterWolfTypeA": 277,
+    "Enemy_Chick": 160,
+    "Enemy_WinterWolfTypeB": 93,
+    "Enemy_WinterBoar": 71,
+    "Enemy_EvilEye": 75
+   }
+  },
+  {
+   "level": 23,
+   "seq": 24,
+   "roundId": 574,
+   "category": 1,
+   "count": 701,
+   "composition": {
+    "Enemy_WinterWolfTypeA": 290,
+    "Enemy_Chick": 164,
+    "Enemy_WinterWolfTypeB": 97,
+    "Enemy_WinterBoar": 71,
+    "Enemy_EvilEye": 79
+   }
+  },
+  {
+   "level": 23,
+   "seq": 25,
+   "roundId": 575,
+   "category": 2,
+   "count": 726,
+   "composition": {
+    "Enemy_WinterWolfTypeA": 277,
+    "Enemy_Chick": 164,
+    "Enemy_WinterWolfTypeB": 101,
+    "Enemy_WinterBoar": 88,
+    "Enemy_WinterOgre": 13,
+    "Enemy_EvilEye": 83
+   }
+  },
+  {
+   "level": 24,
+   "seq": 1,
+   "roundId": 576,
+   "category": 1,
+   "count": 31,
+   "composition": {
+    "Enemy_MechanicalParasiteTypeA": 31
+   }
+  },
+  {
+   "level": 24,
+   "seq": 2,
+   "roundId": 577,
+   "category": 1,
+   "count": 37,
+   "composition": {
+    "Enemy_MechanicalParasiteTypeA": 37
+   }
+  },
+  {
+   "level": 24,
+   "seq": 3,
+   "roundId": 578,
+   "category": 1,
+   "count": 43,
+   "composition": {
+    "Enemy_MechanicalParasiteTypeA": 31,
+    "Enemy_Larva": 12
+   }
+  },
+  {
+   "level": 24,
+   "seq": 4,
+   "roundId": 579,
+   "category": 1,
+   "count": 49,
+   "composition": {
+    "Enemy_MechanicalParasiteTypeA": 35,
+    "Enemy_Larva": 14
+   }
+  },
+  {
+   "level": 24,
+   "seq": 5,
+   "roundId": 580,
+   "category": 2,
+   "count": 231,
+   "composition": {
+    "Enemy_MechanicalParasiteTypeA": 118,
+    "Enemy_Larva": 63,
+    "Enemy_MechanicalParasiteTypeB": 42,
+    "Enemy_Wasp": 8
+   }
+  },
+  {
+   "level": 24,
+   "seq": 6,
+   "roundId": 581,
+   "category": 1,
+   "count": 256,
+   "composition": {
+    "Enemy_MechanicalParasiteTypeA": 126,
+    "Enemy_Larva": 72,
+    "Enemy_MechanicalParasiteTypeB": 46,
+    "Enemy_Wasp": 12
+   }
+  },
+  {
+   "level": 24,
+   "seq": 7,
+   "roundId": 582,
+   "category": 1,
+   "count": 281,
+   "composition": {
+    "Enemy_MechanicalParasiteTypeA": 139,
+    "Enemy_Larva": 76,
+    "Enemy_MechanicalParasiteTypeB": 50,
+    "Enemy_Wasp": 16
+   }
+  },
+  {
+   "level": 24,
+   "seq": 8,
+   "roundId": 583,
+   "category": 1,
+   "count": 306,
+   "composition": {
+    "Enemy_MechanicalParasiteTypeA": 147,
+    "Enemy_Larva": 84,
+    "Enemy_MechanicalParasiteTypeB": 55,
+    "Enemy_Wasp": 20
+   }
+  },
+  {
+   "level": 24,
+   "seq": 9,
+   "roundId": 584,
+   "category": 1,
+   "count": 331,
+   "composition": {
+    "Enemy_MechanicalParasiteTypeA": 160,
+    "Enemy_Larva": 88,
+    "Enemy_MechanicalParasiteTypeB": 59,
+    "Enemy_Wasp": 24
+   }
+  },
+  {
+   "level": 24,
+   "seq": 10,
+   "roundId": 585,
+   "category": 2,
+   "count": 356,
+   "composition": {
+    "Enemy_MechanicalParasiteTypeA": 168,
+    "Enemy_Larva": 97,
+    "Enemy_MechanicalParasiteTypeB": 63,
+    "Enemy_Wasp": 28
+   }
+  },
+  {
+   "level": 24,
+   "seq": 11,
+   "roundId": 586,
+   "category": 1,
+   "count": 381,
+   "composition": {
+    "Enemy_MechanicalParasiteTypeA": 164,
+    "Enemy_Larva": 92,
+    "Enemy_MechanicalParasiteTypeB": 55,
+    "Enemy_IceParasite": 38,
+    "Enemy_Wasp": 32
+   }
+  },
+  {
+   "level": 24,
+   "seq": 12,
+   "roundId": 587,
+   "category": 1,
+   "count": 406,
+   "composition": {
+    "Enemy_MechanicalParasiteTypeA": 172,
+    "Enemy_Larva": 97,
+    "Enemy_MechanicalParasiteTypeB": 59,
+    "Enemy_IceParasite": 42,
+    "Enemy_Wasp": 36
+   }
+  },
+  {
+   "level": 24,
+   "seq": 13,
+   "roundId": 588,
+   "category": 1,
+   "count": 431,
+   "composition": {
+    "Enemy_MechanicalParasiteTypeA": 181,
+    "Enemy_Larva": 105,
+    "Enemy_MechanicalParasiteTypeB": 59,
+    "Enemy_IceParasite": 46,
+    "Enemy_Wasp": 40
+   }
+  },
+  {
+   "level": 24,
+   "seq": 14,
+   "roundId": 589,
+   "category": 1,
+   "count": 456,
+   "composition": {
+    "Enemy_MechanicalParasiteTypeA": 194,
+    "Enemy_Larva": 109,
+    "Enemy_MechanicalParasiteTypeB": 63,
+    "Enemy_IceParasite": 46,
+    "Enemy_Wasp": 44
+   }
+  },
+  {
+   "level": 24,
+   "seq": 15,
+   "roundId": 590,
+   "category": 2,
+   "count": 481,
+   "composition": {
+    "Enemy_MechanicalParasiteTypeA": 202,
+    "Enemy_Larva": 114,
+    "Enemy_MechanicalParasiteTypeB": 67,
+    "Enemy_IceParasite": 50,
+    "Enemy_Wasp": 48
+   }
+  },
+  {
+   "level": 24,
+   "seq": 16,
+   "roundId": 591,
+   "category": 1,
+   "count": 506,
+   "composition": {
+    "Enemy_MechanicalParasiteTypeA": 210,
+    "Enemy_Larva": 122,
+    "Enemy_MechanicalParasiteTypeB": 72,
+    "Enemy_IceParasite": 50,
+    "Enemy_Wasp": 52
+   }
+  },
+  {
+   "level": 24,
+   "seq": 17,
+   "roundId": 592,
+   "category": 1,
+   "count": 531,
+   "composition": {
+    "Enemy_MechanicalParasiteTypeA": 218,
+    "Enemy_Larva": 126,
+    "Enemy_MechanicalParasiteTypeB": 76,
+    "Enemy_IceParasite": 55,
+    "Enemy_Wasp": 56
+   }
+  },
+  {
+   "level": 24,
+   "seq": 18,
+   "roundId": 593,
+   "category": 1,
+   "count": 556,
+   "composition": {
+    "Enemy_MechanicalParasiteTypeA": 231,
+    "Enemy_Larva": 130,
+    "Enemy_MechanicalParasiteTypeB": 76,
+    "Enemy_IceParasite": 59,
+    "Enemy_Wasp": 60
+   }
+  },
+  {
+   "level": 24,
+   "seq": 19,
+   "roundId": 594,
+   "category": 1,
+   "count": 581,
+   "composition": {
+    "Enemy_MechanicalParasiteTypeA": 239,
+    "Enemy_Larva": 139,
+    "Enemy_MechanicalParasiteTypeB": 80,
+    "Enemy_IceParasite": 59,
+    "Enemy_Wasp": 64
+   }
+  },
+  {
+   "level": 24,
+   "seq": 20,
+   "roundId": 595,
+   "category": 2,
+   "count": 606,
+   "composition": {
+    "Enemy_MechanicalParasiteTypeA": 248,
+    "Enemy_Larva": 143,
+    "Enemy_MechanicalParasiteTypeB": 84,
+    "Enemy_IceParasite": 63,
+    "Enemy_Wasp": 68
+   }
+  },
+  {
+   "level": 24,
+   "seq": 21,
+   "roundId": 596,
+   "category": 1,
+   "count": 626,
+   "composition": {
+    "Enemy_MechanicalParasiteTypeA": 261,
+    "Enemy_Larva": 147,
+    "Enemy_MechanicalParasiteTypeB": 88,
+    "Enemy_IceParasite": 63,
+    "Enemy_Wasp": 67
+   }
+  },
+  {
+   "level": 24,
+   "seq": 22,
+   "roundId": 597,
+   "category": 1,
+   "count": 651,
+   "composition": {
+    "Enemy_MechanicalParasiteTypeA": 265,
+    "Enemy_Larva": 156,
+    "Enemy_MechanicalParasiteTypeB": 92,
+    "Enemy_IceParasite": 67,
+    "Enemy_Wasp": 71
+   }
+  },
+  {
+   "level": 24,
+   "seq": 23,
+   "roundId": 598,
+   "category": 1,
+   "count": 676,
+   "composition": {
+    "Enemy_MechanicalParasiteTypeA": 277,
+    "Enemy_Larva": 160,
+    "Enemy_MechanicalParasiteTypeB": 93,
+    "Enemy_IceParasite": 71,
+    "Enemy_Wasp": 75
+   }
+  },
+  {
+   "level": 24,
+   "seq": 24,
+   "roundId": 599,
+   "category": 1,
+   "count": 701,
+   "composition": {
+    "Enemy_MechanicalParasiteTypeA": 290,
+    "Enemy_Larva": 164,
+    "Enemy_MechanicalParasiteTypeB": 97,
+    "Enemy_IceParasite": 71,
+    "Enemy_Wasp": 79
+   }
+  },
+  {
+   "level": 24,
+   "seq": 25,
+   "roundId": 600,
+   "category": 2,
+   "count": 726,
+   "composition": {
+    "Enemy_MechanicalParasiteTypeA": 277,
+    "Enemy_Larva": 164,
+    "Enemy_MechanicalParasiteTypeB": 101,
+    "Enemy_IceParasite": 88,
+    "Enemy_Dreadnought": 13,
+    "Enemy_Wasp": 83
+   }
+  },
+  {
+   "level": 25,
+   "seq": 1,
+   "roundId": 601,
+   "category": 1,
+   "count": 31,
+   "composition": {
+    "Enemy_Turkey": 31
+   }
+  },
+  {
+   "level": 25,
+   "seq": 2,
+   "roundId": 602,
+   "category": 1,
+   "count": 37,
+   "composition": {
+    "Enemy_Turkey": 37
+   }
+  },
+  {
+   "level": 25,
+   "seq": 3,
+   "roundId": 603,
+   "category": 1,
+   "count": 43,
+   "composition": {
+    "Enemy_Turkey": 31,
+    "Enemy_Caterpillar": 12
+   }
+  },
+  {
+   "level": 25,
+   "seq": 4,
+   "roundId": 604,
+   "category": 1,
+   "count": 49,
+   "composition": {
+    "Enemy_Turkey": 35,
+    "Enemy_Caterpillar": 14
+   }
+  },
+  {
+   "level": 25,
+   "seq": 5,
+   "roundId": 605,
+   "category": 2,
+   "count": 231,
+   "composition": {
+    "Enemy_Turkey": 118,
+    "Enemy_Caterpillar": 63,
+    "Enemy_WildRooster": 42,
+    "Enemy_MosquitoParasite": 8
+   }
+  },
+  {
+   "level": 25,
+   "seq": 6,
+   "roundId": 606,
+   "category": 1,
+   "count": 256,
+   "composition": {
+    "Enemy_Turkey": 126,
+    "Enemy_Caterpillar": 72,
+    "Enemy_WildRooster": 46,
+    "Enemy_MosquitoParasite": 12
+   }
+  },
+  {
+   "level": 25,
+   "seq": 7,
+   "roundId": 607,
+   "category": 1,
+   "count": 281,
+   "composition": {
+    "Enemy_Turkey": 139,
+    "Enemy_Caterpillar": 76,
+    "Enemy_WildRooster": 50,
+    "Enemy_MosquitoParasite": 16
+   }
+  },
+  {
+   "level": 25,
+   "seq": 8,
+   "roundId": 608,
+   "category": 1,
+   "count": 306,
+   "composition": {
+    "Enemy_Turkey": 147,
+    "Enemy_Caterpillar": 84,
+    "Enemy_WildRooster": 55,
+    "Enemy_MosquitoParasite": 20
+   }
+  },
+  {
+   "level": 25,
+   "seq": 9,
+   "roundId": 609,
+   "category": 1,
+   "count": 331,
+   "composition": {
+    "Enemy_Turkey": 160,
+    "Enemy_Caterpillar": 88,
+    "Enemy_WildRooster": 59,
+    "Enemy_MosquitoParasite": 24
+   }
+  },
+  {
+   "level": 25,
+   "seq": 10,
+   "roundId": 610,
+   "category": 2,
+   "count": 356,
+   "composition": {
+    "Enemy_Turkey": 168,
+    "Enemy_Caterpillar": 97,
+    "Enemy_WildRooster": 63,
+    "Enemy_MosquitoParasite": 28
+   }
+  },
+  {
+   "level": 25,
+   "seq": 11,
+   "roundId": 611,
+   "category": 1,
+   "count": 381,
+   "composition": {
+    "Enemy_Turkey": 164,
+    "Enemy_Caterpillar": 92,
+    "Enemy_WildRooster": 55,
+    "Enemy_Goat": 38,
+    "Enemy_MosquitoParasite": 32
+   }
+  },
+  {
+   "level": 25,
+   "seq": 12,
+   "roundId": 612,
+   "category": 1,
+   "count": 406,
+   "composition": {
+    "Enemy_Turkey": 172,
+    "Enemy_Caterpillar": 97,
+    "Enemy_WildRooster": 59,
+    "Enemy_Goat": 42,
+    "Enemy_MosquitoParasite": 36
+   }
+  },
+  {
+   "level": 25,
+   "seq": 13,
+   "roundId": 613,
+   "category": 1,
+   "count": 431,
+   "composition": {
+    "Enemy_Turkey": 181,
+    "Enemy_Caterpillar": 105,
+    "Enemy_WildRooster": 59,
+    "Enemy_Goat": 46,
+    "Enemy_MosquitoParasite": 40
+   }
+  },
+  {
+   "level": 25,
+   "seq": 14,
+   "roundId": 614,
+   "category": 1,
+   "count": 456,
+   "composition": {
+    "Enemy_Turkey": 194,
+    "Enemy_Caterpillar": 109,
+    "Enemy_WildRooster": 63,
+    "Enemy_Goat": 46,
+    "Enemy_MosquitoParasite": 44
+   }
+  },
+  {
+   "level": 25,
+   "seq": 15,
+   "roundId": 615,
+   "category": 2,
+   "count": 481,
+   "composition": {
+    "Enemy_Turkey": 202,
+    "Enemy_Caterpillar": 114,
+    "Enemy_WildRooster": 67,
+    "Enemy_Goat": 50,
+    "Enemy_MosquitoParasite": 48
+   }
+  },
+  {
+   "level": 25,
+   "seq": 16,
+   "roundId": 616,
+   "category": 1,
+   "count": 506,
+   "composition": {
+    "Enemy_Turkey": 210,
+    "Enemy_Caterpillar": 122,
+    "Enemy_WildRooster": 72,
+    "Enemy_Goat": 50,
+    "Enemy_MosquitoParasite": 52
+   }
+  },
+  {
+   "level": 25,
+   "seq": 17,
+   "roundId": 617,
+   "category": 1,
+   "count": 531,
+   "composition": {
+    "Enemy_Turkey": 218,
+    "Enemy_Caterpillar": 126,
+    "Enemy_WildRooster": 76,
+    "Enemy_Goat": 55,
+    "Enemy_MosquitoParasite": 56
+   }
+  },
+  {
+   "level": 25,
+   "seq": 18,
+   "roundId": 618,
+   "category": 1,
+   "count": 556,
+   "composition": {
+    "Enemy_Turkey": 231,
+    "Enemy_Caterpillar": 130,
+    "Enemy_WildRooster": 76,
+    "Enemy_Goat": 59,
+    "Enemy_MosquitoParasite": 60
+   }
+  },
+  {
+   "level": 25,
+   "seq": 19,
+   "roundId": 619,
+   "category": 1,
+   "count": 581,
+   "composition": {
+    "Enemy_Turkey": 239,
+    "Enemy_Caterpillar": 139,
+    "Enemy_WildRooster": 80,
+    "Enemy_Goat": 59,
+    "Enemy_MosquitoParasite": 64
+   }
+  },
+  {
+   "level": 25,
+   "seq": 20,
+   "roundId": 620,
+   "category": 2,
+   "count": 606,
+   "composition": {
+    "Enemy_Turkey": 248,
+    "Enemy_Caterpillar": 143,
+    "Enemy_WildRooster": 84,
+    "Enemy_Goat": 63,
+    "Enemy_MosquitoParasite": 68
+   }
+  },
+  {
+   "level": 25,
+   "seq": 21,
+   "roundId": 621,
+   "category": 1,
+   "count": 626,
+   "composition": {
+    "Enemy_Turkey": 261,
+    "Enemy_Caterpillar": 147,
+    "Enemy_WildRooster": 88,
+    "Enemy_Goat": 63,
+    "Enemy_MosquitoParasite": 67
+   }
+  },
+  {
+   "level": 25,
+   "seq": 22,
+   "roundId": 622,
+   "category": 1,
+   "count": 651,
+   "composition": {
+    "Enemy_Turkey": 265,
+    "Enemy_Caterpillar": 156,
+    "Enemy_WildRooster": 92,
+    "Enemy_Goat": 67,
+    "Enemy_MosquitoParasite": 71
+   }
+  },
+  {
+   "level": 25,
+   "seq": 23,
+   "roundId": 623,
+   "category": 1,
+   "count": 676,
+   "composition": {
+    "Enemy_Turkey": 277,
+    "Enemy_Caterpillar": 160,
+    "Enemy_WildRooster": 93,
+    "Enemy_Goat": 71,
+    "Enemy_MosquitoParasite": 75
+   }
+  },
+  {
+   "level": 25,
+   "seq": 24,
+   "roundId": 624,
+   "category": 1,
+   "count": 701,
+   "composition": {
+    "Enemy_Turkey": 290,
+    "Enemy_Caterpillar": 164,
+    "Enemy_WildRooster": 97,
+    "Enemy_Goat": 71,
+    "Enemy_MosquitoParasite": 79
+   }
+  },
+  {
+   "level": 25,
+   "seq": 25,
+   "roundId": 625,
+   "category": 2,
+   "count": 726,
+   "composition": {
+    "Enemy_Turkey": 277,
+    "Enemy_Caterpillar": 164,
+    "Enemy_WildRooster": 101,
+    "Enemy_Goat": 88,
+    "Enemy_BearMounted": 13,
+    "Enemy_MosquitoParasite": 83
+   }
+  },
+  {
+   "level": 26,
+   "seq": 1,
+   "roundId": 626,
+   "category": 1,
+   "count": 31,
+   "composition": {
+    "Enemy_PossessedRat": 31
+   }
+  },
+  {
+   "level": 26,
+   "seq": 2,
+   "roundId": 627,
+   "category": 1,
+   "count": 37,
+   "composition": {
+    "Enemy_PossessedRat": 37
+   }
+  },
+  {
+   "level": 26,
+   "seq": 3,
+   "roundId": 628,
+   "category": 1,
+   "count": 43,
+   "composition": {
+    "Enemy_PossessedRat": 31,
+    "Enemy_MeatBug": 12
+   }
+  },
+  {
+   "level": 26,
+   "seq": 4,
+   "roundId": 629,
+   "category": 1,
+   "count": 49,
+   "composition": {
+    "Enemy_PossessedRat": 35,
+    "Enemy_MeatBug": 14
+   }
+  },
+  {
+   "level": 26,
+   "seq": 5,
+   "roundId": 630,
+   "category": 2,
+   "count": 231,
+   "composition": {
+    "Enemy_PossessedRat": 118,
+    "Enemy_MeatBug": 63,
+    "Enemy_PossessedWatchdog": 42,
+    "Enemy_Ghost": 8
+   }
+  },
+  {
+   "level": 26,
+   "seq": 6,
+   "roundId": 631,
+   "category": 1,
+   "count": 256,
+   "composition": {
+    "Enemy_PossessedRat": 126,
+    "Enemy_MeatBug": 72,
+    "Enemy_PossessedWatchdog": 46,
+    "Enemy_Ghost": 12
+   }
+  },
+  {
+   "level": 26,
+   "seq": 7,
+   "roundId": 632,
+   "category": 1,
+   "count": 281,
+   "composition": {
+    "Enemy_PossessedRat": 139,
+    "Enemy_MeatBug": 76,
+    "Enemy_PossessedWatchdog": 50,
+    "Enemy_Ghost": 16
+   }
+  },
+  {
+   "level": 26,
+   "seq": 8,
+   "roundId": 633,
+   "category": 1,
+   "count": 306,
+   "composition": {
+    "Enemy_PossessedRat": 147,
+    "Enemy_MeatBug": 84,
+    "Enemy_PossessedWatchdog": 55,
+    "Enemy_Ghost": 20
+   }
+  },
+  {
+   "level": 26,
+   "seq": 9,
+   "roundId": 634,
+   "category": 1,
+   "count": 331,
+   "composition": {
+    "Enemy_PossessedRat": 160,
+    "Enemy_MeatBug": 88,
+    "Enemy_PossessedWatchdog": 59,
+    "Enemy_Ghost": 24
+   }
+  },
+  {
+   "level": 26,
+   "seq": 10,
+   "roundId": 635,
+   "category": 2,
+   "count": 356,
+   "composition": {
+    "Enemy_PossessedRat": 168,
+    "Enemy_MeatBug": 97,
+    "Enemy_PossessedWatchdog": 63,
+    "Enemy_Ghost": 28
+   }
+  },
+  {
+   "level": 26,
+   "seq": 11,
+   "roundId": 636,
+   "category": 1,
+   "count": 381,
+   "composition": {
+    "Enemy_PossessedRat": 164,
+    "Enemy_MeatBug": 92,
+    "Enemy_PossessedWatchdog": 55,
+    "Enemy_PossessedBlackBoar": 38,
+    "Enemy_Ghost": 32
+   }
+  },
+  {
+   "level": 26,
+   "seq": 12,
+   "roundId": 637,
+   "category": 1,
+   "count": 406,
+   "composition": {
+    "Enemy_PossessedRat": 172,
+    "Enemy_MeatBug": 97,
+    "Enemy_PossessedWatchdog": 59,
+    "Enemy_PossessedBlackBoar": 42,
+    "Enemy_Ghost": 36
+   }
+  },
+  {
+   "level": 26,
+   "seq": 13,
+   "roundId": 638,
+   "category": 1,
+   "count": 431,
+   "composition": {
+    "Enemy_PossessedRat": 181,
+    "Enemy_MeatBug": 105,
+    "Enemy_PossessedWatchdog": 59,
+    "Enemy_PossessedBlackBoar": 46,
+    "Enemy_Ghost": 40
+   }
+  },
+  {
+   "level": 26,
+   "seq": 14,
+   "roundId": 639,
+   "category": 1,
+   "count": 456,
+   "composition": {
+    "Enemy_PossessedRat": 194,
+    "Enemy_MeatBug": 109,
+    "Enemy_PossessedWatchdog": 63,
+    "Enemy_PossessedBlackBoar": 46,
+    "Enemy_Ghost": 44
+   }
+  },
+  {
+   "level": 26,
+   "seq": 15,
+   "roundId": 640,
+   "category": 2,
+   "count": 481,
+   "composition": {
+    "Enemy_PossessedRat": 202,
+    "Enemy_MeatBug": 114,
+    "Enemy_PossessedWatchdog": 67,
+    "Enemy_PossessedBlackBoar": 50,
+    "Enemy_Ghost": 48
+   }
+  },
+  {
+   "level": 26,
+   "seq": 16,
+   "roundId": 641,
+   "category": 1,
+   "count": 506,
+   "composition": {
+    "Enemy_PossessedRat": 210,
+    "Enemy_MeatBug": 122,
+    "Enemy_PossessedWatchdog": 72,
+    "Enemy_PossessedBlackBoar": 50,
+    "Enemy_Ghost": 52
+   }
+  },
+  {
+   "level": 26,
+   "seq": 17,
+   "roundId": 642,
+   "category": 1,
+   "count": 531,
+   "composition": {
+    "Enemy_PossessedRat": 218,
+    "Enemy_MeatBug": 126,
+    "Enemy_PossessedWatchdog": 76,
+    "Enemy_PossessedBlackBoar": 55,
+    "Enemy_Ghost": 56
+   }
+  },
+  {
+   "level": 26,
+   "seq": 18,
+   "roundId": 643,
+   "category": 1,
+   "count": 556,
+   "composition": {
+    "Enemy_PossessedRat": 231,
+    "Enemy_MeatBug": 130,
+    "Enemy_PossessedWatchdog": 76,
+    "Enemy_PossessedBlackBoar": 59,
+    "Enemy_Ghost": 60
+   }
+  },
+  {
+   "level": 26,
+   "seq": 19,
+   "roundId": 644,
+   "category": 1,
+   "count": 581,
+   "composition": {
+    "Enemy_PossessedRat": 239,
+    "Enemy_MeatBug": 139,
+    "Enemy_PossessedWatchdog": 80,
+    "Enemy_PossessedBlackBoar": 59,
+    "Enemy_Ghost": 64
+   }
+  },
+  {
+   "level": 26,
+   "seq": 20,
+   "roundId": 645,
+   "category": 2,
+   "count": 606,
+   "composition": {
+    "Enemy_PossessedRat": 248,
+    "Enemy_MeatBug": 143,
+    "Enemy_PossessedWatchdog": 84,
+    "Enemy_PossessedBlackBoar": 63,
+    "Enemy_Ghost": 68
+   }
+  },
+  {
+   "level": 26,
+   "seq": 21,
+   "roundId": 646,
+   "category": 1,
+   "count": 626,
+   "composition": {
+    "Enemy_PossessedRat": 261,
+    "Enemy_MeatBug": 147,
+    "Enemy_PossessedWatchdog": 88,
+    "Enemy_PossessedBlackBoar": 63,
+    "Enemy_Ghost": 67
+   }
+  },
+  {
+   "level": 26,
+   "seq": 22,
+   "roundId": 647,
+   "category": 1,
+   "count": 651,
+   "composition": {
+    "Enemy_PossessedRat": 265,
+    "Enemy_MeatBug": 156,
+    "Enemy_PossessedWatchdog": 92,
+    "Enemy_PossessedBlackBoar": 67,
+    "Enemy_Ghost": 71
+   }
+  },
+  {
+   "level": 26,
+   "seq": 23,
+   "roundId": 648,
+   "category": 1,
+   "count": 676,
+   "composition": {
+    "Enemy_PossessedRat": 277,
+    "Enemy_MeatBug": 160,
+    "Enemy_PossessedWatchdog": 93,
+    "Enemy_PossessedBlackBoar": 71,
+    "Enemy_Ghost": 75
+   }
+  },
+  {
+   "level": 26,
+   "seq": 24,
+   "roundId": 649,
+   "category": 1,
+   "count": 701,
+   "composition": {
+    "Enemy_PossessedRat": 290,
+    "Enemy_MeatBug": 164,
+    "Enemy_PossessedWatchdog": 97,
+    "Enemy_PossessedBlackBoar": 71,
+    "Enemy_Ghost": 79
+   }
+  },
+  {
+   "level": 26,
+   "seq": 25,
+   "roundId": 650,
+   "category": 2,
+   "count": 726,
+   "composition": {
+    "Enemy_PossessedRat": 277,
+    "Enemy_MeatBug": 164,
+    "Enemy_PossessedWatchdog": 101,
+    "Enemy_PossessedBlackBoar": 88,
+    "Enemy_PossessedBlackBear": 13,
+    "Enemy_Ghost": 83
+   }
+  },
+  {
+   "level": 27,
+   "seq": 1,
+   "roundId": 651,
+   "category": 1,
+   "count": 31,
+   "composition": {
+    "Enemy_Pony": 31
+   }
+  },
+  {
+   "level": 27,
+   "seq": 2,
+   "roundId": 652,
+   "category": 1,
+   "count": 37,
+   "composition": {
+    "Enemy_Pony": 37
+   }
+  },
+  {
+   "level": 27,
+   "seq": 3,
+   "roundId": 653,
+   "category": 1,
+   "count": 43,
+   "composition": {
+    "Enemy_Pony": 31,
+    "Enemy_Chicken": 12
+   }
+  },
+  {
+   "level": 27,
+   "seq": 4,
+   "roundId": 654,
+   "category": 1,
+   "count": 49,
+   "composition": {
+    "Enemy_Pony": 35,
+    "Enemy_Chicken": 14
+   }
+  },
+  {
+   "level": 27,
+   "seq": 5,
+   "roundId": 655,
+   "category": 2,
+   "count": 231,
+   "composition": {
+    "Enemy_Pony": 118,
+    "Enemy_Chicken": 63,
+    "Enemy_Horse": 42,
+    "Enemy_MohawkBat": 8
+   }
+  },
+  {
+   "level": 27,
+   "seq": 6,
+   "roundId": 656,
+   "category": 1,
+   "count": 256,
+   "composition": {
+    "Enemy_Pony": 126,
+    "Enemy_Chicken": 72,
+    "Enemy_Horse": 46,
+    "Enemy_MohawkBat": 12
+   }
+  },
+  {
+   "level": 27,
+   "seq": 7,
+   "roundId": 657,
+   "category": 1,
+   "count": 281,
+   "composition": {
+    "Enemy_Pony": 139,
+    "Enemy_Chicken": 76,
+    "Enemy_Horse": 50,
+    "Enemy_MohawkBat": 16
+   }
+  },
+  {
+   "level": 27,
+   "seq": 8,
+   "roundId": 658,
+   "category": 1,
+   "count": 306,
+   "composition": {
+    "Enemy_Pony": 147,
+    "Enemy_Chicken": 84,
+    "Enemy_Horse": 55,
+    "Enemy_MohawkBat": 20
+   }
+  },
+  {
+   "level": 27,
+   "seq": 9,
+   "roundId": 659,
+   "category": 1,
+   "count": 331,
+   "composition": {
+    "Enemy_Pony": 160,
+    "Enemy_Chicken": 88,
+    "Enemy_Horse": 59,
+    "Enemy_MohawkBat": 24
+   }
+  },
+  {
+   "level": 27,
+   "seq": 10,
+   "roundId": 660,
+   "category": 2,
+   "count": 356,
+   "composition": {
+    "Enemy_Pony": 168,
+    "Enemy_Chicken": 97,
+    "Enemy_Horse": 63,
+    "Enemy_MohawkBat": 28
+   }
+  },
+  {
+   "level": 27,
+   "seq": 11,
+   "roundId": 661,
+   "category": 1,
+   "count": 381,
+   "composition": {
+    "Enemy_Pony": 164,
+    "Enemy_Chicken": 92,
+    "Enemy_Horse": 55,
+    "Enemy_Donkey": 38,
+    "Enemy_MohawkBat": 32
+   }
+  },
+  {
+   "level": 27,
+   "seq": 12,
+   "roundId": 662,
+   "category": 1,
+   "count": 406,
+   "composition": {
+    "Enemy_Pony": 172,
+    "Enemy_Chicken": 97,
+    "Enemy_Horse": 59,
+    "Enemy_Donkey": 42,
+    "Enemy_MohawkBat": 36
+   }
+  },
+  {
+   "level": 27,
+   "seq": 13,
+   "roundId": 663,
+   "category": 1,
+   "count": 431,
+   "composition": {
+    "Enemy_Pony": 181,
+    "Enemy_Chicken": 105,
+    "Enemy_Horse": 59,
+    "Enemy_Donkey": 46,
+    "Enemy_MohawkBat": 40
+   }
+  },
+  {
+   "level": 27,
+   "seq": 14,
+   "roundId": 664,
+   "category": 1,
+   "count": 456,
+   "composition": {
+    "Enemy_Pony": 194,
+    "Enemy_Chicken": 109,
+    "Enemy_Horse": 63,
+    "Enemy_Donkey": 46,
+    "Enemy_MohawkBat": 44
+   }
+  },
+  {
+   "level": 27,
+   "seq": 15,
+   "roundId": 665,
+   "category": 2,
+   "count": 481,
+   "composition": {
+    "Enemy_Pony": 202,
+    "Enemy_Chicken": 114,
+    "Enemy_Horse": 67,
+    "Enemy_Donkey": 50,
+    "Enemy_MohawkBat": 48
+   }
+  },
+  {
+   "level": 27,
+   "seq": 16,
+   "roundId": 666,
+   "category": 1,
+   "count": 506,
+   "composition": {
+    "Enemy_Pony": 210,
+    "Enemy_Chicken": 122,
+    "Enemy_Horse": 72,
+    "Enemy_Donkey": 50,
+    "Enemy_MohawkBat": 52
+   }
+  },
+  {
+   "level": 27,
+   "seq": 17,
+   "roundId": 667,
+   "category": 1,
+   "count": 531,
+   "composition": {
+    "Enemy_Pony": 218,
+    "Enemy_Chicken": 126,
+    "Enemy_Horse": 76,
+    "Enemy_Donkey": 55,
+    "Enemy_MohawkBat": 56
+   }
+  },
+  {
+   "level": 27,
+   "seq": 18,
+   "roundId": 668,
+   "category": 1,
+   "count": 556,
+   "composition": {
+    "Enemy_Pony": 231,
+    "Enemy_Chicken": 130,
+    "Enemy_Horse": 76,
+    "Enemy_Donkey": 59,
+    "Enemy_MohawkBat": 60
+   }
+  },
+  {
+   "level": 27,
+   "seq": 19,
+   "roundId": 669,
+   "category": 1,
+   "count": 581,
+   "composition": {
+    "Enemy_Pony": 239,
+    "Enemy_Chicken": 139,
+    "Enemy_Horse": 80,
+    "Enemy_Donkey": 59,
+    "Enemy_MohawkBat": 64
+   }
+  },
+  {
+   "level": 27,
+   "seq": 20,
+   "roundId": 670,
+   "category": 2,
+   "count": 606,
+   "composition": {
+    "Enemy_Pony": 248,
+    "Enemy_Chicken": 143,
+    "Enemy_Horse": 84,
+    "Enemy_Donkey": 63,
+    "Enemy_MohawkBat": 68
+   }
+  },
+  {
+   "level": 27,
+   "seq": 21,
+   "roundId": 671,
+   "category": 1,
+   "count": 626,
+   "composition": {
+    "Enemy_Pony": 261,
+    "Enemy_Chicken": 147,
+    "Enemy_Horse": 88,
+    "Enemy_Donkey": 63,
+    "Enemy_MohawkBat": 67
+   }
+  },
+  {
+   "level": 27,
+   "seq": 22,
+   "roundId": 672,
+   "category": 1,
+   "count": 651,
+   "composition": {
+    "Enemy_Pony": 265,
+    "Enemy_Chicken": 156,
+    "Enemy_Horse": 92,
+    "Enemy_Donkey": 67,
+    "Enemy_MohawkBat": 71
+   }
+  },
+  {
+   "level": 27,
+   "seq": 23,
+   "roundId": 673,
+   "category": 1,
+   "count": 676,
+   "composition": {
+    "Enemy_Pony": 277,
+    "Enemy_Chicken": 160,
+    "Enemy_Horse": 93,
+    "Enemy_Donkey": 71,
+    "Enemy_MohawkBat": 75
+   }
+  },
+  {
+   "level": 27,
+   "seq": 24,
+   "roundId": 674,
+   "category": 1,
+   "count": 701,
+   "composition": {
+    "Enemy_Pony": 290,
+    "Enemy_Chicken": 164,
+    "Enemy_Horse": 97,
+    "Enemy_Donkey": 71,
+    "Enemy_MohawkBat": 79
+   }
+  },
+  {
+   "level": 27,
+   "seq": 25,
+   "roundId": 675,
+   "category": 2,
+   "count": 726,
+   "composition": {
+    "Enemy_Pony": 277,
+    "Enemy_Chicken": 164,
+    "Enemy_Horse": 101,
+    "Enemy_Donkey": 88,
+    "Enemy_Maneater": 13,
+    "Enemy_MohawkBat": 83
+   }
+  },
+  {
+   "level": 28,
+   "seq": 1,
+   "roundId": 676,
+   "category": 1,
+   "count": 31,
+   "composition": {
+    "Enemy_Monkey": 31
+   }
+  },
+  {
+   "level": 28,
+   "seq": 2,
+   "roundId": 677,
+   "category": 1,
+   "count": 37,
+   "composition": {
+    "Enemy_Monkey": 37
+   }
+  },
+  {
+   "level": 28,
+   "seq": 3,
+   "roundId": 678,
+   "category": 1,
+   "count": 43,
+   "composition": {
+    "Enemy_Monkey": 31,
+    "Enemy_CaveCaterpillar": 12
+   }
+  },
+  {
+   "level": 28,
+   "seq": 4,
+   "roundId": 679,
+   "category": 1,
+   "count": 49,
+   "composition": {
+    "Enemy_Monkey": 35,
+    "Enemy_CaveCaterpillar": 14
+   }
+  },
+  {
+   "level": 28,
+   "seq": 5,
+   "roundId": 680,
+   "category": 2,
+   "count": 231,
+   "composition": {
+    "Enemy_Monkey": 118,
+    "Enemy_CaveCaterpillar": 63,
+    "Enemy_MimicChest": 42,
+    "Enemy_DreadEye": 8
+   }
+  },
+  {
+   "level": 28,
+   "seq": 6,
+   "roundId": 681,
+   "category": 1,
+   "count": 256,
+   "composition": {
+    "Enemy_Monkey": 126,
+    "Enemy_CaveCaterpillar": 72,
+    "Enemy_MimicChest": 46,
+    "Enemy_DreadEye": 12
+   }
+  },
+  {
+   "level": 28,
+   "seq": 7,
+   "roundId": 682,
+   "category": 1,
+   "count": 281,
+   "composition": {
+    "Enemy_Monkey": 139,
+    "Enemy_CaveCaterpillar": 76,
+    "Enemy_MimicChest": 50,
+    "Enemy_DreadEye": 16
+   }
+  },
+  {
+   "level": 28,
+   "seq": 8,
+   "roundId": 683,
+   "category": 1,
+   "count": 306,
+   "composition": {
+    "Enemy_Monkey": 147,
+    "Enemy_CaveCaterpillar": 84,
+    "Enemy_MimicChest": 55,
+    "Enemy_DreadEye": 20
+   }
+  },
+  {
+   "level": 28,
+   "seq": 9,
+   "roundId": 684,
+   "category": 1,
+   "count": 331,
+   "composition": {
+    "Enemy_Monkey": 160,
+    "Enemy_CaveCaterpillar": 88,
+    "Enemy_MimicChest": 59,
+    "Enemy_DreadEye": 24
+   }
+  },
+  {
+   "level": 28,
+   "seq": 10,
+   "roundId": 685,
+   "category": 2,
+   "count": 356,
+   "composition": {
+    "Enemy_Monkey": 168,
+    "Enemy_CaveCaterpillar": 97,
+    "Enemy_MimicChest": 63,
+    "Enemy_DreadEye": 28
+   }
+  },
+  {
+   "level": 28,
+   "seq": 11,
+   "roundId": 686,
+   "category": 1,
+   "count": 381,
+   "composition": {
+    "Enemy_Monkey": 164,
+    "Enemy_CaveCaterpillar": 92,
+    "Enemy_MimicChest": 55,
+    "Enemy_Mimic": 38,
+    "Enemy_DreadEye": 32
+   }
+  },
+  {
+   "level": 28,
+   "seq": 12,
+   "roundId": 687,
+   "category": 1,
+   "count": 406,
+   "composition": {
+    "Enemy_Monkey": 172,
+    "Enemy_CaveCaterpillar": 97,
+    "Enemy_MimicChest": 59,
+    "Enemy_Mimic": 42,
+    "Enemy_DreadEye": 36
+   }
+  },
+  {
+   "level": 28,
+   "seq": 13,
+   "roundId": 688,
+   "category": 1,
+   "count": 431,
+   "composition": {
+    "Enemy_Monkey": 181,
+    "Enemy_CaveCaterpillar": 105,
+    "Enemy_MimicChest": 59,
+    "Enemy_Mimic": 46,
+    "Enemy_DreadEye": 40
+   }
+  },
+  {
+   "level": 28,
+   "seq": 14,
+   "roundId": 689,
+   "category": 1,
+   "count": 456,
+   "composition": {
+    "Enemy_Monkey": 194,
+    "Enemy_CaveCaterpillar": 109,
+    "Enemy_MimicChest": 63,
+    "Enemy_Mimic": 46,
+    "Enemy_DreadEye": 44
+   }
+  },
+  {
+   "level": 28,
+   "seq": 15,
+   "roundId": 690,
+   "category": 2,
+   "count": 481,
+   "composition": {
+    "Enemy_Monkey": 202,
+    "Enemy_CaveCaterpillar": 114,
+    "Enemy_MimicChest": 67,
+    "Enemy_Mimic": 50,
+    "Enemy_DreadEye": 48
+   }
+  },
+  {
+   "level": 28,
+   "seq": 16,
+   "roundId": 691,
+   "category": 1,
+   "count": 506,
+   "composition": {
+    "Enemy_Monkey": 210,
+    "Enemy_CaveCaterpillar": 122,
+    "Enemy_MimicChest": 72,
+    "Enemy_Mimic": 50,
+    "Enemy_DreadEye": 52
+   }
+  },
+  {
+   "level": 28,
+   "seq": 17,
+   "roundId": 692,
+   "category": 1,
+   "count": 531,
+   "composition": {
+    "Enemy_Monkey": 218,
+    "Enemy_CaveCaterpillar": 126,
+    "Enemy_MimicChest": 76,
+    "Enemy_Mimic": 55,
+    "Enemy_DreadEye": 56
+   }
+  },
+  {
+   "level": 28,
+   "seq": 18,
+   "roundId": 693,
+   "category": 1,
+   "count": 556,
+   "composition": {
+    "Enemy_Monkey": 231,
+    "Enemy_CaveCaterpillar": 130,
+    "Enemy_MimicChest": 76,
+    "Enemy_Mimic": 59,
+    "Enemy_DreadEye": 60
+   }
+  },
+  {
+   "level": 28,
+   "seq": 19,
+   "roundId": 694,
+   "category": 1,
+   "count": 581,
+   "composition": {
+    "Enemy_Monkey": 239,
+    "Enemy_CaveCaterpillar": 139,
+    "Enemy_MimicChest": 80,
+    "Enemy_Mimic": 59,
+    "Enemy_DreadEye": 64
+   }
+  },
+  {
+   "level": 28,
+   "seq": 20,
+   "roundId": 695,
+   "category": 2,
+   "count": 606,
+   "composition": {
+    "Enemy_Monkey": 248,
+    "Enemy_CaveCaterpillar": 143,
+    "Enemy_MimicChest": 84,
+    "Enemy_Mimic": 63,
+    "Enemy_DreadEye": 68
+   }
+  },
+  {
+   "level": 28,
+   "seq": 21,
+   "roundId": 696,
+   "category": 1,
+   "count": 626,
+   "composition": {
+    "Enemy_Monkey": 261,
+    "Enemy_CaveCaterpillar": 147,
+    "Enemy_MimicChest": 88,
+    "Enemy_Mimic": 63,
+    "Enemy_DreadEye": 67
+   }
+  },
+  {
+   "level": 28,
+   "seq": 22,
+   "roundId": 697,
+   "category": 1,
+   "count": 651,
+   "composition": {
+    "Enemy_Monkey": 265,
+    "Enemy_CaveCaterpillar": 156,
+    "Enemy_MimicChest": 92,
+    "Enemy_Mimic": 67,
+    "Enemy_DreadEye": 71
+   }
+  },
+  {
+   "level": 28,
+   "seq": 23,
+   "roundId": 698,
+   "category": 1,
+   "count": 676,
+   "composition": {
+    "Enemy_Monkey": 277,
+    "Enemy_CaveCaterpillar": 160,
+    "Enemy_MimicChest": 93,
+    "Enemy_Mimic": 71,
+    "Enemy_DreadEye": 75
+   }
+  },
+  {
+   "level": 28,
+   "seq": 24,
+   "roundId": 699,
+   "category": 1,
+   "count": 701,
+   "composition": {
+    "Enemy_Monkey": 290,
+    "Enemy_CaveCaterpillar": 164,
+    "Enemy_MimicChest": 97,
+    "Enemy_Mimic": 71,
+    "Enemy_DreadEye": 79
+   }
+  },
+  {
+   "level": 28,
+   "seq": 25,
+   "roundId": 700,
+   "category": 2,
+   "count": 726,
+   "composition": {
+    "Enemy_Monkey": 277,
+    "Enemy_CaveCaterpillar": 164,
+    "Enemy_MimicChest": 101,
+    "Enemy_Mimic": 88,
+    "Enemy_Punisher": 13,
+    "Enemy_DreadEye": 83
+   }
+  },
+  {
+   "level": 29,
+   "seq": 1,
+   "roundId": 701,
+   "category": 1,
+   "count": 31,
+   "composition": {
+    "Enemy_WhiteWolf": 31
+   }
+  },
+  {
+   "level": 29,
+   "seq": 2,
+   "roundId": 702,
+   "category": 1,
+   "count": 37,
+   "composition": {
+    "Enemy_WhiteWolf": 37
+   }
+  },
+  {
+   "level": 29,
+   "seq": 3,
+   "roundId": 703,
+   "category": 1,
+   "count": 43,
+   "composition": {
+    "Enemy_WhiteWolf": 31,
+    "Enemy_Larva": 12
+   }
+  },
+  {
+   "level": 29,
+   "seq": 4,
+   "roundId": 704,
+   "category": 1,
+   "count": 49,
+   "composition": {
+    "Enemy_WhiteWolf": 35,
+    "Enemy_Larva": 14
+   }
+  },
+  {
+   "level": 29,
+   "seq": 5,
+   "roundId": 705,
+   "category": 2,
+   "count": 231,
+   "composition": {
+    "Enemy_WhiteWolf": 118,
+    "Enemy_Larva": 63,
+    "Enemy_WinterWarg": 42,
+    "Enemy_Bat": 8
+   }
+  },
+  {
+   "level": 29,
+   "seq": 6,
+   "roundId": 706,
+   "category": 1,
+   "count": 256,
+   "composition": {
+    "Enemy_WhiteWolf": 126,
+    "Enemy_Larva": 72,
+    "Enemy_WinterWarg": 46,
+    "Enemy_Bat": 12
+   }
+  },
+  {
+   "level": 29,
+   "seq": 7,
+   "roundId": 707,
+   "category": 1,
+   "count": 281,
+   "composition": {
+    "Enemy_WhiteWolf": 139,
+    "Enemy_Larva": 76,
+    "Enemy_WinterWarg": 50,
+    "Enemy_Bat": 16
+   }
+  },
+  {
+   "level": 29,
+   "seq": 8,
+   "roundId": 708,
+   "category": 1,
+   "count": 306,
+   "composition": {
+    "Enemy_WhiteWolf": 147,
+    "Enemy_Larva": 84,
+    "Enemy_WinterWarg": 55,
+    "Enemy_Bat": 20
+   }
+  },
+  {
+   "level": 29,
+   "seq": 9,
+   "roundId": 709,
+   "category": 1,
+   "count": 331,
+   "composition": {
+    "Enemy_WhiteWolf": 160,
+    "Enemy_Larva": 88,
+    "Enemy_WinterWarg": 59,
+    "Enemy_Bat": 24
+   }
+  },
+  {
+   "level": 29,
+   "seq": 10,
+   "roundId": 710,
+   "category": 2,
+   "count": 356,
+   "composition": {
+    "Enemy_WhiteWolf": 168,
+    "Enemy_Larva": 97,
+    "Enemy_WinterWarg": 63,
+    "Enemy_Bat": 28
+   }
+  },
+  {
+   "level": 29,
+   "seq": 11,
+   "roundId": 711,
+   "category": 1,
+   "count": 381,
+   "composition": {
+    "Enemy_WhiteWolf": 164,
+    "Enemy_Larva": 92,
+    "Enemy_WinterWarg": 55,
+    "Enemy_WinterBear": 38,
+    "Enemy_Bat": 32
+   }
+  },
+  {
+   "level": 29,
+   "seq": 12,
+   "roundId": 712,
+   "category": 1,
+   "count": 406,
+   "composition": {
+    "Enemy_WhiteWolf": 172,
+    "Enemy_Larva": 97,
+    "Enemy_WinterWarg": 59,
+    "Enemy_WinterBear": 42,
+    "Enemy_Bat": 36
+   }
+  },
+  {
+   "level": 29,
+   "seq": 13,
+   "roundId": 713,
+   "category": 1,
+   "count": 431,
+   "composition": {
+    "Enemy_WhiteWolf": 181,
+    "Enemy_Larva": 105,
+    "Enemy_WinterWarg": 59,
+    "Enemy_WinterBear": 46,
+    "Enemy_Bat": 40
+   }
+  },
+  {
+   "level": 29,
+   "seq": 14,
+   "roundId": 714,
+   "category": 1,
+   "count": 456,
+   "composition": {
+    "Enemy_WhiteWolf": 194,
+    "Enemy_Larva": 109,
+    "Enemy_WinterWarg": 63,
+    "Enemy_WinterBear": 46,
+    "Enemy_Bat": 44
+   }
+  },
+  {
+   "level": 29,
+   "seq": 15,
+   "roundId": 715,
+   "category": 2,
+   "count": 481,
+   "composition": {
+    "Enemy_WhiteWolf": 202,
+    "Enemy_Larva": 114,
+    "Enemy_WinterWarg": 67,
+    "Enemy_WinterBear": 50,
+    "Enemy_Bat": 48
+   }
+  },
+  {
+   "level": 29,
+   "seq": 16,
+   "roundId": 716,
+   "category": 1,
+   "count": 506,
+   "composition": {
+    "Enemy_WhiteWolf": 210,
+    "Enemy_Larva": 122,
+    "Enemy_WinterWarg": 72,
+    "Enemy_WinterBear": 50,
+    "Enemy_Bat": 52
+   }
+  },
+  {
+   "level": 29,
+   "seq": 17,
+   "roundId": 717,
+   "category": 1,
+   "count": 531,
+   "composition": {
+    "Enemy_WhiteWolf": 218,
+    "Enemy_Larva": 126,
+    "Enemy_WinterWarg": 76,
+    "Enemy_WinterBear": 55,
+    "Enemy_Bat": 56
+   }
+  },
+  {
+   "level": 29,
+   "seq": 18,
+   "roundId": 718,
+   "category": 1,
+   "count": 556,
+   "composition": {
+    "Enemy_WhiteWolf": 231,
+    "Enemy_Larva": 130,
+    "Enemy_WinterWarg": 76,
+    "Enemy_WinterBear": 59,
+    "Enemy_Bat": 60
+   }
+  },
+  {
+   "level": 29,
+   "seq": 19,
+   "roundId": 719,
+   "category": 1,
+   "count": 581,
+   "composition": {
+    "Enemy_WhiteWolf": 239,
+    "Enemy_Larva": 139,
+    "Enemy_WinterWarg": 80,
+    "Enemy_WinterBear": 59,
+    "Enemy_Bat": 64
+   }
+  },
+  {
+   "level": 29,
+   "seq": 20,
+   "roundId": 720,
+   "category": 2,
+   "count": 606,
+   "composition": {
+    "Enemy_WhiteWolf": 248,
+    "Enemy_Larva": 143,
+    "Enemy_WinterWarg": 84,
+    "Enemy_WinterBear": 63,
+    "Enemy_Bat": 68
+   }
+  },
+  {
+   "level": 29,
+   "seq": 21,
+   "roundId": 721,
+   "category": 1,
+   "count": 626,
+   "composition": {
+    "Enemy_WhiteWolf": 261,
+    "Enemy_Larva": 147,
+    "Enemy_WinterWarg": 88,
+    "Enemy_WinterBear": 63,
+    "Enemy_Bat": 67
+   }
+  },
+  {
+   "level": 29,
+   "seq": 22,
+   "roundId": 722,
+   "category": 1,
+   "count": 651,
+   "composition": {
+    "Enemy_WhiteWolf": 265,
+    "Enemy_Larva": 156,
+    "Enemy_WinterWarg": 92,
+    "Enemy_WinterBear": 67,
+    "Enemy_Bat": 71
+   }
+  },
+  {
+   "level": 29,
+   "seq": 23,
+   "roundId": 723,
+   "category": 1,
+   "count": 676,
+   "composition": {
+    "Enemy_WhiteWolf": 277,
+    "Enemy_Larva": 160,
+    "Enemy_WinterWarg": 93,
+    "Enemy_WinterBear": 71,
+    "Enemy_Bat": 75
+   }
+  },
+  {
+   "level": 29,
+   "seq": 24,
+   "roundId": 724,
+   "category": 1,
+   "count": 701,
+   "composition": {
+    "Enemy_WhiteWolf": 290,
+    "Enemy_Larva": 164,
+    "Enemy_WinterWarg": 97,
+    "Enemy_WinterBear": 71,
+    "Enemy_Bat": 79
+   }
+  },
+  {
+   "level": 29,
+   "seq": 25,
+   "roundId": 725,
+   "category": 2,
+   "count": 726,
+   "composition": {
+    "Enemy_WhiteWolf": 277,
+    "Enemy_Larva": 164,
+    "Enemy_WinterWarg": 101,
+    "Enemy_WinterBear": 88,
+    "Enemy_Cannibal": 13,
+    "Enemy_Bat": 83
+   }
+  },
+  {
+   "level": 30,
+   "seq": 1,
+   "roundId": 726,
+   "category": 1,
+   "count": 31,
+   "composition": {
+    "Enemy_Drake": 31
+   }
+  },
+  {
+   "level": 30,
+   "seq": 2,
+   "roundId": 727,
+   "category": 1,
+   "count": 37,
+   "composition": {
+    "Enemy_Drake": 37
+   }
+  },
+  {
+   "level": 30,
+   "seq": 3,
+   "roundId": 728,
+   "category": 1,
+   "count": 43,
+   "composition": {
+    "Enemy_Drake": 31,
+    "Enemy_SlugQueen": 12
+   }
+  },
+  {
+   "level": 30,
+   "seq": 4,
+   "roundId": 729,
+   "category": 1,
+   "count": 49,
+   "composition": {
+    "Enemy_Drake": 35,
+    "Enemy_SlugQueen": 14
+   }
+  },
+  {
+   "level": 30,
+   "seq": 5,
+   "roundId": 730,
+   "category": 2,
+   "count": 231,
+   "composition": {
+    "Enemy_Drake": 118,
+    "Enemy_SlugQueen": 63,
+    "Enemy_AdvancedHen": 42,
+    "Enemy_FlyingDemon": 8
+   }
+  },
+  {
+   "level": 30,
+   "seq": 6,
+   "roundId": 731,
+   "category": 1,
+   "count": 256,
+   "composition": {
+    "Enemy_Drake": 126,
+    "Enemy_SlugQueen": 72,
+    "Enemy_AdvancedHen": 46,
+    "Enemy_FlyingDemon": 12
+   }
+  },
+  {
+   "level": 30,
+   "seq": 7,
+   "roundId": 732,
+   "category": 1,
+   "count": 281,
+   "composition": {
+    "Enemy_Drake": 139,
+    "Enemy_SlugQueen": 76,
+    "Enemy_AdvancedHen": 50,
+    "Enemy_FlyingDemon": 16
+   }
+  },
+  {
+   "level": 30,
+   "seq": 8,
+   "roundId": 733,
+   "category": 1,
+   "count": 306,
+   "composition": {
+    "Enemy_Drake": 147,
+    "Enemy_SlugQueen": 84,
+    "Enemy_AdvancedHen": 55,
+    "Enemy_FlyingDemon": 20
+   }
+  },
+  {
+   "level": 30,
+   "seq": 9,
+   "roundId": 734,
+   "category": 1,
+   "count": 331,
+   "composition": {
+    "Enemy_Drake": 160,
+    "Enemy_SlugQueen": 88,
+    "Enemy_AdvancedHen": 59,
+    "Enemy_FlyingDemon": 24
+   }
+  },
+  {
+   "level": 30,
+   "seq": 10,
+   "roundId": 735,
+   "category": 2,
+   "count": 356,
+   "composition": {
+    "Enemy_Drake": 168,
+    "Enemy_SlugQueen": 97,
+    "Enemy_AdvancedHen": 63,
+    "Enemy_FlyingDemon": 28
+   }
+  },
+  {
+   "level": 30,
+   "seq": 11,
+   "roundId": 736,
+   "category": 1,
+   "count": 381,
+   "composition": {
+    "Enemy_Drake": 164,
+    "Enemy_SlugQueen": 92,
+    "Enemy_AdvancedHen": 55,
+    "Enemy_MossQueen": 38,
+    "Enemy_FlyingDemon": 32
+   }
+  },
+  {
+   "level": 30,
+   "seq": 12,
+   "roundId": 737,
+   "category": 1,
+   "count": 406,
+   "composition": {
+    "Enemy_Drake": 172,
+    "Enemy_SlugQueen": 97,
+    "Enemy_AdvancedHen": 59,
+    "Enemy_MossQueen": 42,
+    "Enemy_FlyingDemon": 36
+   }
+  },
+  {
+   "level": 30,
+   "seq": 13,
+   "roundId": 738,
+   "category": 1,
+   "count": 431,
+   "composition": {
+    "Enemy_Drake": 181,
+    "Enemy_SlugQueen": 105,
+    "Enemy_AdvancedHen": 59,
+    "Enemy_MossQueen": 46,
+    "Enemy_FlyingDemon": 40
+   }
+  },
+  {
+   "level": 30,
+   "seq": 14,
+   "roundId": 739,
+   "category": 1,
+   "count": 456,
+   "composition": {
+    "Enemy_Drake": 194,
+    "Enemy_SlugQueen": 109,
+    "Enemy_AdvancedHen": 63,
+    "Enemy_MossQueen": 46,
+    "Enemy_FlyingDemon": 44
+   }
+  },
+  {
+   "level": 30,
+   "seq": 15,
+   "roundId": 740,
+   "category": 2,
+   "count": 481,
+   "composition": {
+    "Enemy_Drake": 202,
+    "Enemy_SlugQueen": 114,
+    "Enemy_AdvancedHen": 67,
+    "Enemy_MossQueen": 50,
+    "Enemy_FlyingDemon": 48
+   }
+  },
+  {
+   "level": 30,
+   "seq": 16,
+   "roundId": 741,
+   "category": 1,
+   "count": 506,
+   "composition": {
+    "Enemy_Drake": 210,
+    "Enemy_SlugQueen": 122,
+    "Enemy_AdvancedHen": 72,
+    "Enemy_MossQueen": 50,
+    "Enemy_FlyingDemon": 52
+   }
+  },
+  {
+   "level": 30,
+   "seq": 17,
+   "roundId": 742,
+   "category": 1,
+   "count": 531,
+   "composition": {
+    "Enemy_Drake": 218,
+    "Enemy_SlugQueen": 126,
+    "Enemy_AdvancedHen": 76,
+    "Enemy_MossQueen": 55,
+    "Enemy_FlyingDemon": 56
+   }
+  },
+  {
+   "level": 30,
+   "seq": 18,
+   "roundId": 743,
+   "category": 1,
+   "count": 556,
+   "composition": {
+    "Enemy_Drake": 231,
+    "Enemy_SlugQueen": 130,
+    "Enemy_AdvancedHen": 76,
+    "Enemy_MossQueen": 59,
+    "Enemy_FlyingDemon": 60
+   }
+  },
+  {
+   "level": 30,
+   "seq": 19,
+   "roundId": 744,
+   "category": 1,
+   "count": 581,
+   "composition": {
+    "Enemy_Drake": 239,
+    "Enemy_SlugQueen": 139,
+    "Enemy_AdvancedHen": 80,
+    "Enemy_MossQueen": 59,
+    "Enemy_FlyingDemon": 64
+   }
+  },
+  {
+   "level": 30,
+   "seq": 20,
+   "roundId": 745,
+   "category": 2,
+   "count": 606,
+   "composition": {
+    "Enemy_Drake": 248,
+    "Enemy_SlugQueen": 143,
+    "Enemy_AdvancedHen": 84,
+    "Enemy_MossQueen": 63,
+    "Enemy_FlyingDemon": 68
+   }
+  },
+  {
+   "level": 30,
+   "seq": 21,
+   "roundId": 746,
+   "category": 1,
+   "count": 626,
+   "composition": {
+    "Enemy_Drake": 261,
+    "Enemy_SlugQueen": 147,
+    "Enemy_AdvancedHen": 88,
+    "Enemy_MossQueen": 63,
+    "Enemy_FlyingDemon": 67
+   }
+  },
+  {
+   "level": 30,
+   "seq": 22,
+   "roundId": 747,
+   "category": 1,
+   "count": 651,
+   "composition": {
+    "Enemy_Drake": 265,
+    "Enemy_SlugQueen": 156,
+    "Enemy_AdvancedHen": 92,
+    "Enemy_MossQueen": 67,
+    "Enemy_FlyingDemon": 71
+   }
+  },
+  {
+   "level": 30,
+   "seq": 23,
+   "roundId": 748,
+   "category": 1,
+   "count": 676,
+   "composition": {
+    "Enemy_Drake": 277,
+    "Enemy_SlugQueen": 160,
+    "Enemy_AdvancedHen": 93,
+    "Enemy_MossQueen": 71,
+    "Enemy_FlyingDemon": 75
+   }
+  },
+  {
+   "level": 30,
+   "seq": 24,
+   "roundId": 749,
+   "category": 1,
+   "count": 701,
+   "composition": {
+    "Enemy_Drake": 290,
+    "Enemy_SlugQueen": 164,
+    "Enemy_AdvancedHen": 97,
+    "Enemy_MossQueen": 71,
+    "Enemy_FlyingDemon": 79
+   }
+  },
+  {
+   "level": 30,
+   "seq": 25,
+   "roundId": 750,
+   "category": 2,
+   "count": 726,
+   "composition": {
+    "Enemy_Drake": 277,
+    "Enemy_SlugQueen": 164,
+    "Enemy_AdvancedHen": 101,
+    "Enemy_MossQueen": 88,
+    "Enemy_Zombie": 13,
+    "Enemy_FlyingDemon": 83
+   }
+  }
+ ]
+}

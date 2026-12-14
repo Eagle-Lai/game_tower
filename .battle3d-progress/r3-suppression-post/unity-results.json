@@ -1,0 +1,1016 @@
+[
+  {
+    "metrics" : {"runId":"465147ecf9b947c1833c556bd7147a15","expectedWaveCount":25,"completedWaveCount":0,"expectedEnemyCount":10236,"successfulSpawned":31,"killed":4,"leaked":10,"bossLeaked":0,"hp":0,"maxHp":10,"victory":false,"debugOverride":false,"combatElapsedSeconds":14.6833340991288,"levelElapsedSeconds":14.7000007666647,"waves":[{"ordinal":1,"expected":31,"successfulSpawned":31,"killed":4,"leaked":10,"bossLeaked":0,"gold":0,"hp":0,"clearGold":0,"peakAlive":27,"killGold":8,"combatStartSeconds":0,"combatEndSeconds":0,"levelEndSeconds":0}]},
+    "stars" : 0,
+    "valid" : false,
+    "levelId" : 1,
+    "profileId" : "D04",
+    "strategy" : "replay",
+    "speed" : 1,
+    "speedComparisonGroup" : "",
+    "state" : "finished",
+    "stepSeconds" : 0.0166666667,
+    "fundingPolicy" : "Earliest-wave queue; pay only with actual earned gold; unaffordable transactions carry forward",
+    "pendingOperations" : [
+    ],
+    "coverage" : "Unity PlayMode fixed-step: real scene/pools/4-way A*/tower targeting/AOE/slow/economy/WaveManager/GameClock; presentation animation uses rendered frames",
+    "wallSeconds" : 0.153238699999747,
+    "operations" : [
+      {
+        "waveOrdinal" : 1,
+        "levelTimeMs" : 0,
+        "timeMs" : 0,
+        "action" : "build",
+        "row" : 2,
+        "col" : 6,
+        "towerId" : 1001,
+        "cost" : 32,
+        "balanceAfter" : 68,
+        "pathLength" : 12,
+        "step" : 0,
+        "goldCarry" : 0,
+        "requestedTimeMs" : 0,
+        "sourceIndex" : 0
+      }
+    ],
+    "finalGold" : 76,
+    "initialGold" : 100,
+    "initialHp" : 10,
+    "enemyOutcomes" : [
+      {
+        "waveOrdinal" : 1,
+        "spawnSerial" : 1,
+        "enemyId" : 5000000,
+        "step" : 293,
+        "resName" : "Enemy_Chicken",
+        "isFlying" : false,
+        "type" : 1,
+        "leaked" : false,
+        "rewardOrDamage" : 2,
+        "remainingHp" : -3.74193477630615,
+        "combatMs" : 4867,
+        "worldX" : -0.738312363624573,
+        "worldY" : 0,
+        "row" : 3,
+        "col" : 5
+      },
+      {
+        "waveOrdinal" : 1,
+        "spawnSerial" : 2,
+        "enemyId" : 5000000,
+        "step" : 347,
+        "resName" : "Enemy_Chicken",
+        "isFlying" : false,
+        "type" : 1,
+        "leaked" : false,
+        "rewardOrDamage" : 2,
+        "remainingHp" : -3.74193477630615,
+        "combatMs" : 5767,
+        "worldX" : -0.0599790923297405,
+        "worldY" : 0,
+        "row" : 3,
+        "col" : 6
+      },
+      {
+        "waveOrdinal" : 1,
+        "spawnSerial" : 3,
+        "enemyId" : 5000000,
+        "step" : 401,
+        "resName" : "Enemy_Chicken",
+        "isFlying" : false,
+        "type" : 1,
+        "leaked" : false,
+        "rewardOrDamage" : 2,
+        "remainingHp" : -3.74193477630615,
+        "combatMs" : 6667,
+        "worldX" : 0.618354260921478,
+        "worldY" : 0,
+        "row" : 3,
+        "col" : 7
+      },
+      {
+        "waveOrdinal" : 1,
+        "spawnSerial" : 4,
+        "enemyId" : 5000000,
+        "step" : 455,
+        "resName" : "Enemy_Chicken",
+        "isFlying" : false,
+        "type" : 1,
+        "leaked" : false,
+        "rewardOrDamage" : 2,
+        "remainingHp" : -3.74193477630615,
+        "combatMs" : 7567,
+        "worldX" : 1.27835369110107,
+        "worldY" : 0,
+        "row" : 3,
+        "col" : 7
+      },
+      {
+        "waveOrdinal" : 1,
+        "spawnSerial" : 5,
+        "enemyId" : 5000000,
+        "step" : 731,
+        "resName" : "Enemy_Chicken",
+        "gold" : 76,
+        "isFlying" : false,
+        "type" : 1,
+        "leaked" : true,
+        "rewardOrDamage" : 1,
+        "remainingHp" : 2.25806522369385,
+        "combatMs" : 12167,
+        "worldX" : 5.9350414276123,
+        "worldY" : 0,
+        "row" : 3,
+        "col" : 12
+      },
+      {
+        "waveOrdinal" : 1,
+        "spawnSerial" : 6,
+        "enemyId" : 5000000,
+        "step" : 748,
+        "resName" : "Enemy_Chicken",
+        "gold" : 76,
+        "isFlying" : false,
+        "type" : 1,
+        "leaked" : true,
+        "rewardOrDamage" : 1,
+        "remainingHp" : 2.25806522369385,
+        "combatMs" : 12450,
+        "worldX" : 5.9350414276123,
+        "worldY" : 0,
+        "row" : 3,
+        "col" : 12
+      },
+      {
+        "waveOrdinal" : 1,
+        "spawnSerial" : 7,
+        "enemyId" : 5000000,
+        "step" : 764,
+        "resName" : "Enemy_Chicken",
+        "gold" : 76,
+        "isFlying" : false,
+        "type" : 1,
+        "leaked" : true,
+        "rewardOrDamage" : 1,
+        "remainingHp" : 8.25806522369385,
+        "combatMs" : 12717,
+        "worldX" : 5.9350414276123,
+        "worldY" : 0,
+        "row" : 3,
+        "col" : 12
+      },
+      {
+        "waveOrdinal" : 1,
+        "spawnSerial" : 8,
+        "enemyId" : 5000000,
+        "step" : 781,
+        "resName" : "Enemy_Chicken",
+        "gold" : 76,
+        "isFlying" : false,
+        "type" : 1,
+        "leaked" : true,
+        "rewardOrDamage" : 1,
+        "remainingHp" : 2.25806522369385,
+        "combatMs" : 13000,
+        "worldX" : 5.9350414276123,
+        "worldY" : 0,
+        "row" : 3,
+        "col" : 12
+      },
+      {
+        "waveOrdinal" : 1,
+        "spawnSerial" : 9,
+        "enemyId" : 5000000,
+        "step" : 798,
+        "resName" : "Enemy_Chicken",
+        "gold" : 76,
+        "isFlying" : false,
+        "type" : 1,
+        "leaked" : true,
+        "rewardOrDamage" : 1,
+        "remainingHp" : 8.25806522369385,
+        "combatMs" : 13283,
+        "worldX" : 5.9350414276123,
+        "worldY" : 0,
+        "row" : 3,
+        "col" : 12
+      },
+      {
+        "waveOrdinal" : 1,
+        "spawnSerial" : 10,
+        "enemyId" : 5000000,
+        "step" : 815,
+        "resName" : "Enemy_Chicken",
+        "gold" : 76,
+        "isFlying" : false,
+        "type" : 1,
+        "leaked" : true,
+        "rewardOrDamage" : 1,
+        "remainingHp" : 2.25806522369385,
+        "combatMs" : 13567,
+        "worldX" : 5.9350414276123,
+        "worldY" : 0,
+        "row" : 3,
+        "col" : 12
+      },
+      {
+        "waveOrdinal" : 1,
+        "spawnSerial" : 11,
+        "enemyId" : 5000000,
+        "step" : 832,
+        "resName" : "Enemy_Chicken",
+        "gold" : 76,
+        "isFlying" : false,
+        "type" : 1,
+        "leaked" : true,
+        "rewardOrDamage" : 1,
+        "remainingHp" : 8.25806522369385,
+        "combatMs" : 13850,
+        "worldX" : 5.9350414276123,
+        "worldY" : 0,
+        "row" : 3,
+        "col" : 12
+      },
+      {
+        "waveOrdinal" : 1,
+        "spawnSerial" : 12,
+        "enemyId" : 5000000,
+        "step" : 848,
+        "resName" : "Enemy_Chicken",
+        "gold" : 76,
+        "isFlying" : false,
+        "type" : 1,
+        "leaked" : true,
+        "rewardOrDamage" : 1,
+        "remainingHp" : 2.25806522369385,
+        "combatMs" : 14117,
+        "worldX" : 5.9350414276123,
+        "worldY" : 0,
+        "row" : 3,
+        "col" : 12
+      },
+      {
+        "waveOrdinal" : 1,
+        "spawnSerial" : 13,
+        "enemyId" : 5000000,
+        "step" : 865,
+        "resName" : "Enemy_Chicken",
+        "gold" : 76,
+        "isFlying" : false,
+        "type" : 1,
+        "leaked" : true,
+        "rewardOrDamage" : 1,
+        "remainingHp" : 8.25806522369385,
+        "combatMs" : 14400,
+        "worldX" : 5.9350414276123,
+        "worldY" : 0,
+        "row" : 3,
+        "col" : 12
+      },
+      {
+        "waveOrdinal" : 1,
+        "spawnSerial" : 14,
+        "enemyId" : 5000000,
+        "step" : 882,
+        "resName" : "Enemy_Chicken",
+        "gold" : 76,
+        "isFlying" : false,
+        "type" : 1,
+        "leaked" : true,
+        "rewardOrDamage" : 1,
+        "remainingHp" : 2.25806522369385,
+        "combatMs" : 14683,
+        "worldX" : 5.9350414276123,
+        "worldY" : 0,
+        "row" : 3,
+        "col" : 12
+      }
+    ],
+    "operationStages" : [
+    ],
+    "finalPathCells" : [
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        6,
+        3
+      ],
+      [
+        7,
+        3
+      ],
+      [
+        8,
+        3
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        10,
+        3
+      ],
+      [
+        11,
+        3
+      ],
+      [
+        12,
+        3
+      ]
+    ],
+    "waveBoundaries" : [
+      {
+        "beforeWave" : 1,
+        "towerCount" : 1,
+        "cash" : 68,
+        "capacity" : 0,
+        "occupancy" : 0,
+        "buildSpent" : 32,
+        "upgradeSpent" : 0,
+        "pathLength" : 12,
+        "pathCells" : [
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            6,
+            3
+          ],
+          [
+            7,
+            3
+          ],
+          [
+            8,
+            3
+          ],
+          [
+            9,
+            3
+          ],
+          [
+            10,
+            3
+          ],
+          [
+            11,
+            3
+          ],
+          [
+            12,
+            3
+          ]
+        ],
+        "step" : 0,
+        "goldCarry" : 0,
+        "hp" : 10,
+        "levelMs" : 0,
+        "combatMs" : 0,
+        "layout" : [
+          {
+            "row" : 2,
+            "col" : 6,
+            "level" : 1,
+            "invested" : 32,
+            "towerId" : 1001,
+            "damage" : 0,
+            "overkill" : 0,
+            "hits" : 0,
+            "airHits" : 0,
+            "slowApplications" : 0,
+            "repeatEffectEnemies" : 0,
+            "repeatEffectDefinition" : "Same spawned enemy affected, observed leaving circular range, then affected after reentry; pooled spawn serials are distinct",
+            "coveragePasses" : 1,
+            "shortcutPreventedSteps" : 0,
+            "participated" : false
+          }
+        ]
+      }
+    ],
+    "towerContributions" : [
+      {
+        "row" : 2,
+        "col" : 6,
+        "level" : 1,
+        "invested" : 32,
+        "towerId" : 1001,
+        "damage" : 111.032260894775,
+        "overkill" : 14.9677391052246,
+        "hits" : 21,
+        "airHits" : 0,
+        "slowApplications" : 0,
+        "repeatEffectEnemies" : 0,
+        "repeatEffectDefinition" : "Same spawned enemy affected, observed leaving circular range, then affected after reentry; pooled spawn serials are distinct",
+        "coveragePasses" : 1,
+        "shortcutPreventedSteps" : 0,
+        "participated" : true
+      }
+    ],
+    "performance" : {
+      "sampleKind" : "Editor manual simulation CPU steps including editor reentry evidence, presentation frames excluded; not device FPS",
+      "samples" : 882,
+      "medianStepMs" : 0.0332999998136074,
+      "p95StepMs" : 0.135199999931501,
+      "managedHeapDeltaBytes" : 1069056,
+      "processor" : "Intel(R) Core(TM) Ultra 9 275HX",
+      "gpu" : "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+      "width" : 1280,
+      "height" : 720
+    },
+    "storagePath" : "C:/Users/78296/AppData/LocalLow/lzyfreedomtower/freedomtower\\BalanceTests\\replay-a79dcacad6ba431bbb7c8e0959bbf932\\freetower.db",
+    "finalTowerSignature" : "2:6:1:1",
+    "presentation" : {
+      "view" : "2D",
+      "seed" : 731,
+      "waves" : [
+        {
+          "ordinal" : 1,
+          "roundId" : 1,
+          "startStep" : 1,
+          "startLevelMs" : 17,
+          "startCombatMs" : 0,
+          "speed" : 1,
+          "peak" : 27,
+          "peakStep" : 504,
+          "peakCombatMs" : 8383
+        }
+      ],
+      "shots" : [
+      ],
+      "before" : {
+        "stars" : 0,
+        "clears" : 0,
+        "nextUnlocked" : false,
+        "bestHp" : 0,
+        "bestMs" : 0,
+        "bestCombatMs" : 0
+      },
+      "active3D" : false,
+      "isolated" : true,
+      "end" : {
+        "stars" : 0,
+        "clears" : 0,
+        "nextUnlocked" : false,
+        "bestHp" : 0,
+        "bestMs" : 0,
+        "bestCombatMs" : 0
+      },
+      "goldCarry" : 0,
+      "missingShots" : 0,
+      "cameraEnabled" : false,
+      "stageVisible" : false
+    }
+  },
+  {
+    "metrics" : {"runId":"412eeb07df334f71b63252d9f80d4d3e","expectedWaveCount":25,"completedWaveCount":0,"expectedEnemyCount":10236,"successfulSpawned":31,"killed":4,"leaked":10,"bossLeaked":0,"hp":0,"maxHp":10,"victory":false,"debugOverride":false,"combatElapsedSeconds":14.6833340991288,"levelElapsedSeconds":14.7000007666647,"waves":[{"ordinal":1,"expected":31,"successfulSpawned":31,"killed":4,"leaked":10,"bossLeaked":0,"gold":0,"hp":0,"clearGold":0,"peakAlive":27,"killGold":8,"combatStartSeconds":0,"combatEndSeconds":0,"levelEndSeconds":0}]},
+    "stars" : 0,
+    "valid" : false,
+    "levelId" : 1,
+    "profileId" : "D04",
+    "strategy" : "replay",
+    "speed" : 1,
+    "speedComparisonGroup" : "",
+    "state" : "finished",
+    "stepSeconds" : 0.0166666667,
+    "fundingPolicy" : "Earliest-wave queue; pay only with actual earned gold; unaffordable transactions carry forward",
+    "pendingOperations" : [
+    ],
+    "coverage" : "Unity PlayMode fixed-step: real scene/pools/4-way A*/tower targeting/AOE/slow/economy/WaveManager/GameClock; presentation animation uses rendered frames",
+    "wallSeconds" : 0.0863709000004746,
+    "operations" : [
+      {
+        "waveOrdinal" : 1,
+        "levelTimeMs" : 0,
+        "timeMs" : 0,
+        "action" : "build",
+        "row" : 2,
+        "col" : 6,
+        "towerId" : 1001,
+        "cost" : 32,
+        "balanceAfter" : 68,
+        "pathLength" : 12,
+        "step" : 0,
+        "goldCarry" : 0,
+        "requestedTimeMs" : 0,
+        "sourceIndex" : 0
+      }
+    ],
+    "finalGold" : 76,
+    "initialGold" : 100,
+    "initialHp" : 10,
+    "enemyOutcomes" : [
+      {
+        "waveOrdinal" : 1,
+        "spawnSerial" : 32,
+        "enemyId" : 5000000,
+        "step" : 293,
+        "resName" : "Enemy_Chicken",
+        "isFlying" : false,
+        "type" : 1,
+        "leaked" : false,
+        "rewardOrDamage" : 2,
+        "remainingHp" : -3.74193477630615,
+        "combatMs" : 4867,
+        "worldX" : -0.738312363624573,
+        "worldY" : 0,
+        "row" : 3,
+        "col" : 5
+      },
+      {
+        "waveOrdinal" : 1,
+        "spawnSerial" : 33,
+        "enemyId" : 5000000,
+        "step" : 347,
+        "resName" : "Enemy_Chicken",
+        "isFlying" : false,
+        "type" : 1,
+        "leaked" : false,
+        "rewardOrDamage" : 2,
+        "remainingHp" : -3.74193477630615,
+        "combatMs" : 5767,
+        "worldX" : -0.0599790923297405,
+        "worldY" : 0,
+        "row" : 3,
+        "col" : 6
+      },
+      {
+        "waveOrdinal" : 1,
+        "spawnSerial" : 34,
+        "enemyId" : 5000000,
+        "step" : 401,
+        "resName" : "Enemy_Chicken",
+        "isFlying" : false,
+        "type" : 1,
+        "leaked" : false,
+        "rewardOrDamage" : 2,
+        "remainingHp" : -3.74193477630615,
+        "combatMs" : 6667,
+        "worldX" : 0.618354260921478,
+        "worldY" : 0,
+        "row" : 3,
+        "col" : 7
+      },
+      {
+        "waveOrdinal" : 1,
+        "spawnSerial" : 35,
+        "enemyId" : 5000000,
+        "step" : 455,
+        "resName" : "Enemy_Chicken",
+        "isFlying" : false,
+        "type" : 1,
+        "leaked" : false,
+        "rewardOrDamage" : 2,
+        "remainingHp" : -3.74193477630615,
+        "combatMs" : 7567,
+        "worldX" : 1.27835369110107,
+        "worldY" : 0,
+        "row" : 3,
+        "col" : 7
+      },
+      {
+        "waveOrdinal" : 1,
+        "spawnSerial" : 36,
+        "enemyId" : 5000000,
+        "step" : 731,
+        "resName" : "Enemy_Chicken",
+        "gold" : 76,
+        "isFlying" : false,
+        "type" : 1,
+        "leaked" : true,
+        "rewardOrDamage" : 1,
+        "remainingHp" : 2.25806522369385,
+        "combatMs" : 12167,
+        "worldX" : 5.9350414276123,
+        "worldY" : 0,
+        "row" : 3,
+        "col" : 12
+      },
+      {
+        "waveOrdinal" : 1,
+        "spawnSerial" : 37,
+        "enemyId" : 5000000,
+        "step" : 748,
+        "resName" : "Enemy_Chicken",
+        "gold" : 76,
+        "isFlying" : false,
+        "type" : 1,
+        "leaked" : true,
+        "rewardOrDamage" : 1,
+        "remainingHp" : 2.25806522369385,
+        "combatMs" : 12450,
+        "worldX" : 5.9350414276123,
+        "worldY" : 0,
+        "row" : 3,
+        "col" : 12
+      },
+      {
+        "waveOrdinal" : 1,
+        "spawnSerial" : 38,
+        "enemyId" : 5000000,
+        "step" : 764,
+        "resName" : "Enemy_Chicken",
+        "gold" : 76,
+        "isFlying" : false,
+        "type" : 1,
+        "leaked" : true,
+        "rewardOrDamage" : 1,
+        "remainingHp" : 8.25806522369385,
+        "combatMs" : 12717,
+        "worldX" : 5.9350414276123,
+        "worldY" : 0,
+        "row" : 3,
+        "col" : 12
+      },
+      {
+        "waveOrdinal" : 1,
+        "spawnSerial" : 39,
+        "enemyId" : 5000000,
+        "step" : 781,
+        "resName" : "Enemy_Chicken",
+        "gold" : 76,
+        "isFlying" : false,
+        "type" : 1,
+        "leaked" : true,
+        "rewardOrDamage" : 1,
+        "remainingHp" : 2.25806522369385,
+        "combatMs" : 13000,
+        "worldX" : 5.9350414276123,
+        "worldY" : 0,
+        "row" : 3,
+        "col" : 12
+      },
+      {
+        "waveOrdinal" : 1,
+        "spawnSerial" : 40,
+        "enemyId" : 5000000,
+        "step" : 798,
+        "resName" : "Enemy_Chicken",
+        "gold" : 76,
+        "isFlying" : false,
+        "type" : 1,
+        "leaked" : true,
+        "rewardOrDamage" : 1,
+        "remainingHp" : 8.25806522369385,
+        "combatMs" : 13283,
+        "worldX" : 5.9350414276123,
+        "worldY" : 0,
+        "row" : 3,
+        "col" : 12
+      },
+      {
+        "waveOrdinal" : 1,
+        "spawnSerial" : 41,
+        "enemyId" : 5000000,
+        "step" : 815,
+        "resName" : "Enemy_Chicken",
+        "gold" : 76,
+        "isFlying" : false,
+        "type" : 1,
+        "leaked" : true,
+        "rewardOrDamage" : 1,
+        "remainingHp" : 2.25806522369385,
+        "combatMs" : 13567,
+        "worldX" : 5.9350414276123,
+        "worldY" : 0,
+        "row" : 3,
+        "col" : 12
+      },
+      {
+        "waveOrdinal" : 1,
+        "spawnSerial" : 42,
+        "enemyId" : 5000000,
+        "step" : 832,
+        "resName" : "Enemy_Chicken",
+        "gold" : 76,
+        "isFlying" : false,
+        "type" : 1,
+        "leaked" : true,
+        "rewardOrDamage" : 1,
+        "remainingHp" : 8.25806522369385,
+        "combatMs" : 13850,
+        "worldX" : 5.9350414276123,
+        "worldY" : 0,
+        "row" : 3,
+        "col" : 12
+      },
+      {
+        "waveOrdinal" : 1,
+        "spawnSerial" : 43,
+        "enemyId" : 5000000,
+        "step" : 848,
+        "resName" : "Enemy_Chicken",
+        "gold" : 76,
+        "isFlying" : false,
+        "type" : 1,
+        "leaked" : true,
+        "rewardOrDamage" : 1,
+        "remainingHp" : 2.25806522369385,
+        "combatMs" : 14117,
+        "worldX" : 5.9350414276123,
+        "worldY" : 0,
+        "row" : 3,
+        "col" : 12
+      },
+      {
+        "waveOrdinal" : 1,
+        "spawnSerial" : 44,
+        "enemyId" : 5000000,
+        "step" : 865,
+        "resName" : "Enemy_Chicken",
+        "gold" : 76,
+        "isFlying" : false,
+        "type" : 1,
+        "leaked" : true,
+        "rewardOrDamage" : 1,
+        "remainingHp" : 8.25806522369385,
+        "combatMs" : 14400,
+        "worldX" : 5.9350414276123,
+        "worldY" : 0,
+        "row" : 3,
+        "col" : 12
+      },
+      {
+        "waveOrdinal" : 1,
+        "spawnSerial" : 45,
+        "enemyId" : 5000000,
+        "step" : 882,
+        "resName" : "Enemy_Chicken",
+        "gold" : 76,
+        "isFlying" : false,
+        "type" : 1,
+        "leaked" : true,
+        "rewardOrDamage" : 1,
+        "remainingHp" : 2.25806522369385,
+        "combatMs" : 14683,
+        "worldX" : 5.9350414276123,
+        "worldY" : 0,
+        "row" : 3,
+        "col" : 12
+      }
+    ],
+    "operationStages" : [
+    ],
+    "finalPathCells" : [
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        6,
+        3
+      ],
+      [
+        7,
+        3
+      ],
+      [
+        8,
+        3
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        10,
+        3
+      ],
+      [
+        11,
+        3
+      ],
+      [
+        12,
+        3
+      ]
+    ],
+    "waveBoundaries" : [
+      {
+        "beforeWave" : 1,
+        "towerCount" : 1,
+        "cash" : 68,
+        "capacity" : 0,
+        "occupancy" : 0,
+        "buildSpent" : 32,
+        "upgradeSpent" : 0,
+        "pathLength" : 12,
+        "pathCells" : [
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            6,
+            3
+          ],
+          [
+            7,
+            3
+          ],
+          [
+            8,
+            3
+          ],
+          [
+            9,
+            3
+          ],
+          [
+            10,
+            3
+          ],
+          [
+            11,
+            3
+          ],
+          [
+            12,
+            3
+          ]
+        ],
+        "step" : 0,
+        "goldCarry" : 0,
+        "hp" : 10,
+        "levelMs" : 0,
+        "combatMs" : 0,
+        "layout" : [
+          {
+            "row" : 2,
+            "col" : 6,
+            "level" : 1,
+            "invested" : 32,
+            "towerId" : 1001,
+            "damage" : 0,
+            "overkill" : 0,
+            "hits" : 0,
+            "airHits" : 0,
+            "slowApplications" : 0,
+            "repeatEffectEnemies" : 0,
+            "repeatEffectDefinition" : "Same spawned enemy affected, observed leaving circular range, then affected after reentry; pooled spawn serials are distinct",
+            "coveragePasses" : 1,
+            "shortcutPreventedSteps" : 0,
+            "participated" : false
+          }
+        ]
+      }
+    ],
+    "towerContributions" : [
+      {
+        "row" : 2,
+        "col" : 6,
+        "level" : 1,
+        "invested" : 32,
+        "towerId" : 1001,
+        "damage" : 111.032260894775,
+        "overkill" : 14.9677391052246,
+        "hits" : 21,
+        "airHits" : 0,
+        "slowApplications" : 0,
+        "repeatEffectEnemies" : 0,
+        "repeatEffectDefinition" : "Same spawned enemy affected, observed leaving circular range, then affected after reentry; pooled spawn serials are distinct",
+        "coveragePasses" : 1,
+        "shortcutPreventedSteps" : 0,
+        "participated" : true
+      }
+    ],
+    "performance" : {
+      "sampleKind" : "Editor manual simulation CPU steps including editor reentry evidence, presentation frames excluded; not device FPS",
+      "samples" : 882,
+      "medianStepMs" : 0.0227000000450062,
+      "p95StepMs" : 0.0392000001738779,
+      "managedHeapDeltaBytes" : 614400,
+      "processor" : "Intel(R) Core(TM) Ultra 9 275HX",
+      "gpu" : "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+      "width" : 1280,
+      "height" : 720
+    },
+    "storagePath" : "C:/Users/78296/AppData/LocalLow/lzyfreedomtower/freedomtower\\BalanceTests\\replay-706cac0d36714c50a2241ff6df52044b\\freetower.db",
+    "finalTowerSignature" : "2:6:1:1",
+    "presentation" : {
+      "view" : "3D",
+      "seed" : 731,
+      "waves" : [
+        {
+          "ordinal" : 1,
+          "roundId" : 1,
+          "startStep" : 1,
+          "startLevelMs" : 17,
+          "startCombatMs" : 0,
+          "speed" : 1,
+          "peak" : 27,
+          "peakStep" : 504,
+          "peakCombatMs" : 8383
+        }
+      ],
+      "shots" : [
+      ],
+      "before" : {
+        "stars" : 0,
+        "clears" : 0,
+        "nextUnlocked" : false,
+        "bestHp" : 0,
+        "bestMs" : 0,
+        "bestCombatMs" : 0
+      },
+      "active3D" : true,
+      "isolated" : true,
+      "end" : {
+        "stars" : 0,
+        "clears" : 0,
+        "nextUnlocked" : false,
+        "bestHp" : 0,
+        "bestMs" : 0,
+        "bestCombatMs" : 0
+      },
+      "goldCarry" : 0,
+      "missingShots" : 0,
+      "cameraEnabled" : false,
+      "stageVisible" : false
+    }
+  }
+]

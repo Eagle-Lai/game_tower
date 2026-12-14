@@ -1,0 +1,84 @@
+{
+  "initial": "Boot",
+  "log": [
+    "[Boot] Boot 更新界面符号保留完成（热更侧 API 清单已锚定）。",
+    "[Boot] Editor simulation: current assemblies and project assets; no release server required.",
+    "[BootSequence] DLLReady",
+    "FTProject.HotUpdateEntry:Start () (at Assets/Scripts/HotUpdateEntry.cs:16)",
+    "FTProject.HotUpdateEntry/<EnterMainCo>d__7:MoveNext () (at Assets/Scripts/HotUpdateEntry.cs:32)",
+    "FTProject.HotUpdateEntry:EnterMainScene (System.Action`2<bool, string>) (at Assets/Scripts/HotUpdateEntry.cs:22)"
+  ],
+  "main": {
+    "play": true,
+    "scene": "Main",
+    "ready": true,
+    "configs": true,
+    "test": true,
+    "ctx": "b3d-r2-boot",
+    "boot": "Boot",
+    "width": 1280,
+    "height": 720
+  },
+  "menu": {
+    "counts": "handles=66 locations=66 bundleRefs=1",
+    "loadedModelCount": 0
+  },
+  "enter": "LevelPreview_001",
+  "first": {
+    "state": "Preparing",
+    "level": 1,
+    "menu": false,
+    "select": false,
+    "hud": true,
+    "active": true,
+    "models": 91,
+    "instances": 1,
+    "loader": "handles=157 locations=188 bundleRefs=1 checking=False downloading=False"
+  },
+  "backGrid": {
+    "state": "None",
+    "level": 1,
+    "menu": false,
+    "select": true,
+    "hud": false,
+    "active": false,
+    "models": 0,
+    "instances": 1,
+    "loader": "handles=76 locations=190 bundleRefs=1 checking=False downloading=False"
+  },
+  "backMenu": {
+    "state": "None",
+    "level": 1,
+    "menu": true,
+    "select": false,
+    "hud": false,
+    "active": false,
+    "models": 0,
+    "instances": 1,
+    "loader": "handles=75 locations=190 bundleRefs=1 checking=False downloading=False"
+  },
+  "reenter": "LevelPreview_001",
+  "second": {
+    "state": "Preparing",
+    "level": 1,
+    "menu": false,
+    "select": false,
+    "hud": true,
+    "active": true,
+    "models": 91,
+    "instances": 1,
+    "loader": "handles=159 locations=190 bundleRefs=1 checking=False downloading=False"
+  },
+  "after": {
+    "state": "Preparing",
+    "level": 1,
+    "menu": false,
+    "select": false,
+    "hud": true,
+    "active": true,
+    "models": 91,
+    "instances": 1,
+    "loader": "handles=159 locations=190 bundleRefs=1 checking=False downloading=False"
+  },
+  "path": "MainMenuView.StartBtn → SelectView L01 Body → BriefingBtn → PlayBtn → HUD Btn_Intro → QuitBtn → ConfirmBtn → CloseBtn → StartBtn → L01 → BriefingBtn → PlayBtn"
+}

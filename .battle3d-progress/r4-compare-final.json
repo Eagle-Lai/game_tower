@@ -1,0 +1,2537 @@
+{
+  "input": "r4-final",
+  "tolerance": 0.00001,
+  "stepSeconds": 0.0166666667,
+  "ignore": [
+    "wallSeconds",
+    "performance",
+    "generated runId",
+    "storagePath",
+    "view / renderer and frame metadata"
+  ],
+  "normalized": [
+    "subtract first global spawn serial in each run from all its enemy serials"
+  ],
+  "pairs": [
+    {
+      "speed": 3,
+      "checked": 163058,
+      "maxError": 0,
+      "firstDifference": null,
+      "operations": 99,
+      "steps": 141562,
+      "waves": [
+        {
+          "ordinal": 1,
+          "expected": 31,
+          "successfulSpawned": 31,
+          "killed": 31,
+          "leaked": 0,
+          "bossLeaked": 0,
+          "gold": 82,
+          "hp": 10,
+          "clearGold": 36,
+          "peakAlive": 15,
+          "killGold": 62,
+          "combatStartSeconds": 0,
+          "combatEndSeconds": 11.9000006206334,
+          "levelEndSeconds": 11.9166672881693,
+          "roundId": 1,
+          "startStep": 1,
+          "startLevelMs": 17,
+          "startCombatMs": 0,
+          "speed": 3,
+          "peak": 15,
+          "peakStep": 286,
+          "peakCombatMs": 4750,
+          "pathCells": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              6,
+              3
+            ],
+            [
+              7,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              9,
+              3
+            ],
+            [
+              10,
+              3
+            ],
+            [
+              11,
+              3
+            ],
+            [
+              12,
+              3
+            ]
+          ],
+          "operations": 3,
+          "autoWaitMs": 0,
+          "endGoldCarry": 0,
+          "counts": {
+            "Enemy_Chicken": 31
+          }
+        },
+        {
+          "ordinal": 2,
+          "expected": 37,
+          "successfulSpawned": 37,
+          "killed": 37,
+          "leaked": 0,
+          "bossLeaked": 0,
+          "gold": 79,
+          "hp": 10,
+          "clearGold": 36,
+          "peakAlive": 14,
+          "killGold": 74,
+          "combatStartSeconds": 11.9000006206334,
+          "combatEndSeconds": 24.3833346050233,
+          "levelEndSeconds": 34.4000017940998,
+          "roundId": 2,
+          "startStep": 1315,
+          "startLevelMs": 21917,
+          "startCombatMs": 11900,
+          "speed": 3,
+          "peak": 14,
+          "peakStep": 1855,
+          "peakCombatMs": 20900,
+          "pathCells": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              6,
+              3
+            ],
+            [
+              7,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              9,
+              3
+            ],
+            [
+              10,
+              3
+            ],
+            [
+              11,
+              3
+            ],
+            [
+              12,
+              3
+            ]
+          ],
+          "operations": 3,
+          "autoWaitMs": 10000,
+          "endGoldCarry": 0,
+          "counts": {
+            "Enemy_Chicken": 37
+          }
+        },
+        {
+          "ordinal": 3,
+          "expected": 43,
+          "successfulSpawned": 43,
+          "killed": 43,
+          "leaked": 0,
+          "bossLeaked": 0,
+          "gold": 45,
+          "hp": 10,
+          "clearGold": 36,
+          "peakAlive": 14,
+          "killGold": 74,
+          "combatStartSeconds": 24.3833346050233,
+          "combatEndSeconds": 38.3666686676443,
+          "levelEndSeconds": 58.3833363782614,
+          "roundId": 3,
+          "startStep": 2664,
+          "startLevelMs": 44400,
+          "startCombatMs": 24383,
+          "speed": 3,
+          "peak": 14,
+          "peakStep": 2871,
+          "peakCombatMs": 27833,
+          "pathCells": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              7,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              9,
+              3
+            ],
+            [
+              10,
+              3
+            ],
+            [
+              11,
+              3
+            ],
+            [
+              12,
+              3
+            ]
+          ],
+          "operations": 3,
+          "autoWaitMs": 10000,
+          "endGoldCarry": 0,
+          "counts": {
+            "Enemy_Chicken": 31,
+            "Enemy_Larva": 12
+          }
+        },
+        {
+          "ordinal": 4,
+          "expected": 49,
+          "successfulSpawned": 49,
+          "killed": 49,
+          "leaked": 0,
+          "bossLeaked": 0,
+          "gold": 70,
+          "hp": 10,
+          "clearGold": 36,
+          "peakAlive": 11,
+          "killGold": 84,
+          "combatStartSeconds": 38.3666686676443,
+          "combatEndSeconds": 52.8833360914141,
+          "levelEndSeconds": 82.9000043235719,
+          "roundId": 4,
+          "startStep": 4103,
+          "startLevelMs": 68383,
+          "startCombatMs": 38367,
+          "speed": 3,
+          "peak": 11,
+          "peakStep": 4258,
+          "peakCombatMs": 40950,
+          "pathCells": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              7,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              9,
+              3
+            ],
+            [
+              10,
+              3
+            ],
+            [
+              11,
+              3
+            ],
+            [
+              12,
+              3
+            ]
+          ],
+          "operations": 2,
+          "autoWaitMs": 10000,
+          "endGoldCarry": 0,
+          "counts": {
+            "Enemy_Chicken": 35,
+            "Enemy_Larva": 14
+          }
+        },
+        {
+          "ordinal": 5,
+          "expected": 231,
+          "successfulSpawned": 231,
+          "killed": 231,
+          "leaked": 0,
+          "bossLeaked": 0,
+          "gold": 93,
+          "hp": 10,
+          "clearGold": 84,
+          "peakAlive": 35,
+          "killGold": 47.7130012512207,
+          "combatStartSeconds": 52.8833360914141,
+          "combatEndSeconds": 119.166672881693,
+          "levelEndSeconds": 159.183341635391,
+          "roundId": 5,
+          "startStep": 5574,
+          "startLevelMs": 92900,
+          "startCombatMs": 52883,
+          "speed": 3,
+          "peak": 35,
+          "peakStep": 8870,
+          "peakCombatMs": 107817,
+          "pathCells": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              7,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              9,
+              3
+            ],
+            [
+              10,
+              3
+            ],
+            [
+              11,
+              3
+            ],
+            [
+              12,
+              3
+            ]
+          ],
+          "operations": 3,
+          "autoWaitMs": 10000,
+          "endGoldCarry": 0.712997436523438,
+          "counts": {
+            "Enemy_Larva": 63,
+            "Enemy_Chicken": 118,
+            "Enemy_Crawler": 42,
+            "Enemy_Bat": 8
+          }
+        },
+        {
+          "ordinal": 6,
+          "expected": 256,
+          "successfulSpawned": 256,
+          "killed": 256,
+          "leaked": 0,
+          "bossLeaked": 0,
+          "gold": 50,
+          "hp": 10,
+          "clearGold": 43,
+          "peakAlive": 29,
+          "killGold": 53.2631950378418,
+          "combatStartSeconds": 119.166672881693,
+          "combatEndSeconds": 186.616676399484,
+          "levelEndSeconds": 236.633345674723,
+          "roundId": 6,
+          "startStep": 10151,
+          "startLevelMs": 169183,
+          "startCombatMs": 119167,
+          "speed": 3,
+          "peak": 29,
+          "peakStep": 13693,
+          "peakCombatMs": 178200,
+          "pathCells": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              8,
+              4
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              9,
+              3
+            ],
+            [
+              10,
+              3
+            ],
+            [
+              11,
+              3
+            ],
+            [
+              12,
+              3
+            ]
+          ],
+          "operations": 3,
+          "autoWaitMs": 10000,
+          "endGoldCarry": 0.9761962890625,
+          "counts": {
+            "Enemy_Larva": 72,
+            "Enemy_Chicken": 126,
+            "Enemy_Crawler": 46,
+            "Enemy_Bat": 12
+          }
+        },
+        {
+          "ordinal": 7,
+          "expected": 281,
+          "successfulSpawned": 281,
+          "killed": 281,
+          "leaked": 0,
+          "bossLeaked": 0,
+          "gold": 68,
+          "hp": 10,
+          "clearGold": 43,
+          "peakAlive": 27,
+          "killGold": 59.0038909912109,
+          "combatStartSeconds": 186.616676399484,
+          "combatEndSeconds": 258.283346803859,
+          "levelEndSeconds": 318.300016600639,
+          "roundId": 7,
+          "startStep": 14798,
+          "startLevelMs": 246633,
+          "startCombatMs": 186617,
+          "speed": 3,
+          "peak": 27,
+          "peakStep": 15526,
+          "peakCombatMs": 198750,
+          "pathCells": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              8,
+              4
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              9,
+              3
+            ],
+            [
+              10,
+              3
+            ],
+            [
+              11,
+              3
+            ],
+            [
+              12,
+              3
+            ]
+          ],
+          "operations": 2,
+          "autoWaitMs": 10000,
+          "endGoldCarry": 0.980094909667969,
+          "counts": {
+            "Enemy_Larva": 76,
+            "Enemy_Chicken": 139,
+            "Enemy_Crawler": 50,
+            "Enemy_Bat": 16
+          }
+        },
+        {
+          "ordinal": 8,
+          "expected": 306,
+          "successfulSpawned": 306,
+          "killed": 306,
+          "leaked": 0,
+          "bossLeaked": 0,
+          "gold": 64,
+          "hp": 10,
+          "clearGold": 43,
+          "peakAlive": 31,
+          "killGold": 64.7063903808594,
+          "combatStartSeconds": 258.283346803859,
+          "combatEndSeconds": 333.86668407917,
+          "levelEndSeconds": 403.883354397491,
+          "roundId": 8,
+          "startStep": 19698,
+          "startLevelMs": 328300,
+          "startCombatMs": 258283,
+          "speed": 3,
+          "peak": 31,
+          "peakStep": 22761,
+          "peakCombatMs": 309333,
+          "pathCells": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              8,
+              4
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              9,
+              3
+            ],
+            [
+              10,
+              3
+            ],
+            [
+              11,
+              3
+            ],
+            [
+              12,
+              3
+            ]
+          ],
+          "operations": 3,
+          "autoWaitMs": 10000,
+          "endGoldCarry": 0.686492919921875,
+          "counts": {
+            "Enemy_Larva": 84,
+            "Enemy_Chicken": 147,
+            "Enemy_Crawler": 55,
+            "Enemy_Bat": 20
+          }
+        },
+        {
+          "ordinal": 9,
+          "expected": 331,
+          "successfulSpawned": 331,
+          "killed": 331,
+          "leaked": 0,
+          "bossLeaked": 0,
+          "gold": 78,
+          "hp": 10,
+          "clearGold": 43,
+          "peakAlive": 34,
+          "killGold": 70.4470596313477,
+          "combatStartSeconds": 333.86668407917,
+          "combatEndSeconds": 413.816688248888,
+          "levelEndSeconds": 493.833359088749,
+          "roundId": 9,
+          "startStep": 24833,
+          "startLevelMs": 413883,
+          "startCombatMs": 333867,
+          "speed": 3,
+          "peak": 34,
+          "peakStep": 28972,
+          "peakCombatMs": 402850,
+          "pathCells": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              8,
+              4
+            ],
+            [
+              9,
+              4
+            ],
+            [
+              9,
+              3
+            ],
+            [
+              10,
+              3
+            ],
+            [
+              11,
+              3
+            ],
+            [
+              12,
+              3
+            ]
+          ],
+          "operations": 3,
+          "autoWaitMs": 10000,
+          "endGoldCarry": 0.133590698242188,
+          "counts": {
+            "Enemy_Larva": 88,
+            "Enemy_Chicken": 160,
+            "Enemy_Crawler": 59,
+            "Enemy_Bat": 24
+          }
+        },
+        {
+          "ordinal": 10,
+          "expected": 356,
+          "successfulSpawned": 356,
+          "killed": 356,
+          "leaked": 0,
+          "bossLeaked": 0,
+          "gold": 116,
+          "hp": 10,
+          "clearGold": 87,
+          "peakAlive": 44,
+          "killGold": 75.9972305297852,
+          "combatStartSeconds": 413.816688248888,
+          "combatEndSeconds": 498.700026009232,
+          "levelEndSeconds": 588.716697370633,
+          "roundId": 10,
+          "startStep": 30230,
+          "startLevelMs": 503833,
+          "startCombatMs": 413817,
+          "speed": 3,
+          "peak": 44,
+          "peakStep": 34695,
+          "peakCombatMs": 488233,
+          "pathCells": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              8,
+              4
+            ],
+            [
+              9,
+              4
+            ],
+            [
+              9,
+              3
+            ],
+            [
+              10,
+              3
+            ],
+            [
+              11,
+              3
+            ],
+            [
+              12,
+              3
+            ]
+          ],
+          "operations": 3,
+          "autoWaitMs": 10000,
+          "endGoldCarry": 0.130889892578125,
+          "counts": {
+            "Enemy_Larva": 97,
+            "Enemy_Chicken": 168,
+            "Enemy_Crawler": 63,
+            "Enemy_Bat": 28
+          }
+        },
+        {
+          "ordinal": 11,
+          "expected": 381,
+          "successfulSpawned": 381,
+          "killed": 381,
+          "leaked": 0,
+          "bossLeaked": 0,
+          "gold": 61,
+          "hp": 10,
+          "clearGold": 45,
+          "peakAlive": 52,
+          "killGold": 92.2813720703125,
+          "combatStartSeconds": 498.700026009232,
+          "combatEndSeconds": 590.933364152908,
+          "levelEndSeconds": 690.950036035851,
+          "roundId": 11,
+          "startStep": 35923,
+          "startLevelMs": 598717,
+          "startCombatMs": 498700,
+          "speed": 3,
+          "peak": 52,
+          "peakStep": 39589,
+          "peakCombatMs": 559800,
+          "pathCells": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              8,
+              4
+            ],
+            [
+              9,
+              4
+            ],
+            [
+              9,
+              3
+            ],
+            [
+              10,
+              3
+            ],
+            [
+              11,
+              3
+            ],
+            [
+              12,
+              3
+            ]
+          ],
+          "operations": 5,
+          "autoWaitMs": 10000,
+          "endGoldCarry": 0.412387847900391,
+          "counts": {
+            "Enemy_Larva": 92,
+            "Enemy_Chicken": 164,
+            "Enemy_Crawler": 55,
+            "Enemy_Bat": 32,
+            "Enemy_Scarab": 38
+          }
+        },
+        {
+          "ordinal": 12,
+          "expected": 406,
+          "successfulSpawned": 406,
+          "killed": 406,
+          "leaked": 0,
+          "bossLeaked": 0,
+          "gold": 62,
+          "hp": 10,
+          "clearGold": 45,
+          "peakAlive": 50,
+          "killGold": 99.2019424438477,
+          "combatStartSeconds": 590.933364152908,
+          "combatEndSeconds": 683.300035636872,
+          "levelEndSeconds": 793.316708041355,
+          "roundId": 12,
+          "startStep": 42057,
+          "startLevelMs": 700950,
+          "startCombatMs": 590933,
+          "speed": 3,
+          "peak": 50,
+          "peakStep": 44639,
+          "peakCombatMs": 633967,
+          "pathCells": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              8,
+              4
+            ],
+            [
+              9,
+              4
+            ],
+            [
+              9,
+              3
+            ],
+            [
+              10,
+              3
+            ],
+            [
+              11,
+              3
+            ],
+            [
+              12,
+              3
+            ]
+          ],
+          "operations": 4,
+          "autoWaitMs": 10000,
+          "endGoldCarry": 0.614486694335938,
+          "counts": {
+            "Enemy_Larva": 97,
+            "Enemy_Chicken": 172,
+            "Enemy_Crawler": 59,
+            "Enemy_Bat": 36,
+            "Enemy_Scarab": 42
+          }
+        },
+        {
+          "ordinal": 13,
+          "expected": 431,
+          "successfulSpawned": 431,
+          "killed": 431,
+          "leaked": 0,
+          "bossLeaked": 0,
+          "gold": 65,
+          "hp": 10,
+          "clearGold": 45,
+          "peakAlive": 54,
+          "killGold": 105.551414489746,
+          "combatStartSeconds": 683.300035636872,
+          "combatEndSeconds": 778.450040599331,
+          "levelEndSeconds": 898.466713525355,
+          "roundId": 13,
+          "startStep": 48199,
+          "startLevelMs": 803317,
+          "startCombatMs": 683300,
+          "speed": 3,
+          "peak": 54,
+          "peakStep": 50727,
+          "peakCombatMs": 725433,
+          "pathCells": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              8,
+              4
+            ],
+            [
+              9,
+              4
+            ],
+            [
+              9,
+              3
+            ],
+            [
+              10,
+              3
+            ],
+            [
+              11,
+              3
+            ],
+            [
+              12,
+              3
+            ]
+          ],
+          "operations": 4,
+          "autoWaitMs": 10000,
+          "endGoldCarry": 0.166084289550781,
+          "counts": {
+            "Enemy_Larva": 105,
+            "Enemy_Chicken": 181,
+            "Enemy_Crawler": 59,
+            "Enemy_Bat": 40,
+            "Enemy_Scarab": 46
+          }
+        },
+        {
+          "ordinal": 14,
+          "expected": 456,
+          "successfulSpawned": 456,
+          "killed": 456,
+          "leaked": 0,
+          "bossLeaked": 0,
+          "gold": 58,
+          "hp": 10,
+          "clearGold": 45,
+          "peakAlive": 58,
+          "killGold": 111.292098999023,
+          "combatStartSeconds": 778.450040599331,
+          "combatEndSeconds": 876.516712380573,
+          "levelEndSeconds": 1006.53338582814,
+          "roundId": 14,
+          "startStep": 54508,
+          "startLevelMs": 908467,
+          "startCombatMs": 778450,
+          "speed": 3,
+          "peak": 58,
+          "peakStep": 58408,
+          "peakCombatMs": 843450,
+          "pathCells": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              8,
+              4
+            ],
+            [
+              9,
+              4
+            ],
+            [
+              9,
+              3
+            ],
+            [
+              10,
+              3
+            ],
+            [
+              11,
+              3
+            ],
+            [
+              12,
+              3
+            ]
+          ],
+          "operations": 4,
+          "autoWaitMs": 10000,
+          "endGoldCarry": 0.458381652832031,
+          "counts": {
+            "Enemy_Larva": 109,
+            "Enemy_Chicken": 194,
+            "Enemy_Crawler": 63,
+            "Enemy_Bat": 44,
+            "Enemy_Scarab": 46
+          }
+        },
+        {
+          "ordinal": 15,
+          "expected": 481,
+          "successfulSpawned": 481,
+          "killed": 481,
+          "leaked": 0,
+          "bossLeaked": 0,
+          "gold": 91,
+          "hp": 10,
+          "clearGold": 90,
+          "peakAlive": 66,
+          "killGold": 118.212661743164,
+          "combatStartSeconds": 876.516712380573,
+          "combatEndSeconds": 976.06671757251,
+          "levelEndSeconds": 1116.08339154162,
+          "roundId": 15,
+          "startStep": 60992,
+          "startLevelMs": 1016533,
+          "startCombatMs": 876517,
+          "speed": 3,
+          "peak": 66,
+          "peakStep": 63711,
+          "peakCombatMs": 921833,
+          "pathCells": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              8,
+              4
+            ],
+            [
+              9,
+              4
+            ],
+            [
+              9,
+              3
+            ],
+            [
+              10,
+              3
+            ],
+            [
+              11,
+              3
+            ],
+            [
+              12,
+              3
+            ]
+          ],
+          "operations": 4,
+          "autoWaitMs": 10000,
+          "endGoldCarry": 0.671279907226563,
+          "counts": {
+            "Enemy_Larva": 114,
+            "Enemy_Chicken": 202,
+            "Enemy_Crawler": 67,
+            "Enemy_Bat": 48,
+            "Enemy_Scarab": 50
+          }
+        },
+        {
+          "ordinal": 16,
+          "expected": 506,
+          "successfulSpawned": 506,
+          "killed": 506,
+          "leaked": 0,
+          "bossLeaked": 0,
+          "gold": 88,
+          "hp": 10,
+          "clearGold": 47,
+          "peakAlive": 78,
+          "killGold": 123.915145874023,
+          "combatStartSeconds": 976.06671757251,
+          "combatEndSeconds": 1079.26672295481,
+          "levelEndSeconds": 1229.28339744546,
+          "roundId": 16,
+          "startStep": 67565,
+          "startLevelMs": 1126083,
+          "startCombatMs": 976067,
+          "speed": 3,
+          "peak": 78,
+          "peakStep": 72867,
+          "peakCombatMs": 1064433,
+          "pathCells": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              8,
+              4
+            ],
+            [
+              9,
+              4
+            ],
+            [
+              10,
+              4
+            ],
+            [
+              10,
+              3
+            ],
+            [
+              11,
+              3
+            ],
+            [
+              12,
+              3
+            ]
+          ],
+          "operations": 4,
+          "autoWaitMs": 10000,
+          "endGoldCarry": 0.586677551269531,
+          "counts": {
+            "Enemy_Larva": 122,
+            "Enemy_Chicken": 210,
+            "Enemy_Crawler": 72,
+            "Enemy_Bat": 52,
+            "Enemy_Scarab": 50
+          }
+        },
+        {
+          "ordinal": 17,
+          "expected": 531,
+          "successfulSpawned": 531,
+          "killed": 531,
+          "leaked": 0,
+          "bossLeaked": 0,
+          "gold": 56,
+          "hp": 10,
+          "clearGold": 47,
+          "peakAlive": 78,
+          "killGold": 131.178405761719,
+          "combatStartSeconds": 1079.26672295481,
+          "combatEndSeconds": 1181.96672831103,
+          "levelEndSeconds": 1341.98340332322,
+          "roundId": 17,
+          "startStep": 74357,
+          "startLevelMs": 1239283,
+          "startCombatMs": 1079267,
+          "speed": 3,
+          "peak": 78,
+          "peakStep": 78499,
+          "peakCombatMs": 1148300,
+          "pathCells": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              8,
+              4
+            ],
+            [
+              9,
+              4
+            ],
+            [
+              10,
+              4
+            ],
+            [
+              10,
+              3
+            ],
+            [
+              11,
+              3
+            ],
+            [
+              12,
+              3
+            ]
+          ],
+          "operations": 5,
+          "autoWaitMs": 10000,
+          "endGoldCarry": 0.765274047851563,
+          "counts": {
+            "Enemy_Larva": 126,
+            "Enemy_Chicken": 218,
+            "Enemy_Crawler": 76,
+            "Enemy_Bat": 56,
+            "Enemy_Scarab": 55
+          }
+        },
+        {
+          "ordinal": 18,
+          "expected": 556,
+          "successfulSpawned": 556,
+          "killed": 556,
+          "leaked": 0,
+          "bossLeaked": 0,
+          "gold": 69,
+          "hp": 10,
+          "clearGold": 47,
+          "peakAlive": 80,
+          "killGold": 137.680404663086,
+          "combatStartSeconds": 1181.96672831103,
+          "combatEndSeconds": 1283.35006693192,
+          "levelEndSeconds": 1453.36674246565,
+          "roundId": 18,
+          "startStep": 81119,
+          "startLevelMs": 1351983,
+          "startCombatMs": 1181967,
+          "speed": 3,
+          "peak": 80,
+          "peakStep": 85340,
+          "peakCombatMs": 1252317,
+          "pathCells": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              8,
+              4
+            ],
+            [
+              9,
+              4
+            ],
+            [
+              10,
+              4
+            ],
+            [
+              10,
+              3
+            ],
+            [
+              11,
+              3
+            ],
+            [
+              12,
+              3
+            ]
+          ],
+          "operations": 5,
+          "autoWaitMs": 10000,
+          "endGoldCarry": 0.445770263671875,
+          "counts": {
+            "Enemy_Bat": 60,
+            "Enemy_Larva": 130,
+            "Enemy_Chicken": 231,
+            "Enemy_Crawler": 76,
+            "Enemy_Scarab": 59
+          }
+        },
+        {
+          "ordinal": 19,
+          "expected": 581,
+          "successfulSpawned": 581,
+          "killed": 581,
+          "leaked": 0,
+          "bossLeaked": 0,
+          "gold": 71,
+          "hp": 10,
+          "clearGold": 47,
+          "peakAlive": 93,
+          "killGold": 143.230712890625,
+          "combatStartSeconds": 1283.35006693192,
+          "combatEndSeconds": 1390.75007253326,
+          "levelEndSeconds": 1570.76674858853,
+          "roundId": 19,
+          "startStep": 87802,
+          "startLevelMs": 1463367,
+          "startCombatMs": 1283350,
+          "speed": 3,
+          "peak": 93,
+          "peakStep": 92089,
+          "peakCombatMs": 1354800,
+          "pathCells": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              8,
+              4
+            ],
+            [
+              9,
+              4
+            ],
+            [
+              10,
+              4
+            ],
+            [
+              11,
+              4
+            ],
+            [
+              12,
+              4
+            ],
+            [
+              12,
+              3
+            ]
+          ],
+          "operations": 5,
+          "autoWaitMs": 10000,
+          "endGoldCarry": 0.676467895507813,
+          "counts": {
+            "Enemy_Larva": 139,
+            "Enemy_Bat": 64,
+            "Enemy_Chicken": 239,
+            "Enemy_Crawler": 80,
+            "Enemy_Scarab": 59
+          }
+        },
+        {
+          "ordinal": 20,
+          "expected": 606,
+          "successfulSpawned": 606,
+          "killed": 606,
+          "leaked": 0,
+          "bossLeaked": 0,
+          "gold": 130,
+          "hp": 10,
+          "clearGold": 93,
+          "peakAlive": 97,
+          "killGold": 150.189514160156,
+          "combatStartSeconds": 1390.75007253326,
+          "combatEndSeconds": 1501.41674497165,
+          "levelEndSeconds": 1691.43342154846,
+          "roundId": 20,
+          "startStep": 94846,
+          "startLevelMs": 1580767,
+          "startCombatMs": 1390750,
+          "speed": 3,
+          "peak": 97,
+          "peakStep": 97782,
+          "peakCombatMs": 1439683,
+          "pathCells": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              8,
+              4
+            ],
+            [
+              9,
+              4
+            ],
+            [
+              10,
+              4
+            ],
+            [
+              11,
+              4
+            ],
+            [
+              12,
+              4
+            ],
+            [
+              12,
+              3
+            ]
+          ],
+          "operations": 5,
+          "autoWaitMs": 10000,
+          "endGoldCarry": 0.865867614746094,
+          "counts": {
+            "Enemy_Bat": 68,
+            "Enemy_Larva": 143,
+            "Enemy_Chicken": 248,
+            "Enemy_Crawler": 84,
+            "Enemy_Scarab": 63
+          }
+        },
+        {
+          "ordinal": 21,
+          "expected": 626,
+          "successfulSpawned": 626,
+          "killed": 626,
+          "leaked": 0,
+          "bossLeaked": 0,
+          "gold": 61,
+          "hp": 10,
+          "clearGold": 49,
+          "peakAlive": 105,
+          "killGold": 154.130310058594,
+          "combatStartSeconds": 1501.41674497165,
+          "combatEndSeconds": 1609.95008396544,
+          "levelEndSeconds": 1809.96676106378,
+          "roundId": 401,
+          "startStep": 102086,
+          "startLevelMs": 1701433,
+          "startCombatMs": 1501417,
+          "speed": 3,
+          "peak": 105,
+          "peakStep": 104891,
+          "peakCombatMs": 1548167,
+          "pathCells": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              8,
+              4
+            ],
+            [
+              9,
+              4
+            ],
+            [
+              10,
+              4
+            ],
+            [
+              11,
+              4
+            ],
+            [
+              12,
+              4
+            ],
+            [
+              12,
+              3
+            ]
+          ],
+          "operations": 8,
+          "autoWaitMs": 10000,
+          "endGoldCarry": 0.995964050292969,
+          "counts": {
+            "Enemy_Bat": 67,
+            "Enemy_Larva": 147,
+            "Enemy_Chicken": 261,
+            "Enemy_Crawler": 88,
+            "Enemy_Scarab": 63
+          }
+        },
+        {
+          "ordinal": 22,
+          "expected": 651,
+          "successfulSpawned": 651,
+          "killed": 651,
+          "leaked": 0,
+          "bossLeaked": 0,
+          "gold": 64,
+          "hp": 10,
+          "clearGold": 49,
+          "peakAlive": 110,
+          "killGold": 160.898635864258,
+          "combatStartSeconds": 1609.95008396544,
+          "combatEndSeconds": 1715.26675612479,
+          "levelEndSeconds": 1925.28343374468,
+          "roundId": 402,
+          "startStep": 109198,
+          "startLevelMs": 1819967,
+          "startCombatMs": 1609950,
+          "speed": 3,
+          "peak": 110,
+          "peakStep": 112022,
+          "peakCombatMs": 1657017,
+          "pathCells": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              8,
+              4
+            ],
+            [
+              9,
+              4
+            ],
+            [
+              10,
+              4
+            ],
+            [
+              11,
+              4
+            ],
+            [
+              12,
+              4
+            ],
+            [
+              12,
+              3
+            ]
+          ],
+          "operations": 5,
+          "autoWaitMs": 10000,
+          "endGoldCarry": 0.894260406494141,
+          "counts": {
+            "Enemy_Bat": 71,
+            "Enemy_Larva": 156,
+            "Enemy_Chicken": 265,
+            "Enemy_Crawler": 92,
+            "Enemy_Scarab": 67
+          }
+        },
+        {
+          "ordinal": 23,
+          "expected": 676,
+          "successfulSpawned": 676,
+          "killed": 676,
+          "leaked": 0,
+          "bossLeaked": 0,
+          "gold": 81,
+          "hp": 10,
+          "clearGold": 49,
+          "peakAlive": 110,
+          "killGold": 167.514846801758,
+          "combatStartSeconds": 1715.26675612479,
+          "combatEndSeconds": 1821.55009500124,
+          "levelEndSeconds": 2041.56677314267,
+          "roundId": 403,
+          "startStep": 116117,
+          "startLevelMs": 1935283,
+          "startCombatMs": 1715267,
+          "speed": 3,
+          "peak": 110,
+          "peakStep": 118785,
+          "peakCombatMs": 1759733,
+          "pathCells": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              8,
+              4
+            ],
+            [
+              9,
+              4
+            ],
+            [
+              10,
+              4
+            ],
+            [
+              11,
+              4
+            ],
+            [
+              12,
+              4
+            ],
+            [
+              12,
+              3
+            ]
+          ],
+          "operations": 6,
+          "autoWaitMs": 10000,
+          "endGoldCarry": 0.408653259277344,
+          "counts": {
+            "Enemy_Bat": 75,
+            "Enemy_Larva": 160,
+            "Enemy_Chicken": 277,
+            "Enemy_Crawler": 93,
+            "Enemy_Scarab": 71
+          }
+        },
+        {
+          "ordinal": 24,
+          "expected": 701,
+          "successfulSpawned": 701,
+          "killed": 700,
+          "leaked": 1,
+          "bossLeaked": 0,
+          "gold": 77,
+          "hp": 9,
+          "clearGold": 49,
+          "peakAlive": 109,
+          "killGold": 173.061477661133,
+          "combatStartSeconds": 1821.55009500124,
+          "combatEndSeconds": 1929.55010063387,
+          "levelEndSeconds": 2159.56677929685,
+          "roundId": 404,
+          "startStep": 123094,
+          "startLevelMs": 2051567,
+          "startCombatMs": 1821550,
+          "speed": 3,
+          "peak": 109,
+          "peakStep": 125997,
+          "peakCombatMs": 1869933,
+          "pathCells": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              8,
+              4
+            ],
+            [
+              9,
+              4
+            ],
+            [
+              10,
+              4
+            ],
+            [
+              11,
+              4
+            ],
+            [
+              12,
+              4
+            ],
+            [
+              12,
+              3
+            ]
+          ],
+          "operations": 5,
+          "autoWaitMs": 10000,
+          "endGoldCarry": 0.470500946044922,
+          "counts": {
+            "Enemy_Bat": 79,
+            "Enemy_Larva": 164,
+            "Enemy_Chicken": 290,
+            "Enemy_Crawler": 97,
+            "Enemy_Scarab": 71
+          }
+        },
+        {
+          "ordinal": 25,
+          "expected": 726,
+          "successfulSpawned": 726,
+          "killed": 724,
+          "leaked": 2,
+          "bossLeaked": 0,
+          "gold": 276,
+          "hp": 5,
+          "clearGold": 71,
+          "peakAlive": 67,
+          "killGold": 196.505859375,
+          "combatStartSeconds": 1929.55010063387,
+          "combatEndSeconds": 2119.35011053272,
+          "levelEndSeconds": 2359.36678971723,
+          "roundId": 405,
+          "startStep": 130174,
+          "startLevelMs": 2169567,
+          "startCombatMs": 1929550,
+          "speed": 3,
+          "peak": 67,
+          "peakStep": 140035,
+          "peakCombatMs": 2093900,
+          "pathCells": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              8,
+              4
+            ],
+            [
+              9,
+              4
+            ],
+            [
+              10,
+              4
+            ],
+            [
+              11,
+              4
+            ],
+            [
+              12,
+              4
+            ],
+            [
+              12,
+              3
+            ]
+          ],
+          "operations": 2,
+          "autoWaitMs": 10000,
+          "endGoldCarry": 0.975494384765625,
+          "counts": {
+            "Enemy_Larva": 164,
+            "Enemy_Chicken": 277,
+            "Enemy_Bat": 83,
+            "Enemy_Crawler": 101,
+            "Enemy_Scarab": 88,
+            "Enemy_Rat": 13
+          }
+        }
+      ],
+      "shots": [
+        {
+          "name": "run0-L1-W1-step286.png",
+          "step": 286,
+          "alive": 15,
+          "hp": 10,
+          "combatMs": 4750,
+          "speed": 3
+        },
+        {
+          "name": "run0-L1-W3-step2871.png",
+          "step": 2871,
+          "alive": 14,
+          "hp": 10,
+          "combatMs": 27833,
+          "speed": 3
+        },
+        {
+          "name": "run0-L1-W5-step8810.png",
+          "step": 8810,
+          "alive": 32,
+          "hp": 10,
+          "combatMs": 106817,
+          "speed": 3
+        },
+        {
+          "name": "run0-L1-W5-step8870.png",
+          "step": 8870,
+          "alive": 35,
+          "hp": 10,
+          "combatMs": 107817,
+          "speed": 3
+        },
+        {
+          "name": "run0-L1-W5-step8930.png",
+          "step": 8930,
+          "alive": 34,
+          "hp": 10,
+          "combatMs": 108817,
+          "speed": 3
+        },
+        {
+          "name": "run0-L1-W11-step39589.png",
+          "step": 39589,
+          "alive": 52,
+          "hp": 10,
+          "combatMs": 559800,
+          "speed": 3
+        },
+        {
+          "name": "run0-L1-W23-step118725.png",
+          "step": 118725,
+          "alive": 106,
+          "hp": 10,
+          "combatMs": 1758733,
+          "speed": 3
+        },
+        {
+          "name": "run0-L1-W23-step118785.png",
+          "step": 118785,
+          "alive": 110,
+          "hp": 10,
+          "combatMs": 1759733,
+          "speed": 3
+        },
+        {
+          "name": "run0-L1-W23-step118845.png",
+          "step": 118845,
+          "alive": 107,
+          "hp": 10,
+          "combatMs": 1760733,
+          "speed": 3
+        },
+        {
+          "name": "run0-L1-W25-step130650.png",
+          "step": 130650,
+          "alive": 29,
+          "hp": 9,
+          "combatMs": 1937483,
+          "speed": 3
+        },
+        {
+          "name": "run0-L1-W25-step139975.png",
+          "step": 139975,
+          "alive": 63,
+          "hp": 5,
+          "combatMs": 2092900,
+          "speed": 3
+        },
+        {
+          "name": "run0-L1-W25-step140035.png",
+          "step": 140035,
+          "alive": 67,
+          "hp": 5,
+          "combatMs": 2093900,
+          "speed": 3
+        },
+        {
+          "name": "run0-L1-W25-step140095.png",
+          "step": 140095,
+          "alive": 65,
+          "hp": 5,
+          "combatMs": 2094900,
+          "speed": 3
+        }
+      ],
+      "cleared": {
+        "stars": 5,
+        "clears": 1,
+        "nextUnlocked": true,
+        "bestHp": 5,
+        "bestMs": 2359367,
+        "bestCombatMs": 2119350
+      },
+      "afterRepeat": {
+        "stars": 5,
+        "clears": 1,
+        "nextUnlocked": true,
+        "bestHp": 5,
+        "bestMs": 2359367,
+        "bestCombatMs": 2119350
+      },
+      "finalGold": 276,
+      "finalGoldCarry": 0.975494384765625,
+      "killed": 10233,
+      "leaked": 3,
+      "spawned": 10236,
+      "hp": 5
+    }
+  ],
+  "pass": true
+}

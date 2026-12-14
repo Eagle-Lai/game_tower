@@ -1,0 +1,40 @@
+{
+  "diffMeta": [],
+  "otherFiles": [
+    "Assets\\StreamingAssets\\build_info"
+  ],
+  "shader": "Compiling shader \"TextMeshPro/Mobile/Distance Field\" pass \"\" (vp)",
+  "compare": "R2 Android B3D-R2",
+  "reason": "Changes to runtime code only add nonserialized/private fields and methods. Existing Mobile SDF shader compiled 24/24 variants in B3D-R2. Reuse R2 resource package and recompile Android assemblies separately.",
+  "protectedDiff": [
+    "Assets\\StreamingAssets\\build_info"
+  ],
+  "generated": "2026-12-13T21:45:52.4773812+08:00",
+  "metaCountRestored": 30,
+  "sourceAfter": [
+    "Assets\\Editor\\BattleModelBuilder.cs",
+    "Assets\\Editor\\LevelPreviewCapture.cs",
+    "Assets\\Editor\\LevelPreviewVerifier.cs",
+    "Assets\\Editor\\Balance\\BalancePlayModeVerifier.cs",
+    "Assets\\Editor\\Balance\\IsolatedBalancePresentation.cs",
+    "Assets\\Scripts\\Game\\GameFlowManager.cs",
+    "Assets\\Scripts\\Presentation3D\\BattleStage.cs",
+    "Assets\\Scripts\\Presentation3D\\BattleStage.Feedback.cs",
+    "Assets\\Scripts\\Tower\\TowerFireFx.cs",
+    "Assets\\Scripts\\UI\\FloatingTextManager.cs",
+    "Assets\\Scripts\\UI\\HudView.cs",
+    "Assets\\Scripts\\UI\\TipsView.cs"
+  ],
+  "protected": 39,
+  "build": [
+    "    Full variant space:         8",
+    "    After settings filtering:   8",
+    "    After built-in stripping:   24",
+    "    After scriptable stripping: 24",
+    "    Processed in 0.00 seconds",
+    "    starting compilation...",
+    "    finished in 0.24 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 24 variants (4.38s CPU time), skipped 0 variants",
+    "    Prepared data for serialisation in 0.00s",
+    "Serialized binary data for shader TextMeshPro/Mobile/Distance Field in 0.00s"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "project": "game_tower",
+  "state": "工程已交付，播放器与真机验收仍未完成",
+  "controller": "/root",
+  "worker": null,
+  "round": 4,
+  "task": "S4.8 播放器与旧包对照受阻，S4.9 真机未测",
+  "blockers": [
+    "S4.8 缺少与 Unity 2022.3.62f2 匹配的本地 HybridCLR IL2CPP 后端 libil2cpp/hybridclr，设备端实际热更新加载未验证。Android FreeTower 资源包和热更新程序集已分别核验。",
+    "S4.8 缺少同工艺的历史完整发布包，只能列出 3D 专包与预览增量。",
+    "S4.9 用户暂时没有目标设备，真机触控、安全区、着色器与性能按要求保留未测。"
+  ],
+  "retries": {
+    "mayaDirty": 1,
+    "bearTail": 1,
+    "damageReadability": 2,
+    "historyFixture": 1
+  },
+  "automation": null,
+  "baseline": "5e70fec8171d42fa917ad96d3e557bb383adfa15",
+  "lastCheck": "2026-12-13T22:46:22+08:00",
+  "scopes": {
+    "/root": "交付核验结束，已无写入作业"
+  },
+  "mayaProcess": 45712,
+  "mayaInstance": "c44bd1b9-0d7d-4db7-ae0c-48afa311097d",
+  "mayaJob": null,
+  "previewOwner": null,
+  "lastWorker": "/root/battle_r4",
+  "handoff": "handoff-4.md",
+  "next": "具备后端、可用旧包或用户同意恢复真机项且设备可用时，从相应未测项继续。保留隔离输出及独立存档。",
+  "reports": [
+    "index.html",
+    "L01.html",
+    "RUN.md",
+    "REPORT.md",
+    "changes.csv",
+    "../ArtSource/Battle3D/Gallery.html"
+  ]
+}

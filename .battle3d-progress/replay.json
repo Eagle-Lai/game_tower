@@ -1,0 +1,40 @@
+{
+  "init": "if (!Application.isPlaying || !SaveManager.IsTestStorage || !Configs.IsLoaded || !Launcher.Instance.IsBootComplete)throw new Exception(\"Not isolated or ready\");\nvar flow = GameFlowManager.Instance;\nif(!GameClock.IsManualSimulation){\n Launcher.Instance.enabled=false;\n GameClock.BeginManualSimulation();\n}\nflow.TeardownLevel();\nUIManager.Instance.Close(MainMenuView.LogicalName);\nUIManager.Instance.Close(SelectView.LogicalName);\nUIManager.Instance.Close(LevelDetailView.LogicalName);\nUIManager.Instance.Close(\"LoadingView\");\nLevelLoadingMask.Hide();\nreturn flow.State.ToString();",
+  "initLevel": "if (!SaveManager.IsTestStorage || !GameClock.IsManualSimulation)throw new Exception(\"Not isolated\");\nRandom.InitState(1729);\nvar f=GameFlowManager.Instance;\nf.InitLevel(LEVEL, false);\nGameClock.Speed=SPEED;\nTime.timeScale=1;\nGameClock.SetBackground(false);\nreturn new {test=SaveManager.IsTestStorage, state=f.State.ToString(),level=f.Level.Id, path=AStarManager.Instance.DescribeCurrentPath(),PlayerDataManager.Instance.Gold,PlayerDataManager.Instance.Hp};",
+  "simulate": "if (!SaveManager.IsTestStorage || !GameClock.IsManualSimulation)throw new Exception(\"Not isolated\");\nvar f=GameFlowManager.Instance;\nvar tm=TowerManager.Instance;\nvar a=AStarManager.Instance;\nvar p=PlayerDataManager.Instance;\nvar row=f.Map.Rows/2;var col=f.Map.Cols/2;\nvar preview=a.ComputePathWithExtraWall(row,col);\nvar t=tm.TryBuild(1,1,row,col);\na.ProcessRefresh();\nvar routed=t!=null && preview!=null && a.CurrentPathWorld.SequenceEqual(preview);\nvar b=tm.TryBuild(2,1,row-1,col-1);\nvar rejected=tm.TryBuild(3,1,row+1,col-1)==null;\nvar remainder=p.Gold;\na.ProcessRefresh();\nEventDispatcher.TriggerEvent(EventName.StartRoundRequestEvent);\nfloat dt=1f/60;\nfor(int i=0;i<240;i++){\n GameClock.StepManualFrame(dt/(double)GameClock.Speed);\n TimerManager.Instance.Update(dt);\n EventDispatcher.TriggerEvent(EventName.UpdateEvent);\n f.StepManualSimulation();\n}\nUnityEngine.Rendering.SortingGroup.UpdateAllSortingGroups();\nreturn new {f.Level.Id,GameClock.Speed,routed,normal=t!=null,power=b!=null,rejected,remainder,path=a.DescribeCurrentPath(),state=f.State.ToString(),p.Gold,p.GoldCarry,p.Hp,towers=tm.Towers.Select(e=>e.Config.ResName+\"@\"+e.Cell.Row+\",\"+e.Cell.Col+\" $\"+e.InvestedGold).ToArray(),GameClock.LevelElapsedMs,metrics=JsonUtility.ToJson(f.RunMetrics), stars=SaveManager.Instance.GetStars(f.Level.Id),next=SaveManager.Instance.IsUnlocked(f.Level.Id+1)};",
+  "finish": "if (!SaveManager.IsTestStorage || !GameClock.IsManualSimulation)throw new Exception(\"Not isolated\");\nvar f=GameFlowManager.Instance;\nvar p=PlayerDataManager.Instance;\nfloat dt=1f/60;\nint i=0;\nwhile(i<3000 && f.State==GameFlowState.RoundRunning){\n GameClock.StepManualFrame(dt/(double)GameClock.Speed);\n TimerManager.Instance.Update(dt);\n EventDispatcher.TriggerEvent(EventName.UpdateEvent);\n f.StepManualSimulation();i++;\n}\nvar metrics=JsonUtility.ToJson(f.RunMetrics);\nvar state=f.State.ToString();\nvar hp=p.Hp;\nvar gold=p.Gold;\nvar retry=f.RestartCurrentWave();\nreturn new {i,metrics,state,gold,hp,retry,retryState=f.State.ToString(),p.Gold,p.Hp};",
+  "levels": [
+    [
+      14,
+      1,
+      1
+    ],
+    [
+      18,
+      1,
+      1
+    ],
+    [
+      28,
+      1,
+      1
+    ],
+    [
+      30,
+      1,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      3
+    ]
+  ]
+}
