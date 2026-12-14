@@ -520,7 +520,7 @@ namespace FTProject
         }
 
         /// <summary>
-        /// 读玩家显式选择的语言。从未选择过返回 false（此时应回退到配置里的默认语言）。
+        /// 读玩家显式选择的语言。从未选择过返回 false（此时按系统语言和配置确定初始值）。
         /// </summary>
         public bool TryGetLanguage(out Language lang)
         {

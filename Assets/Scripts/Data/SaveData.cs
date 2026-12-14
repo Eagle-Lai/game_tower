@@ -51,7 +51,7 @@ namespace FTProject
     {
         /// <summary>
         /// 玩家选择的语言码（如 "en" / "zh-Hans" / "zh-Hant"）。
-        /// 空字符串 = 尚无显式选择，用 LocalizationSettings.defaultLanguage。
+        /// 空字符串 = 尚无显式选择，中文设备跟随系统，其余使用 LocalizationSettings.defaultLanguage。
         /// 【为什么存字符串码而不是枚举 int】将来在枚举中间插语言会让老存档的 int 含义漂移。
         /// </summary>
         public string language = "";

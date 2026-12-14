@@ -18,6 +18,15 @@ namespace FTProject.AOT
 
         public static void Initialize()
         {
+#if UNITY_EDITOR
+            // Isolated previews must not inherit the real player's SQLite, legacy file or preferences.
+            if (!string.IsNullOrEmpty(UnityEditor.SessionState.GetString("FT.Balance.TestStorageContext", "")))
+            {
+                HasSelection = false;
+                Current = LanguageUtil.FirstLaunch(Application.systemLanguage);
+                return;
+            }
+#endif
             // Read the existing SQLite selection without creating/migrating/writing its database.
             string code = ReadSqlite();
             if (string.IsNullOrEmpty(code))
@@ -31,7 +40,7 @@ namespace FTProject.AOT
             }
             if (string.IsNullOrEmpty(code)) code = PlayerPrefs.GetString(Preference, "");
             HasSelection = code == "en" || code == "zh-Hans" || code == "zh-Hant";
-            Current = LanguageUtil.FromCode(code);
+            Current = HasSelection ? LanguageUtil.FromCode(code) : LanguageUtil.FirstLaunch(Application.systemLanguage);
         }
 
         public static void Remember(Language language)
@@ -72,6 +81,7 @@ namespace FTProject.AOT
                 case "Slogan":
                 case BrandSloganKey: return traditional ? "曲徑通幽，步步驚心" : "曲径通幽，步步惊心";
                 case "Overall": return traditional ? "整體" : "总体";
+                case "ETA": return traditional ? "剩餘" : "剩余";
                 case "Stage": return traditional ? "階段" : "阶段";
                 default: return key;
             }

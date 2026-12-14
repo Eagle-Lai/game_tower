@@ -18,7 +18,7 @@ namespace FTProject
     ///
     /// 资产实例路径：`Assets/Localization/LocalizationSettings.asset`，由 YooAsset 收集。
     ///
-    /// 【★ 改 defaultLanguage 字段即可切换游戏默认语言，无需改代码 】
+    /// 新存档在中文设备跟随简繁，其余设备使用 defaultLanguage。
     ///
     /// 类型布局属于 AOT；默认值、支持列表和字体引用由 AB 更新。
     /// DLL 加载前的稳定外壳使用 BootLocalization 的独立最小基线。
@@ -26,7 +26,7 @@ namespace FTProject
     [CreateAssetMenu(fileName = "LocalizationSettings", menuName = "塔防/本地化配置", order = 20)]
     public class LocalizationSettings : ScriptableObject
     {
-        [Tooltip("默认语言。存档中没有玩家显式选择时使用它。")]
+        [Tooltip("非中文设备的新存档默认语言。已选语言优先。")]
         public Language defaultLanguage = Language.English;
 
         [Tooltip("支持的语言列表（设置界面按此顺序生成切换项）。")]

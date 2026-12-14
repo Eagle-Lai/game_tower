@@ -1,3 +1,5 @@
+using UnityEngine;
+
 namespace FTProject
 {
     /// <summary>
@@ -17,6 +19,18 @@ namespace FTProject
     /// <summary>语言枚举与稳定语言码之间的转换。</summary>
     public static class LanguageUtil
     {
+        /// <summary>只在没有玩家选择时使用。部分旧平台只报告 Chinese。</summary>
+        public static Language FirstLaunch(SystemLanguage system, Language fallback = Language.English)
+        {
+            switch (system)
+            {
+                case SystemLanguage.Chinese:
+                case SystemLanguage.ChineseSimplified: return Language.ChineseSimplified;
+                case SystemLanguage.ChineseTraditional: return Language.ChineseTraditional;
+                default: return fallback;
+            }
+        }
+
         /// <summary>
         /// 语言码（BCP-47 风格）。
         /// 【为什么存档存码而不是枚举 int】将来在枚举中间插入新语言会让老存档的 int

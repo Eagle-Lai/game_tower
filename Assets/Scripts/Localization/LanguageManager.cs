@@ -43,11 +43,15 @@ namespace FTProject
         // 生命周期
         // ------------------------------------------------------------------
 
-        /// <summary>
-        /// 启动时调用一次：确定语言 + 构建字典。
-        /// 调用时机：`Launcher` 里 `Configs.LoadAsync` 完成之后、广播 ConfigLoadedEvent 之前。
-        /// </summary>
-        /// <param name="save">存档管理器（可空）。有玩家显式选择时优先用存档里的语言。</param>
+        private static Language StartupLanguage()
+        {
+            if (!SaveManager.IsTestStorage && AOT.BootLocalization.HasSelection)
+                return AOT.BootLocalization.Current;
+            var fallback = _settings != null ? SafeLanguage(_settings.defaultLanguage) : Language.English;
+            return LanguageUtil.FirstLaunch(Application.systemLanguage, fallback);
+        }
+
+        /// <summary>在存档系统可用前与启动外壳共用玩家选择和系统语言规则。</summary>
         public static bool PrepareStartup()
         {
             if (!ResLoader.Instance.IsReady) return false;
@@ -60,7 +64,7 @@ namespace FTProject
                 _lookup = new LocalizationLookup();
                 _lookup.Build(raw);
                 FTProject.AOT.BootLocalization.Initialize();
-                Current = FTProject.AOT.BootLocalization.HasSelection ? FTProject.AOT.BootLocalization.Current : SafeLanguage(_settings.defaultLanguage);
+                Current = StartupLanguage();
                 IsReady = true;
                 _warned.Clear();
                 EventDispatcher.TriggerEvent<int>(EventName.LanguageChangedEvent, (int)Current);
@@ -77,17 +81,7 @@ namespace FTProject
         {
             EnsureSettings();
 
-            // 优先级：存档用户选择 → 配置默认语言 → 英文（硬兜底）
-            Language lang = Language.English;
-            if (save != null && save.TryGetLanguage(out lang))
-            {
-                // 用了存档里的选择
-            }
-            else if (_settings != null)
-            {
-                lang = _settings.defaultLanguage;
-            }
-            Current = lang;
+            Current = save != null && save.TryGetLanguage(out var saved) ? saved : StartupLanguage();
 
             RefreshLookup();
             IsReady = true;
@@ -119,7 +113,8 @@ namespace FTProject
                 return;
             }
             Current = lang;
-            FTProject.AOT.BootLocalization.Remember(lang);
+            // Isolated UI checks must never replace the player’s startup language.
+            if (!SaveManager.IsTestStorage) FTProject.AOT.BootLocalization.Remember(lang);
 
             SaveManager sm = SaveManager.Instance;
             if (sm != null)
