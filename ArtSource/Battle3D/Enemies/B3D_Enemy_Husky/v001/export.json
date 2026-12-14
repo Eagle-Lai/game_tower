@@ -1,0 +1,115 @@
+{
+  "name": "B3D_Enemy_Husky",
+  "folder": "Enemies",
+  "style": "dog, spot mask; coat 30, muzzle 7, trim 26",
+  "bounds": [
+    [
+      -0.172216,
+      0,
+      -0.398105
+    ],
+    [
+      0.172216,
+      0.434,
+      0.382187
+    ]
+  ],
+  "parts": {
+    "Body": 144,
+    "Tail": 40,
+    "Head": 372,
+    "LeftLeg": 96,
+    "RightLeg": 96
+  },
+  "triangles": 748,
+  "palette": [
+    0,
+    7,
+    16,
+    26,
+    30
+  ],
+  "sha256": "5e780e695e1033fd6b3ec2d98062eca117cdee3fadd89beb2776032e3030da43",
+  "dag": [
+    "|B3D_Enemy_Husky",
+    "|B3D_Enemy_Husky|Visual",
+    "|B3D_Enemy_Husky|Visual|Body",
+    "|B3D_Enemy_Husky|Visual|Head",
+    "|B3D_Enemy_Husky|Visual|LeftLeg",
+    "|B3D_Enemy_Husky|Visual|RightLeg",
+    "|B3D_Enemy_Husky|Visual|Tail",
+    "|front",
+    "|persp",
+    "|side",
+    "|top"
+  ],
+  "bb": {
+    "object_name": "|B3D_Enemy_Husky",
+    "min": [
+      -17.221599578857422,
+      -2.2888183615066282e-07,
+      -39.810499572753905
+    ],
+    "max": [
+      17.221599578857422,
+      43.4,
+      38.218699264526364
+    ],
+    "center": [
+      0,
+      21.69999988555908,
+      -0.7959001541137702
+    ],
+    "size": [
+      34.443199157714844,
+      43.40000022888184,
+      78.02919883728026
+    ]
+  },
+  "session": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Husky/v001/B3D_Enemy_Husky.ma",
+  "maya": "2025",
+  "fps": "film",
+  "selection": [
+    "B3D_Enemy_Husky"
+  ],
+  "params": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Husky/v001/B3D_Enemy_Husky.fbx",
+    "selected_only": true,
+    "up_axis": "y",
+    "bake_animation": false,
+    "cameras": false,
+    "lights": false,
+    "constraints": false,
+    "embed_media": false,
+    "smoothing_groups": true,
+    "triangulate": true
+  },
+  "fbx": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Husky/v001/B3D_Enemy_Husky.fbx",
+    "size_bytes": 58192,
+    "selected_only": true,
+    "ascii": false,
+    "applied_options": {
+      "FBXExportBakeComplexAnimation": "false",
+      "FBXExportCameras": "false",
+      "FBXExportLights": "false",
+      "FBXExportConstraints": "false",
+      "FBXExportSmoothingGroups": "true",
+      "FBXExportTriangulate": "true",
+      "FBXExportInstances": "false",
+      "FBXExportTangents": "false",
+      "FBXExportSmoothMesh": "true",
+      "FBXExportEmbeddedTextures": "false",
+      "FBXExportUpAxis": "y"
+    }
+  },
+  "instance": "c44bd1b9-0d7d-4db7-ae0c-48afa311097d",
+  "Enemies/B3D_Enemy_Husky/v001/B3D_Enemy_Husky.ma": [
+    130368,
+    "31b9ee25460b383ccae545c94ecced9e53aad2760fc65ec4fbe8bdee991d4e04"
+  ],
+  "Enemies/B3D_Enemy_Husky/v001/B3D_Enemy_Husky.fbx": [
+    58192,
+    "789c5490fe74bd9c452366ac589358e11cca0f836b68d00b14e0699ee9f7128e"
+  ]
+}

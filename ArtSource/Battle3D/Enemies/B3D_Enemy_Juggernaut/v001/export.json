@@ -1,0 +1,121 @@
+{
+  "name": "B3D_Enemy_Juggernaut",
+  "folder": "Enemies",
+  "style": "biped / plate helmet spike / 27 21 60",
+  "bounds": [
+    [
+      -0.325,
+      0,
+      -0.180157
+    ],
+    [
+      0.315394,
+      0.6165,
+      0.247
+    ]
+  ],
+  "parts": {
+    "Body": 196,
+    "LeftLeg": 64,
+    "LeftWing": 138,
+    "RightLeg": 64,
+    "RightWing": 138,
+    "Head": 362
+  },
+  "triangles": 962,
+  "palette": [
+    0,
+    7,
+    13,
+    17,
+    21,
+    23,
+    27,
+    60,
+    155
+  ],
+  "sha256": "856fe457ddfab300e88210e5dd8c4248100758b29d403699ebea9b1c88bd96d0",
+  "dag": [
+    "|B3D_Enemy_Juggernaut",
+    "|B3D_Enemy_Juggernaut|Visual",
+    "|B3D_Enemy_Juggernaut|Visual|Body",
+    "|B3D_Enemy_Juggernaut|Visual|Head",
+    "|B3D_Enemy_Juggernaut|Visual|LeftLeg",
+    "|B3D_Enemy_Juggernaut|Visual|LeftWing",
+    "|B3D_Enemy_Juggernaut|Visual|RightLeg",
+    "|B3D_Enemy_Juggernaut|Visual|RightWing",
+    "|front",
+    "|persp",
+    "|side",
+    "|top"
+  ],
+  "bb": {
+    "object_name": "|B3D_Enemy_Juggernaut",
+    "min": [
+      -32.499999809265134,
+      3.8146972691777137e-07,
+      -18.01569938659668
+    ],
+    "max": [
+      31.539399909973145,
+      61.650000381469724,
+      24.700000762939453
+    ],
+    "center": [
+      -0.4802999496459943,
+      30.825000381469724,
+      3.3421506881713867
+    ],
+    "size": [
+      64.03939971923828,
+      61.65,
+      42.71570014953613
+    ]
+  },
+  "session": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Juggernaut/v001/B3D_Enemy_Juggernaut.ma",
+  "maya": "2025",
+  "fps": "film",
+  "selection": [
+    "B3D_Enemy_Juggernaut"
+  ],
+  "params": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Juggernaut/v001/B3D_Enemy_Juggernaut.fbx",
+    "selected_only": true,
+    "up_axis": "y",
+    "bake_animation": false,
+    "cameras": false,
+    "lights": false,
+    "constraints": false,
+    "embed_media": false,
+    "smoothing_groups": true,
+    "triangulate": true
+  },
+  "fbx": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Juggernaut/v001/B3D_Enemy_Juggernaut.fbx",
+    "size_bytes": 69152,
+    "selected_only": true,
+    "ascii": false,
+    "applied_options": {
+      "FBXExportBakeComplexAnimation": "false",
+      "FBXExportCameras": "false",
+      "FBXExportLights": "false",
+      "FBXExportConstraints": "false",
+      "FBXExportSmoothingGroups": "true",
+      "FBXExportTriangulate": "true",
+      "FBXExportInstances": "false",
+      "FBXExportTangents": "false",
+      "FBXExportSmoothMesh": "true",
+      "FBXExportEmbeddedTextures": "false",
+      "FBXExportUpAxis": "y"
+    }
+  },
+  "instance": "c44bd1b9-0d7d-4db7-ae0c-48afa311097d",
+  "Enemies/B3D_Enemy_Juggernaut/v001/B3D_Enemy_Juggernaut.ma": [
+    145642,
+    "a23e4e29d405bd424b94398f16af2f1b4070b0f2e2b6e1866d7ffd0561766643"
+  ],
+  "Enemies/B3D_Enemy_Juggernaut/v001/B3D_Enemy_Juggernaut.fbx": [
+    69152,
+    "b582ed96bc88b8d1f34e3f4c25a1ee2972441b4adb6d14bbf0ee75b8bbf6d780"
+  ]
+}

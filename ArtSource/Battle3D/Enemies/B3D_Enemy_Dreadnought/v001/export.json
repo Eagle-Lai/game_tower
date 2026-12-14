@@ -1,0 +1,121 @@
+{
+  "name": "B3D_Enemy_Dreadnought",
+  "folder": "Enemies",
+  "style": "biped / plate spike / 26 12 2",
+  "bounds": [
+    [
+      -0.325,
+      0,
+      -0.180157
+    ],
+    [
+      0.315394,
+      0.680374,
+      0.247
+    ]
+  ],
+  "parts": {
+    "Body": 196,
+    "LeftLeg": 64,
+    "LeftWing": 138,
+    "RightLeg": 64,
+    "RightWing": 138,
+    "Head": 330
+  },
+  "triangles": 930,
+  "palette": [
+    0,
+    2,
+    7,
+    12,
+    13,
+    17,
+    23,
+    26,
+    154
+  ],
+  "sha256": "9a7d6d6e1ca4c3a56e63ed5439c110d88457fd8747ee16f4fde79f7fc89a6ae5",
+  "dag": [
+    "|B3D_Enemy_Dreadnought",
+    "|B3D_Enemy_Dreadnought|Visual",
+    "|B3D_Enemy_Dreadnought|Visual|Body",
+    "|B3D_Enemy_Dreadnought|Visual|Head",
+    "|B3D_Enemy_Dreadnought|Visual|LeftLeg",
+    "|B3D_Enemy_Dreadnought|Visual|LeftWing",
+    "|B3D_Enemy_Dreadnought|Visual|RightLeg",
+    "|B3D_Enemy_Dreadnought|Visual|RightWing",
+    "|front",
+    "|persp",
+    "|side",
+    "|top"
+  ],
+  "bb": {
+    "object_name": "|B3D_Enemy_Dreadnought",
+    "min": [
+      -32.499999809265134,
+      3.8146972691777137e-07,
+      -18.01569938659668
+    ],
+    "max": [
+      31.539399909973145,
+      68.03740005493164,
+      24.700000762939453
+    ],
+    "center": [
+      -0.4802999496459943,
+      34.018700218200685,
+      3.3421506881713867
+    ],
+    "size": [
+      64.03939971923828,
+      68.0373996734619,
+      42.71570014953613
+    ]
+  },
+  "session": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Dreadnought/v001/B3D_Enemy_Dreadnought.ma",
+  "maya": "2025",
+  "fps": "film",
+  "selection": [
+    "B3D_Enemy_Dreadnought"
+  ],
+  "params": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Dreadnought/v001/B3D_Enemy_Dreadnought.fbx",
+    "selected_only": true,
+    "up_axis": "y",
+    "bake_animation": false,
+    "cameras": false,
+    "lights": false,
+    "constraints": false,
+    "embed_media": false,
+    "smoothing_groups": true,
+    "triangulate": true
+  },
+  "fbx": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Dreadnought/v001/B3D_Enemy_Dreadnought.fbx",
+    "size_bytes": 69104,
+    "selected_only": true,
+    "ascii": false,
+    "applied_options": {
+      "FBXExportBakeComplexAnimation": "false",
+      "FBXExportCameras": "false",
+      "FBXExportLights": "false",
+      "FBXExportConstraints": "false",
+      "FBXExportSmoothingGroups": "true",
+      "FBXExportTriangulate": "true",
+      "FBXExportInstances": "false",
+      "FBXExportTangents": "false",
+      "FBXExportSmoothMesh": "true",
+      "FBXExportEmbeddedTextures": "false",
+      "FBXExportUpAxis": "y"
+    }
+  },
+  "instance": "c44bd1b9-0d7d-4db7-ae0c-48afa311097d",
+  "Enemies/B3D_Enemy_Dreadnought/v001/B3D_Enemy_Dreadnought.ma": [
+    143523,
+    "9c45d914a018d983a3b1ab1b34a33ae6eea583c9342f1334d3ac8b7dd63f95d8"
+  ],
+  "Enemies/B3D_Enemy_Dreadnought/v001/B3D_Enemy_Dreadnought.fbx": [
+    69104,
+    "615cf5218edcc34bcd26d7b420eb05f2582d74928cb1875d0b80eb1c48002849"
+  ]
+}

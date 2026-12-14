@@ -1,0 +1,117 @@
+{
+  "name": "B3D_Enemy_Pig",
+  "folder": "Enemies",
+  "style": "pig, spot; coat 21, muzzle 20, trim 19",
+  "bounds": [
+    [
+      -0.194248,
+      0,
+      -0.284268
+    ],
+    [
+      0.194248,
+      0.434,
+      0.36
+    ]
+  ],
+  "parts": {
+    "Body": 144,
+    "Tail": 96,
+    "Head": 292,
+    "LeftLeg": 96,
+    "RightLeg": 96
+  },
+  "triangles": 724,
+  "palette": [
+    0,
+    7,
+    16,
+    17,
+    19,
+    20,
+    21
+  ],
+  "sha256": "78f6ba676faf64d2b73a8c6d910b8f290041bba630bbf2bbd865845358b21b5f",
+  "dag": [
+    "|B3D_Enemy_Pig",
+    "|B3D_Enemy_Pig|Visual",
+    "|B3D_Enemy_Pig|Visual|Body",
+    "|B3D_Enemy_Pig|Visual|Head",
+    "|B3D_Enemy_Pig|Visual|LeftLeg",
+    "|B3D_Enemy_Pig|Visual|RightLeg",
+    "|B3D_Enemy_Pig|Visual|Tail",
+    "|front",
+    "|persp",
+    "|side",
+    "|top"
+  ],
+  "bb": {
+    "object_name": "|B3D_Enemy_Pig",
+    "min": [
+      -19.424800872802734,
+      -2.2888183615066282e-07,
+      -28.426780128479002
+    ],
+    "max": [
+      19.424800872802734,
+      43.4,
+      36.00000076293945
+    ],
+    "center": [
+      0,
+      21.69999988555908,
+      3.786610317230224
+    ],
+    "size": [
+      38.84960174560547,
+      43.40000022888184,
+      64.42678089141845
+    ]
+  },
+  "session": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Pig/v001/B3D_Enemy_Pig.ma",
+  "maya": "2025",
+  "fps": "film",
+  "selection": [
+    "B3D_Enemy_Pig"
+  ],
+  "params": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Pig/v001/B3D_Enemy_Pig.fbx",
+    "selected_only": true,
+    "up_axis": "y",
+    "bake_animation": false,
+    "cameras": false,
+    "lights": false,
+    "constraints": false,
+    "embed_media": false,
+    "smoothing_groups": true,
+    "triangulate": true
+  },
+  "fbx": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Pig/v001/B3D_Enemy_Pig.fbx",
+    "size_bytes": 56304,
+    "selected_only": true,
+    "ascii": false,
+    "applied_options": {
+      "FBXExportBakeComplexAnimation": "false",
+      "FBXExportCameras": "false",
+      "FBXExportLights": "false",
+      "FBXExportConstraints": "false",
+      "FBXExportSmoothingGroups": "true",
+      "FBXExportTriangulate": "true",
+      "FBXExportInstances": "false",
+      "FBXExportTangents": "false",
+      "FBXExportSmoothMesh": "true",
+      "FBXExportEmbeddedTextures": "false",
+      "FBXExportUpAxis": "y"
+    }
+  },
+  "instance": "c44bd1b9-0d7d-4db7-ae0c-48afa311097d",
+  "Enemies/B3D_Enemy_Pig/v001/B3D_Enemy_Pig.ma": [
+    127724,
+    "cd62bc0cd4cc8304bebb3f57c1b79f9edeb51f94decc60e0d9c010e1381096c6"
+  ],
+  "Enemies/B3D_Enemy_Pig/v001/B3D_Enemy_Pig.fbx": [
+    56304,
+    "aae0f1f3a4c3e63954d7bb151a3e401c1017b8dd4ce7e77d614db4f652de0be4"
+  ]
+}

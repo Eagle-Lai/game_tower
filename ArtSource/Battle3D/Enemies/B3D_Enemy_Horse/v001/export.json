@@ -1,0 +1,120 @@
+{
+  "name": "B3D_Enemy_Horse",
+  "folder": "Enemies",
+  "style": "horse, saddle; coat 19, muzzle 21, trim 26",
+  "bounds": [
+    [
+      -0.183,
+      0,
+      -0.398105
+    ],
+    [
+      0.183,
+      0.608,
+      0.36
+    ]
+  ],
+  "parts": {
+    "Body": 168,
+    "Tail": 40,
+    "Head": 346,
+    "LeftLeg": 96,
+    "RightLeg": 96
+  },
+  "triangles": 746,
+  "palette": [
+    0,
+    7,
+    13,
+    16,
+    17,
+    18,
+    19,
+    21,
+    26,
+    61
+  ],
+  "sha256": "50224b5b6a5544736b80ed6aecc35be20aadedbaddcab65c62320ac9aa5409ec",
+  "dag": [
+    "|B3D_Enemy_Horse",
+    "|B3D_Enemy_Horse|Visual",
+    "|B3D_Enemy_Horse|Visual|Body",
+    "|B3D_Enemy_Horse|Visual|Head",
+    "|B3D_Enemy_Horse|Visual|LeftLeg",
+    "|B3D_Enemy_Horse|Visual|RightLeg",
+    "|B3D_Enemy_Horse|Visual|Tail",
+    "|front",
+    "|persp",
+    "|side",
+    "|top"
+  ],
+  "bb": {
+    "object_name": "|B3D_Enemy_Horse",
+    "min": [
+      -18.299999237060547,
+      -1.5258789076710855e-07,
+      -39.810499572753905
+    ],
+    "max": [
+      18.299999237060547,
+      60.80000038146973,
+      36.00000076293945
+    ],
+    "center": [
+      0,
+      30.40000011444092,
+      -1.9052494049072273
+    ],
+    "size": [
+      36.599998474121094,
+      60.80000053405762,
+      75.81050033569335
+    ]
+  },
+  "session": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Horse/v001/B3D_Enemy_Horse.ma",
+  "maya": "2025",
+  "fps": "film",
+  "selection": [
+    "B3D_Enemy_Horse"
+  ],
+  "params": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Horse/v001/B3D_Enemy_Horse.fbx",
+    "selected_only": true,
+    "up_axis": "y",
+    "bake_animation": false,
+    "cameras": false,
+    "lights": false,
+    "constraints": false,
+    "embed_media": false,
+    "smoothing_groups": true,
+    "triangulate": true
+  },
+  "fbx": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Horse/v001/B3D_Enemy_Horse.fbx",
+    "size_bytes": 58192,
+    "selected_only": true,
+    "ascii": false,
+    "applied_options": {
+      "FBXExportBakeComplexAnimation": "false",
+      "FBXExportCameras": "false",
+      "FBXExportLights": "false",
+      "FBXExportConstraints": "false",
+      "FBXExportSmoothingGroups": "true",
+      "FBXExportTriangulate": "true",
+      "FBXExportInstances": "false",
+      "FBXExportTangents": "false",
+      "FBXExportSmoothMesh": "true",
+      "FBXExportEmbeddedTextures": "false",
+      "FBXExportUpAxis": "y"
+    }
+  },
+  "instance": "c44bd1b9-0d7d-4db7-ae0c-48afa311097d",
+  "Enemies/B3D_Enemy_Horse/v001/B3D_Enemy_Horse.ma": [
+    126616,
+    "334720d1c7dfa46532368d3b3eada2886f6fb24c350cad0eddca76af37e37449"
+  ],
+  "Enemies/B3D_Enemy_Horse/v001/B3D_Enemy_Horse.fbx": [
+    58192,
+    "1c7952f0e351c54b0c55117b4c6dc839723200be595890d80e3007c249ba2710"
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "name": "B3D_Enemy_Sheep",
+  "folder": "Enemies",
+  "style": "wool, spot; coat 31, muzzle 22, trim 27",
+  "bounds": [
+    [
+      -0.198004,
+      0,
+      -0.398105
+    ],
+    [
+      0.198004,
+      0.457,
+      0.382187
+    ]
+  ],
+  "parts": {
+    "Body": 360,
+    "Tail": 40,
+    "Head": 268,
+    "LeftLeg": 96,
+    "RightLeg": 96
+  },
+  "triangles": 860,
+  "palette": [
+    0,
+    7,
+    16,
+    17,
+    22,
+    27,
+    31,
+    159
+  ],
+  "sha256": "9bb3a1116b4010eae7a3cf7389361bb03924c2aa75a636917a70a041c138e6a6",
+  "dag": [
+    "|B3D_Enemy_Sheep",
+    "|B3D_Enemy_Sheep|Visual",
+    "|B3D_Enemy_Sheep|Visual|Body",
+    "|B3D_Enemy_Sheep|Visual|Head",
+    "|B3D_Enemy_Sheep|Visual|LeftLeg",
+    "|B3D_Enemy_Sheep|Visual|RightLeg",
+    "|B3D_Enemy_Sheep|Visual|Tail",
+    "|front",
+    "|persp",
+    "|side",
+    "|top"
+  ],
+  "bb": {
+    "object_name": "|B3D_Enemy_Sheep",
+    "min": [
+      -19.800399780273438,
+      -2.2888183615066282e-07,
+      -39.810499572753905
+    ],
+    "max": [
+      19.800399780273438,
+      45.699999237060545,
+      38.218699264526364
+    ],
+    "center": [
+      0,
+      22.849999504089354,
+      -0.7959001541137702
+    ],
+    "size": [
+      39.600799560546875,
+      45.69999946594238,
+      78.02919883728026
+    ]
+  },
+  "session": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Sheep/v001/B3D_Enemy_Sheep.ma",
+  "maya": "2025",
+  "fps": "film",
+  "selection": [
+    "B3D_Enemy_Sheep"
+  ],
+  "params": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Sheep/v001/B3D_Enemy_Sheep.fbx",
+    "selected_only": true,
+    "up_axis": "y",
+    "bake_animation": false,
+    "cameras": false,
+    "lights": false,
+    "constraints": false,
+    "embed_media": false,
+    "smoothing_groups": true,
+    "triangulate": true
+  },
+  "fbx": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Sheep/v001/B3D_Enemy_Sheep.fbx",
+    "size_bytes": 58160,
+    "selected_only": true,
+    "ascii": false,
+    "applied_options": {
+      "FBXExportBakeComplexAnimation": "false",
+      "FBXExportCameras": "false",
+      "FBXExportLights": "false",
+      "FBXExportConstraints": "false",
+      "FBXExportSmoothingGroups": "true",
+      "FBXExportTriangulate": "true",
+      "FBXExportInstances": "false",
+      "FBXExportTangents": "false",
+      "FBXExportSmoothMesh": "true",
+      "FBXExportEmbeddedTextures": "false",
+      "FBXExportUpAxis": "y"
+    }
+  },
+  "instance": "c44bd1b9-0d7d-4db7-ae0c-48afa311097d",
+  "Enemies/B3D_Enemy_Sheep/v001/B3D_Enemy_Sheep.ma": [
+    144869,
+    "6b123b15f5b52bcae8169641d8f8a0758eccac896f35f170b641d43a8de22a60"
+  ],
+  "Enemies/B3D_Enemy_Sheep/v001/B3D_Enemy_Sheep.fbx": [
+    58160,
+    "52d7052942ee3f4ad094a1ce6a27c2c525b7be633ff2bdec28a033f540581cbe"
+  ]
+}

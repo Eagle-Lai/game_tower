@@ -1,0 +1,116 @@
+{
+  "name": "B3D_Enemy_Lion",
+  "folder": "Enemies",
+  "style": "cat, mane; coat 21, muzzle 22, trim 12",
+  "bounds": [
+    [
+      -0.208,
+      0,
+      -0.397231
+    ],
+    [
+      0.208,
+      0.434,
+      0.325187
+    ]
+  ],
+  "parts": {
+    "Body": 104,
+    "Tail": 40,
+    "Head": 364,
+    "LeftLeg": 96,
+    "RightLeg": 96
+  },
+  "triangles": 700,
+  "palette": [
+    0,
+    7,
+    12,
+    16,
+    21,
+    22
+  ],
+  "sha256": "6606884de0119d145cc8053dbc08bf1774e566f9d8a624f9fb1f25ca80048895",
+  "dag": [
+    "|B3D_Enemy_Lion",
+    "|B3D_Enemy_Lion|Visual",
+    "|B3D_Enemy_Lion|Visual|Body",
+    "|B3D_Enemy_Lion|Visual|Head",
+    "|B3D_Enemy_Lion|Visual|LeftLeg",
+    "|B3D_Enemy_Lion|Visual|RightLeg",
+    "|B3D_Enemy_Lion|Visual|Tail",
+    "|front",
+    "|persp",
+    "|side",
+    "|top"
+  ],
+  "bb": {
+    "object_name": "|B3D_Enemy_Lion",
+    "min": [
+      -20.799999237060547,
+      -2.2888183615066282e-07,
+      -39.72309913635254
+    ],
+    "max": [
+      20.799999237060547,
+      43.4,
+      32.518700408935544
+    ],
+    "center": [
+      0,
+      21.69999988555908,
+      -3.602199363708497
+    ],
+    "size": [
+      41.599998474121094,
+      43.40000022888184,
+      72.24179954528807
+    ]
+  },
+  "session": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Lion/v001/B3D_Enemy_Lion.ma",
+  "maya": "2025",
+  "fps": "film",
+  "selection": [
+    "B3D_Enemy_Lion"
+  ],
+  "params": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Lion/v001/B3D_Enemy_Lion.fbx",
+    "selected_only": true,
+    "up_axis": "y",
+    "bake_animation": false,
+    "cameras": false,
+    "lights": false,
+    "constraints": false,
+    "embed_media": false,
+    "smoothing_groups": true,
+    "triangulate": true
+  },
+  "fbx": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Lion/v001/B3D_Enemy_Lion.fbx",
+    "size_bytes": 58240,
+    "selected_only": true,
+    "ascii": false,
+    "applied_options": {
+      "FBXExportBakeComplexAnimation": "false",
+      "FBXExportCameras": "false",
+      "FBXExportLights": "false",
+      "FBXExportConstraints": "false",
+      "FBXExportSmoothingGroups": "true",
+      "FBXExportTriangulate": "true",
+      "FBXExportInstances": "false",
+      "FBXExportTangents": "false",
+      "FBXExportSmoothMesh": "true",
+      "FBXExportEmbeddedTextures": "false",
+      "FBXExportUpAxis": "y"
+    }
+  },
+  "instance": "c44bd1b9-0d7d-4db7-ae0c-48afa311097d",
+  "Enemies/B3D_Enemy_Lion/v001/B3D_Enemy_Lion.ma": [
+    126084,
+    "e009654636f2b679110ee77ba9badddd6d07b89ee9dbf7cad541520b1c6f9688"
+  ],
+  "Enemies/B3D_Enemy_Lion/v001/B3D_Enemy_Lion.fbx": [
+    58240,
+    "7ad29a9d817298380de86a9ee1c119b5b2135adcd105df0095c528d8cc7d9355"
+  ]
+}

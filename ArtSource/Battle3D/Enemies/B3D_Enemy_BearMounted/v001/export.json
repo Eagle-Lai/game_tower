@@ -1,0 +1,119 @@
+{
+  "name": "B3D_Enemy_BearMounted",
+  "folder": "Enemies",
+  "style": "bear, saddle; coat 19, muzzle 17, trim 21",
+  "bounds": [
+    [
+      -0.208,
+      0,
+      -0.320569
+    ],
+    [
+      0.208,
+      0.43,
+      0.382187
+    ]
+  ],
+  "parts": {
+    "Body": 168,
+    "Tail": 36,
+    "Head": 440,
+    "LeftLeg": 96,
+    "RightLeg": 96
+  },
+  "triangles": 836,
+  "palette": [
+    0,
+    7,
+    13,
+    16,
+    17,
+    18,
+    19,
+    21,
+    61
+  ],
+  "sha256": "e632c4483cbb6c28fdc281069752ff31322bae0f0aea21bcb504ea22867da966",
+  "dag": [
+    "|B3D_Enemy_BearMounted",
+    "|B3D_Enemy_BearMounted|Visual",
+    "|B3D_Enemy_BearMounted|Visual|Body",
+    "|B3D_Enemy_BearMounted|Visual|Head",
+    "|B3D_Enemy_BearMounted|Visual|LeftLeg",
+    "|B3D_Enemy_BearMounted|Visual|RightLeg",
+    "|B3D_Enemy_BearMounted|Visual|Tail",
+    "|front",
+    "|persp",
+    "|side",
+    "|top"
+  ],
+  "bb": {
+    "object_name": "|B3D_Enemy_BearMounted",
+    "min": [
+      -20.799999237060547,
+      -2.2888183615066282e-07,
+      -32.05692043304443
+    ],
+    "max": [
+      20.799999237060547,
+      43.000000381469725,
+      38.218699264526364
+    ],
+    "center": [
+      0,
+      21.500000076293944,
+      3.080889415740966
+    ],
+    "size": [
+      41.599998474121094,
+      43.00000061035156,
+      70.27561969757079
+    ]
+  },
+  "session": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_BearMounted/v001/B3D_Enemy_BearMounted.ma",
+  "maya": "2025",
+  "fps": "film",
+  "selection": [
+    "B3D_Enemy_BearMounted"
+  ],
+  "params": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_BearMounted/v001/B3D_Enemy_BearMounted.fbx",
+    "selected_only": true,
+    "up_axis": "y",
+    "bake_animation": false,
+    "cameras": false,
+    "lights": false,
+    "constraints": false,
+    "embed_media": false,
+    "smoothing_groups": true,
+    "triangulate": true
+  },
+  "fbx": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_BearMounted/v001/B3D_Enemy_BearMounted.fbx",
+    "size_bytes": 59824,
+    "selected_only": true,
+    "ascii": false,
+    "applied_options": {
+      "FBXExportBakeComplexAnimation": "false",
+      "FBXExportCameras": "false",
+      "FBXExportLights": "false",
+      "FBXExportConstraints": "false",
+      "FBXExportSmoothingGroups": "true",
+      "FBXExportTriangulate": "true",
+      "FBXExportInstances": "false",
+      "FBXExportTangents": "false",
+      "FBXExportSmoothMesh": "true",
+      "FBXExportEmbeddedTextures": "false",
+      "FBXExportUpAxis": "y"
+    }
+  },
+  "instance": "c44bd1b9-0d7d-4db7-ae0c-48afa311097d",
+  "Enemies/B3D_Enemy_BearMounted/v001/B3D_Enemy_BearMounted.ma": [
+    137208,
+    "f64943a3c3a6460cdbd93e78799f377a72a8c5a87ca7b428d2ebfd33c29bb9c4"
+  ],
+  "Enemies/B3D_Enemy_BearMounted/v001/B3D_Enemy_BearMounted.fbx": [
+    59824,
+    "5bbe2be112172146be33d2f881fb6342bc6eba71ed3ec9916c16652715a8e31d"
+  ]
+}

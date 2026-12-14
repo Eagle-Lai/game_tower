@@ -1,0 +1,118 @@
+{
+  "name": "B3D_Enemy_Bull",
+  "folder": "Enemies",
+  "style": "bull, spot; coat 26, muzzle 28, trim 20",
+  "bounds": [
+    [
+      -0.22,
+      0,
+      -0.398105
+    ],
+    [
+      0.22,
+      0.529,
+      0.36
+    ]
+  ],
+  "parts": {
+    "Body": 144,
+    "Tail": 40,
+    "Head": 352,
+    "LeftLeg": 96,
+    "RightLeg": 96
+  },
+  "triangles": 728,
+  "palette": [
+    0,
+    7,
+    16,
+    17,
+    20,
+    23,
+    26,
+    28
+  ],
+  "sha256": "fe0026033198d4648fc4c4f478999bb3b22cec0d9fdaacd5f48b9a700dffccdc",
+  "dag": [
+    "|B3D_Enemy_Bull",
+    "|B3D_Enemy_Bull|Visual",
+    "|B3D_Enemy_Bull|Visual|Body",
+    "|B3D_Enemy_Bull|Visual|Head",
+    "|B3D_Enemy_Bull|Visual|LeftLeg",
+    "|B3D_Enemy_Bull|Visual|RightLeg",
+    "|B3D_Enemy_Bull|Visual|Tail",
+    "|front",
+    "|persp",
+    "|side",
+    "|top"
+  ],
+  "bb": {
+    "object_name": "|B3D_Enemy_Bull",
+    "min": [
+      -22,
+      7.629394538355427e-07,
+      -39.810499572753905
+    ],
+    "max": [
+      22,
+      52.900000381469724,
+      36.00000076293945
+    ],
+    "center": [
+      0,
+      26.450000572204587,
+      -1.9052494049072273
+    ],
+    "size": [
+      44,
+      52.89999961853027,
+      75.81050033569335
+    ]
+  },
+  "session": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Bull/v001/B3D_Enemy_Bull.ma",
+  "maya": "2025",
+  "fps": "film",
+  "selection": [
+    "B3D_Enemy_Bull"
+  ],
+  "params": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Bull/v001/B3D_Enemy_Bull.fbx",
+    "selected_only": true,
+    "up_axis": "y",
+    "bake_animation": false,
+    "cameras": false,
+    "lights": false,
+    "constraints": false,
+    "embed_media": false,
+    "smoothing_groups": true,
+    "triangulate": true
+  },
+  "fbx": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Bull/v001/B3D_Enemy_Bull.fbx",
+    "size_bytes": 57840,
+    "selected_only": true,
+    "ascii": false,
+    "applied_options": {
+      "FBXExportBakeComplexAnimation": "false",
+      "FBXExportCameras": "false",
+      "FBXExportLights": "false",
+      "FBXExportConstraints": "false",
+      "FBXExportSmoothingGroups": "true",
+      "FBXExportTriangulate": "true",
+      "FBXExportInstances": "false",
+      "FBXExportTangents": "false",
+      "FBXExportSmoothMesh": "true",
+      "FBXExportEmbeddedTextures": "false",
+      "FBXExportUpAxis": "y"
+    }
+  },
+  "instance": "c44bd1b9-0d7d-4db7-ae0c-48afa311097d",
+  "Enemies/B3D_Enemy_Bull/v001/B3D_Enemy_Bull.ma": [
+    129013,
+    "a504fd411f4f600e9bee06e7e8a2e6e98df3471d8131474b0bb15cefc5052a59"
+  ],
+  "Enemies/B3D_Enemy_Bull/v001/B3D_Enemy_Bull.fbx": [
+    57840,
+    "e905f567ce1e2878d158da562e731ddf792913ddf8dc4fa53defed242c152ade"
+  ]
+}

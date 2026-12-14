@@ -1,0 +1,117 @@
+{
+  "name": "B3D_Enemy_Panther",
+  "folder": "Enemies",
+  "style": "cat, spot; coat 17, muzzle 25, trim 19",
+  "bounds": [
+    [
+      -0.172216,
+      0,
+      -0.397231
+    ],
+    [
+      0.172216,
+      0.434,
+      0.325187
+    ]
+  ],
+  "parts": {
+    "Body": 144,
+    "Tail": 40,
+    "Head": 300,
+    "LeftLeg": 96,
+    "RightLeg": 96
+  },
+  "triangles": 676,
+  "palette": [
+    0,
+    7,
+    12,
+    16,
+    17,
+    19,
+    25
+  ],
+  "sha256": "c8a341a737ee21d1e432158322f43c2f538b03d650e1ff96d659e58dbd4e8c7b",
+  "dag": [
+    "|B3D_Enemy_Panther",
+    "|B3D_Enemy_Panther|Visual",
+    "|B3D_Enemy_Panther|Visual|Body",
+    "|B3D_Enemy_Panther|Visual|Head",
+    "|B3D_Enemy_Panther|Visual|LeftLeg",
+    "|B3D_Enemy_Panther|Visual|RightLeg",
+    "|B3D_Enemy_Panther|Visual|Tail",
+    "|front",
+    "|persp",
+    "|side",
+    "|top"
+  ],
+  "bb": {
+    "object_name": "|B3D_Enemy_Panther",
+    "min": [
+      -17.221599578857422,
+      -2.2888183615066282e-07,
+      -39.72309913635254
+    ],
+    "max": [
+      17.221599578857422,
+      43.4,
+      32.518700408935544
+    ],
+    "center": [
+      0,
+      21.69999988555908,
+      -3.602199363708497
+    ],
+    "size": [
+      34.443199157714844,
+      43.40000022888184,
+      72.24179954528807
+    ]
+  },
+  "session": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Panther/v001/B3D_Enemy_Panther.ma",
+  "maya": "2025",
+  "fps": "film",
+  "selection": [
+    "B3D_Enemy_Panther"
+  ],
+  "params": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Panther/v001/B3D_Enemy_Panther.fbx",
+    "selected_only": true,
+    "up_axis": "y",
+    "bake_animation": false,
+    "cameras": false,
+    "lights": false,
+    "constraints": false,
+    "embed_media": false,
+    "smoothing_groups": true,
+    "triangulate": true
+  },
+  "fbx": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Panther/v001/B3D_Enemy_Panther.fbx",
+    "size_bytes": 56800,
+    "selected_only": true,
+    "ascii": false,
+    "applied_options": {
+      "FBXExportBakeComplexAnimation": "false",
+      "FBXExportCameras": "false",
+      "FBXExportLights": "false",
+      "FBXExportConstraints": "false",
+      "FBXExportSmoothingGroups": "true",
+      "FBXExportTriangulate": "true",
+      "FBXExportInstances": "false",
+      "FBXExportTangents": "false",
+      "FBXExportSmoothMesh": "true",
+      "FBXExportEmbeddedTextures": "false",
+      "FBXExportUpAxis": "y"
+    }
+  },
+  "instance": "c44bd1b9-0d7d-4db7-ae0c-48afa311097d",
+  "Enemies/B3D_Enemy_Panther/v001/B3D_Enemy_Panther.ma": [
+    121522,
+    "cb1c9d2a58be2c0f91ec9f32c1054291e5f9689a289480db39fa60e4ea1de339"
+  ],
+  "Enemies/B3D_Enemy_Panther/v001/B3D_Enemy_Panther.fbx": [
+    56800,
+    "741119ec51d33e6c01a523c0890af557a69c10357a7505c0b98964a244341d91"
+  ]
+}

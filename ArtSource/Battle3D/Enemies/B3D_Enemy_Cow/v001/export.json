@@ -1,0 +1,117 @@
+{
+  "name": "B3D_Enemy_Cow",
+  "folder": "Enemies",
+  "style": "bull, spot; coat 6, muzzle 23, trim 25",
+  "bounds": [
+    [
+      -0.22,
+      0,
+      -0.398105
+    ],
+    [
+      0.22,
+      0.529,
+      0.36
+    ]
+  ],
+  "parts": {
+    "Body": 144,
+    "Tail": 40,
+    "Head": 352,
+    "LeftLeg": 96,
+    "RightLeg": 96
+  },
+  "triangles": 728,
+  "palette": [
+    0,
+    6,
+    7,
+    16,
+    17,
+    23,
+    25
+  ],
+  "sha256": "2de992e7748e698106ff82c4b42881a1a51fec0c28f2e7d98b37482951fbdd96",
+  "dag": [
+    "|B3D_Enemy_Cow",
+    "|B3D_Enemy_Cow|Visual",
+    "|B3D_Enemy_Cow|Visual|Body",
+    "|B3D_Enemy_Cow|Visual|Head",
+    "|B3D_Enemy_Cow|Visual|LeftLeg",
+    "|B3D_Enemy_Cow|Visual|RightLeg",
+    "|B3D_Enemy_Cow|Visual|Tail",
+    "|front",
+    "|persp",
+    "|side",
+    "|top"
+  ],
+  "bb": {
+    "object_name": "|B3D_Enemy_Cow",
+    "min": [
+      -22,
+      7.629394538355427e-07,
+      -39.810499572753905
+    ],
+    "max": [
+      22,
+      52.900000381469724,
+      36.00000076293945
+    ],
+    "center": [
+      0,
+      26.450000572204587,
+      -1.9052494049072273
+    ],
+    "size": [
+      44,
+      52.89999961853027,
+      75.81050033569335
+    ]
+  },
+  "session": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Cow/v001/B3D_Enemy_Cow.ma",
+  "maya": "2025",
+  "fps": "film",
+  "selection": [
+    "B3D_Enemy_Cow"
+  ],
+  "params": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Cow/v001/B3D_Enemy_Cow.fbx",
+    "selected_only": true,
+    "up_axis": "y",
+    "bake_animation": false,
+    "cameras": false,
+    "lights": false,
+    "constraints": false,
+    "embed_media": false,
+    "smoothing_groups": true,
+    "triangulate": true
+  },
+  "fbx": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Cow/v001/B3D_Enemy_Cow.fbx",
+    "size_bytes": 57776,
+    "selected_only": true,
+    "ascii": false,
+    "applied_options": {
+      "FBXExportBakeComplexAnimation": "false",
+      "FBXExportCameras": "false",
+      "FBXExportLights": "false",
+      "FBXExportConstraints": "false",
+      "FBXExportSmoothingGroups": "true",
+      "FBXExportTriangulate": "true",
+      "FBXExportInstances": "false",
+      "FBXExportTangents": "false",
+      "FBXExportSmoothMesh": "true",
+      "FBXExportEmbeddedTextures": "false",
+      "FBXExportUpAxis": "y"
+    }
+  },
+  "instance": "c44bd1b9-0d7d-4db7-ae0c-48afa311097d",
+  "Enemies/B3D_Enemy_Cow/v001/B3D_Enemy_Cow.ma": [
+    128784,
+    "5a9424ab03359f479f1b74e72d5eee23524a652f0b8efdd0bf721de22db3d1ca"
+  ],
+  "Enemies/B3D_Enemy_Cow/v001/B3D_Enemy_Cow.fbx": [
+    57776,
+    "78375bf89ea803b711bc8d3275e156fcf59fba672f4a2341c5c755d1378ee0b7"
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "name": "B3D_Enemy_Bunny",
+  "folder": "Enemies",
+  "style": "rabbit, spot; coat 31, muzzle 22, trim 17",
+  "bounds": [
+    [
+      -0.172216,
+      0,
+      -0.300521
+    ],
+    [
+      0.172216,
+      0.605085,
+      0.325187
+    ]
+  ],
+  "parts": {
+    "Body": 144,
+    "Tail": 42,
+    "Head": 396,
+    "LeftLeg": 96,
+    "RightLeg": 96
+  },
+  "triangles": 774,
+  "palette": [
+    0,
+    6,
+    7,
+    16,
+    17,
+    22,
+    31
+  ],
+  "sha256": "980ba2ad4dafefe6ed80b58b79d09da0e01906579d09d6613f80c830f1d91c65",
+  "dag": [
+    "|B3D_Enemy_Bunny",
+    "|B3D_Enemy_Bunny|Visual",
+    "|B3D_Enemy_Bunny|Visual|Body",
+    "|B3D_Enemy_Bunny|Visual|Head",
+    "|B3D_Enemy_Bunny|Visual|LeftLeg",
+    "|B3D_Enemy_Bunny|Visual|RightLeg",
+    "|B3D_Enemy_Bunny|Visual|Tail",
+    "|front",
+    "|persp",
+    "|side",
+    "|top"
+  ],
+  "bb": {
+    "object_name": "|B3D_Enemy_Bunny",
+    "min": [
+      -17.221599578857422,
+      -2.2888183615066282e-07,
+      -30.05207004547119
+    ],
+    "max": [
+      17.221599578857422,
+      60.50850143432617,
+      32.518700408935544
+    ],
+    "center": [
+      0,
+      30.254250602722166,
+      1.233315181732177
+    ],
+    "size": [
+      34.443199157714844,
+      60.50850166320801,
+      62.570770454406734
+    ]
+  },
+  "session": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Bunny/v001/B3D_Enemy_Bunny.ma",
+  "maya": "2025",
+  "fps": "film",
+  "selection": [
+    "B3D_Enemy_Bunny"
+  ],
+  "params": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Bunny/v001/B3D_Enemy_Bunny.fbx",
+    "selected_only": true,
+    "up_axis": "y",
+    "bake_animation": false,
+    "cameras": false,
+    "lights": false,
+    "constraints": false,
+    "embed_media": false,
+    "smoothing_groups": true,
+    "triangulate": true
+  },
+  "fbx": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Bunny/v001/B3D_Enemy_Bunny.fbx",
+    "size_bytes": 58064,
+    "selected_only": true,
+    "ascii": false,
+    "applied_options": {
+      "FBXExportBakeComplexAnimation": "false",
+      "FBXExportCameras": "false",
+      "FBXExportLights": "false",
+      "FBXExportConstraints": "false",
+      "FBXExportSmoothingGroups": "true",
+      "FBXExportTriangulate": "true",
+      "FBXExportInstances": "false",
+      "FBXExportTangents": "false",
+      "FBXExportSmoothMesh": "true",
+      "FBXExportEmbeddedTextures": "false",
+      "FBXExportUpAxis": "y"
+    }
+  },
+  "instance": "c44bd1b9-0d7d-4db7-ae0c-48afa311097d",
+  "Enemies/B3D_Enemy_Bunny/v001/B3D_Enemy_Bunny.ma": [
+    133935,
+    "463b99b35f429112420abe3e8825f3f84ab833280697531a0f0dc50d4d38cd55"
+  ],
+  "Enemies/B3D_Enemy_Bunny/v001/B3D_Enemy_Bunny.fbx": [
+    58064,
+    "425672db6c95830e4f3c38861320eff8e0a1fba7813faa6068099f182237174e"
+  ]
+}

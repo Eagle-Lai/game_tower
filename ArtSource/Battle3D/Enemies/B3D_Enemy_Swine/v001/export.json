@@ -1,0 +1,118 @@
+{
+  "name": "B3D_Enemy_Swine",
+  "folder": "Enemies",
+  "style": "pig, spot tusk; coat 20, muzzle 21, trim 19",
+  "bounds": [
+    [
+      -0.194248,
+      0,
+      -0.284268
+    ],
+    [
+      0.194248,
+      0.434,
+      0.36
+    ]
+  ],
+  "parts": {
+    "Body": 144,
+    "Tail": 96,
+    "Head": 332,
+    "LeftLeg": 96,
+    "RightLeg": 96
+  },
+  "triangles": 764,
+  "palette": [
+    0,
+    6,
+    7,
+    16,
+    17,
+    19,
+    20,
+    21
+  ],
+  "sha256": "b77b6999d195918349f38480b71f4ada8d5ff3231dc4e802cfe5aaa038cba3e2",
+  "dag": [
+    "|B3D_Enemy_Swine",
+    "|B3D_Enemy_Swine|Visual",
+    "|B3D_Enemy_Swine|Visual|Body",
+    "|B3D_Enemy_Swine|Visual|Head",
+    "|B3D_Enemy_Swine|Visual|LeftLeg",
+    "|B3D_Enemy_Swine|Visual|RightLeg",
+    "|B3D_Enemy_Swine|Visual|Tail",
+    "|front",
+    "|persp",
+    "|side",
+    "|top"
+  ],
+  "bb": {
+    "object_name": "|B3D_Enemy_Swine",
+    "min": [
+      -19.424800872802734,
+      -2.2888183615066282e-07,
+      -28.426780128479002
+    ],
+    "max": [
+      19.424800872802734,
+      43.4,
+      36.00000076293945
+    ],
+    "center": [
+      0,
+      21.69999988555908,
+      3.786610317230224
+    ],
+    "size": [
+      38.84960174560547,
+      43.40000022888184,
+      64.42678089141845
+    ]
+  },
+  "session": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Swine/v001/B3D_Enemy_Swine.ma",
+  "maya": "2025",
+  "fps": "film",
+  "selection": [
+    "B3D_Enemy_Swine"
+  ],
+  "params": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Swine/v001/B3D_Enemy_Swine.fbx",
+    "selected_only": true,
+    "up_axis": "y",
+    "bake_animation": false,
+    "cameras": false,
+    "lights": false,
+    "constraints": false,
+    "embed_media": false,
+    "smoothing_groups": true,
+    "triangulate": true
+  },
+  "fbx": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Swine/v001/B3D_Enemy_Swine.fbx",
+    "size_bytes": 57568,
+    "selected_only": true,
+    "ascii": false,
+    "applied_options": {
+      "FBXExportBakeComplexAnimation": "false",
+      "FBXExportCameras": "false",
+      "FBXExportLights": "false",
+      "FBXExportConstraints": "false",
+      "FBXExportSmoothingGroups": "true",
+      "FBXExportTriangulate": "true",
+      "FBXExportInstances": "false",
+      "FBXExportTangents": "false",
+      "FBXExportSmoothMesh": "true",
+      "FBXExportEmbeddedTextures": "false",
+      "FBXExportUpAxis": "y"
+    }
+  },
+  "instance": "c44bd1b9-0d7d-4db7-ae0c-48afa311097d",
+  "Enemies/B3D_Enemy_Swine/v001/B3D_Enemy_Swine.ma": [
+    131233,
+    "3062f0e0234a5432d7ebd8b239c6f3ed83c99d6542767f91e3231b3488ec5579"
+  ],
+  "Enemies/B3D_Enemy_Swine/v001/B3D_Enemy_Swine.fbx": [
+    57568,
+    "1f6d6b2424a49117bf0d12f8f431d4c4394060d7c0a4aaa79e8652907d9fe88b"
+  ]
+}

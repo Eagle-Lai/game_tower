@@ -1,0 +1,117 @@
+{
+  "name": "B3D_Enemy_Burro",
+  "folder": "Enemies",
+  "style": "horse, long ears; coat 20, muzzle 30, trim 18",
+  "bounds": [
+    [
+      -0.15663,
+      0,
+      -0.398105
+    ],
+    [
+      0.15663,
+      0.69901,
+      0.36
+    ]
+  ],
+  "parts": {
+    "Body": 72,
+    "Tail": 40,
+    "Head": 382,
+    "LeftLeg": 96,
+    "RightLeg": 96
+  },
+  "triangles": 686,
+  "palette": [
+    0,
+    7,
+    16,
+    17,
+    18,
+    20,
+    30
+  ],
+  "sha256": "7634e56076756d6bc73acd573c3b4ed0323194a3a56e22a300314967e4777943",
+  "dag": [
+    "|B3D_Enemy_Burro",
+    "|B3D_Enemy_Burro|Visual",
+    "|B3D_Enemy_Burro|Visual|Body",
+    "|B3D_Enemy_Burro|Visual|Head",
+    "|B3D_Enemy_Burro|Visual|LeftLeg",
+    "|B3D_Enemy_Burro|Visual|RightLeg",
+    "|B3D_Enemy_Burro|Visual|Tail",
+    "|front",
+    "|persp",
+    "|side",
+    "|top"
+  ],
+  "bb": {
+    "object_name": "|B3D_Enemy_Burro",
+    "min": [
+      -15.663000106811523,
+      -1.5258789076710855e-07,
+      -39.810499572753905
+    ],
+    "max": [
+      15.663000106811523,
+      69.90100021362305,
+      36.00000076293945
+    ],
+    "center": [
+      0,
+      34.95050003051758,
+      -1.9052494049072273
+    ],
+    "size": [
+      31.326000213623047,
+      69.90100036621094,
+      75.81050033569335
+    ]
+  },
+  "session": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Burro/v001/B3D_Enemy_Burro.ma",
+  "maya": "2025",
+  "fps": "film",
+  "selection": [
+    "B3D_Enemy_Burro"
+  ],
+  "params": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Burro/v001/B3D_Enemy_Burro.fbx",
+    "selected_only": true,
+    "up_axis": "y",
+    "bake_animation": false,
+    "cameras": false,
+    "lights": false,
+    "constraints": false,
+    "embed_media": false,
+    "smoothing_groups": true,
+    "triangulate": true
+  },
+  "fbx": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Burro/v001/B3D_Enemy_Burro.fbx",
+    "size_bytes": 58416,
+    "selected_only": true,
+    "ascii": false,
+    "applied_options": {
+      "FBXExportBakeComplexAnimation": "false",
+      "FBXExportCameras": "false",
+      "FBXExportLights": "false",
+      "FBXExportConstraints": "false",
+      "FBXExportSmoothingGroups": "true",
+      "FBXExportTriangulate": "true",
+      "FBXExportInstances": "false",
+      "FBXExportTangents": "false",
+      "FBXExportSmoothMesh": "true",
+      "FBXExportEmbeddedTextures": "false",
+      "FBXExportUpAxis": "y"
+    }
+  },
+  "instance": "c44bd1b9-0d7d-4db7-ae0c-48afa311097d",
+  "Enemies/B3D_Enemy_Burro/v001/B3D_Enemy_Burro.ma": [
+    123017,
+    "03157f0fd98b20e9f2d7005553249575445850aaf982874d27e486bdf317009d"
+  ],
+  "Enemies/B3D_Enemy_Burro/v001/B3D_Enemy_Burro.fbx": [
+    58416,
+    "ea7c529293552ea7d317cf32e392903845f6eefa4826bf912b07613eb76750ad"
+  ]
+}

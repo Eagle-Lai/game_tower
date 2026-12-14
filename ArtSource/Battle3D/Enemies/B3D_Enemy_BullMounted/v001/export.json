@@ -1,0 +1,120 @@
+{
+  "name": "B3D_Enemy_BullMounted",
+  "folder": "Enemies",
+  "style": "bull, saddle; coat 26, muzzle 28, trim 61",
+  "bounds": [
+    [
+      -0.22,
+      0,
+      -0.398105
+    ],
+    [
+      0.22,
+      0.529,
+      0.36
+    ]
+  ],
+  "parts": {
+    "Body": 168,
+    "Tail": 40,
+    "Head": 352,
+    "LeftLeg": 96,
+    "RightLeg": 96
+  },
+  "triangles": 752,
+  "palette": [
+    0,
+    7,
+    13,
+    16,
+    17,
+    18,
+    23,
+    26,
+    28,
+    61
+  ],
+  "sha256": "93a3c18371502b4de601e9e6861a9515c5d75327f82bc15e7788e3f13940a82c",
+  "dag": [
+    "|B3D_Enemy_BullMounted",
+    "|B3D_Enemy_BullMounted|Visual",
+    "|B3D_Enemy_BullMounted|Visual|Body",
+    "|B3D_Enemy_BullMounted|Visual|Head",
+    "|B3D_Enemy_BullMounted|Visual|LeftLeg",
+    "|B3D_Enemy_BullMounted|Visual|RightLeg",
+    "|B3D_Enemy_BullMounted|Visual|Tail",
+    "|front",
+    "|persp",
+    "|side",
+    "|top"
+  ],
+  "bb": {
+    "object_name": "|B3D_Enemy_BullMounted",
+    "min": [
+      -22,
+      7.629394538355427e-07,
+      -39.810499572753905
+    ],
+    "max": [
+      22,
+      52.900000381469724,
+      36.00000076293945
+    ],
+    "center": [
+      0,
+      26.450000572204587,
+      -1.9052494049072273
+    ],
+    "size": [
+      44,
+      52.89999961853027,
+      75.81050033569335
+    ]
+  },
+  "session": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_BullMounted/v001/B3D_Enemy_BullMounted.ma",
+  "maya": "2025",
+  "fps": "film",
+  "selection": [
+    "B3D_Enemy_BullMounted"
+  ],
+  "params": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_BullMounted/v001/B3D_Enemy_BullMounted.fbx",
+    "selected_only": true,
+    "up_axis": "y",
+    "bake_animation": false,
+    "cameras": false,
+    "lights": false,
+    "constraints": false,
+    "embed_media": false,
+    "smoothing_groups": true,
+    "triangulate": true
+  },
+  "fbx": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_BullMounted/v001/B3D_Enemy_BullMounted.fbx",
+    "size_bytes": 58272,
+    "selected_only": true,
+    "ascii": false,
+    "applied_options": {
+      "FBXExportBakeComplexAnimation": "false",
+      "FBXExportCameras": "false",
+      "FBXExportLights": "false",
+      "FBXExportConstraints": "false",
+      "FBXExportSmoothingGroups": "true",
+      "FBXExportTriangulate": "true",
+      "FBXExportInstances": "false",
+      "FBXExportTangents": "false",
+      "FBXExportSmoothMesh": "true",
+      "FBXExportEmbeddedTextures": "false",
+      "FBXExportUpAxis": "y"
+    }
+  },
+  "instance": "c44bd1b9-0d7d-4db7-ae0c-48afa311097d",
+  "Enemies/B3D_Enemy_BullMounted/v001/B3D_Enemy_BullMounted.ma": [
+    128679,
+    "f36c18f7a53f4b64f773d113cfd3010ea51bbc82692aa463ba02334c9ef47c62"
+  ],
+  "Enemies/B3D_Enemy_BullMounted/v001/B3D_Enemy_BullMounted.fbx": [
+    58272,
+    "1285fc4a702f13bbc00591eb6c67d6d01a6e8848a8003b5c84aa1663ce8dac9d"
+  ]
+}

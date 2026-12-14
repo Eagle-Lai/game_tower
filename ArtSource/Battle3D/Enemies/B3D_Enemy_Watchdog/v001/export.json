@@ -1,0 +1,116 @@
+{
+  "name": "B3D_Enemy_Watchdog",
+  "folder": "Enemies",
+  "style": "dog, collar spot; coat 18, muzzle 16, trim 21",
+  "bounds": [
+    [
+      -0.179,
+      0,
+      -0.398105
+    ],
+    [
+      0.179,
+      0.449,
+      0.382187
+    ]
+  ],
+  "parts": {
+    "Body": 144,
+    "Tail": 40,
+    "Head": 360,
+    "LeftLeg": 96,
+    "RightLeg": 96
+  },
+  "triangles": 736,
+  "palette": [
+    0,
+    7,
+    16,
+    18,
+    21,
+    22
+  ],
+  "sha256": "ac5ef5045a865d57c9f982d8d6dc2234311aa95c535cb0c24e5d959e81604e8b",
+  "dag": [
+    "|B3D_Enemy_Watchdog",
+    "|B3D_Enemy_Watchdog|Visual",
+    "|B3D_Enemy_Watchdog|Visual|Body",
+    "|B3D_Enemy_Watchdog|Visual|Head",
+    "|B3D_Enemy_Watchdog|Visual|LeftLeg",
+    "|B3D_Enemy_Watchdog|Visual|RightLeg",
+    "|B3D_Enemy_Watchdog|Visual|Tail",
+    "|front",
+    "|persp",
+    "|side",
+    "|top"
+  ],
+  "bb": {
+    "object_name": "|B3D_Enemy_Watchdog",
+    "min": [
+      -17.899999618530273,
+      -2.2888183615066282e-07,
+      -39.810499572753905
+    ],
+    "max": [
+      17.899999618530273,
+      44.9,
+      38.218699264526364
+    ],
+    "center": [
+      0,
+      22.44999988555908,
+      -0.7959001541137702
+    ],
+    "size": [
+      35.79999923706055,
+      44.90000022888184,
+      78.02919883728026
+    ]
+  },
+  "session": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Watchdog/v001/B3D_Enemy_Watchdog.ma",
+  "maya": "2025",
+  "fps": "film",
+  "selection": [
+    "B3D_Enemy_Watchdog"
+  ],
+  "params": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Watchdog/v001/B3D_Enemy_Watchdog.fbx",
+    "selected_only": true,
+    "up_axis": "y",
+    "bake_animation": false,
+    "cameras": false,
+    "lights": false,
+    "constraints": false,
+    "embed_media": false,
+    "smoothing_groups": true,
+    "triangulate": true
+  },
+  "fbx": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Watchdog/v001/B3D_Enemy_Watchdog.fbx",
+    "size_bytes": 58080,
+    "selected_only": true,
+    "ascii": false,
+    "applied_options": {
+      "FBXExportBakeComplexAnimation": "false",
+      "FBXExportCameras": "false",
+      "FBXExportLights": "false",
+      "FBXExportConstraints": "false",
+      "FBXExportSmoothingGroups": "true",
+      "FBXExportTriangulate": "true",
+      "FBXExportInstances": "false",
+      "FBXExportTangents": "false",
+      "FBXExportSmoothMesh": "true",
+      "FBXExportEmbeddedTextures": "false",
+      "FBXExportUpAxis": "y"
+    }
+  },
+  "instance": "c44bd1b9-0d7d-4db7-ae0c-48afa311097d",
+  "Enemies/B3D_Enemy_Watchdog/v001/B3D_Enemy_Watchdog.ma": [
+    127339,
+    "bb9aa352613098472249e79c8c786c4767bf21fa83889478945ebaa797e0c039"
+  ],
+  "Enemies/B3D_Enemy_Watchdog/v001/B3D_Enemy_Watchdog.fbx": [
+    58080,
+    "c1331385f2885abd5d4c78890e7ff2be229f2ba347f7d7c5d343df77c058d382"
+  ]
+}

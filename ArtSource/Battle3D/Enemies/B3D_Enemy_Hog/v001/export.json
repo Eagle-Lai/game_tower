@@ -1,0 +1,118 @@
+{
+  "name": "B3D_Enemy_Hog",
+  "folder": "Enemies",
+  "style": "pig, tusk spot crest; coat 21, muzzle 22, trim 18",
+  "bounds": [
+    [
+      -0.194248,
+      0,
+      -0.284268
+    ],
+    [
+      0.194248,
+      0.44,
+      0.36
+    ]
+  ],
+  "parts": {
+    "Body": 144,
+    "Tail": 96,
+    "Head": 362,
+    "LeftLeg": 96,
+    "RightLeg": 96
+  },
+  "triangles": 794,
+  "palette": [
+    0,
+    6,
+    7,
+    16,
+    17,
+    18,
+    21,
+    22
+  ],
+  "sha256": "f060ac427a5adbe45379ab56bdf68c024881fb0f2971e8152a6c7155e3023099",
+  "dag": [
+    "|B3D_Enemy_Hog",
+    "|B3D_Enemy_Hog|Visual",
+    "|B3D_Enemy_Hog|Visual|Body",
+    "|B3D_Enemy_Hog|Visual|Head",
+    "|B3D_Enemy_Hog|Visual|LeftLeg",
+    "|B3D_Enemy_Hog|Visual|RightLeg",
+    "|B3D_Enemy_Hog|Visual|Tail",
+    "|front",
+    "|persp",
+    "|side",
+    "|top"
+  ],
+  "bb": {
+    "object_name": "|B3D_Enemy_Hog",
+    "min": [
+      -19.424800872802734,
+      -2.2888183615066282e-07,
+      -28.426780128479002
+    ],
+    "max": [
+      19.424800872802734,
+      44.000000381469725,
+      36.00000076293945
+    ],
+    "center": [
+      0,
+      22.000000076293944,
+      3.786610317230224
+    ],
+    "size": [
+      38.84960174560547,
+      44.00000061035156,
+      64.42678089141845
+    ]
+  },
+  "session": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Hog/v001/B3D_Enemy_Hog.ma",
+  "maya": "2025",
+  "fps": "film",
+  "selection": [
+    "B3D_Enemy_Hog"
+  ],
+  "params": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Hog/v001/B3D_Enemy_Hog.fbx",
+    "selected_only": true,
+    "up_axis": "y",
+    "bake_animation": false,
+    "cameras": false,
+    "lights": false,
+    "constraints": false,
+    "embed_media": false,
+    "smoothing_groups": true,
+    "triangulate": true
+  },
+  "fbx": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Hog/v001/B3D_Enemy_Hog.fbx",
+    "size_bytes": 58528,
+    "selected_only": true,
+    "ascii": false,
+    "applied_options": {
+      "FBXExportBakeComplexAnimation": "false",
+      "FBXExportCameras": "false",
+      "FBXExportLights": "false",
+      "FBXExportConstraints": "false",
+      "FBXExportSmoothingGroups": "true",
+      "FBXExportTriangulate": "true",
+      "FBXExportInstances": "false",
+      "FBXExportTangents": "false",
+      "FBXExportSmoothMesh": "true",
+      "FBXExportEmbeddedTextures": "false",
+      "FBXExportUpAxis": "y"
+    }
+  },
+  "instance": "c44bd1b9-0d7d-4db7-ae0c-48afa311097d",
+  "Enemies/B3D_Enemy_Hog/v001/B3D_Enemy_Hog.ma": [
+    134604,
+    "1c2d52b474abf6a14cb18a6cbd093dc4420812d1b5defd7d11538bd48bb5e00c"
+  ],
+  "Enemies/B3D_Enemy_Hog/v001/B3D_Enemy_Hog.fbx": [
+    58528,
+    "bb516477e03ae4e3a56530b30982a1c63fb1ab88fe410821b0c56a2fb77e0569"
+  ]
+}

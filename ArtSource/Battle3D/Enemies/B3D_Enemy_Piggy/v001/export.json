@@ -1,0 +1,117 @@
+{
+  "name": "B3D_Enemy_Piggy",
+  "folder": "Enemies",
+  "style": "pig, spot; coat 23, muzzle 21, trim 20",
+  "bounds": [
+    [
+      -0.194248,
+      0,
+      -0.284268
+    ],
+    [
+      0.194248,
+      0.434,
+      0.36
+    ]
+  ],
+  "parts": {
+    "Body": 144,
+    "Tail": 96,
+    "Head": 292,
+    "LeftLeg": 96,
+    "RightLeg": 96
+  },
+  "triangles": 724,
+  "palette": [
+    0,
+    7,
+    16,
+    17,
+    20,
+    21,
+    23
+  ],
+  "sha256": "503888b4c086aaa427503302967d42d8f02aabd44bacfb3c27795ba34d4e1c8c",
+  "dag": [
+    "|B3D_Enemy_Piggy",
+    "|B3D_Enemy_Piggy|Visual",
+    "|B3D_Enemy_Piggy|Visual|Body",
+    "|B3D_Enemy_Piggy|Visual|Head",
+    "|B3D_Enemy_Piggy|Visual|LeftLeg",
+    "|B3D_Enemy_Piggy|Visual|RightLeg",
+    "|B3D_Enemy_Piggy|Visual|Tail",
+    "|front",
+    "|persp",
+    "|side",
+    "|top"
+  ],
+  "bb": {
+    "object_name": "|B3D_Enemy_Piggy",
+    "min": [
+      -19.424800872802734,
+      -2.2888183615066282e-07,
+      -28.426780128479002
+    ],
+    "max": [
+      19.424800872802734,
+      43.4,
+      36.00000076293945
+    ],
+    "center": [
+      0,
+      21.69999988555908,
+      3.786610317230224
+    ],
+    "size": [
+      38.84960174560547,
+      43.40000022888184,
+      64.42678089141845
+    ]
+  },
+  "session": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Piggy/v001/B3D_Enemy_Piggy.ma",
+  "maya": "2025",
+  "fps": "film",
+  "selection": [
+    "B3D_Enemy_Piggy"
+  ],
+  "params": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Piggy/v001/B3D_Enemy_Piggy.fbx",
+    "selected_only": true,
+    "up_axis": "y",
+    "bake_animation": false,
+    "cameras": false,
+    "lights": false,
+    "constraints": false,
+    "embed_media": false,
+    "smoothing_groups": true,
+    "triangulate": true
+  },
+  "fbx": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Piggy/v001/B3D_Enemy_Piggy.fbx",
+    "size_bytes": 56320,
+    "selected_only": true,
+    "ascii": false,
+    "applied_options": {
+      "FBXExportBakeComplexAnimation": "false",
+      "FBXExportCameras": "false",
+      "FBXExportLights": "false",
+      "FBXExportConstraints": "false",
+      "FBXExportSmoothingGroups": "true",
+      "FBXExportTriangulate": "true",
+      "FBXExportInstances": "false",
+      "FBXExportTangents": "false",
+      "FBXExportSmoothMesh": "true",
+      "FBXExportEmbeddedTextures": "false",
+      "FBXExportUpAxis": "y"
+    }
+  },
+  "instance": "c44bd1b9-0d7d-4db7-ae0c-48afa311097d",
+  "Enemies/B3D_Enemy_Piggy/v001/B3D_Enemy_Piggy.ma": [
+    128148,
+    "76aac4981667acf7f31d019f8b4f79c05920373f25063c58247cc4c252648725"
+  ],
+  "Enemies/B3D_Enemy_Piggy/v001/B3D_Enemy_Piggy.fbx": [
+    56320,
+    "136060c824e806d6a04fea9c1d9849c7a295d63d422cb9f93a1f24e5510c69f4"
+  ]
+}

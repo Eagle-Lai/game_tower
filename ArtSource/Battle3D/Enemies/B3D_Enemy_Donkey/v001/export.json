@@ -1,0 +1,117 @@
+{
+  "name": "B3D_Enemy_Donkey",
+  "folder": "Enemies",
+  "style": "horse, long ears spot; coat 28, muzzle 30, trim 25",
+  "bounds": [
+    [
+      -0.15663,
+      0,
+      -0.398105
+    ],
+    [
+      0.15663,
+      0.69901,
+      0.36
+    ]
+  ],
+  "parts": {
+    "Body": 144,
+    "Tail": 40,
+    "Head": 382,
+    "LeftLeg": 96,
+    "RightLeg": 96
+  },
+  "triangles": 758,
+  "palette": [
+    0,
+    7,
+    16,
+    17,
+    25,
+    28,
+    30
+  ],
+  "sha256": "60061e4badd2772a69aee56deb0032ef268d75b20c7e307ec958b9ed71edc9fe",
+  "dag": [
+    "|B3D_Enemy_Donkey",
+    "|B3D_Enemy_Donkey|Visual",
+    "|B3D_Enemy_Donkey|Visual|Body",
+    "|B3D_Enemy_Donkey|Visual|Head",
+    "|B3D_Enemy_Donkey|Visual|LeftLeg",
+    "|B3D_Enemy_Donkey|Visual|RightLeg",
+    "|B3D_Enemy_Donkey|Visual|Tail",
+    "|front",
+    "|persp",
+    "|side",
+    "|top"
+  ],
+  "bb": {
+    "object_name": "|B3D_Enemy_Donkey",
+    "min": [
+      -15.663000106811523,
+      -1.5258789076710855e-07,
+      -39.810499572753905
+    ],
+    "max": [
+      15.663000106811523,
+      69.90100021362305,
+      36.00000076293945
+    ],
+    "center": [
+      0,
+      34.95050003051758,
+      -1.9052494049072273
+    ],
+    "size": [
+      31.326000213623047,
+      69.90100036621094,
+      75.81050033569335
+    ]
+  },
+  "session": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Donkey/v001/B3D_Enemy_Donkey.ma",
+  "maya": "2025",
+  "fps": "film",
+  "selection": [
+    "B3D_Enemy_Donkey"
+  ],
+  "params": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Donkey/v001/B3D_Enemy_Donkey.fbx",
+    "selected_only": true,
+    "up_axis": "y",
+    "bake_animation": false,
+    "cameras": false,
+    "lights": false,
+    "constraints": false,
+    "embed_media": false,
+    "smoothing_groups": true,
+    "triangulate": true
+  },
+  "fbx": {
+    "path": "C:/Users/78296/Downloads/_project/game_tower/ArtSource/Battle3D/Enemies/B3D_Enemy_Donkey/v001/B3D_Enemy_Donkey.fbx",
+    "size_bytes": 58352,
+    "selected_only": true,
+    "ascii": false,
+    "applied_options": {
+      "FBXExportBakeComplexAnimation": "false",
+      "FBXExportCameras": "false",
+      "FBXExportLights": "false",
+      "FBXExportConstraints": "false",
+      "FBXExportSmoothingGroups": "true",
+      "FBXExportTriangulate": "true",
+      "FBXExportInstances": "false",
+      "FBXExportTangents": "false",
+      "FBXExportSmoothMesh": "true",
+      "FBXExportEmbeddedTextures": "false",
+      "FBXExportUpAxis": "y"
+    }
+  },
+  "instance": "c44bd1b9-0d7d-4db7-ae0c-48afa311097d",
+  "Enemies/B3D_Enemy_Donkey/v001/B3D_Enemy_Donkey.ma": [
+    131925,
+    "f48f50bcb715e780c54f39bcf5dac191de924d4b675fabd6df3c3cc2165bbaf8"
+  ],
+  "Enemies/B3D_Enemy_Donkey/v001/B3D_Enemy_Donkey.fbx": [
+    58352,
+    "6cc758e3afecd9f19237bd8b113b4b80f73f8086d85f0fce82f92358d04bc945"
+  ]
+}
