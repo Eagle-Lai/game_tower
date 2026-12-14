@@ -1,0 +1,42 @@
+using FTProject;
+using UnityEditor.SceneManagement;
+using System.IO;
+var scene=EditorSceneManager.NewPreviewScene();
+var previous=RenderTexture.active;
+var go=new GameObject("Tower portraits",typeof(Camera));
+UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go,scene);
+var cam=go.GetComponent<Camera>();
+cam.scene=scene;
+cam.orthographic=true;
+cam.clearFlags=CameraClearFlags.SolidColor;
+cam.backgroundColor=Color.clear;
+var rt=RenderTexture.GetTemporary(96,96,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.Default,8);
+cam.targetTexture=rt;
+var tex=new Texture2D(96,96,TextureFormat.RGBA32,false);
+var dest="ArtSource/Battle3D/JadeCourt/Icons/";
+Directory.CreateDirectory(dest);
+try {
+ foreach(var type in new[]{"Normal","Power","Retard"}){
+    var key="B3D_Tower_"+type+"0";
+    var asset=AssetDatabase.LoadAssetAtPath<GameObject>(ResTable.Get(key).EditorPath);
+    var inst=(GameObject)PrefabUtility.InstantiatePrefab(asset,scene);
+    var model=inst.GetComponent<BattleModel>();
+    inst.transform.rotation=Quaternion.Euler(0,180,0);
+    model.YawPivot.localRotation=Quaternion.Euler(0,type=="Normal"?-32:22,0);
+    cam.transform.rotation=Quaternion.Euler(38,0,0);
+    cam.orthographicSize=.54f;
+    cam.transform.position=new Vector3(0,type=="Normal"?.289f:.321f,0)-cam.transform.forward*5;
+    cam.Render();
+    RenderTexture.active=rt;
+    tex.ReadPixels(new Rect(0,0,96,96),0,0,false);
+    var path=dest+"UI_TowerIcon_"+type+".png";
+    if(File.Exists(path))throw new Exception(path);
+    File.WriteAllBytes(path,tex.EncodeToPNG());
+    Object.DestroyImmediate(inst);
+ }
+ return "3";
+} finally {
+ cam.targetTexture=null;RenderTexture.active=previous;
+ RenderTexture.ReleaseTemporary(rt);Object.DestroyImmediate(tex);
+ EditorSceneManager.ClosePreviewScene(scene);
+}

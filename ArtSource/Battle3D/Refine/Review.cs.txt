@@ -1,0 +1,62 @@
+using FTProject;
+using UnityEditor.SceneManagement;
+using System.IO;
+var scene=EditorSceneManager.NewPreviewScene();
+var previous=RenderTexture.active;
+var go=new GameObject("Review Camera",typeof(Camera));
+UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go,scene);
+var cam=go.GetComponent<Camera>();
+cam.scene=scene;
+cam.orthographic=true;
+cam.clearFlags=CameraClearFlags.SolidColor;
+cam.backgroundColor=new Color32(32,44,55,255);
+var phase="PHASE";
+var keys="SUBJECTS".Split(',');
+bool gallery=phase=="gallery";
+int w=gallery?320:336;
+int cols=gallery?2:3;
+int rows=gallery?1:(keys.Length+2)/3;
+var rt=RenderTexture.GetTemporary(w,w,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.Default,4);
+cam.targetTexture=rt;
+var tex=new Texture2D(cols*w,rows*w,TextureFormat.RGB24,false);
+var records=new List<string>();
+var dest="ArtSource/Battle3D/Refine/";
+try{
+ for(int i=0;i<keys.Length;i++){
+    var key="B3D_"+keys[i];
+    var addr=ResTable.Get(key);
+    var asset=AssetDatabase.LoadAssetAtPath<GameObject>(addr.EditorPath);
+    var inst=(GameObject)PrefabUtility.InstantiatePrefab(asset,scene);
+    var m=inst.GetComponent<BattleModel>();
+    if(!m || m.Parts.Any(r=>!r || !r.sharedMaterial || !r.GetComponent<MeshFilter>().sharedMesh)) throw new Exception(key);
+    var meshes=m.Parts.Select(r=>r.GetComponent<MeshFilter>().sharedMesh).ToArray();
+    if(!phase.StartsWith("before") && meshes.Any(mesh=>!mesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.Color)))throw new Exception("Missing paint "+key);
+    var b=m.Parts[0].bounds;
+    foreach(var r in m.Parts)b.Encapsulate(r.bounds);
+    var path=AssetDatabase.GetAssetPath(meshes[0]);
+    records.Add(string.Join("\t",key,path,AssetDatabase.AssetPathToGUID(path),addr.EditorPath,AssetDatabase.AssetPathToGUID(addr.EditorPath),addr.Bundle,b.min.ToString("F5"),b.max.ToString("F5"),meshes.Sum(mesh=>(long)mesh.GetIndexCount(0)/3),m.Parts.Length,string.Join(",",m.Parts.Select(r=>r.name))));
+    for(int q=0;q<(gallery?2:1);q++){
+        inst.transform.rotation=Quaternion.Euler(0,q==0?147:212,0);
+        cam.transform.rotation=Quaternion.Euler(q==0?45:24,0,0);
+        cam.orthographicSize=m.YawPivot ? .557f:.485f;
+        cam.transform.position=new Vector3(0,m.YawPivot ? .317f:.245f,0)-cam.transform.forward*5;
+        cam.Render();
+        RenderTexture.active=rt;
+        tex.ReadPixels(new Rect(0,0,w,w),gallery?q*w:(i%cols)*w,gallery?0:(rows-1-i/cols)*w,false);
+    }
+    if(gallery){
+      var folder=m.YawPivot?"Towers":"Enemies";
+      var png="ArtSource/Battle3D/"+folder+"/"+key+"/v002/Preview.png";
+      if(File.Exists(png))throw new Exception(png);
+      File.WriteAllBytes(png,tex.EncodeToPNG());
+    }
+    Object.DestroyImmediate(inst);
+ }
+ if(!gallery)File.WriteAllBytes(dest+phase+".png",tex.EncodeToPNG());
+ else File.WriteAllLines(dest+"unity.tsv",records);
+ return records.Count;
+} finally{
+ cam.targetTexture=null; RenderTexture.active=previous;
+ RenderTexture.ReleaseTemporary(rt);Object.DestroyImmediate(tex);
+ EditorSceneManager.ClosePreviewScene(scene);
+}

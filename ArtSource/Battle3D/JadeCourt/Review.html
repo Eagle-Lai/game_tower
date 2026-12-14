@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>松风别苑 · 防御塔与百兽</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1180px;padding:4vw;color:#f8eed8;background:#102329;font:16px/1.7 "Microsoft YaHei",sans-serif}h1,h2{font-family:"STSong","SimSun",serif;font-weight:600;letter-spacing:.08em}h1{font-size:clamp(28px,5vw,46px);margin:8px 0 12px}h2{border-top:1px solid #3c5558;margin-top:3rem;padding-top:1.6rem}small,a{color:#f3c67d}p{color:#c6d9d4}img{width:100%;display:block;border-radius:6px}nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:15px 0}button{background:#203c42;color:#efefe3;border:1px solid #567479;border-radius:4px;padding:.55em 1em;cursor:pointer;font:inherit}button[aria-pressed=true]{background:#e8bc72;color:#13262c;border-color:#e8bc72}.towers{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.towers div{border-top:2px solid #d59953;padding-top:12px}.towers img{width:75px;float:left;margin-right:8px}.towers p{margin:4px 0;font-size:14px}a:hover{text-decoration:none}footer{margin-top:32px}@media(max-width:700px){.towers{grid-template-columns:1fr;gap:10px}button{font-size:14px}}
+</style>
+<small>松风别苑　 /　 战场美术　 03</small>
+<h1>防御塔与百兽</h1>
+<p>从左到右为一级、二级、三级。点击图片可查看原尺寸。　<a href="../Gallery.html">查看 116 个战斗模型的正侧面 →</a>　<a href="../../UI/Songfeng/Review.html">松风别苑界面与桌面图标 →</a></p>
+<div class="towers">
+<div><img src="Icons/UI_TowerIcon_Normal.png" alt="">朱雀 · 普通塔<p>朱漆护肩逐级展开，金色羽脊勾出朝向。</p></div>
+<div><img src="Icons/UI_TowerIcon_Power.png" alt="">丹炉 · 范围塔<p>露出炉心，点亮檐灯与火焰，最后叠起双檐。</p></div>
+<div><img src="Icons/UI_TowerIcon_Retard.png" alt="">玉衡 · 减速塔<p>青玉悬在莲座上，铜环从单圈增至三圈。</p></div>
+</div>
+<nav><button data-img="TowersFinal.png">新版九塔</button><button data-img="../Refine/final-towers.png">上一版九塔</button></nav>
+<a href="TowersFinal.png"><img alt="新版九塔" src="TowersFinal.png"></a>
+<h2>同机位对照</h2>
+<p>Unity 编辑器静态布景。近景放大了动物，庭院和转角按战斗比例摆放。</p>
+<nav><button data-img="CloseFinal.png">新版近景</button><button data-img="../CourtyardStudy/Close-C.png">方案 C 样板</button><button data-img="../CourtyardStudy/Close-Old.png">原版近景</button><button data-img="GardenFinal.png">庭院</button><button data-img="CornerFinal.png">转角</button><button data-img="SideFinal.png">侧面</button></nav>
+<a href="CloseFinal.png"><img src="CloseFinal.png" alt="新版近景" loading="lazy"></a>
+<h2>第一关实战</h2>
+<p>Unity 编辑器 3 倍速回放，保留原始血条、技能效果和操作界面。第 23 波可观察空中敌人经过塔顶时的遮挡。</p>
+<nav><button data-img="Wave5-Songfeng.png">第 5 波</button><button data-img="../../UI/Songfeng/images/06.png">第 23 波</button><button data-img="Wave25-Songfeng.png">第 25 波</button><button data-img="Wave23.png">旧界面 · 第 23 波</button></nav>
+<a href="Wave5-Songfeng.png"><img src="Wave5-Songfeng.png" alt="第 5 波" loading="lazy"></a>
+<h2>兽群与机关</h2>
+<p>按物种调整肩背、头颈和步态，同族变体共享基础体形，用皮毛、甲片和饰件区分。</p>
+<a href="Wilds.png"><img src="Wilds.png" alt="九种敌人的 Unity 预览" loading="lazy"></a>
+<footer><a href="../Gallery.html">完整图鉴</a>　<a href="../AssetIndex.csv">资产索引</a>　<a href="README.md">制作与检查记录</a></footer>
+<script>
+for(const nav of document.querySelectorAll('nav')){
+ const link=nav.nextElementSibling;
+ const choose=b=>{
+  for(const item of nav.children)item.setAttribute('aria-pressed',String(item===b));
+  link.href=b.dataset.img;
+  link.firstElementChild.src=b.dataset.img;
+  link.firstElementChild.alt=b.textContent;
+ };
+ for(const b of nav.children)b.onclick=()=>choose(b);
+ choose(nav.firstElementChild);
+}
+</script></html>

@@ -1,0 +1,132 @@
+[
+  {
+    "name": "B3D_Meter",
+    "folder": "Board",
+    "style": "1m positive Z arrow",
+    "bounds": [
+      [
+        -0.5,
+        -1.0,
+        -0.5
+      ],
+      [
+        0.5,
+        0.0,
+        0.5
+      ]
+    ],
+    "parts": {
+      "Plate": 48
+    },
+    "triangles": 48,
+    "palette": [
+      3,
+      13,
+      35
+    ],
+    "sha256": "ca247ed952a640bfab6a5a516c42ae95bb99556f5f49612782e5a1d2b0fcb574"
+  },
+  {
+    "name": "B3D_Tile_Ground",
+    "folder": "Board",
+    "style": "steel cassette",
+    "bounds": [
+      [
+        -0.488,
+        -0.182,
+        -0.488
+      ],
+      [
+        0.488,
+        0.0,
+        0.488
+      ]
+    ],
+    "parts": {
+      "Plate": 72
+    },
+    "triangles": 72,
+    "palette": [
+      57,
+      58,
+      65,
+      66,
+      67
+    ],
+    "sha256": "8ba2feac726ac0c282d04061cdff7be6b943908bc38ccad8dbc47fdd5f3621a7"
+  },
+  {
+    "name": "B3D_Tower_Normal0",
+    "folder": "Towers",
+    "style": "copper Normal",
+    "bounds": [
+      [
+        -0.372306,
+        0.0,
+        -0.372306
+      ],
+      [
+        0.372306,
+        0.567,
+        0.372306
+      ]
+    ],
+    "parts": {
+      "Base": 592,
+      "YawPivot": 308
+    },
+    "triangles": 900,
+    "palette": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      8,
+      9,
+      10,
+      13,
+      14,
+      61
+    ],
+    "sha256": "3466cab595eff2b2f19d6da1761c9a08839981d213953b81d10f1a9af87169ad"
+  },
+  {
+    "name": "B3D_Enemy_Chicken",
+    "folder": "Enemies",
+    "style": "crested bird / 31 22 13",
+    "bounds": [
+      [
+        -0.235383,
+        0.0,
+        -0.29563
+      ],
+      [
+        0.232,
+        0.536,
+        0.327384
+      ]
+    ],
+    "parts": {
+      "Body": 186,
+      "Head": 260,
+      "LeftWing": 58,
+      "LeftLeg": 44,
+      "RightWing": 58,
+      "RightLeg": 44
+    },
+    "triangles": 650,
+    "palette": [
+      0,
+      7,
+      11,
+      12,
+      13,
+      19,
+      20,
+      22,
+      31
+    ],
+    "sha256": "16af6f75cf00a75096825fc72d6c9a03ef2af664fc278c0da2880f51734f1184"
+  }
+]

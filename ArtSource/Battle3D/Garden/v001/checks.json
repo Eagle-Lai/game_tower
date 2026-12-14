@@ -1,0 +1,329 @@
+{
+  "date": "2026-12-14",
+  "title": "松风别苑",
+  "maya": "2025",
+  "unity": "2022.3.62f2",
+  "gamePitch": {
+    "initial": 45,
+    "range": [
+      35,
+      80
+    ],
+    "camera": "Main/Camera/CameraController.battlePitch"
+  },
+  "nativeAudit": "export.json",
+  "preview": {
+    "size": [
+      1920,
+      1080
+    ],
+    "unity": "Unity-L01-45.png",
+    "maya": "Maya-L01-45.png",
+    "playW23": "Play-L01-W23.png",
+    "playSize": [
+      1280,
+      720
+    ]
+  },
+  "unityImport": {
+    "source": "Assets/Art/Battle3D/Garden/B3D_GardenKit.fbx",
+    "sameSHA256AsNativeExport": true,
+    "meshes": 23,
+    "triangles": 26298,
+    "l01KitInstances": 191,
+    "l01PreviewTriangles": 119384
+  },
+  "projection": {
+    "angles": [
+      35,
+      45,
+      65,
+      80
+    ],
+    "aspects": [
+      "16:9",
+      "4:3",
+      "20:9"
+    ],
+    "sampleRadiusCells": 0.26,
+    "method": "Unity Editor isolated render. Each grid centre was projected, picked on Y=0 and mapped back to its source cell. With ground, ground paint, shadow, endpoint markers, small pebbles, petals and in-map obstacle rocks excluded, each centre plus four offset samples was tested for occlusion by the remaining scenery.",
+    "maps": 30,
+    "numViews": 360,
+    "hits": 52932,
+    "obstructed": 0,
+    "edge": 0,
+    "maxErr": 0.000009584308,
+    "output": []
+  },
+  "livePitchChecks": [
+    {
+      "angle": 45.0000038,
+      "pickedCells": 91,
+      "maximumError": 0.00000196605
+    },
+    {
+      "angle": 34.9999962,
+      "pickedCells": 91,
+      "maximumError": 0.00000196605
+    },
+    {
+      "angle": 65,
+      "pickedCells": 91,
+      "maximumError": 0.000003844384
+    },
+    {
+      "angle": 80.00003,
+      "pickedCells": 91,
+      "maximumError": 0.00000106624032
+    },
+    {
+      "angle": 45.0000038,
+      "pickedCells": 91,
+      "maximumError": 0.00000196605
+    }
+  ],
+  "editMode": {
+    "total": 91,
+    "completed": 91,
+    "passed": 91,
+    "failed": 0,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "replay": {
+    "level": 1,
+    "mode": "D04 / fixed step x3. Isolated PlayMode sessions in 3D and original 2D.",
+    "waves": 25,
+    "operations": 99,
+    "checks": 163058,
+    "maximumError": 0,
+    "pass": true,
+    "killed": 10233,
+    "leaked": 3,
+    "spawned": 10236,
+    "finalGold": 276,
+    "hp": 5,
+    "normalization": [
+      "subtract first global spawn serial in each run from all its enemy serials"
+    ],
+    "exclude": [
+      "wallSeconds",
+      "performance",
+      "generated runId",
+      "storagePath",
+      "view / renderer and frame metadata"
+    ]
+  },
+  "levelPreviews": {
+    "count": 30,
+    "dimensions": [
+      1024,
+      576
+    ],
+    "guidsChanged": 0,
+    "androidSamples": [
+      {
+        "level": 1,
+        "compression": "ETC2_RGB",
+        "meanAbsErrorPerChannel": 2.875,
+        "psnrDb": 35.014
+      },
+      {
+        "level": 2,
+        "compression": "ETC2_RGB",
+        "meanAbsErrorPerChannel": 2.858,
+        "psnrDb": 35.132
+      },
+      {
+        "level": 3,
+        "compression": "ETC2_RGB",
+        "meanAbsErrorPerChannel": 2.915,
+        "psnrDb": 35.048
+      },
+      {
+        "level": 4,
+        "compression": "ETC2_RGB",
+        "meanAbsErrorPerChannel": 2.858,
+        "psnrDb": 35.128
+      },
+      {
+        "level": 5,
+        "compression": "ETC2_RGB",
+        "meanAbsErrorPerChannel": 2.914,
+        "psnrDb": 35.049
+      },
+      {
+        "level": 6,
+        "compression": "ETC2_RGB",
+        "meanAbsErrorPerChannel": 2.844,
+        "psnrDb": 35.199
+      },
+      {
+        "level": 7,
+        "compression": "ETC2_RGB",
+        "meanAbsErrorPerChannel": 2.872,
+        "psnrDb": 35.073
+      },
+      {
+        "level": 8,
+        "compression": "ETC2_RGB",
+        "meanAbsErrorPerChannel": 2.858,
+        "psnrDb": 35.125
+      },
+      {
+        "level": 9,
+        "compression": "ETC2_RGB",
+        "meanAbsErrorPerChannel": 2.846,
+        "psnrDb": 35.184
+      },
+      {
+        "level": 10,
+        "compression": "ETC2_RGB",
+        "meanAbsErrorPerChannel": 2.856,
+        "psnrDb": 35.146
+      },
+      {
+        "level": 11,
+        "compression": "ETC2_RGB",
+        "meanAbsErrorPerChannel": 2.824,
+        "psnrDb": 35.24
+      },
+      {
+        "level": 12,
+        "compression": "ETC2_RGB",
+        "meanAbsErrorPerChannel": 2.83,
+        "psnrDb": 35.246
+      },
+      {
+        "level": 13,
+        "compression": "ETC2_RGB",
+        "meanAbsErrorPerChannel": 2.873,
+        "psnrDb": 35.088
+      },
+      {
+        "level": 14,
+        "compression": "ETC2_RGB",
+        "meanAbsErrorPerChannel": 2.946,
+        "psnrDb": 34.919
+      },
+      {
+        "level": 15,
+        "compression": "ETC2_RGB",
+        "meanAbsErrorPerChannel": 2.871,
+        "psnrDb": 35.101
+      },
+      {
+        "level": 16,
+        "compression": "ETC2_RGB",
+        "meanAbsErrorPerChannel": 2.865,
+        "psnrDb": 35.114
+      },
+      {
+        "level": 17,
+        "compression": "ETC2_RGB",
+        "meanAbsErrorPerChannel": 2.928,
+        "psnrDb": 35.014
+      },
+      {
+        "level": 18,
+        "compression": "ETC2_RGB",
+        "meanAbsErrorPerChannel": 2.991,
+        "psnrDb": 34.825
+      },
+      {
+        "level": 19,
+        "compression": "ETC2_RGB",
+        "meanAbsErrorPerChannel": 2.835,
+        "psnrDb": 35.212
+      },
+      {
+        "level": 20,
+        "compression": "ETC2_RGB",
+        "meanAbsErrorPerChannel": 2.983,
+        "psnrDb": 34.853
+      },
+      {
+        "level": 21,
+        "compression": "ETC2_RGB",
+        "meanAbsErrorPerChannel": 2.947,
+        "psnrDb": 34.916
+      },
+      {
+        "level": 22,
+        "compression": "ETC2_RGB",
+        "meanAbsErrorPerChannel": 2.992,
+        "psnrDb": 34.824
+      },
+      {
+        "level": 23,
+        "compression": "ETC2_RGB",
+        "meanAbsErrorPerChannel": 2.978,
+        "psnrDb": 34.865
+      },
+      {
+        "level": 24,
+        "compression": "ETC2_RGB",
+        "meanAbsErrorPerChannel": 2.962,
+        "psnrDb": 34.871
+      },
+      {
+        "level": 25,
+        "compression": "ETC2_RGB",
+        "meanAbsErrorPerChannel": 2.962,
+        "psnrDb": 34.87
+      },
+      {
+        "level": 26,
+        "compression": "ETC2_RGB",
+        "meanAbsErrorPerChannel": 2.931,
+        "psnrDb": 35.007
+      },
+      {
+        "level": 27,
+        "compression": "ETC2_RGB",
+        "meanAbsErrorPerChannel": 2.94,
+        "psnrDb": 34.933
+      },
+      {
+        "level": 28,
+        "compression": "ETC2_RGB",
+        "meanAbsErrorPerChannel": 2.904,
+        "psnrDb": 35.003
+      },
+      {
+        "level": 29,
+        "compression": "ETC2_RGB",
+        "meanAbsErrorPerChannel": 2.934,
+        "psnrDb": 34.956
+      },
+      {
+        "level": 30,
+        "compression": "ETC2_RGB",
+        "meanAbsErrorPerChannel": 2.942,
+        "psnrDb": 34.926
+      }
+    ]
+  },
+  "android": {
+    "target": "Android, LZ4 StrictMode in the Unity editor. Separate measurement of level preview sprites only. Production UI bundle includes other assets.",
+    "commonBytes": 2334357,
+    "commonCRC": 1784706433,
+    "previewsOnlyBeforeCompressionBytes": 40244937,
+    "previewsOnlyAfterCompressionBytes": 7589977,
+    "previewCRC": 2782387215,
+    "readback": [
+      "battle3d_common 13 assets",
+      "B3D_GardenKit 23 meshes",
+      "GardenGrass 2048x1024",
+      "GardenLeaves 1024x1024",
+      "GardenMeadow present",
+      "GardenPaint present",
+      "GardenShade present",
+      "garden_previews 30 assets",
+      "30 sprites loaded at 1024x576"
+    ],
+    "installedOnDevice": false,
+    "playerBuild": false,
+    "realDevicePerformanceMeasured": false
+  }
+}

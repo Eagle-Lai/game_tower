@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>松风别苑 · 战斗模型精修对照</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101b1c;color:#f6eed5;font:16px/1.65 "Microsoft Yahei",sans-serif}
+main{width:min(1280px,94%);margin:32px auto 80px}
+header,nav,footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+h1,h2{font-family:"STZhongsong","SimSun",serif;margin:0;font-weight:600;letter-spacing:.07em}
+h1{font-size:clamp(24px,4vw,36px)}h2{font-size:25px;margin-top:42px}
+p,footer{color:#bdcfc5;font-size:15px;margin:6px 0 16px}
+a{color:#f2ce82;text-decoration:none}a:hover{text-decoration:underline}
+nav{gap:10px;font-size:14px}button{background:#1b3030;color:#fff4d8;border:1px solid #587172;border-radius:20px;padding:8px 17px;font:inherit;cursor:pointer}
+button:hover,button[aria-pressed=true]{color:#12201e;background:#f2ce82}
+#stage{--divider:43%;position:relative;cursor:ew-resize;touch-action:pan-y;overflow:hidden;border:1px solid #8e854f;border-radius:10px;margin-top:12px;user-select:none}
+#stage:focus-visible{outline:2px solid #f2ce82}
+img{display:block;width:100%;height:auto}
+#old{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--divider)) 0 0)}
+#line{position:absolute;top:0;bottom:0;left:var(--divider);width:2px;background:#fff2bf}
+#line:after{content:"‹  ›";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff2bf;color:#183130;border-radius:50%;text-align:center;width:34px;height:34px;font:bold 21px/32px Georgia}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+figure{margin:0}figure img{border-radius:8px}figcaption{text-align:center;padding:9px;color:#e3c785}
+footer{padding-top:18px;border-top:1px solid #47544a;margin-top:30px}
+</style>
+<main>
+<header><h1>松风别苑 · 战斗模型精修</h1><nav><a href="#towers">防御塔</a><a href="#enemies">怪物</a><a href="../Gallery.html">完整图鉴 ↗</a></nav></header>
+<p>第一关第 23 波 · Unity 实战回放 · 45° 俯视 · 1280 × 720</p>
+<nav><span>左侧为原版，右侧为精修版。拖动分隔线或使用左右方向键。</span>
+<div><button data-pos="100">原版</button> <button data-pos="43">对照</button> <button data-pos="0">精修版</button></div></nav>
+<div id="stage" tabindex="0" role="slider" aria-label="原版显示比例" aria-valuemin="0" aria-valuemax="100" aria-valuenow="43">
+<img src="Play-W23.png" alt="精修版第 23 波" draggable="false">
+<img id="old" src="../Garden/v001/Play-L01-W23.png" alt="原版第 23 波" draggable="false">
+<div id="line"></div></div>
+<h2 id="towers">防御塔</h2>
+<p>每行从左到右为一至三级。朱漆瑞兽、火莲与冰莲分别对应普通塔、火力塔和减速塔。精修版略微拉远取景，以完整显示角冠。</p>
+<div class="pair">
+<figure><a href="before.png"><img src="before.png" alt="原版九塔"></a><figcaption>原版</figcaption></figure>
+<figure><a href="final-towers.png"><img src="final-towers.png" alt="精修九塔"></a><figcaption>精修版</figcaption></figure>
+</div>
+<h2 id="enemies">怪物</h2>
+<p>首关的六种怪物与山羊、野公鸡、重甲怪。点击图片查看原尺寸。</p>
+<div class="pair">
+<figure><a href="before-animals.png"><img src="before-animals.png" alt="原版怪物"></a><figcaption>原版</figcaption></figure>
+<figure><a href="final-animals.png"><img src="final-animals.png" alt="精修怪物"></a><figcaption>精修版</figcaption></figure>
+</div>
+<h2>第 5 波 · 混合队列</h2>
+<p>查看地面与飞行单位、冰霜减速和受击反馈。</p>
+<a href="Play-W05.png"><img src="Play-W05.png" alt="第 5 波精修版实战截图"></a>
+<footer><span>自由人塔防　/　Unity 2022.3.62f2</span><a href="../Gallery.html">查看 116 个单位和 2 个校准与地块模型 →</a></footer>
+</main>
+<script>
+const stage=document.getElementById('stage'), buttons=document.querySelectorAll('button');
+function slide(value){
+ const x=Math.max(0,Math.min(100,Math.round(value)));
+ stage.style.setProperty('--divider',x+'%');
+ stage.setAttribute('aria-valuenow',x);
+ document.getElementById('line').style.visibility=x>0&&x<100?'visible':'hidden';
+ for(const b of buttons)b.setAttribute('aria-pressed',Number(b.dataset.pos)===x);
+}
+function move(e){const r=stage.getBoundingClientRect();slide((e.clientX-r.left)*100/r.width)}
+stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);move(e)};
+stage.onpointermove=e=>{if(stage.hasPointerCapture(e.pointerId))move(e)};
+stage.onkeydown=e=>{
+ const x=Number(stage.getAttribute('aria-valuenow'));
+ const v={ArrowLeft:x-3,ArrowRight:x+3,Home:0,End:100}[e.key];
+ if(v!==undefined){e.preventDefault();slide(v)}
+};
+for(const b of buttons)b.onclick=()=>slide(b.dataset.pos);
+slide(43);
+</script>
+</html>

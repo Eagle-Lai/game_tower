@@ -1,0 +1,53 @@
+using FTProject;
+bool writeChanges=false;
+var updates=new List<string>();
+foreach(string k in "Tower_Normal0,Tower_Normal1,Tower_Normal2,Tower_Power0,Tower_Power1,Tower_Power2,Tower_Retard0,Tower_Retard1,Tower_Retard2,Enemy_AdvancedHen,Enemy_Bat,Enemy_BattlePanther,Enemy_Bear,Enemy_BearMounted,Enemy_BlackBoar,Enemy_BlackWolf,Enemy_BlueScorpion,Enemy_Boar,Enemy_BugQueen,Enemy_Bull,Enemy_BullMounted,Enemy_Bunny,Enemy_Burro,Enemy_Butcher,Enemy_Cannibal,Enemy_Caterpillar,Enemy_CaveCaterpillar,Enemy_CaveRat,Enemy_Cerberus,Enemy_Chick,Enemy_Chicken,Enemy_Cow,Enemy_Crawler,Enemy_CrystalLizard,Enemy_DarkBunny,Enemy_Donkey,Enemy_Drake,Enemy_DreadEye,Enemy_Dreadnought,Enemy_Duck,Enemy_EvilEye,Enemy_FancyParasite,Enemy_FlyingDemon,Enemy_ForestTurkey,Enemy_Ghost,Enemy_Goat,Enemy_Gobbler,Enemy_Goose,Enemy_GreenParasite,Enemy_Hen,Enemy_Hog,Enemy_Horse,Enemy_Husky,Enemy_IceParasite,Enemy_InfectedRat,Enemy_Juggernaut,Enemy_Larva,Enemy_Lion,Enemy_Maneater,Enemy_MeatBug,Enemy_MechanicalParasiteTypeA,Enemy_MechanicalParasiteTypeB,Enemy_Mimic,Enemy_MimicChest,Enemy_MinerBoar,Enemy_MohawkBat,Enemy_Monkey,Enemy_MosquitoParasite,Enemy_MossQueen,Enemy_Nightmare,Enemy_Ogre,Enemy_Ox,Enemy_Panther,Enemy_Pig,Enemy_Piggy,Enemy_PirateBoar,Enemy_Pony,Enemy_Porcupine,Enemy_Porky,Enemy_PossessedBlackBear,Enemy_PossessedBlackBoar,Enemy_PossessedRat,Enemy_PossessedWatchdog,Enemy_Pug,Enemy_Punisher,Enemy_PurpleScarab,Enemy_Ram,Enemy_Rat,Enemy_RatKing,Enemy_RedScorpion,Enemy_Rooster,Enemy_RoyalBoar,Enemy_SabretoothTiger,Enemy_Scarab,Enemy_ScarabMounted,Enemy_Sheep,Enemy_SlugQueen,Enemy_Swine,Enemy_Tiger,Enemy_Troll,Enemy_Turkey,Enemy_VolcanoParasite,Enemy_Warg,Enemy_Wasp,Enemy_Watchdog,Enemy_WhiteWolf,Enemy_WildRooster,Enemy_WinterBear,Enemy_WinterBoar,Enemy_WinterOgre,Enemy_WinterWarg,Enemy_WinterWolfTypeA,Enemy_WinterWolfTypeB,Enemy_Wolf,Enemy_WolfHound,Enemy_Zombie".Split(',')){
+ var path=ResTable.Get("B3D_"+k).EditorPath;
+ var obj=PrefabUtility.LoadPrefabContents(path);
+ try{
+ var m=obj.GetComponent<BattleModel>();
+ bool dirty=false;
+ var source=AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GetAssetPath(m.Parts[0].GetComponent<MeshFilter>().sharedMesh));
+ if(source.name!="B3D_"+k)throw new Exception(source.name+" "+k);
+ var parts=source.GetComponentsInChildren<MeshRenderer>().ToDictionary(r=>r.name);
+ foreach(var r in m.Parts){
+ var t=r.transform;
+ var asset=parts[r.name];
+ if(asset.GetComponent<MeshFilter>().sharedMesh!=r.GetComponent<MeshFilter>().sharedMesh)throw new Exception("mesh "+k);
+ var a=asset.transform;
+ if(t.localPosition!=a.localPosition || t.localScale!=a.localScale || t.localRotation!=a.localRotation){
+ t.localPosition=a.localPosition;
+ t.localScale=a.localScale;
+ t.localRotation=a.localRotation;
+ dirty=true;
+ }
+ }
+ var b=m.Parts[0].bounds;
+ foreach(var r in m.Parts){
+ var mesh=r.GetComponent<MeshFilter>().sharedMesh;
+ if(!mesh || !r.sharedMaterial || !mesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.Color) || mesh.subMeshCount!=1)throw new Exception(k);
+ b.Encapsulate(r.bounds);
+ }
+
+ void SetHeight(Transform anchor,float h){
+ var p=anchor.localPosition;
+ if(Mathf.Abs(p.y-h)<.0001f) return;
+ anchor.localPosition=new Vector3(p.x,h,p.z);
+ dirty=true;
+ }
+ if(m.YawPivot){
+ SetHeight(m.UiAnchor,b.max.y+.08f);
+ var rank=k[k.Length-1]-'0';
+ if(!k.Contains("Normal")) SetHeight(m.FxOrigin,b.max.y);
+ else{
+ var origin=new Vector3(0,.45f+.012f*rank,.479f);
+ if(m.FxOrigin.localPosition!=origin){m.FxOrigin.localPosition=origin;dirty=true;}
+ }
+ if(k.Contains("Retard"))SetHeight(m.YawPivot.Find("CrystalPivot"),.572f+.033f*rank);
+ } else{
+ SetHeight(m.HpAnchor,b.max.y+.17f); SetHeight(m.HitAnchor,b.center.y);
+ }
+ if(dirty){updates.Add(k);if(writeChanges && !PrefabUtility.SaveAsPrefabAsset(obj,path)) throw new Exception(path);}
+ }finally{PrefabUtility.UnloadPrefabContents(obj);}
+}
+return updates.Count;

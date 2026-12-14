@@ -1,0 +1,5 @@
+# 美术来源与工具核验 · 2026-12-13
+
+- 已读取 gateway://docs/agent-workflows，返回 dcc-mcp-production-reuse/v1。检查本机 gateway://catalog（前 50 项）、skill geometry、[DCC-MCP Maya](https://github.com/dcc-mcp/dcc-mcp-maya)（查询 dcc-mcp maya geometry export fbx primitives marketplace）。现有 Maya 2025，API 20250000，maya-geometry 及场景操作可发现。未导入新插件。安装的 Autodesk fbxmaya.mll SHA256 C3F3A83CDA2BC839B5F3E05821D6D392A997EC6732490B7F714FC733C5244A08。宿主与插件仅在本机使用，不随工程分发，实际能力以往返记录为准。
+- 检索 apps.autodesk.com Maya animal auto rig 2025，发现 [Anything World Animate Anything](https://apps.autodesk.com/MAYA/en/Detail/HelpDoc?appId=1892575614406902370&appLang=en&os=Win64)。需账号，外传、费用、当前版本和输出再分发权未核准，不采用。检索 Kenney tower defense kit 时来源禁止抓取。检索 Quaternius ultimate animated animals 得到 [2021-07 动物包](https://quaternius.com/packs/ultimateanimatedanimals.html)，页面标示免费、FBX、CC0、12 种动物。缺少本项目定制角色与全家族，且任务排除导入外部整包。未下载或使用，未验证实际文件兼容性或哈希。
+- 现有 Assets 未检得 FBX/OBJ/MA/MB/GLB/GLTF/DAE/Blend 游戏母版。参考工程内 BrandKit 配色、_UIAssets/Tower、_UIAssets/Monsters、TacticalForge/Portraits、Art/Generated 及已绑定的 Prefab。原有音频、图标、UI 和设计仅按委托在本工程内沿用。未获得对外分发原素材的额外许可。采用原创分件网格、色板 UV、无骨骼部件动画，源件与游戏导出供本工程使用。不要求安装或再发布任何第三方内容。

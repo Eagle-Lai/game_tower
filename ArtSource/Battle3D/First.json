@@ -1,0 +1,459 @@
+[
+  {
+    "name": "B3D_Enemy_Larva",
+    "folder": "Enemies",
+    "style": "peristaltic / 20 / 0 / speckled",
+    "bounds": [
+      [
+        -0.172979,
+        0.0,
+        -0.340481
+      ],
+      [
+        0.18408,
+        0.354,
+        0.347995
+      ]
+    ],
+    "parts": {
+      "Segment0": 190,
+      "Segment1": 78,
+      "Segment2": 78,
+      "Segment3": 78,
+      "Segment4": 78
+    },
+    "triangles": 502,
+    "palette": [
+      0,
+      7,
+      17,
+      20,
+      22,
+      148
+    ],
+    "sha256": "0b5155d410b736d67d3d19d4a283b0a2078916bbc33fb59773615a6d77cd9b4c"
+  },
+  {
+    "name": "B3D_Enemy_Crawler",
+    "folder": "Enemies",
+    "style": "peristaltic / 18 / 14 / spiked",
+    "bounds": [
+      [
+        -0.172979,
+        0.0,
+        -0.340481
+      ],
+      [
+        0.18408,
+        0.40568,
+        0.347995
+      ]
+    ],
+    "parts": {
+      "Segment0": 190,
+      "Segment1": 70,
+      "Segment2": 70,
+      "Segment3": 70,
+      "Segment4": 70
+    },
+    "triangles": 470,
+    "palette": [
+      0,
+      7,
+      12,
+      14,
+      17,
+      18,
+      146
+    ],
+    "sha256": "0a5a8b9425158e0c00bc425de556dd7b359db7f2b448be547de49cf781f5d281"
+  },
+  {
+    "name": "B3D_Enemy_Bat",
+    "folder": "Enemies",
+    "style": "aerial / Bat / 26 31",
+    "bounds": [
+      [
+        -0.457909,
+        0.0,
+        -0.231456
+      ],
+      [
+        0.457883,
+        0.383,
+        0.25
+      ]
+    ],
+    "parts": {
+      "Body": 80,
+      "Head": 290,
+      "LeftWing": 128,
+      "RightWing": 128
+    },
+    "triangles": 626,
+    "palette": [
+      0,
+      7,
+      16,
+      22,
+      26,
+      27,
+      31,
+      154
+    ],
+    "sha256": "3b3bb2c45a7e885e90f169191cd295464230b43e76605c928c832d16f12c704f"
+  },
+  {
+    "name": "B3D_Enemy_Scarab",
+    "folder": "Enemies",
+    "style": "beetle / 18 / 12",
+    "bounds": [
+      [
+        -0.333,
+        0.0,
+        -0.294406
+      ],
+      [
+        0.333,
+        0.405184,
+        0.369
+      ]
+    ],
+    "parts": {
+      "Body": 144,
+      "Head": 168,
+      "LeftLeg": 324,
+      "RightLeg": 204
+    },
+    "triangles": 840,
+    "palette": [
+      7,
+      12,
+      17,
+      18,
+      21,
+      22,
+      146
+    ],
+    "sha256": "26a321a1ab34ddca415ebc54cbfb284021d4ab15c56d5e0efde018af1643d57f"
+  },
+  {
+    "name": "B3D_Enemy_Rat",
+    "folder": "Enemies",
+    "style": "pointed muzzle / 26 28",
+    "bounds": [
+      [
+        -0.193,
+        0.0,
+        -0.399057
+      ],
+      [
+        0.193,
+        0.352,
+        0.33825
+      ]
+    ],
+    "parts": {
+      "Body": 96,
+      "Head": 276,
+      "LeftLeg": 204,
+      "RightLeg": 128,
+      "Tail": 64
+    },
+    "triangles": 768,
+    "palette": [
+      0,
+      7,
+      12,
+      16,
+      21,
+      22,
+      26,
+      28
+    ],
+    "sha256": "e2c53b39b2672aaa25d9c380576c98bdca43ff4c9e68e0d2a1eb17a2cd14934f"
+  },
+  {
+    "name": "B3D_Tower_Normal1",
+    "folder": "Towers",
+    "style": "paired Normal",
+    "bounds": [
+      [
+        -0.372306,
+        0.0,
+        -0.372306
+      ],
+      [
+        0.372306,
+        0.567,
+        0.372306
+      ]
+    ],
+    "parts": {
+      "Base": 592,
+      "YawPivot": 480
+    },
+    "triangles": 1072,
+    "palette": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      10,
+      12,
+      13,
+      14,
+      61
+    ],
+    "sha256": "02d5a94f9c14bbca682b5456ab9a06eb830433b56c99a251ddb3d4b4865647e8"
+  },
+  {
+    "name": "B3D_Tower_Normal2",
+    "folder": "Towers",
+    "style": "crowned Normal",
+    "bounds": [
+      [
+        -0.372306,
+        0.0,
+        -0.372306
+      ],
+      [
+        0.372306,
+        0.567,
+        0.372306
+      ]
+    ],
+    "parts": {
+      "Base": 816,
+      "YawPivot": 524
+    },
+    "triangles": 1340,
+    "palette": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      9,
+      10,
+      13,
+      14,
+      61,
+      72
+    ],
+    "sha256": "835abe0df778a7c2e37ac23631bc6bc27487dea42bd4991adb8591c7345531f6"
+  },
+  {
+    "name": "B3D_Tower_Power0",
+    "folder": "Towers",
+    "style": "copper Power",
+    "bounds": [
+      [
+        -0.372306,
+        0.0,
+        -0.372306
+      ],
+      [
+        0.372306,
+        0.664,
+        0.372306
+      ]
+    ],
+    "parts": {
+      "Base": 592,
+      "YawPivot": 300
+    },
+    "triangles": 892,
+    "palette": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      11,
+      12,
+      13,
+      60
+    ],
+    "sha256": "940492078ab13def569cd9c97c134c6686368732d3c344e3015e163425063012"
+  },
+  {
+    "name": "B3D_Tower_Power1",
+    "folder": "Towers",
+    "style": "paired Power",
+    "bounds": [
+      [
+        -0.372306,
+        0.0,
+        -0.372306
+      ],
+      [
+        0.372306,
+        0.694,
+        0.372306
+      ]
+    ],
+    "parts": {
+      "Base": 592,
+      "YawPivot": 324
+    },
+    "triangles": 916,
+    "palette": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      11,
+      12,
+      13,
+      60,
+      61
+    ],
+    "sha256": "64040494c9d8f1e29471c8f9f23ad6d8f2384e664b938800ff8c4ae895983159"
+  },
+  {
+    "name": "B3D_Tower_Power2",
+    "folder": "Towers",
+    "style": "crowned Power",
+    "bounds": [
+      [
+        -0.372306,
+        0.0,
+        -0.372306
+      ],
+      [
+        0.372306,
+        0.724,
+        0.372306
+      ]
+    ],
+    "parts": {
+      "Base": 816,
+      "YawPivot": 324
+    },
+    "triangles": 1140,
+    "palette": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      11,
+      12,
+      13,
+      60
+    ],
+    "sha256": "4e176c01806f65ba336d77ac0a4fd60b1d8d8e08162313e206ea51e0769983d1"
+  },
+  {
+    "name": "B3D_Tower_Retard0",
+    "folder": "Towers",
+    "style": "copper Retard",
+    "bounds": [
+      [
+        -0.372306,
+        0.0,
+        -0.372306
+      ],
+      [
+        0.372306,
+        0.79157,
+        0.372306
+      ]
+    ],
+    "parts": {
+      "Base": 592,
+      "YawPivot": 144
+    },
+    "triangles": 736,
+    "palette": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      33,
+      34,
+      35,
+      36,
+      37,
+      39
+    ],
+    "sha256": "a51e526dec161d8016127220d07dbd84da3467ba8bbc36b67b639abd98fcc2f1"
+  },
+  {
+    "name": "B3D_Tower_Retard1",
+    "folder": "Towers",
+    "style": "paired Retard",
+    "bounds": [
+      [
+        -0.372306,
+        0.0,
+        -0.372306
+      ],
+      [
+        0.372306,
+        0.79157,
+        0.372306
+      ]
+    ],
+    "parts": {
+      "Base": 592,
+      "YawPivot": 192
+    },
+    "triangles": 784,
+    "palette": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      33,
+      34,
+      35,
+      36,
+      37,
+      39
+    ],
+    "sha256": "09e1bd9f871b54a28433087f9214b7b32edf1f68644af14e9759e1c87f97edf7"
+  },
+  {
+    "name": "B3D_Tower_Retard2",
+    "folder": "Towers",
+    "style": "crowned Retard",
+    "bounds": [
+      [
+        -0.372306,
+        0.0,
+        -0.372306
+      ],
+      [
+        0.372306,
+        0.79157,
+        0.372306
+      ]
+    ],
+    "parts": {
+      "Base": 816,
+      "YawPivot": 240
+    },
+    "triangles": 1056,
+    "palette": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      13,
+      33,
+      34,
+      35,
+      36,
+      37,
+      39
+    ],
+    "sha256": "e961f5ba3505b08197c52bf29685b6bbf5fad039c8f85720526e6966548ef477"
+  }
+]
