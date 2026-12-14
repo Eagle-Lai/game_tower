@@ -325,3 +325,18 @@ Luban/Config/Datas/Levels/**/*.xlsx.new
 /debug.log
 /Audio_Removal_Executable_Prompt.md
 /Audio_Creation_Executable_Prompt.md
+
+# 本机 MCP 凭据与会话
+/ProjectSettings/McpSettings.json
+/ArtSource/Battle3D/.dcc-mcp/
+
+# 3D 制作临时工程、打包缓存、试制副本和日志（正式源文件在 ArtSource）
+/.battle3d-progress/jade-sync/
+/.battle3d-progress/r2-yoo/
+/.battle3d-progress/r4-hybrid/
+/.battle3d-progress/**/*.log
+/.battle3d-progress/jade-baseline/
+/.battle3d-progress/jade-[et][12]/
+/.battle3d-progress/refine-[at][123]/
+/.battle3d-progress/garden-c[12]/
+/.battle3d-progress/polish4/before/*.meta
