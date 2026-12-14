@@ -1,5 +1,7 @@
 # 《自由人塔防》品牌视觉形象手册（Brand Guide v1.0）
 
+> 本页保留 2026 年 10 月的科幻版设计档案。当前工程使用[松风别苑界面与实战画面](../../ArtSource/UI/Songfeng/Review.html)和[朱漆金边塔桌面图标](../Songfeng/README.md)。旧图标已[独立备份](../Archive/BeforeSongfeng.zip)。
+
 > 英文名：**FREEDOM TOWER**　|　工程：`D:\FreedomTower_1`（Unity 2022.3.62f3c1 / Built-in RP）
 > 交付目录：`BrandKit\`　|　生成器：`BrandKit\_tools\build_brandkit.py`（矢量几何精确绘制，可重跑复现）
 > 日期：2026-10-15　|　字体源：`Assets\Font\SiYuanSongTi.ttf`（工程自带）
