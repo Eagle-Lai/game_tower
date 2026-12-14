@@ -304,7 +304,7 @@ namespace FTProject.EditorTools
                     // 寻址规则在"关闭可寻址"时不起作用，但仍必须是合法规则名，否则配置校验会报错。
                     collector.AddressRuleName = nameof(AddressByFileName);
                     collector.PackRuleName = nameof(FTBundlePackRule);
-                    collector.FilterRuleName = nameof(CollectAll);
+                    collector.FilterRuleName = groupName == "Art" ? nameof(FTCollectRuntimeArt) : nameof(CollectAll);
                     collector.AssetTags = string.Empty;
                     collector.UserData = string.Empty;
                     BundleCollectorSettingData.CreateCollector(group, collector);
@@ -315,7 +315,7 @@ namespace FTProject.EditorTools
                 AssetDatabase.SaveAssets();
 
                 Success(string.Format("收集器配置已就绪：新增 {0} 个收集器，已有 {1} 个（幂等，不重复添加）。", added, skipped));
-                Info("打包规则 = FTBundlePackRule（按 ResTable 分包）；过滤规则 = CollectAll；忽略规则 = NormalIgnoreRule");
+                Info("打包规则 = FTBundlePackRule（按 ResTable 分包）；美术过滤 = FTCollectRuntimeArt，其他 = CollectAll；忽略规则 = NormalIgnoreRule");
                 Info("可寻址 = 关闭 → 定位地址就是资源路径，与 ResTable 的 EditorPath 天然对齐。");
                 Info("配置文件位置：Assets/BundleCollectorSetting.asset");
 
