@@ -25,8 +25,10 @@ namespace FTProject
     /// </summary>
     public class LevelLoadingMask : MonoBehaviour
     {
-        /// <summary>遮罩最高不透明度（留一点底透出来，避免纯黑像崩溃）。</summary>
-        private const float MaxAlpha = 0.9f;
+        /// <summary>切关时保证重建中的场景不会透出。</summary>
+        private const float MaxAlpha = 1f;
+        private const string Painting = "UI_SongfengLoading";
+        private IResLoader _artOwner;
 
         private const float FadeInSec = 0.12f;
         private const float FadeOutSec = 0.18f;
@@ -84,6 +86,7 @@ namespace FTProject
             Canvas canvas = root.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = SortingOrder;
+            root.AddComponent<GraphicRaycaster>();
 
             CanvasScaler scaler = root.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -101,17 +104,23 @@ namespace FTProject
             brt.offsetMin = Vector2.zero;
             brt.offsetMax = Vector2.zero;
             Image bgImg = bg.AddComponent<Image>();
-            bgImg.color = new Color(0.031f, 0.043f, 0.071f, 1f);   // #080B12
+            if (ResLoader.Instance.IsReady)
+            {
+                _instance._artOwner = ResLoader.Instance;
+                bgImg.sprite = _instance._artOwner.Load<Sprite>(Painting);
+            }
+            bgImg.color = bgImg.sprite ? Color.white : new Color(.03f, .20f, .16f);
+            bg.AddComponent<UIFullScreenBackground>().CropAnchor = CanvasArtwork.LoadingAnchor;
             bgImg.raycastTarget = true;   // 挡住底下的误点（加载中不该能操作）
 
             GameObject textGo = new GameObject("Text", typeof(RectTransform));
             textGo.transform.SetParent(root.transform, false);
             RectTransform trt = (RectTransform)textGo.transform;
-            trt.anchorMin = new Vector2(0.5f, 0.5f);
-            trt.anchorMax = new Vector2(0.5f, 0.5f);
+            trt.anchorMin = new Vector2(.12f, .09f);
+            trt.anchorMax = new Vector2(.88f, .28f);
             trt.pivot = new Vector2(0.5f, 0.5f);
             trt.anchoredPosition = Vector2.zero;
-            trt.sizeDelta = new Vector2(1200f, 60f);
+            trt.sizeDelta = Vector2.zero;
             TextMeshProUGUI tmp = textGo.AddComponent<TextMeshProUGUI>();
             // 字体按当前语言取（多语言设置优先）；取不到再退 ResTable 里的中文 SDF，最后退 TMP 默认。
             // 遮罩只在切关时使用，那时资源系统早已就绪。
@@ -133,9 +142,12 @@ namespace FTProject
             {
                 tmp.font = font;
             }
-            tmp.fontSize = 34f;
+            tmp.enableAutoSizing = true;
+            tmp.fontSizeMin = 26;
+            tmp.fontSizeMax = 56;
+            tmp.fontStyle = FontStyles.Bold;
             tmp.alignment = TextAlignmentOptions.Center;
-            tmp.color = new Color(0.910f, 0.941f, 0.980f, 1f);
+            tmp.color = new Color(1f, .95f, .8f, 1f);
             tmp.raycastTarget = false;
             tmp.text = string.Empty;
 
@@ -146,12 +158,20 @@ namespace FTProject
             root.SetActive(false);
         }
 
+        private void OnDestroy()
+        {
+            if (_artOwner != null && _artOwner.IsReady) _artOwner.Release(Painting);
+            _artOwner = null;
+            if (_instance == this) _instance = null;
+        }
+
         private void SetVisible(bool visible)
         {
             _visible = visible;
             _targetAlpha = visible ? MaxAlpha : 0f;
             if (visible)
             {
+                _cg.alpha = MaxAlpha;
                 gameObject.SetActive(true);
             }
         }

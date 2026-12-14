@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace FTProject
 {
@@ -6,7 +7,9 @@ namespace FTProject
     [DisallowMultipleComponent, RequireComponent(typeof(RectTransform))]
     public sealed class UIFullScreenBackground : MonoBehaviour
     {
-        private readonly Vector3[] _corners = new Vector3[4];
+        [SerializeField] private Vector2 cropAnchor = new Vector2(.5f, .5f);
+        public Vector2 CropAnchor { get => cropAnchor; set => cropAnchor = value; }
+        private Image _image;
         private RectTransform _rect;
 
         private void OnEnable()
@@ -20,18 +23,8 @@ namespace FTProject
         public void Refresh()
         {
             if (_rect == null) _rect = (RectTransform)transform;
-            RectTransform parent = _rect.parent as RectTransform;
-            Canvas canvas = GetComponentInParent<Canvas>();
-            if (parent == null || canvas == null) return;
-            RectTransform screen = canvas.rootCanvas.transform as RectTransform;
-            if (screen == null) return;
-            screen.GetWorldCorners(_corners);
-            Vector2 min = parent.InverseTransformPoint(_corners[0]);
-            Vector2 max = parent.InverseTransformPoint(_corners[2]);
-            Vector2 offsetMin = min - parent.rect.min;
-            Vector2 offsetMax = max - parent.rect.max;
-            if ((_rect.offsetMin - offsetMin).sqrMagnitude > 0.001f) _rect.offsetMin = offsetMin;
-            if ((_rect.offsetMax - offsetMax).sqrMagnitude > 0.001f) _rect.offsetMax = offsetMax;
+            if (!_image) _image = GetComponent<Image>();
+            CanvasArtwork.Fit(_rect, _image ? _image.sprite : null, cropAnchor);
         }
     }
 }

@@ -30,10 +30,6 @@ namespace FTProject
         private const float SubDelay = 0.5f;
         private const float LogoScaleFrom = 0.85f;
 
-        private static readonly Color TitleColor = new Color(0.208f, 0.878f, 1f, 1f);        // #35E0FF
-        private static readonly Color SubColor = new Color(0.624f, 0.702f, 0.784f, 1f);       // #9FB3C8
-        private static readonly Color TertiaryColor = new Color(0.369f, 0.451f, 0.588f, 1f);  // #5E7396
-        private static readonly Color SteelColor = new Color(0.624f, 0.702f, 0.784f, 1f);     // #9FB3C8
 
         private CanvasGroup _cg;
         private TMP_Text _title;
@@ -54,10 +50,7 @@ namespace FTProject
             _dots = FindText("Panel/LoadingDots");
             _logo = FindRect("Panel/Logo");
 
-            if (_title != null) _title.color = TitleColor;
-            if (_subtitle != null) _subtitle.color = SubColor;
-            if (_version != null) _version.color = TertiaryColor;
-            if (_dots != null) _dots.color = SteelColor;
+            SongfengLayout.Brand(transform, LanguageManager.Current);
 
             // 版本号**从 Application.version 读**，绝不硬编码 ——
             // 硬编码的版本号在发版后必然与实际包体不一致，且没人会想起来改。
@@ -110,7 +103,7 @@ namespace FTProject
                 // 省略号随时间的简单循环（1~3 个点），比转圈图省一张贴图
                 int n = 1 + ((int)(_t * 2.5f) % 3);
                 string suffix = n == 1 ? "." : (n == 2 ? ".." : "...");
-                _dots.text = (Localization.Get("Starting...") ?? "正在启动") + suffix;
+                _dots.text = (Localization.Get("Starting...") ?? "正在启动").TrimEnd('.', '…') + suffix;
             }
 
             if (_t >= HoldSeconds)

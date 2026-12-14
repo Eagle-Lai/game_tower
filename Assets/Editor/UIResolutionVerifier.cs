@@ -49,7 +49,7 @@ namespace FTProject.EditorTools
                 GameObject safeObject = new GameObject("Safe area",typeof(RectTransform)); safeObject.transform.SetParent(screen,false);
                 RectTransform safe = (RectTransform)safeObject.transform;
                 Stretch(safe);
-                string prefabPath = "Assets/Prefabs/UI/"+name+".prefab";
+                string prefabPath = SongfengSkin.PathOf(name);
                 GameObject instance = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath), safe, false);
                 Stretch((RectTransform)instance.transform);
                 GameObject towerObject = new GameObject("UI fixture tower"); towerObject.transform.SetParent(stage.transform, false);
@@ -131,12 +131,17 @@ namespace FTProject.EditorTools
         private static void Refresh(GameObject root)
         {
             Canvas.ForceUpdateCanvases();
-            foreach(UIResponsivePage page in root.GetComponentsInChildren<UIResponsivePage>(true)) page.Refresh();
-            foreach(UIFitInParent fit in root.GetComponentsInChildren<UIFitInParent>(true)) fit.Refresh();
+            foreach (var layout in root.GetComponentsInChildren<TacticalForgeLayout>())
+                if (layout.enabled) layout.Refresh();
+            foreach (var page in root.GetComponentsInChildren<UIResponsivePage>())
+                if (page.enabled) page.Refresh();
+            foreach (var fit in root.GetComponentsInChildren<UIFitInParent>())
+                if (fit.enabled) fit.Refresh();
+            var boot = root.GetComponent<HotUpdateView>();
+            if (boot) boot.FitPanel();
             foreach(UIFullScreenBackground bg in root.GetComponentsInChildren<UIFullScreenBackground>(true)) bg.Refresh();
             HudView hud=root.GetComponent<HudView>(); if(hud!=null) Invoke(hud,"RefreshBottomLayout");
             SelectView select=root.GetComponent<SelectView>(); if(select!=null) Invoke(select,"LateUpdate");
-            TowerCodexView codex=root.GetComponent<TowerCodexView>(); if(codex!=null) Invoke(codex,"LateUpdate");
             foreach(TMP_Text text in root.GetComponentsInChildren<TMP_Text>(false)) text.ForceMeshUpdate(true,true);
             SetLayer(root.transform); // Pool-created cards keep the source prefab's layer until explicitly assigned.
             Canvas.ForceUpdateCanvases();
@@ -153,7 +158,7 @@ namespace FTProject.EditorTools
                 if(!control && (text==null || string.IsNullOrEmpty(text.text))) continue;
                 Rect bounds=Bounds(rect,safe);
                 if(!Contains(safe.rect,bounds)) row["outside"].Add(PathOf(rect,root.transform));
-                if(text!=null && text.isTextOverflowing) row["overflows"].Add(PathOf(rect,root.transform)+": "+text.text);
+                if(text!=null && (text.isTextOverflowing || text.isTextTruncated)) row["overflows"].Add(PathOf(rect,root.transform)+": "+text.text);
                 if(text!=null) CheckGlyphs(text,root.transform,row["missingGlyphs"]);
             }
             Button[] buttons=root.GetComponentsInChildren<Button>(false);

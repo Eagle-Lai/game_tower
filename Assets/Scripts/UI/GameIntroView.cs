@@ -37,24 +37,26 @@ namespace FTProject
         private TMP_Text _title;
         private TMP_Text[] _infos;
         private bool _fromBriefing;
-        public void SetBriefingSource(bool value) { _fromBriefing=value; if(_backBtn!=null)_backBtn.gameObject.SetActive(!value); }
+        public void SetBriefingSource(bool value)
+        {
+            _fromBriefing = value;
+            if (!_backBtn) return;
+            var text = _backBtn.GetComponentInChildren<TMP_Text>(true);
+            string key = value ? "Back" : "Back to map";
+            var loc = text.GetComponent<TextLocalizer>();
+            if (loc) loc.Key = key;
+            text.text = Localization.Get(key) ?? key;
+        }
 
         /// <summary>正文四行的多语言 key（key = 英文原文，表的主键口径）。</summary>
         private static readonly string[] InfoKeys =
         {
-            "Stop the monsters before they reach your base: build towers on the open tiles beside the path.",
-            "Long-press a tower button, drag it onto the board, then release to build.",
-            "You may slow the monsters down, but never fully block their path.",
-            "Survive every round to win the level.",
+            "Guard the exit.", "Hold and drag to build.", "Leave a path open.", "Survive every wave."
         };
 
-        /// <summary>表未就绪/缺 key 时的中文兜底（与 InfoKeys 一一对应，保证零破坏）。</summary>
         private static readonly string[] InfoFallbacks =
         {
-            "在怪物途经的路边空地建造防御塔，阻止它们抵达你的基地。",
-            "长按建造栏的塔按钮，拖到棋盘格子上松手即可建造（金币在落地成功后扣除）。",
-            "你可以拖慢怪物的脚步，但不能把它们的路完全堵死。",
-            "撑过全部回合即通关。",
+            "守住出口，阻止怪物通过", "长按并拖动防御塔到空地", "给怪物留出一条通路", "撑过全部波次即可通关"
         };
 
         private void Awake()
@@ -113,6 +115,7 @@ namespace FTProject
         /// <summary>「回到选关」：发退出对局事件（口径与 PauseView.OnClickQuit 一致）。</summary>
         private void OnClickBack()
         {
+            if (_fromBriefing) { OnClickClose(); return; }
             // 【真机诊断埋点】"点回到选关没反应"排查链第一环；
             // 后续链路：QuitToSelectRequestEvent → GameFlowManager.QuitToSelect → TeardownLevel。
             Debug.Log("[Intro] 点击回到选关");

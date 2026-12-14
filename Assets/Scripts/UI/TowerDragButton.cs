@@ -33,7 +33,7 @@ namespace FTProject
 
         public void OnPointerDown(PointerEventData eventData)
         {
-            if (OnPressed != null)
+            if (BattlePointer.Owns(eventData.pointerId) && OnPressed != null)
             {
                 OnPressed();
             }
@@ -41,7 +41,7 @@ namespace FTProject
 
         public void OnPointerUp(PointerEventData eventData)
         {
-            if (OnReleased != null)
+            if (BattlePointer.Owns(eventData.pointerId) && OnReleased != null)
             {
                 OnReleased();
             }

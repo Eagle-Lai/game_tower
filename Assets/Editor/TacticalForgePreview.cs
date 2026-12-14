@@ -14,7 +14,7 @@ namespace FTProject.EditorTools
         public static string Capture(string name,int width=1920,int height=1080,string language="en",string state="formal-config",string outputFolder=null)
         {
             if(EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("Edit mode preview only.");
-            string output=outputFolder??"Docs/UI_Redesign/Implementation/2026-10-26/evidence";Directory.CreateDirectory(output);
+            string output=outputFolder??".battle3d-progress/songfeng-preview";Directory.CreateDirectory(output);
             string path=name=="HotUpdateView"?"Assets/Resources/BootUI/HotUpdateView.prefab":name=="SplashView"||name=="LoadingView"?"Assets/HotUpdateUI/"+name+".prefab":"Assets/Prefabs/UI/"+name+".prefab";
             GameObject stage=new GameObject("Tactical Forge disposable preview");stage.hideFlags=HideFlags.HideAndDontSave;
             var scene=UnityEditor.SceneManagement.EditorSceneManager.NewPreviewScene();
@@ -36,7 +36,8 @@ namespace FTProject.EditorTools
                 foreach(var mask in root.GetComponentsInChildren<RectMask2D>(true))mask.enabled=true;
                 foreach(var group in root.GetComponentsInChildren<CanvasGroup>(true))group.alpha=1;
                 Canvas.ForceUpdateCanvases();foreach(var layout in root.GetComponentsInChildren<TacticalForgeLayout>(true))layout.Refresh();
-                foreach(var fit in root.GetComponentsInChildren<UIFitInParent>(true))fit.Refresh();
+                foreach(var fit in root.GetComponentsInChildren<UIFitInParent>(true))if (fit.enabled) fit.Refresh();
+                foreach(var background in root.GetComponentsInChildren<UIFullScreenBackground>(true))background.Refresh();
                 foreach(var surfaces in root.GetComponentsInChildren<UIContentSurfaces>(true))surfaces.Refresh();
                 foreach(var t in root.GetComponentsInChildren<TMP_Text>(true))t.ForceMeshUpdate(true,true);
                 foreach(Transform t in root.GetComponentsInChildren<Transform>(true))t.gameObject.layer=31;canvasObject.layer=31;
@@ -70,25 +71,44 @@ namespace FTProject.EditorTools
             var level=new LevelConfig(levels[0]);
             var map=maps.FirstOrDefault(x=>x.LevelId==level.Id);
             Action<string,string> textAt=(path,value)=>{var node=root.transform.Find(path);if(node!=null)node.GetComponent<TMP_Text>().text=value;};
+            if(name=="MainMenuView" || name=="SplashView") SongfengLayout.Brand(root.transform,LanguageUtil.FromCode(language));
+            int percent = state.Contains("complete") ? 100 : state.Contains("zero") ? 0 :
+                state.Contains("early") ? 1 : state.Contains("late") ? 80 : 37;
             if(name=="HotUpdateView")
             {
                 var lang=LanguageUtil.FromCode(language);
+                root.GetComponent<HotUpdateView>().FitPanel();
+                bool failed=state.Contains("failed");
+                root.transform.Find("Panel/FailPlate").gameObject.SetActive(failed);
+                root.transform.Find("Panel/FailText").gameObject.SetActive(failed);
+                textAt("Panel/FailText",AOT.BootLocalization.Get("Offline",lang)+"  ·  "+AOT.BootLocalization.Get("Resources",lang));
+                bool downloading=state.Contains("download");
+                root.transform.Find("Panel/BtnGroup").gameObject.SetActive(failed || downloading);
+                foreach(var id in new[]{"Pause","Resume","Retry"})
+                {
+                    root.transform.Find("Panel/BtnGroup/"+id+"Btn").gameObject.SetActive(failed && id=="Retry" || downloading && id=="Pause");
+                    textAt("Panel/BtnGroup/"+id+"Btn/Label",AOT.BootLocalization.Get(id,lang));
+                }
                 textAt("Panel/HotTitle",AOT.BootLocalization.Get("Title",lang));
                 textAt("Panel/Subtitle",AOT.BootLocalization.Get("Slogan",lang));
-                textAt("Panel/PhaseText",AOT.BootLocalization.Get(state.Contains("failed")?"Failed":"Checking",lang));
-                textAt("Panel/PercentText","37%");
-                var fill=(RectTransform)root.transform.Find("Panel/ProgressBar/Fill");fill.sizeDelta=new Vector2(HotUpdateView.FillMaxWidth*.37f,fill.sizeDelta.y);
+                string bootText(string key) => AOT.BootLocalization.Get(key, lang);
+                textAt("Panel/PhaseText",bootText(failed ? "Failed" : downloading ? "Resources" : "Checking"));
+                textAt("Panel/PercentText",bootText("Overall")+" "+percent+"% | "+bootText("Stage")+(percent==100?" 100%":" 72%"));
+                textAt("Panel/SizeText",downloading ? "14.4 MB / 20.0 MB" : "");
+                textAt("Panel/SpeedText",downloading ? "2.8 MB/s  "+bootText("ETA")+" 00:02" : "");
+                textAt("Panel/DetailText",downloading ? "26/38" : "");
+                var fill=(RectTransform)root.transform.Find("Panel/ProgressBar/Fill");HotUpdateView.SetFillWidth(fill,percent*.01f);
             }
             if(name=="LoadingView")
             {
                 bool failed=state.Contains("failed");
                 textAt("Panel/StatusText",tr(failed?"Config load failed, retrying...":state.Contains("complete")?"Starting...":"Loading config..."));
-                if(failed)root.transform.Find("Panel/StatusText").GetComponent<TMP_Text>().color=new Color(1f,.302f,.369f);
-                textAt("Panel/PercentText",state.Contains("complete")?"100%":"37%");
+                if(failed)root.transform.Find("Panel/StatusText").GetComponent<TMP_Text>().color=new Color(1f,.66f,.42f);
+                textAt("Panel/PercentText",percent+"%");
                 textAt("Panel/TipText",tr("You can build on any open ground; paths recompute in real time."));
-                if(failed)root.transform.Find("Panel/PercentText").GetComponent<TMP_Text>().color=new Color(1f,.302f,.369f);
+                if(failed)root.transform.Find("Panel/PercentText").GetComponent<TMP_Text>().color=new Color(1f,.66f,.42f);
                 foreach(string button in new[]{"RetryBtn","ReturnBtn"})root.transform.Find("Panel/"+button).gameObject.SetActive(failed);
-                var fill=(RectTransform)root.transform.Find("Panel/ProgressBar/Fill");fill.sizeDelta=new Vector2(LoadingView.FillMaxWidth*(state.Contains("complete")?1f:.37f),fill.sizeDelta.y);
+                var fill=(RectTransform)root.transform.Find("Panel/ProgressBar/Fill");HotUpdateView.SetFillWidth(fill,percent*.01f);
             }
             if(name=="ConfirmView")
             {
@@ -112,14 +132,15 @@ namespace FTProject.EditorTools
             if(name=="GameIntroView")
             {
                 textAt("Panel/Title",tr("Game Intro"));
-                string[] keys={"Stop the monsters before they reach your base: build towers on the open tiles beside the path.","Long-press a tower button, drag it onto the board, then release to build.","You may slow the monsters down, but never fully block their path.","Survive every round to win the level."};
+                textAt("Panel/BackBtn/Label",tr("Back"));
+                string[] keys={"Guard the exit.","Hold and drag to build.","Leave a path open.","Survive every wave."};
                 for(int i=0;i<keys.Length;i++)textAt("Panel/Info"+(i+1),tr(keys[i]));
             }
             if(name=="SellConfirmView")
             {
-                textAt("Panel/TowerName",tr("Normal Tower")+"  Lv.1");
+                textAt("Panel/TowerName",tr("Normal Tower")+"  "+string.Format(tr("Lv. {0}"),1));
                 var globals=SimpleJSON.JSONNode.Parse(File.ReadAllText("Assets/ConfigJson/tblevelrules.json"));float rate=globals[0]["sellRefundRate"].AsFloat;
-                textAt("Panel/WarnText",string.Format(tr("Refund {0}% of total investment.\nThis cannot be undone."),Mathf.RoundToInt(rate*100)));
+                textAt("Panel/WarnText",string.Format(tr("Refund {0}%"),69)+"    ·    "+tr("This cannot be undone."));
                 textAt("Panel/RefundValue","22");
             }
             if(name=="SettingView")
@@ -127,6 +148,7 @@ namespace FTProject.EditorTools
                 textAt("Panel/Title",tr("Settings")); textAt("Panel/LanguageText",tr("Language"));
                 string[] audioNames={"Master","Music","Sfx"}; string[] audioKeys={"Master Volume","Music Volume","SFX Volume"};
                 for(int i=0;i<3;i++){textAt("Panel/Audio"+audioNames[i]+"Label",tr(audioKeys[i]));textAt("Panel/Audio"+audioNames[i]+"Value",i==1?"65%":"80%");}
+                for(int i=0;i<3;i++)root.transform.Find("Panel/Audio"+audioNames[i]+"Slider").GetComponent<Slider>().SetValueWithoutNotify(i==1?.65f:.8f);
                 textAt("Panel/AudioMuteToggle/AudioMuteLabel",tr("Mute"));
                 root.transform.Find("Panel/LanguageDropdown/Label").GetComponent<TMP_Text>().text=language=="en"?"English":language=="zh-Hans"?"简体中文":"繁體中文";
             }
@@ -146,23 +168,25 @@ namespace FTProject.EditorTools
             {
                 Transform content=root.transform.Find("Panel/Grid/Viewport/Content");
                 var template=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/TacticalLevelItem.prefab");
-                foreach(var row in levels)
+                foreach(var row in levels.Take(SelectView.PageSize))
                 {
                     var item=UnityEngine.Object.Instantiate(template,content,false);item.SetActive(true);
-                    item.transform.Find("Body/Label").GetComponent<TMP_Text>().text=SelectView.FormatGridLabel(row.Id,row.Id==level.Id,tr(state.Contains("legacy")?"Legacy clear; current version unrated":"Current version unrated"));
+                    SelectView.ShowLevelTile(item.transform.Find("Body"),row.Id,row.Id==level.Id,row.Id<=4,row.Id<=3?5:0);
                 }
+                textAt("Panel/TotalStars","15/"+levels.Count*SaveManager.MaxStars);
+                textAt("Panel/PageText","1 / "+((levels.Count+5)/6));
                 textAt("Panel/Title",tr("Select Level"));
-                textAt("Panel/Summary",string.Format(tr("Cleared {0}/{1}"),0,levels.Count));
+                textAt("Panel/Summary",string.Format(tr("Cleared {0}/{1}"),3,levels.Count));
                 textAt("Panel/Preview/Name",string.Format(tr("Level {0}"),level.Id));
-                textAt("Panel/Preview/Stats",string.Format(tr("Waves     {0}"),level.RoundCount)+"\n"+tr("Current version unrated"));
-                if(map!=null)root.transform.Find("Panel/Preview/Map").GetComponent<LevelMapPreviewGraphic>().Bind(new LevelMapConfig(map));
+                textAt("Panel/Preview/Stats",string.Format(tr("Waves     {0}"),level.RoundCount)+"    |    "+string.Format(tr("Best stars: {0}/5"),5));
+                if(map!=null)root.transform.Find("Panel/Preview/Map").GetComponent<LevelMapPreviewGraphic>().BindEditorPreview(AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_UIAssets/LevelPreviews/"+LevelPreviewCatalog.LogicalName(level.Id)+".png"));
             }
             if(name=="LevelDetailView")
             {
                 textAt("Panel/DetailTitle",string.Format(tr("Level {0} Detail"),level.Id));
                 textAt("Panel/LevelName",string.Format(tr("Level {0}"),level.Id));
-                textAt("Panel/BestStarText",tr(state.Contains("legacy")?"Legacy clear; current version unrated":"Current version unrated"));
-                for(int i=1;i<=5;i++)root.transform.Find("Panel/Star"+i).GetComponent<Image>().color=new Color(.28f,.35f,.44f);
+                textAt("Panel/BestStarText",tr("Not cleared"));
+                for(int i=1;i<=5;i++)root.transform.Find("Panel/Star"+i).GetComponent<Image>().color=new Color(.54f,.49f,.40f,.48f);
                 // 【2026-11-01】评级表删除：Info2 改显示最佳整关用时（与运行时口径一致）。
                 textAt("Panel/Info1",string.Format(tr("Waves     {0}"),level.RoundCount));
                 textAt("Panel/Info2",string.Format(tr("Best clear: {0}"),SaveManager.FormatTime(0)));
@@ -170,12 +194,13 @@ namespace FTProject.EditorTools
                 textAt("Panel/Info4",string.Format(tr("Start HP   {0}"),level.InitialHp));
                 textAt("Panel/Info5",tr(new[]{"Campaign Stage I","Campaign Stage II","Campaign Stage III","Campaign Stage IV","Campaign Stage V"}[Mathf.Clamp(level.Difficulty,1,5)-1]));
                 textAt("Panel/Info6",string.Format(tr("Best combat: {0}"),SaveManager.FormatPreciseTime(0)));
-                textAt("Panel/RatingTarget",tr("Clearing a level awards five stars until the rating rules are rebuilt")+"\n"+tr("Combat time excludes preparation, inter-wave waits and pauses"));
+                textAt("Panel/RatingTarget",tr("Clear for 5 stars")+"\n"+tr("Combat time excludes preparation, inter-wave waits and pauses"));
                 bool locked=state.Contains("locked");
                 textAt("Panel/LockReason",locked?tr("Clear the previous level first"):"");
                 root.transform.Find("Panel/LockReason").gameObject.SetActive(locked);
                 root.transform.Find("Panel/PlayBtn").gameObject.SetActive(!locked);
                 root.transform.Find("Panel/ReplayBtn").gameObject.SetActive(!locked);
+                textAt("Panel/PlayBtn/Label",tr("Start Challenge"));
                 textAt("Panel/EnemyLabel",tr("Enemies in this level"));
                 textAt("Panel/EnemyIcons",tr("Current version unrated"));
                 var roundRows=SimpleJSON.JSONNode.Parse(File.ReadAllText("Assets/ConfigJson/tbrounddata.json"));
@@ -192,42 +217,47 @@ namespace FTProject.EditorTools
                     item.transform.Find("Label").GetComponent<TMP_Text>().text=tr(enemy.Name);
                 }
                 root.transform.Find("Panel/EnemyIcons").gameObject.SetActive(false);
-                if(map!=null)root.transform.Find("Panel/Map").GetComponent<LevelMapPreviewGraphic>().Bind(new LevelMapConfig(map));
+                if(map!=null)root.transform.Find("Panel/Map").GetComponent<LevelMapPreviewGraphic>().BindEditorPreview(AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_UIAssets/LevelPreviews/"+LevelPreviewCatalog.LogicalName(level.Id)+".png"));
             }
             if(name=="LevelClearView")
             {
                 bool pending=state=="synthetic-savefailed" || state.Contains("savefailed");
                 bool failed=state.Contains("failure");
-                textAt("Panel/Title",tr(failed?"Defense Failed":"Level Clear!"));textAt("Panel/LevelName",string.Format(tr("Level {0}"),level.Id));
-                textAt("Panel/Stars",SelectView.StarRichText(failed?0:3));
-                textAt("Panel/StarDetail",failed?string.Format(tr("<color=#9FB3C8>Best</color> {0}"),"2/5"):string.Format(tr("This {0}    Best {1}"),"3/5","2/5"));
-                root.transform.Find("Panel/RecordTip").gameObject.SetActive(pending||!failed);
-                textAt("Panel/RecordTip",pending?tr("Record could not be saved; retry save"):tr("★ New Record! Best stars improved"));
-                textAt("Panel/Stats",string.Format(tr("HP {0}/{1}    Kills {2}    Leaks {3}"),8,10,120,2));
-                textAt("Panel/RatingTimes",string.Format(tr("Combat {0} · Level {1}"),"02:15.000","03:10.000"));
-                textAt("Panel/RatingContext",string.Format(tr("Boss leaks {0}"),1));
-                textAt("Panel/RatingReasons","");
-                root.transform.Find("Panel/NextBtn").gameObject.SetActive(!pending&&!failed);
-                textAt("Panel/RetryBtn/Label",tr(pending?"Retry Save":failed?"Try Again":"Replay"));
-                textAt("Panel/NextBtn/Label",tr("Next Level"));
+                var info=new LevelClearInfo{
+                    victory=!failed,levelId=level.Id,stars=failed?0:5,previousBest=0,
+                    hp=failed?0:8,maxHp=10,killed=failed?96:120,leaked=failed?10:2,bossLeaked=0,
+                    combatTimeMs=135000,levelTimeMs=190000,hasNext=true,nextLevelId=level.Id+1,
+                    progressSaved=!pending && !failed,savePending=pending,newRecord=!failed&&!pending
+                };
+                root.GetComponent<LevelClearView>().Render(info,tr);
             }
             if(name=="HudView")
             {
                 textAt("Bg_Gold/GoldText",level.InitialGold.ToString());
                 textAt("Bg_Hp/HpText",level.InitialHp+"/"+level.InitialHp);
-                textAt("Bg_Round/RoundText",tr("Ready"));
+                textAt("Bg_Round/RoundText",string.Format(tr("Wave {0} of {1}"),1,level.RoundIds.Count));
+                bool paused=state=="formal-paused";
+                textAt("Btn_Pause/Label",tr(paused?"Continue":"Pause"));
+                root.transform.Find("Btn_Pause/Symbol").gameObject.SetActive(!paused);
+                root.transform.Find("Btn_Pause/Resume").gameObject.SetActive(paused);
+                textAt("StartButton/Label",tr("Start"));
+                var tierOne=new cfg.TBTowerInfo(SimpleJSON.JSONNode.Parse(File.ReadAllText("Assets/ConfigJson/tbtowerinfo.json"))).DataList;
+                foreach(var t in tierOne.Where(x=>x.LevelId==level.Id&&x.Level==1))
+                    textAt("Btn_Tower_"+TowerCodexItem.IconSuffix(t.Type)+"/PriceText",t.Prices.ToString());
                 if(state=="wave-retry" || state=="previous-wave")
                 {
                     textAt("Bg_Round/RoundText",string.Format(tr("Wave {0}/{1}"),5,level.RoundIds.Count));
                     textAt("Btn_Pause/Label",tr("Pause"));
                     textAt("StartButton/Label",tr("In Progress"));
+                    root.GetComponent<HudView>().SetRunningArt(true);
                     root.transform.Find("Btn_RestartWave").GetComponent<Button>().interactable=true;
                     root.transform.Find("Btn_PreviousWave").GetComponent<Button>().interactable=true;
                 }
                 var board=new GameObject("Formal map layout preview",typeof(RectTransform),typeof(LevelMapPreviewGraphic));board.transform.SetParent(root.transform,false);board.transform.SetAsFirstSibling();
-                var boardRect=(RectTransform)board.transform;boardRect.anchorMin=Vector2.zero;boardRect.anchorMax=Vector2.one;boardRect.offsetMin=new Vector2(TacticalForgeLayout.BattleSideInset,TacticalForgeLayout.BattleVerticalInset);boardRect.offsetMax=-boardRect.offsetMin;
-                if(map!=null)board.GetComponent<LevelMapPreviewGraphic>().Bind(new LevelMapConfig(map));
-                var actions=(RectTransform)root.transform.Find("TowerActions");actions.gameObject.SetActive(state!="formal-prepare");
+                var boardRect=(RectTransform)board.transform;boardRect.anchorMin=Vector2.zero;boardRect.anchorMax=Vector2.one;boardRect.offsetMin=boardRect.offsetMax=Vector2.zero;
+                if(map!=null)board.GetComponent<LevelMapPreviewGraphic>().BindEditorPreview(AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_UIAssets/LevelPreviews/"+LevelPreviewCatalog.LogicalName(level.Id)+".png"));
+                bool showActions=state.StartsWith("synthetic-") && state!="synthetic-build";
+                var actions=(RectTransform)root.transform.Find("TowerActions");actions.gameObject.SetActive(showActions);
                 var rootRect=((RectTransform)root.transform).rect;
                 int columns=map.Cols, rows=map.Rows;
                 float unit=Mathf.Min((rootRect.width-2*TacticalForgeLayout.BattleSideInset)/columns,(rootRect.height-2*TacticalForgeLayout.BattleVerticalInset)/rows);
@@ -240,7 +270,22 @@ namespace FTProject.EditorTools
                 ((RectTransform)actions.Find("UpgradeBtn")).anchoredPosition=upgradePosition-selected;
                 ((RectTransform)actions.Find("SellBtn")).anchoredPosition=sellPosition-selected;
                 ((RectTransform)actions.Find("MoreBtn")).anchoredPosition=morePosition-selected;
-                if(state!="formal-prepare")
+                if (state=="synthetic-build")
+                {
+                    var build=(RectTransform)root.transform.Find("TowerBuildMenu");
+                    build.anchoredPosition=selected;
+                    build.gameObject.SetActive(true);
+                    var positions=new[]{upgradePosition,sellPosition,morePosition};
+                    foreach(var tower in tierOne.Where(x=>x.LevelId==level.Id&&x.Level==1))
+                    {
+                        string button="TowerBuildMenu/BuildBtn_"+TowerCodexItem.IconSuffix(tower.Type);
+                        ((RectTransform)root.transform.Find(button)).anchoredPosition=positions[tower.Type-1]-selected;
+                        textAt(button+"/Label",TowerPresentation.BuildLabel(tr(tower.Name)));
+                        textAt(button+"/PriceText",tower.Prices.ToString());
+                    }
+                    build.SetAsLastSibling();
+                }
+                if(showActions)
                 {
                     var center=new GameObject("Synthetic selected tower",typeof(RectTransform),typeof(Image));center.transform.SetParent(root.transform,false);
                     var centerRect=(RectTransform)center.transform;centerRect.anchoredPosition=actions.anchoredPosition;centerRect.sizeDelta=new Vector2(96,96);
@@ -249,6 +294,8 @@ namespace FTProject.EditorTools
                 }
                 textAt("TowerActions/UpgradeBtn/Label",tr("Upgrade"));textAt("TowerActions/SellBtn/Label",tr("Sell"));
                 textAt("TowerActions/MoreBtn/Label",tr("More"));
+                textAt("TowerActions/UpgradeBtn/PriceText","−28");
+                textAt("TowerActions/SellBtn/PriceText","+22");
                 if(state=="synthetic-more")
                 {
                     actions.gameObject.SetActive(false);
@@ -267,70 +314,25 @@ namespace FTProject.EditorTools
                 var nextRow=towerRows.FirstOrDefault(x=>x.Id==tower.UpgradeTo);
                 var next=nextRow!=null?new TowerConfig(nextRow):null;
                 root.transform.Find("Bg").gameObject.SetActive(true);root.transform.Find("Panel").gameObject.SetActive(true);
-                textAt("Panel/Title",tr(tower.Name)+"  Lv."+tower.Level);
-                textAt("Panel/Stats",tower.IsSlowAura?string.Format(tr("Slow {0:P0}  Range {1}  Refresh {2:0.00}s  DPS 0"),tower.EffectValue,tower.RadiusGrid,tower.CooldownSec)
-                    :string.Format(tr("ATK {0}  RNG {1}  SPD {2}s  DPS {3}"),tower.Power,tower.RadiusGrid,tower.CooldownSec,Mathf.Round(tower.Power/tower.CooldownSec*10)/10));
-                string upgradeText=next!=null?TowerPresentation.UpgradeSummary(tower,next,tr):tr("MAX");
-                if(next!=null&&state.Contains("poor"))upgradeText+="\n"+tr("Not enough gold")+"  −"+(next.Prices-20);
-                textAt("Panel/UpgradeInfo",upgradeText);
+                root.GetComponent<TowerInfoView>().ShowComparison(tower,next,tr);
+                textAt("Panel/UpgradeInfo",next!=null&&state.Contains("poor")?tr("Not enough gold")+"  −"+(next.Prices-20):"");
                 textAt("Panel/UpgradeBtn/Label",next!=null?string.Format(tr("Upgrade ({0})"),next.Prices):tr("MAX"));
                 root.transform.Find("Panel/UpgradeBtn").GetComponent<Button>().interactable=next!=null&&!state.Contains("poor");
                 var globals=SimpleJSON.JSONNode.Parse(File.ReadAllText("Assets/ConfigJson/tblevelrules.json"));
                 float refundRate=globals[0]["sellRefundRate"].AsFloat;
                 textAt("Panel/SellBtn/Label",string.Format(tr("Sell (+{0})"),Mathf.Max(0,Mathf.RoundToInt(tower.SellPrice*refundRate))));
                 textAt("Panel/RangeBtn/Label",tr("Range"));
-                var icon=root.transform.Find("Panel/TowerIcon").GetComponent<Image>();icon.sprite=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_UIAssets/UI/UI_TowerIcon_"+TowerCodexItem.IconSuffix(tower.Type)+".png");icon.color=Color.white;
             }
             if(name=="TowerCodexView")
             {
-                bool comparison=state=="formal-compare";
-                root.GetComponent<TacticalForgeLayout>().SetTowerComparison(comparison);
-                textAt("Panel/CompareBtn/Label",tr(comparison?"Back":"Compare"));
-                root.transform.Find("Panel/Empty").gameObject.SetActive(false);root.transform.Find("Panel/RetryBtn").gameObject.SetActive(false);
-                var allTowers=new cfg.TBTowerInfo(SimpleJSON.JSONNode.Parse(File.ReadAllText("Assets/ConfigJson/tbtowerinfo.json"))).DataList;
-                var towers=allTowers.Where(x=>x.Level==1);
-                var template=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/TowerCodexItem.prefab");
-                int index=0;
-                int selected=state.Contains("blast")?1:state.Contains("slow")?2:0;
-                foreach(var row in towers)
-                {
-                    var tab=root.transform.Find("Panel/Tabs/Type"+index);tab.gameObject.SetActive(!comparison);tab.GetComponentInChildren<TMP_Text>(true).text=tr(row.Name);
-                    var card=UnityEngine.Object.Instantiate(template,root.transform.Find("Panel/Cards/Viewport/Content"),false);card.SetActive(comparison||index==selected);card.GetComponent<TowerCodexItem>().enabled=false;index++;
-                    var t=new TowerConfig(row);card.transform.Find("Body/TypeName").GetComponent<TMP_Text>().text=tr(t.Name);
-                    card.GetComponent<TowerCodexItem>().ApplyPortrait(t.Type);
-                    card.transform.Find("Body/Role").GetComponent<TMP_Text>().text=tr(t.Type==2?"Area blast · swarm clearer":t.Type==3?"Slows enemies · control":"Single-target rapid fire");
-                    card.transform.Find("Body/DpsRow").GetComponent<TMP_Text>().text=t.IsSlowAura?string.Format(tr("Slow {0:P0} · DPS 0"),t.EffectValue):string.Format(tr("Damage   {0}"),t.Power);
-                    card.transform.Find("Body/RangeRow").GetComponent<TMP_Text>().text=string.Format(tr("Range    {0:F1}"),t.RadiusGrid);
-                    card.transform.Find("Body/SpeedRow").GetComponent<TMP_Text>().text=string.Format(tr("Speed    {0:F2}"),t.CooldownSec);
-                    card.transform.Find("Body/PriceRow").GetComponent<TMP_Text>().text=string.Format(tr("Cost     {0}"),t.Prices);
-                    card.transform.Find("Body/DescText").GetComponent<TMP_Text>().text=TowerPresentation.Description(t,tr);
-                    if(comparison)
-                    {
-                        foreach(string child in new[]{"Icon","DpsRow","RangeRow","SpeedRow","PriceRow","Divider"})card.transform.Find("Body/"+child).gameObject.SetActive(false);
-                        card.transform.Find("Body/DescText").GetComponent<TMP_Text>().text=string.Join("\n\n",allTowers.Where(x=>x.Type==t.Type).OrderBy(x=>x.Level).Select(x=>
-                        {
-                            var value=new TowerConfig(x);return "Lv."+value.Level+"\n"+(value.IsSlowAura?string.Format(tr("Slow {0:P0} · DPS 0"),value.EffectValue):string.Format(tr("Damage   {0}"),value.Power))+"\n"+string.Format(tr("Range    {0:F1}"),value.RadiusGrid)+" · "+value.CooldownSec.ToString("0.00")+"s\n"+string.Format(tr("Cost     {0}"),value.Prices);
-                        }).ToArray());
-                    }
-                }
+                var rows=new cfg.TBTowerInfo(SimpleJSON.JSONNode.Parse(File.ReadAllText("Assets/ConfigJson/tbtowerinfo.json"))).DataList;
+                int type=state.Contains("blast")?2:state.Contains("slow")?3:1;
+                root.GetComponent<TowerCodexView>().Preview(rows,levels,tr,type,state.Contains("compare"));
             }
             if(name=="MonsterCodexView")
             {
-                bool detail=state=="formal-detail";root.transform.Find("Panel/Grid").gameObject.SetActive(!detail);
-                foreach(string child in new[]{"Name","Portrait","Stats"})root.transform.Find("Panel/"+child).gameObject.SetActive(detail);
-                root.transform.Find("Panel/Empty").gameObject.SetActive(false);root.transform.Find("Panel/RetryBtn").gameObject.SetActive(false);
-                var enemies=new cfg.TBEnemyData(SimpleJSON.JSONNode.Parse(File.ReadAllText("Assets/ConfigJson/tbenemydata.json"))).DataList.GroupBy(x=>x.ResName).Select(x=>x.First()).OrderBy(x=>x.Id).ToArray();
-                var template=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/TacticalMonsterItem.prefab");
-                foreach(var enemy in enemies)
-                {
-                    var item=UnityEngine.Object.Instantiate(template,root.transform.Find("Panel/Grid/Viewport/Content"),false);item.SetActive(true);
-                    item.transform.Find("Body/Label").GetComponent<TMP_Text>().text=tr(enemy.Name);
-                    item.transform.Find("Body/Details/Label").GetComponent<TMP_Text>().text=tr("View Details");
-                    item.transform.Find("Body/Portrait").GetComponent<Image>().sprite=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_UIAssets/UI/TacticalForge/Portraits/"+enemy.ResName+".png");
-                }
-                textAt("Panel/Name",tr(enemies[0].Name));
-                root.transform.Find("Panel/Portrait").GetComponent<Image>().sprite=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_UIAssets/UI/TacticalForge/Portraits/"+enemies[0].ResName+".png");
-                textAt("Panel/Stats","HP "+enemies[0].Hp+"\n"+tr("Speed")+" "+enemies[0].Speed+"\nFORMAL CONFIG ROW "+enemies[0].Id);
+                var rows=new cfg.TBEnemyData(SimpleJSON.JSONNode.Parse(File.ReadAllText("Assets/ConfigJson/tbenemydata.json"))).DataList;
+                root.GetComponent<MonsterCodexView>().Preview(rows,tr,state.StartsWith("entry-")?int.Parse(state.Substring(6)):state.Contains("last")?106:state.Contains("detail")?4:0);
             }
             var notice=new GameObject("Preview evidence label",typeof(RectTransform),typeof(TextMeshProUGUI));notice.transform.SetParent(root.transform,false);
             var label=notice.GetComponent<TextMeshProUGUI>();label.font=root.GetComponentInChildren<TMP_Text>(true).font;label.fontSize=16;label.color=new Color(.62f,.70f,.78f);label.raycastTarget=false;
@@ -338,7 +340,7 @@ namespace FTProject.EditorTools
             var r=(RectTransform)notice.transform;r.anchorMin=new Vector2(0,0);r.anchorMax=new Vector2(1,0);r.pivot=new Vector2(.5f,0);r.anchoredPosition=new Vector2(0,8);r.sizeDelta=new Vector2(-128,30);
         }
 
-        public static string ValidateAssets()
+        public static string ValidateAssets(string outputFolder=null)
         {
             if(EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("Edit mode only.");
             var paths=Directory.GetFiles("Assets/Prefabs/UI","*.prefab").Concat(new[]{"Assets/HotUpdateUI/SplashView.prefab","Assets/HotUpdateUI/LoadingView.prefab","Assets/Resources/BootUI/HotUpdateView.prefab"});
@@ -364,7 +366,9 @@ namespace FTProject.EditorTools
             var dependencies=AssetDatabase.GetDependencies(boot,true);
             foreach(string dependency in dependencies)
                 if(dependency.EndsWith(".cs") && dependency.StartsWith("Assets/Scripts/"))issues.Add("AOT shell depends on hot-update script: "+dependency);
-            string output="Docs/UI_Redesign/Implementation/2026-10-26/evidence/prefab-reference-check.json";
+            string folder=outputFolder??".battle3d-progress/songfeng-preview";
+            Directory.CreateDirectory(folder);
+            string output=Path.Combine(folder,"prefab-reference-check.json");
             var report=new SimpleJSON.JSONObject();report["prefabsChecked"]=count;report["issueCount"]=issues.Count;
             var errors=new SimpleJSON.JSONArray();foreach(string issue in issues)errors.Add(issue);report["issues"]=errors;
             var fonts=new SimpleJSON.JSONArray();foreach(string dependency in dependencies.Where(x=>x.Contains("/Fonts/")))fonts.Add(dependency);report["bootEmbeddedFontDependencies"]=fonts;
@@ -389,6 +393,7 @@ namespace FTProject.EditorTools
                 // Validate actual glyphs against the authored backing, not just the text rectangle.
                 Transform sibling=text.transform.parent!=null?text.transform.parent.Find(text.name+"Backing"):null;
                 Image backing=sibling!=null?sibling.GetComponent<Image>():null;
+                if(backing && !backing.isActiveAndEnabled) backing=null;
                 if(backing!=null && backing.transform.GetSiblingIndex()>text.transform.GetSiblingIndex())covered.Add(path);
                 for(Transform ancestor=text.transform;backing==null && ancestor!=null;ancestor=ancestor.parent)
                 {
@@ -397,11 +402,17 @@ namespace FTProject.EditorTools
                     if(shared!=null)backing=shared.GetComponent<Image>();
                 }
                 // The full-page result and codex detail plates are authored siblings.
-                if(backing==null && root.name=="LevelClearView")backing=root.transform.Find("Panel/ResultSurface").GetComponent<Image>();
+                if (backing==null && text.transform.parent?.name=="Panel")
+                {
+                    var panel=text.transform.parent;
+                    if (text.name=="Title" || text.name=="CodexTitle" || text.name=="DetailTitle")
+                        backing=panel.Find("Roof")?.GetComponent<Image>() ?? panel.Find("Band")?.GetComponent<Image>();
+                    if (text.name=="FailText") backing=panel.Find("FailPlate")?.GetComponent<Image>();
+                }
                 if(backing==null && root.name=="TowerCodexView")
                 {
                     var body=text.transform.parent;
-                    if(body!=null && body.name=="Body")
+                    if(body!=null && body.name=="Body" && text.name!="TypeName")
                     {
                         var detail=body.Find("DetailsBacking");
                         backing=body.Find(detail!=null && detail.gameObject.activeSelf?"DetailsBacking":"CardBg").GetComponent<Image>();

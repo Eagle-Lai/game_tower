@@ -85,6 +85,8 @@ namespace FTProject
         private TMP_Text _summary;
         [SerializeField] private GameObject gridItemPrefab;
         private Transform _gridContent;
+        private TMP_Text _totalStars;
+        private TMP_Text _pageText;
         private TMP_Text _previewTitle;
         private TMP_Text _previewStats;
         private LevelMapPreviewGraphic _mapPreview;
@@ -196,6 +198,12 @@ namespace FTProject
             _gridContent = transform.Find("Panel/Grid/Viewport/Content");
             if (_gridContent != null)
             {
+                _leftBtn = FindButton("Panel/LeftBtn");
+                _rightBtn = FindButton("Panel/RightBtn");
+                _leftBtn.onClick.AddListener(() => TurnPage(-1));
+                _rightBtn.onClick.AddListener(() => TurnPage(1));
+                _totalStars = FindText("Panel/TotalStars");
+                _pageText = FindText("Panel/PageText");
                 _previewTitle = FindText("Panel/Preview/Name");
                 _previewStats = FindText("Panel/Preview/Stats");
                 _mapPreview = transform.Find("Panel/Preview/Map").GetComponent<LevelMapPreviewGraphic>();
@@ -287,70 +295,94 @@ namespace FTProject
             RefreshHeader(_levels.Count);
         }
 
+        public const int PageSize = 6;
+        public int CurrentPage { get; private set; }
+
         private void BuildGrid()
         {
-            _levels = Configs.LevelTable != null ? Configs.LevelTable.DataList : null;
-            int count = _levels != null ? _levels.Count : 0;
-            if (gridItemPrefab == null) throw new System.InvalidOperationException("SelectView grid item is not assigned");
-            while (_gridItems.Count < count)
+            _levels = Configs.LevelTable?.DataList;
+            int count = _levels?.Count ?? 0;
+            if (!gridItemPrefab) throw new System.InvalidOperationException("SelectView grid item is not assigned");
+            while (_gridItems.Count < Mathf.Min(count, PageSize))
             {
                 GameObject item = Instantiate(gridItemPrefab, _gridContent, false);
                 UiAudio.Bind(item);
-                item.SetActive(true);
-                Button button = item.transform.Find("Body").GetComponent<Button>();
-                int index = _gridItems.Count;
-                button.onClick.AddListener(() => SelectGridLevel(_levels[index].Id));
+                int slot = _gridItems.Count;
+                item.transform.Find("Body").GetComponent<Button>().onClick.AddListener(() =>
+                {
+                    int index = CurrentPage * PageSize + slot;
+                    if (index < _levels.Count) SelectGridLevel(_levels[index].Id);
+                });
                 _gridItems.Add(item);
             }
-            for (int i = 0; i < _gridItems.Count; i++) _gridItems[i].SetActive(i < count);
             if (count == 0)
             {
+                foreach (var item in _gridItems) item.SetActive(false);
                 _previewTitle.text = Localization.Get("Level config incomplete") ?? "Level config incomplete";
                 _previewStats.text = Localization.Get("Config load failed, see Console") ?? "Config load failed, see Console";
-                _briefingButton.interactable = false; return;
+                _mapPreview.Bind((LevelMapConfig)null);
+                _leftBtn.interactable = _rightBtn.interactable = _briefingButton.interactable = false;
+                return;
             }
-            if (_selectedLevelId <= 0 || !_levels.Exists(x => x.Id == _selectedLevelId))
-            {
-                // 【2026-10-30】不再优先选中"可续玩的关"（局内不落盘，没有续局），
-                // 默认落在第一关未通关的关卡上。
-                _selectedLevelId = _levels[Mathf.Max(0, FirstUnclearedIndex())].Id;
-            }
+            if (!_levels.Exists(x => x.Id == _selectedLevelId))
+                _selectedLevelId = _levels[Mathf.Max(0,FirstUnclearedIndex())].Id;
             RefreshHeader(count);
             SelectGridLevel(_selectedLevelId);
         }
 
+        private void TurnPage(int delta)
+        {
+            int index = (CurrentPage + delta) * PageSize;
+            if (_levels != null && index >= 0 && index < _levels.Count)
+                SelectGridLevel(_levels[index].Id);
+        }
+
+        public static void ShowLevelTile(Transform body, int levelId, bool selected, bool unlocked, int stars)
+        {
+            body.Find("Selected").gameObject.SetActive(selected);
+            body.GetComponent<Image>().color = unlocked ? Color.white : new Color(.86f,.83f,.77f);
+            var label = body.Find("Label").GetComponent<TMP_Text>();
+            label.text = levelId.ToString();
+            label.color = selected ? new Color(1f,.96f,.79f) : unlocked ? new Color(.05f,.24f,.2f) : new Color(.34f,.3f,.23f);
+            body.Find("Lock").gameObject.SetActive(!unlocked);
+            var strip = body.Find("Stars");
+            strip.gameObject.SetActive(unlocked);
+            for (int i=0;i<strip.childCount;i++)
+                strip.GetChild(i).GetComponent<Image>().color = i < stars ? Color.white : new Color(.56f,.5f,.42f,.5f);
+        }
+
         private void SelectGridLevel(int id)
         {
+            int index = _levels.FindIndex(x => x.Id == id);
+            if (index < 0) return;
             _selectedLevelId = id;
+            CurrentPage = index / PageSize;
+            int pages = (_levels.Count + PageSize - 1) / PageSize;
+            _leftBtn.interactable = CurrentPage > 0;
+            _rightBtn.interactable = CurrentPage + 1 < pages;
+            _pageText.text = (CurrentPage+1) + " / " + pages;
             SaveManager save = SaveManager.Instance;
-            for (int i = 0; i < _levels.Count; i++)
+            for (int i = 0; i < _gridItems.Count; i++)
             {
-                int levelId = _levels[i].Id;
-                int stars = save != null ? save.GetStars(levelId) : 0;
-                bool unlocked = save == null || save.IsUnlocked(levelId);
-                Transform body = _gridItems[i].transform.Find("Body");
-                body.GetComponent<Image>().color = levelId == id ? new Color(.10f,.27f,.34f) : new Color(.118f,.161f,.224f);
-                body.GetComponent<Outline>().effectColor = levelId == id ? new Color(.208f,.878f,1f) : new Color(.325f,.404f,.498f);
-                TMP_Text label = body.Find("Label").GetComponent<TMP_Text>();
-                // 【2026-10-30】去掉了"Continue"这一档：局内不落盘，没有可续玩的局。
-                // 【2026-11-01】评级下线后只有两种状态：未解锁 / 已通关（恒 5 星）。
-                string status = !unlocked ? Localization.Get("Locked") ?? "Locked"
-                    : stars > 0 ? new string('★', stars) + new string('☆', SaveManager.MaxStars - stars)
-                    : Localization.Get("Not cleared") ?? "未通关";
-                label.text = FormatGridLabel(levelId, levelId == id, status);
-                label.color = unlocked ? Color.white : new Color(.624f,.702f,.784f);
-                LanguageManager.ApplyFont(label);
+                int position = CurrentPage * PageSize + i;
+                _gridItems[i].SetActive(position < _levels.Count);
+                if (position >= _levels.Count) continue;
+                int levelId = _levels[position].Id;
+                ShowLevelTile(_gridItems[i].transform.Find("Body"), levelId, levelId == id,
+                    save == null || save.IsUnlocked(levelId), save != null ? save.GetStars(levelId) : 0);
             }
             LevelConfig level = Configs.GetLevel(id);
             _previewTitle.text = Localization.LevelName(id, level.Name);
             int best = save != null ? save.GetStars(id) : 0;
-            _previewStats.text = (Localization.Get("Waves     {0}", level.RoundCount) ?? string.Format("Waves {0}", level.RoundCount))
-                + "\n" + (Localization.Get("Current version best: {0}/5", best) ?? string.Format("Current version best: {0}/5", best));
-            if (save != null && !save.IsUnlocked(id))
-                _previewStats.text += "\n" + (Localization.Get("Clear the previous level first") ?? "Clear the previous level first");
-            LanguageManager.ApplyFont(_previewTitle); LanguageManager.ApplyFont(_previewStats);
+            string status = save != null && !save.IsUnlocked(id)
+                ? Localization.Get("Clear the previous level first") ?? "Clear the previous level first"
+                : Localization.Get("Best stars: {0}/5", best) ?? ("Best " + best + "/5");
+            _previewStats.text = (Localization.Get("Waves     {0}", level.RoundCount) ?? ("Waves " + level.RoundCount))
+                + "    |    " + status;
+            LanguageManager.ApplyFont(_previewTitle);
+            LanguageManager.ApplyFont(_previewStats);
             _mapPreview.Bind(id);
-            // Locked levels remain inspectable. The briefing exposes the exact unlock reason.
+            // Locked cards open a read-only briefing. The challenge itself still checks the save.
             _briefingButton.interactable = true;
         }
 
@@ -748,6 +780,13 @@ namespace FTProject
         {
             int cleared = SaveManager.Instance.ClearedCount;
             int stars = SaveManager.Instance.TotalStars;
+            if (_totalStars)
+            {
+                _totalStars.text = stars + "/" + (levelCount * SaveManager.MaxStars);
+                SetText(_summary,Localization.Get("Cleared {0}/{1}",cleared,levelCount) ?? ("Cleared " + cleared + "/" + levelCount));
+                SetText(_title,Localization.Get("Select Level") ?? "选择关卡");
+                return;
+            }
             // 数字提亮、星级用金色（效果图 01 的 Summary 配色）
             SetText(_summary, Localization.Get("Cleared <color=#E8F0FA>{0}/{1}</color>　<color=#FFC94D>★ {2}/{3}</color>", cleared, levelCount, stars, levelCount * SaveManager.MaxStars)
                 ?? string.Format(

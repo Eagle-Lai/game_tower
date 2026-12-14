@@ -17,6 +17,138 @@ namespace FTProject.EditorTools
     [InitializeOnLoad]
     public static class BalancePlayModeVerifier
     {
+        // Optional comparison of the two renderers with a fresh test-only database per run.
+        // A boundary is taken after real purchases, at the start of the automatic wave wait.
+        private static PresentationProbe _probe;
+        private sealed class PresentationProbe : IDisposable
+        {
+            private readonly bool _requested = BattleStage.Requested;
+            private readonly UnityEngine.Random.State _random = UnityEngine.Random.state;
+            private readonly HashSet<int> _shots = new HashSet<int>();
+            private readonly JSONNode _summary = new JSONObject();
+            private readonly int _level;
+            private readonly bool _three;
+            private IDisposable _storage, _rules;
+            private int _lastFrame = -1;
+            private int _wave, _peak;
+
+            public PresentationProbe(JSONNode run)
+            {
+                if (!SaveManager.IsTestStorage || !GameClock.IsManualSimulation || run["resumeSaved"].AsBool)
+                    throw new InvalidOperationException("Renderer comparison requires a new isolated manual replay.");
+                _level = run["levelId"].AsInt;
+                _three = run["view"].Value == "3D";
+                if (!_three && run["view"].Value != "2D") throw new InvalidDataException("Unknown replay view");
+                _summary["view"] = run["view"].Value;
+                _summary["seed"] = 731;
+                _summary["waves"] = new JSONArray();
+                _summary["shots"] = new JSONArray();
+                if (run["shotSteps"] != null)
+                    foreach (var kv in run["shotSteps"]) _shots.Add(kv.Value.AsInt);
+            }
+
+            public void Prepare()
+            {
+                _storage = SaveManager.Instance.SetTestStorageContext("replay-" + Guid.NewGuid().ToString("N"));
+                _rules = SaveManager.Instance.UseProductionUnlockRulesForTest();
+                _summary["before"] = Progress();
+                UnityEngine.Random.InitState(731);
+                BattleStage.Requested = _three;
+            }
+
+            public void Check()
+            {
+                if (!SaveManager.IsTestStorage || BattleStage.Active != _three)
+                    throw new InvalidOperationException("Actual battle view or storage differs from request.");
+                _summary["active3D"] = BattleStage.Active;
+                _summary["isolated"] = SaveManager.IsTestStorage;
+            }
+
+            public bool AwaitFrame => _lastFrame == Time.frameCount;
+
+            public bool Sample(GameFlowManager flow, LevelRunMetrics metrics)
+            {
+                if (metrics.waves.Count > 0)
+                {
+                    var w = metrics.waves[metrics.waves.Count - 1];
+                    if (_wave != w.ordinal)
+                    {
+                        _wave = w.ordinal;
+                        _peak = 0;
+                        var sample = new JSONObject();
+                        sample["ordinal"] = _wave;
+                        sample["roundId"] = flow.Level.RoundIds[_wave - 1];
+                        sample["startStep"] = StepCosts.Count;
+                        sample["startLevelMs"] = GameClock.LevelElapsedMs;
+                        sample["startCombatMs"] = GameClock.CombatElapsedMs;
+                        sample["speed"] = GameClock.Speed;
+                        _summary["waves"].Add(sample);
+                    }
+                    if (w.peakAlive > _peak)
+                    {
+                        _peak = w.peakAlive;
+                        var sample = _summary["waves"][_wave - 1];
+                        sample["peak"] = _peak;
+                        sample["peakStep"] = StepCosts.Count;
+                        sample["peakCombatMs"] = GameClock.CombatElapsedMs;
+                    }
+                }
+                if (!_shots.Remove(StepCosts.Count)) return false;
+                if (!Camera.main || BattleStage.Active != _three) throw new InvalidOperationException("No requested view");
+                var shot = new JSONObject();
+                string file = "run" + _runIndex + "-L" + _level + "-W" + _wave + "-step" + StepCosts.Count + ".png";
+                shot["name"] = file; shot["step"] = StepCosts.Count;
+                shot["alive"] = metrics.successfulSpawned - metrics.killed - metrics.leaked;
+                shot["hp"] = PlayerDataManager.Instance.Hp;
+                shot["combatMs"] = GameClock.CombatElapsedMs;
+                shot["speed"] = GameClock.Speed;
+                _summary["shots"].Add(shot);
+                _lastFrame = Time.frameCount;
+                ScreenCapture.CaptureScreenshot(Path.Combine(_out, file));
+                return true;
+            }
+
+            private JSONNode Progress()
+            {
+                var save = SaveManager.Instance;
+                JSONNode p = new JSONObject();
+                p["stars"] = save.GetStars(_level);
+                p["clears"] = save.Data.Find(_level)?.clearCount ?? 0;
+                p["nextUnlocked"] = save.IsUnlocked(_level + 1);
+                p["bestHp"] = save.GetBestHpLeft(_level);
+                p["bestMs"] = save.GetBestTimeMs(_level);
+                p["bestCombatMs"] = save.GetBestCombatTimeMs(_level);
+                return p;
+            }
+
+            public JSONNode Result(LevelRunMetrics metrics)
+            {
+                Check();
+                _summary["end"] = Progress();
+                _summary["goldCarry"] = PlayerDataManager.Instance.GoldCarry;
+                _summary["missingShots"] = _shots.Count;
+                _summary["cameraEnabled"] = Camera.main != null;
+                _summary["stageVisible"] = BattleStage.Active && BattleStage.Current.gameObject.activeInHierarchy;
+                if (metrics != null && metrics.victory)
+                {
+                    var save = SaveManager.Instance;
+                    _summary["committed"] = save.IsRunCommitted(_level, metrics.runId);
+                    _summary["repeatAccepted"] = save.RecordClear(_level, metrics);
+                    _summary["afterRepeat"] = Progress();
+                }
+                return _summary;
+            }
+
+            public void Dispose()
+            {
+                BattleStage.Requested = _requested;
+                UnityEngine.Random.state = _random;
+                _rules?.Dispose();
+                _storage?.Dispose();
+                _probe = null;
+            }
+        }
+
         private const string RequestKey = "FT.Balance.PlayRequest";
         private static JSONNode _request;
         private static readonly List<JSONNode> Runs = new List<JSONNode>();
@@ -103,8 +235,8 @@ namespace FTProject.EditorTools
             SessionState.SetString("FT.Balance.TestStorageContext", string.IsNullOrEmpty(resumeContext) ? "replay-" + Guid.NewGuid().ToString("N") : resumeContext);
             _oldStartScene = EditorSceneManager.playModeStartScene != null ? AssetDatabase.GetAssetPath(EditorSceneManager.playModeStartScene) : "";
             SessionState.SetString("FT.Balance.OldStartScene", _oldStartScene);
-            var scene = AssetDatabase.LoadAssetAtPath<SceneAsset>("Assets/Scenes/main.unity");
-            if (scene == null) throw new FileNotFoundException("Assets/Scenes/main.unity");
+            var scene = AssetDatabase.LoadAssetAtPath<SceneAsset>("Assets/Scenes/Main.unity");
+            if (scene == null) throw new FileNotFoundException("Assets/Scenes/Main.unity");
             EditorSceneManager.playModeStartScene = scene;
             EditorApplication.isPlaying = true;
         }
@@ -243,6 +375,8 @@ namespace FTProject.EditorTools
             }
             if (state == PlayModeStateChange.ExitingPlayMode)
             {
+                IsolatedBalancePresentation.EndRun();
+                _probe?.Dispose();
                 RemoveOutcomeObservers();
                 if (_manualClock != null) { _manualClock.Dispose(); _manualClock = null; }
                 SessionState.EraseString("FT.Balance.TestStorageContext");
@@ -295,6 +429,7 @@ namespace FTProject.EditorTools
                 {
                     if (_teardownFrame < 0)
                     {
+                        IsolatedBalancePresentation.EndRun();
                         flow.TeardownLevel(); _teardownFrame = Time.frameCount;
                         UnityEngine.Rendering.SortingGroup.UpdateAllSortingGroups();
                         return;
@@ -318,12 +453,24 @@ namespace FTProject.EditorTools
                     UIManager.Instance.Close(LevelDetailView.LogicalName);
                     UIManager.Instance.Close("LoadingView");
                     LevelLoadingMask.Hide();
+                    if (!string.IsNullOrEmpty(run["view"].Value))
+                    {
+                        _probe = new PresentationProbe(run);
+                        _probe.Prepare();
+                    }
                     flow.InitLevel(run["levelId"].AsInt, run["resumeSaved"].AsBool);
+                    _probe?.Check();
                     _initialGold = PlayerDataManager.Instance.Gold;
                     _initialHp = PlayerDataManager.Instance.Hp;
                     EnemyOutcomes.Clear(); OperationStages.Clear();
                     if (flow.State != GameFlowState.Preparing) throw new InvalidOperationException("Level did not enter Preparing");
-                    GameClock.Speed = run["speed"].AsFloat > 0 ? run["speed"].AsFloat : 1;
+                    float speed = run["speed"].AsFloat > 0 ? run["speed"].AsFloat : 1;
+                    if (_probe == null) GameClock.Speed = speed;
+                    else
+                    {
+                        EventDispatcher.TriggerEvent<float>(EventName.GameSpeedChangeRequestEvent, speed);
+                        if (!Mathf.Approximately(GameClock.Speed, speed)) throw new InvalidOperationException("Requested replay speed was rejected.");
+                    }
                     Time.timeScale = 1; GameClock.SetBackground(false);
                     _shopWave = -1; _lastPlanShopMs = -1;
                     Operations.Clear(); Boundaries.Clear(); StepCosts.Clear();
@@ -371,6 +518,7 @@ namespace FTProject.EditorTools
                     // Let Unity realize the newly instantiated scene objects for one rendered frame.
                     return;
                 }
+                if (_probe != null && _probe.AwaitFrame) return;
                 int count = Math.Max(1, _request["stepsPerUpdate"].AsInt);
                 // Video capture is strictly one fixed tick per captured frame, otherwise the
                 // simulated clock and the video timeline drift apart.
@@ -439,7 +587,8 @@ namespace FTProject.EditorTools
                     }
                     if (_plannedOperations != null && flow.State == GameFlowState.RoundRunning)
                     {
-                        var waveMetrics = flow.RunMetrics.waves;
+                        // Read the same live metrics already inspected above, without a per-step JSON clone.
+                        var waveMetrics = metrics.waves;
                         double begin = waveMetrics[waveMetrics.Count - 1].combatStartSeconds;
                         long elapsed = LevelRunMetrics.ToMilliseconds(GameClock.CombatElapsedSeconds - begin);
                         int countBeforeReplay = Operations.Count;
@@ -455,6 +604,7 @@ namespace FTProject.EditorTools
                     EventDispatcher.TriggerEvent(EventName.UpdateEvent);
                     _flowLate();
                     StepCosts.Add((EditorApplication.timeSinceStartup - stepStart) * 1000);
+                    if (_probe != null && _probe.Sample(flow, metrics)) return;
                     if (BalanceVideoRecorder.Running)
                     {
                         BalanceVideoRecorder.PushFrame();
@@ -736,6 +886,12 @@ namespace FTProject.EditorTools
             row["waveOrdinal"] = flow.CurrentRoundIndex;
             row["spawnSerial"] = enemy.EvidenceSpawnSerial;
             row["enemyId"] = enemy.Config.Id;
+            if (_probe != null)
+            {
+                row["step"] = StepCosts.Count + 1;
+                row["resName"] = enemy.Config.ResName;
+                if (leaked) row["gold"] = PlayerDataManager.Instance.Gold;
+            }
             row["isFlying"] = enemy.Config.IsFlying;
             row["type"] = (int)enemy.Config.Type;
             row["leaked"] = leaked;
@@ -765,6 +921,11 @@ namespace FTProject.EditorTools
             op["action"] = action; op["row"] = row; op["col"] = col;
             op["towerId"] = towerId; op["cost"] = cost; op["balanceAfter"] = PlayerDataManager.Instance.Gold;
             op["pathLength"] = Math.Max(0, AStarManager.Instance.CurrentPathLength - 1);
+            if (_probe != null)
+            {
+                op["step"] = StepCosts.Count;
+                op["goldCarry"] = PlayerDataManager.Instance.GoldCarry;
+            }
             Operations.Add(op);
         }
 
@@ -788,6 +949,11 @@ namespace FTProject.EditorTools
             {
                 if (tower == null) continue;
                 JSONNode row = new JSONObject(); row["row"] = tower.Cell.Row; row["col"] = tower.Cell.Col;
+                if (_probe != null)
+                {
+                    row["level"] = tower.Config.Level;
+                    row["invested"] = tower.InvestedGold;
+                }
                 row["towerId"] = tower.Config.Id; row["damage"] = tower.EvidenceDamage;
                 row["overkill"] = tower.EvidenceOverkill; row["hits"] = tower.EvidenceHits;
                 row["airHits"] = tower.EvidenceAirHits; row["slowApplications"] = tower.EvidenceSlowApplications;
@@ -829,6 +995,14 @@ namespace FTProject.EditorTools
             var groundPath = AStarManager.Instance.GetPath();
             if (groundPath != null) foreach (var point in groundPath)
             { var coordinate = new JSONArray(); coordinate.Add(point.X); coordinate.Add(point.Y); row["pathCells"].Add(coordinate); }
+            if (_probe != null)
+            {
+                row["step"] = StepCosts.Count;
+                row["goldCarry"] = PlayerDataManager.Instance.GoldCarry;
+                row["hp"] = PlayerDataManager.Instance.Hp;
+                row["levelMs"] = GameClock.LevelElapsedMs;
+                row["combatMs"] = GameClock.CombatElapsedMs;
+            }
             row["layout"] = TowerContributions(); Boundaries.Add(row);
             if (run["screenshots"].AsBool && (wave == 1 || wave == 10 || wave == 25))
             {
@@ -887,6 +1061,11 @@ namespace FTProject.EditorTools
             entry["storagePath"] = SaveManager.Instance.StorageLocation;
             // 【2026-10-30】终局塔阵签名留在结果里，供 ×1/×2/×3 比对"布阵没有被倍速改变"。
             entry["finalTowerSignature"] = TowerSignature();
+            if (_probe != null)
+            {
+                entry["presentation"] = _probe.Result(metrics);
+                _probe.Dispose();
+            }
             Results.Add(entry);
             WriteResults();
             // One mp4 per run: flush here so a multi-level batch produces one file per level.
@@ -929,6 +1108,7 @@ namespace FTProject.EditorTools
 
         private static void Finish(string phase)
         {
+            _probe?.Dispose();
             bool keepPlaying = phase == "complete" && _request != null && _request["keepPlaying"].AsBool;
             WriteStatus(phase); WriteResults();
             // A stale cancel flag would abort the next batch the instant it starts.

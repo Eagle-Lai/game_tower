@@ -18,10 +18,6 @@ namespace FTProject
     {
         public const string LogicalName = "MainMenuView";
 
-        private static readonly Color Cyan = new Color(0.208f, 0.878f, 1f, 1f);           // #35E0FF
-        private static readonly Color Gold = new Color(1f, 0.788f, 0.302f, 1f);           // #FFC94D
-        private static readonly Color TextSecondary = new Color(0.624f, 0.702f, 0.784f, 1f);
-        private static readonly Color TextTertiary = new Color(0.369f, 0.451f, 0.588f, 1f);
 
         private TMP_Text _title;
         private TMP_Text _subtitle;
@@ -56,13 +52,8 @@ namespace FTProject
             if (_settingBtn != null) _settingBtn.onClick.AddListener(OnClickSetting);
             if (_quitBtn != null) _quitBtn.onClick.AddListener(OnClickQuit);
 
-            if (_title != null) _title.color = Cyan;
-            if (_subtitle != null) _subtitle.color = TextSecondary;
-            if (_starText != null) _starText.color = Gold;
-            if (_clearText != null) _clearText.color = TextSecondary;
             if (_version != null)
             {
-                _version.color = TextTertiary;
                 // 底部中间版本行（P：版本号显示与日志）：显示"应用版本 · 资源版本"。
                 // 资源版本来自 YooAsset 激活清单 —— 热更完成后进主菜单，这里自动变成新版本；
                 // 编辑器直读 / 纯 AB 模式下资源版本拿不到，只显示应用版本。
@@ -122,6 +113,7 @@ namespace FTProject
         /// </summary>
         private void RefreshStats()
         {
+            SongfengLayout.Brand(transform, LanguageManager.Current);
             int totalLevels = Configs.LevelTable != null && Configs.LevelTable.DataList != null
                 ? Configs.LevelTable.DataList.Count
                 : 0;
@@ -153,11 +145,6 @@ namespace FTProject
             if (_continueBtn != null && _continueBtn.gameObject.activeSelf)
             {
                 _continueBtn.gameObject.SetActive(false);
-            }
-            if (_startBtn != null)
-            {
-                _startBtn.GetComponent<Image>().color = new Color(.208f,.878f,1f);
-                _startBtn.GetComponentInChildren<TMP_Text>(true).color = new Color(.031f,.043f,.071f);
             }
         }
 

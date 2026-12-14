@@ -38,6 +38,9 @@ namespace FTProject
         private TextMeshProUGUI[] _texts;
         private RectTransform[] _rects;
         private float[] _life;
+        private readonly Rect[] _bounds = new Rect[PoolSize];
+        private readonly bool[] _lethal = new bool[PoolSize];
+        private Material _outline;
         private int _next;
         private bool _ready;
 
@@ -61,8 +64,8 @@ namespace FTProject
             // 节流：写在怪身上，避免用"怪 → 时间"的字典（对象池复用时字典键会失效并泄漏）
             if (owner != null)
             {
-                float now = Time.unscaledTime;
-                if (now < owner.NextDamageTextTime)
+                float now = GameClock.LevelElapsedSec;
+                if (!killing && now < owner.NextDamageTextTime)
                 {
                     return;
                 }
@@ -76,6 +79,14 @@ namespace FTProject
                 {
                     return;
                 }
+            }
+            _instance.transform.rotation = BattleStage.Active ? BattleProjection.ViewRotation : Quaternion.identity;
+            if (BattleStage.Active)
+            {
+                var stage = BattleStage.Current;
+                if (!stage.gameObject.activeSelf) return;
+                worldPos = stage.HitPosition(owner) + _instance.transform.up * (.37f * stage.Cell)
+                    - _instance.transform.forward * (1.2f * stage.Cell);
             }
             _instance.ShowInternal(worldPos, amount, killing);
         }
@@ -105,11 +116,14 @@ namespace FTProject
             {
                 _life[i] = 0f;
                 TextMeshProUGUI t = _texts[i];
+                if (t && _outline) t.fontSharedMaterial = t.font.material;
                 if (t != null && t.gameObject.activeSelf)
                 {
                     t.gameObject.SetActive(false);
                 }
             }
+            if (_outline) Destroy(_outline);
+            _outline = null;
         }
 
         private static FloatingTextManager Create()
@@ -203,6 +217,7 @@ namespace FTProject
 
         private void OnDestroy()
         {
+            if (_outline) Destroy(_outline);
             if (_instance == this)
             {
                 _instance = null;
@@ -216,12 +231,46 @@ namespace FTProject
                 return;
             }
             int i = _next;
-            _next = (_next + 1) % PoolSize;
+            float fontSize = FontSize;
+            if (BattleStage.Active)
+            {
+                float cell = BattleStage.Current.Cell;
+                fontSize = 28f * cell;
+                if (!_outline)
+                {
+                    // Never modify the font asset, or instantiate a material for each number.
+                    _outline = new Material(_texts[0].font.material) { name = "Battle damage outline" };
+                    if (_outline.HasProperty("_OutlineWidth"))
+                    {
+                        _outline.EnableKeyword("OUTLINE_ON");
+                        _outline.SetFloat("_OutlineWidth", .23f);
+                        _outline.SetFloat("_FaceDilate", .24f);
+                        _outline.SetColor("_OutlineColor", new Color32(5, 9, 20, 255));
+                    }
+                    foreach (var label in _texts) label.fontSharedMaterial = _outline;
+                }
+                // Camera right/up in world units: pan and orthographic zoom preserve overlaps.
+                float width = (.19f * NumberCache.Get(amount).Length + .13f) * cell;
+                float y = Vector3.Dot(worldPos, transform.up);
+                Rect area = new Rect(worldPos.x - width * .5f, y - .17f * cell, width, .34f * cell);
+                int replace = -1;
+                for (int j = 0; j < PoolSize; ++j)
+                {
+                    if (_life[j] <= 0f || !_bounds[j].Overlaps(area)) continue;
+                    if (!killing || _lethal[j] || replace >= 0) return;
+                    replace = j;
+                }
+                if (replace >= 0) i = replace;
+                _lethal[i] = killing;
+                _bounds[i] = area;
+            }
+            if (i == _next) _next = (_next + 1) % PoolSize;
 
             // 【为什么要缓存数字字符串】每跳 ToString 都会产生托管分配，
             // 在 200 怪 + 高频塔的场景下足以在 Profiler 里看出来。
             // 伤害值种类有限，用一个小缓存把它变成零分配。
             TextMeshProUGUI t = _texts[i];
+            t.fontSize = fontSize;
             t.text = NumberCache.Get(amount);
             t.color = killing ? KillColor : NormalColor;
 
@@ -230,13 +279,38 @@ namespace FTProject
             _life[i] = LifeSec;
         }
 
+        // Health is authoritative. A moving health bar can enter a previously free label slot.
+        internal static void ClearOverlapping(Rect bar)
+        {
+            var pool = _instance;
+            if (!pool || !pool._ready) return;
+            for (int i = 0; i < PoolSize; ++i)
+            {
+                if (pool._life[i] <= 0f || !pool._bounds[i].Overlaps(bar)) continue;
+                pool._life[i] = 0f;
+                pool._texts[i].gameObject.SetActive(false);
+            }
+        }
+
         private void Update()
         {
-            if (!_ready)
-            {
-                return;
-            }
-            float dt = GameClock.DeltaTime;
+#if UNITY_EDITOR
+            if (GameClock.IsManualSimulation) return;
+#endif
+            Advance(GameClock.DeltaTime);
+        }
+
+#if UNITY_EDITOR
+        internal static void StepManual(float dt)
+        {
+            if (_instance) _instance.Advance(dt);
+        }
+#endif
+
+        private void Advance(float dt)
+        {
+            if (!_ready || dt <= 0f) return;
+            float rise = (BattleStage.Active ? .18f * BattleStage.Current.Cell : RiseSpeed) * dt;
             for (int i = 0; i < _texts.Length; i++)
             {
                 if (_life[i] <= 0f)
@@ -251,9 +325,11 @@ namespace FTProject
                     continue;
                 }
                 // 上浮 + 淡出
-                _rects[i].position += Vector3.up * (RiseSpeed * dt);
+                _rects[i].position += transform.up * rise;
+                _bounds[i].y += rise;
                 Color c = _texts[i].color;
-                c.a = Mathf.Clamp01(_life[i] / LifeSec) * (c.r > 0.9f && c.g < 0.5f ? 1f : 0.95f);
+                c.a = BattleStage.Active ? Mathf.Clamp01(_life[i] / .19f)
+                    : Mathf.Clamp01(_life[i] / LifeSec) * (c.r > 0.9f && c.g < 0.5f ? 1f : 0.95f);
                 _texts[i].color = c;
             }
         }

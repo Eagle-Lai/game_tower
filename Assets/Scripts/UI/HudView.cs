@@ -354,11 +354,6 @@ namespace FTProject
             // 【真机诊断埋点】"点开始没反应"排查链第一环：点击是否到达 HUD。
             // 后续链路：StartRoundRequestEvent → GameFlowManager.OnStartRoundRequest。
             Debug.Log("[HUD] 点击开始回合按钮");
-            if (_startButton != null)
-            {
-                _startButton.interactable = false;
-                SetStartLabelLocalized("In Progress", "进行中");
-            }
             EventDispatcher.TriggerEvent(EventName.StartRoundRequestEvent);
         }
 
@@ -366,7 +361,7 @@ namespace FTProject
         {
             // 拖拽刚触发过的这一帧，Button 的 onClick 也会跟着来（松手仍在按钮上时），
             // 必须吞掉，否则会把刚进入的拖拽放置态当成"再点一次"给切出去。
-            if (_suppressTowerClick)
+            if (!BattlePointer.Valid || _suppressTowerClick)
             {
                 Debug.Log("[HUD] 吞掉拖拽残留的 onClick（防误切放置态）");
                 return;
@@ -416,7 +411,7 @@ namespace FTProject
             _towerPressIndex = index;
             // 用 unscaled 时间：即便有界面把 timeScale 压成 0，手势判定也不能停摆
             _towerPressTime = Time.unscaledTime;
-            _towerPressPos = Input.mousePosition;
+            _towerPressPos = BattlePointer.Position;
             _towerDragFiredForPress = false;
         }
 
@@ -436,7 +431,7 @@ namespace FTProject
             // 兜底判定：长按阈值恰好在"松手这一帧"才满足（Update 先于/后于事件系统都可能），
             // 在这里补一次判定，保证"按住足够久再松"必然走拖拽而不是点按。
             float held = Time.unscaledTime - _towerPressTime;
-            Vector2 move = (Vector2)Input.mousePosition - _towerPressPos;
+            Vector2 move = (Vector2)BattlePointer.Position - _towerPressPos;
             if (held >= TowerHoldSec || move.sqrMagnitude >= TowerDragStartPixelsSq)
             {
                 FireTowerDrag(index);
@@ -470,12 +465,17 @@ namespace FTProject
             RefreshBottomLayout();
             // 吞 click 的窗口只保留一帧：click 永远发生在松手当帧，下一帧必然已处理完
             _suppressTowerClick = false;
+            if (!BattlePointer.Valid)
+            {
+                _towerPressIndex = -1;
+                return;
+            }
 
             // 按住期间的长按/位移监测（拖拽实例由 TowerPlacement 创建并跟手）
             if (_towerPressIndex >= 0 && !_towerDragFiredForPress)
             {
                 float held = Time.unscaledTime - _towerPressTime;
-                Vector2 move = (Vector2)Input.mousePosition - _towerPressPos;
+                Vector2 move = (Vector2)BattlePointer.Position - _towerPressPos;
                 if (held >= TowerHoldSec || move.sqrMagnitude >= TowerDragStartPixelsSq)
                 {
                     FireTowerDrag(_towerPressIndex);
@@ -525,15 +525,13 @@ namespace FTProject
 
         /// <summary>
         /// 打开暂停菜单弹窗（Btn_Intro）。
-        /// 【2026-10-18】原 Btn_Pause 的"弹窗"能力迁移到这里：
-        ///   本方法**只发打开菜单的请求，不触发暂停**（PauseView 也不再改 timeScale），
-        ///   所以点一下不会把游戏停住；想停请按旁边的 Btn_Pause。
+        /// 由 GameFlowManager 暂停战斗并打开菜单，旁边的 Btn_Pause 用于直接切换暂停。
         /// </summary>
         private void OnClickIntro()
         {
             // 【真机诊断埋点】"点菜单按钮没反应"排查链第一环；
             // 后续链路：PauseRequestEvent → GameFlowManager.OnPauseRequest → PauseView。
-            Debug.Log("[HUD] 点击暂停菜单按钮（只开菜单，不暂停）");
+            Debug.Log("[HUD] 打开战斗菜单并暂停");
             EventDispatcher.TriggerEvent(EventName.PauseRequestEvent);
         }
 
@@ -581,6 +579,7 @@ namespace FTProject
             // 外部接管（自动回合倒计时每秒重写）→ 清掉配方，语言事件不再重放旧文案；
             // 倒计时每一拍都会用当前语言重新拼串，切换语言后最多一秒自然对齐。
             _startKey = null;
+            SetRunningArt(false);
             if (_startLabel != null)
             {
                 _startLabel.text = text;
@@ -629,6 +628,10 @@ namespace FTProject
                 return;
             }
             bool paused = GameClock.IsPaused;
+            var hold = _pauseButton.transform.Find("Symbol");
+            var resume = _pauseButton.transform.Find("Resume");
+            if (hold) hold.gameObject.SetActive(!paused);
+            if (resume) resume.gameObject.SetActive(paused);
             _pauseLabel.text = paused
                 ? (Localization.Get("Continue") ?? "继续")
                 : (Localization.Get("Pause") ?? "暂停");
@@ -648,8 +651,20 @@ namespace FTProject
         }
 
         /// <summary>写开始按钮文本并记住配方（语言切换时按配方重放）。</summary>
+        public void SetRunningArt(bool running)
+        {
+            var active = transform.Find("StartButton/Running");
+            if (!active) return;
+            active.gameObject.SetActive(running);
+            transform.Find("StartButton/Symbol").gameObject.SetActive(!running);
+            var label = (RectTransform)transform.Find("StartButton/Label");
+            label.anchoredPosition = new Vector2(running ? 174 : 211, -56);
+            label.sizeDelta = new Vector2(running ? 246 : 184,119);
+        }
+
         private void SetStartLabelLocalized(string key, string fallback)
         {
+            SetRunningArt(key == "In Progress" || key == "Cleared" || key == "Failed");
             _startKey = key;
             _startFallback = fallback;
             if (_startLabel != null)
@@ -672,7 +687,7 @@ namespace FTProject
             SetText(_goldText, pd.Gold.ToString());
             SetText(_hpText, string.Format("{0}/{1}", pd.Hp, pd.MaxHp));
             GameFlowManager flow = GameFlowManager.Instance;
-            SetRoundTextLocalized("Wave {0}/{1}", flow != null ? flow.CurrentRoundIndex : 0, "第 {0}/{1} 波");
+            SetRoundTextLocalized("Wave {0} of {1}", flow != null ? flow.CurrentRoundIndex : 0, "第 {0}/{1} 波");
             RefreshTowerAffordability();
         }
 
@@ -737,7 +752,11 @@ namespace FTProject
 
         private void OnRoundStart(int roundIndex)
         {
-            SetRoundTextLocalized("Wave {0}/{1}", roundIndex, "第 {0}/{1} 波");
+            // Manual and automatic starts share the same accepted transition.
+            if (_startButton != null) _startButton.interactable = false;
+            SetStartLabelLocalized("In Progress", "进行中");
+            SetSpeedLabel(GameClock.Speed);
+            SetRoundTextLocalized("Wave {0} of {1}", roundIndex, "第 {0}/{1} 波");
         }
 
         private void OnWaveStart(int waveIndex)

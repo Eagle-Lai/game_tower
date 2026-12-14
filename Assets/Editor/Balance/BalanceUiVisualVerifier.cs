@@ -76,12 +76,24 @@ namespace FTProject.EditorTools
                                     {
                                         Canvas.ForceUpdateCanvases();
                                         var view = instance.GetComponent<SelectView>();
-                                        typeof(SelectView).GetMethod("LateUpdate", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(view, null);
-                                        typeof(SelectView).GetMethod("CenterOnIndexInstant", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(view,
-                                            new object[] { scenario == "select-last" ? Configs.LevelTable.DataList.Count - 1 : 0 });
-                                        typeof(SelectView).GetMethod("LateUpdate", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(view, null);
+                                        int last = (Configs.LevelTable.DataList.Count - 1) / SelectView.PageSize;
+                                        int targetPage = scenario == "select-last" ? last : 0;
+                                        var panel = instance.transform.Find("Panel");
+                                        for (int step = 0; step <= last && view.CurrentPage != targetPage; ++step)
+                                        {
+                                            var button = panel.Find(view.CurrentPage < targetPage ? "RightBtn" : "LeftBtn");
+                                            button.GetComponent<Button>().onClick.Invoke();
+                                        }
+                                        if (view.CurrentPage != targetPage)
+                                            throw new InvalidOperationException("Failed to reach grid page " + targetPage);
+                                        var grid = panel.Find("Grid/Viewport/Content");
+                                        int chosen = targetPage == 0 ? 0 : grid.childCount - 1;
+                                        while (chosen > 0 && !grid.GetChild(chosen).gameObject.activeSelf) --chosen;
+                                        grid.GetChild(chosen).Find("Body").GetComponent<Button>().onClick.Invoke();
                                     }
                                     Canvas.ForceUpdateCanvases();
+                                    instance.GetComponent<TacticalForgeLayout>()?.Refresh();
+                                    SetLayer(instance.transform);
                                     foreach (var text in instance.GetComponentsInChildren<TMP_Text>(false)) text.ForceMeshUpdate(true, true);
                                     Canvas.ForceUpdateCanvases();
                                     string file = scenario + "-" + language.ToCode() + "-" + size.x + "x" + size.y + ".png";

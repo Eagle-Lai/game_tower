@@ -22,10 +22,7 @@ namespace FTProject
         /// <summary>怪物名字最多显示几个（效果图 21 的图标行一屏放得下 7 个）。</summary>
         private const int MaxEnemyNames = 7;
 
-        private static readonly Color Gold = new Color(1f, 0.788f, 0.302f, 1f);           // #FFC94D
-        private static readonly Color StarOff = new Color(0.22f, 0.27f, 0.35f, 1f);       // 未获得的星
-        private static readonly Color TextPrimary = new Color(0.910f, 0.941f, 0.980f, 1f);
-        private static readonly Color TextSecondary = new Color(0.624f, 0.702f, 0.784f, 1f);
+        private static readonly Color StarOff = new Color(.54f, .49f, .40f, .48f);
 
         private TMP_Text _title;
         private TMP_Text _levelName;
@@ -122,15 +119,6 @@ namespace FTProject
             Button bg = FindButton("Bg");
             if (bg != null) bg.onClick.AddListener(OnClickClose);
 
-            if (_title != null) _title.color = TextPrimary;
-            if (_levelName != null) _levelName.color = TextSecondary;
-            if (_bestStarText != null) _bestStarText.color = TextSecondary;
-            if (_enemyLabel != null) _enemyLabel.color = TextSecondary;
-            if (_enemyIcons != null) _enemyIcons.color = TextPrimary;
-            for (int i = 0; i < _info.Length; i++)
-            {
-                if (_info[i] != null) _info[i].color = TextPrimary;
-            }
         }
 
         private void Fill(int levelId)
@@ -157,7 +145,7 @@ namespace FTProject
             {
                 if (_stars[i] != null)
                 {
-                    _stars[i].color = i < stars ? Gold : StarOff;
+                    _stars[i].color = i < stars ? Color.white : StarOff;
                 }
             }
             // 【为什么先算出字符串再赋值】把三元表达式拆成独立语句：
@@ -214,8 +202,8 @@ namespace FTProject
             SetText(_info[5], Localization.Get("Best combat: {0}", SaveManager.FormatPreciseTime(bestTimeMs))
                 ?? ("最佳战斗用时：" + SaveManager.FormatPreciseTime(bestTimeMs)));
             // 【2026-11-01】星级评分下线：不再有"五星目标 / 时间基准校准"，只保留当前口径与计时说明。
-            string target = Localization.Get("Clearing a level awards five stars until the rating rules are rebuilt")
-                ?? "评分规则重建前，通关即记 5 星";
+            string target = Localization.Get("Clear for 5 stars")
+                ?? "通关即可获得 5 星";
             string timeNote = Localization.Get("Combat time excludes preparation, inter-wave waits and pauses")
                 ?? "战斗用时不含开场准备、波间等待与暂停";
             SetText(_ratingTarget, target + "\n" + timeNote);
@@ -263,12 +251,8 @@ namespace FTProject
         }
 
         /// <summary>
-        /// 怪物一览。当前用**名字串**而不是图标：怪物图标是图集（`Atlas_&lt;怪名&gt;`），
-        /// 要做成图标行得先给每个怪生成一个 Image 节点并运行时按怪名取图集 ——
-        /// 那是"图鉴界面（B2/B3）"的活。这里先用真实数据把"有哪些怪"讲清楚，
-        /// 不编造图标，也不写死数量。
-        /// 【为什么按显示名去重】(2026-10-16) 多个 id 可能是"同名同形"的怪
-        ///   （如 NormalEnemy 的 id 1/4/7），不去重会连列好几个"普通怪"。
+        /// 仅在关卡没有可显示的画像或卡片资源缺失时使用文字清单。
+        /// 同名变体只列一次，避免重复显示同一类敌人。
         /// </summary>
         private string BuildEnemySummary(HashSet<int> enemyIds)
         {

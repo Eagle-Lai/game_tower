@@ -14,11 +14,11 @@ namespace FTProject
         private const float SmoothSec = 0.25f;
         private const float IndeterminateCyclesPerSec = 0.8f;
 
-        private static readonly Color Cyan = new Color(0.208f, 0.878f, 1f, 1f);              // #35E0FF
-        private static readonly Color TextPrimary = new Color(0.910f, 0.941f, 0.980f, 1f);   // #E8F0FA
-        private static readonly Color TextSecondary = new Color(0.624f, 0.702f, 0.784f, 1f); // #9FB3C8
-        private static readonly Color TextTertiary = new Color(0.369f, 0.451f, 0.588f, 1f);  // #5E7396
-        private static readonly Color Danger = new Color(1f, 0.302f, 0.369f, 1f);            // #FF4D5E
+        private static readonly Color Cyan = new Color(1f,.86f,.45f);
+        private static readonly Color TextPrimary = new Color(1f,.95f,.8f);
+        private static readonly Color TextSecondary = new Color(1f,.94f,.78f);
+        private static readonly Color TextTertiary = new Color(1f,.9f,.72f);
+        private static readonly Color Danger = new Color(1f,.66f,.42f);
 
         private TMP_Text _title;
         private TMP_Text _slogan;
@@ -28,6 +28,7 @@ namespace FTProject
         private TMP_Text _speedText;
         private TMP_Text _detailText;
         private TMP_Text _failText;
+        private Transform _failPlate;
         private RectTransform _fill;
         private RectTransform _glow;
         private Button _pauseBtn;
@@ -49,9 +50,41 @@ namespace FTProject
         private int _currentCount;
         private int _totalCount;
         private bool _englishFallback;
+        private Rect _lastSafeArea;
+
+        // Boot runs before the hot-update assembly is loaded. It must fit the safe
+        // area on its own, including when Android reports new dimensions after launch.
+        public void FitPanel()
+        {
+            var root = (RectTransform)transform;
+            var panel = root.Find("Panel") as RectTransform;
+            if (!panel || root.rect.width <= 0 || root.rect.height <= 0) return;
+            var image = root.Find("Bg")?.GetComponent<Image>();
+            if (image) CanvasArtwork.Fit(image.rectTransform, image.sprite, CanvasArtwork.LoadingAnchor);
+            _lastSafeArea = Screen.safeArea;
+            var canvas = root.GetComponentInParent<Canvas>();
+            var area = root.rect;
+            // The Boot scene parents this view directly to BootCanvas. In Main the layer
+            // already accounts for insets, so they must never be applied twice.
+            if (canvas && canvas.transform == root.parent && canvas.renderMode != RenderMode.WorldSpace &&
+                Screen.width > 0 && Screen.height > 0 && _lastSafeArea.width > 0 && _lastSafeArea.height > 0)
+            {
+                var ratio = new Vector2(area.width / Screen.width, area.height / Screen.height);
+                area = new Rect(area.min + Vector2.Scale(_lastSafeArea.min, ratio),
+                    Vector2.Scale(_lastSafeArea.size, ratio));
+            }
+            float scale = Mathf.Min(area.width / 1920f, area.height / 1080f);
+            panel.localScale = new Vector3(scale, scale, 1);
+            panel.anchoredPosition = area.center - root.rect.center
+                - new Vector2(0, (area.height - 1080f * scale) * .34f);
+        }
+
+        private void OnRectTransformDimensionsChange() => FitPanel();
 
         private void Awake()
         {
+            FitPanel();
+            _failPlate = transform.Find("Panel/FailPlate");
             _title = FindText("Panel/HotTitle");
             _slogan = FindText("Panel/Subtitle");
             _phaseText = FindText("Panel/PhaseText");
@@ -84,8 +117,7 @@ namespace FTProject
                 _failText.overflowMode = TextOverflowModes.Ellipsis;
                 _failText.enableAutoSizing = true;
                 _failText.fontSizeMin = 18;
-                _failText.fontSizeMax = 22;
-                _failText.rectTransform.sizeDelta = new Vector2(1400, 100);
+                _failText.fontSizeMax = 34;
             }
 
             if (_pauseBtn != null) _pauseBtn.onClick.AddListener(OnClickPause);
@@ -180,6 +212,7 @@ namespace FTProject
                 return;
             }
             bool show = !string.IsNullOrEmpty(reason);
+            if (_failPlate) _failPlate.gameObject.SetActive(show);
             _failText.text = show ? reason : string.Empty;
             if (_failText.gameObject.activeSelf != show)
             {
@@ -210,7 +243,9 @@ namespace FTProject
         {
             if (_sizeText != null)
             {
-                _sizeText.text = string.Format("{0:F1} MB / {1:F1} MB", _currentBytes / 1048576f, _totalBytes / 1048576f);
+                _sizeText.text = _totalBytes > 0
+                    ? string.Format("{0:F1} MB / {1:F1} MB", _currentBytes / 1048576f, _totalBytes / 1048576f)
+                    : string.Empty;
             }
             if (_speedText != null)
             {
@@ -221,16 +256,17 @@ namespace FTProject
                     int left = Mathf.Max(0, Mathf.RoundToInt((_totalBytes - _currentBytes) / _speedBytesPerSec));
                     eta = string.Format("{0:00}:{1:00}", left / 60, left % 60);
                 }
-                _speedText.text = string.Format("{0:F1} MB/s  ETA {1}", mbs, eta);
+                _speedText.text = _totalBytes > 0 ? string.Format("{0:F1} MB/s  {1} {2}", mbs, Localize("ETA"), eta) : string.Empty;
             }
             if (_detailText != null)
             {
-                _detailText.text = string.Format("{0}/{1}", _currentCount, _totalCount);
+                _detailText.text = _totalCount > 0 ? string.Format("{0}/{1}", _currentCount, _totalCount) : string.Empty;
             }
         }
 
         private void Update()
         {
+            if (_lastSafeArea != Screen.safeArea) FitPanel();
             float dt = Time.unscaledDeltaTime;
 
             if (_indeterminate)
@@ -256,22 +292,24 @@ namespace FTProject
         private void ApplyProgress(float t)
         {
             float clamped = Mathf.Clamp01(t);
-            SetFillWidth(_fill, clamped);
-            SetFillWidth(_glow, clamped);
+            HotUpdateView.SetFillWidth(_fill, clamped);
+            HotUpdateView.SetFillWidth(_glow, clamped);
             if (_percentText != null && !_indeterminate)
             {
                 _percentText.text = Localize("Overall") + " " + Mathf.RoundToInt(clamped * 100f) + "% | " + Localize("Stage") + " " + Mathf.RoundToInt(Mathf.Clamp01(BootUpdateSession.Stage) * 100f) + "%";
             }
         }
 
-        private static void SetFillWidth(RectTransform rt, float t)
+        public static void SetFillWidth(RectTransform rt, float t)
         {
             if (rt == null)
             {
                 return;
             }
             Vector2 size = rt.sizeDelta;
-            size.x = FillMaxWidth * t;
+            // Both loading screens use a left-pivot fill with symmetric insets.
+            float width = rt.parent is RectTransform bar ? bar.rect.width : FillMaxWidth;
+            size.x = Mathf.Max(0, width - 2f * rt.anchoredPosition.x) * Mathf.Clamp01(t);
             rt.sizeDelta = size;
         }
 

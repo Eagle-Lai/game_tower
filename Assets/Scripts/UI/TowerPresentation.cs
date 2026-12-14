@@ -1,10 +1,63 @@
 using System;
+using UnityEngine;
+using UnityEngine.UI;
 
 namespace FTProject
 {
-    /// <summary>Player-facing tower text, shared by runtime UI and isolated previews.</summary>
+    /// <summary>Player-facing tower art and text, shared by runtime UI and isolated previews.</summary>
     public static class TowerPresentation
     {
+        // The first three slots keep the original Normal / Power / Retard order.
+        // Each additional grade adds another row, independent of the active level's IDs.
+        public const int KindCount = 3;
+        public const int GradeCount = 3;
+
+        // In the small build wheel the shared noun would crowd out the kind and price.
+        public static string BuildLabel(string translated)
+        {
+            const string suffix = " Tower";
+            return translated != null && translated.EndsWith(suffix, StringComparison.Ordinal)
+                ? translated.Substring(0, translated.Length - suffix.Length) : translated ?? string.Empty;
+        }
+
+        public static Sprite Portrait(Sprite[] art, int type, int grade)
+        {
+            if (art == null || type < 1 || type > KindCount || grade < 1 || grade > GradeCount)
+                return null;
+            int index = (grade - 1) * KindCount + type - 1;
+            return index < art.Length ? art[index] : null;
+        }
+
+        public static bool ShowPortrait(Image image, Sprite[] art, int type, int grade)
+        {
+            if (!image) return false;
+            var sprite = Portrait(art, type, grade);
+            if (!sprite && ResLoader.Instance.IsReady)
+                sprite = ResLoader.Instance.Load<Sprite>("UI_TowerIcon_" + TowerCodexItem.IconSuffix(type));
+            image.sprite = sprite;
+            image.enabled = sprite != null;
+            image.color = Color.white;
+            image.preserveAspect = true;
+            return image.enabled;
+        }
+
+        // Shared by the codex and the live upgrade panel. Keep two decimals for ranges like 2.15.
+        public static string AttributeKey(TowerConfig tower, int row)
+        {
+            if (row == 0) return tower.IsSlowAura ? "Slow" : "Damage";
+            if (row == 1) return "Reach";
+            return tower.IsSlowAura ? "Pulse" : "Interval";
+        }
+
+        public static string AttributeValue(TowerConfig tower, int row, Func<string,string> translate)
+        {
+            if (row == 0) return tower.IsSlowAura
+                ? (tower.EffectValue*100).ToString("0.#") + "%" : tower.Power.ToString("0.##");
+            string unit = row == 1 ? "{0} tiles" : "{0} s";
+            string value = row == 1 ? tower.RadiusGrid.ToString("0.##") : tower.CooldownSec.ToString("0.00");
+            return string.Format(translate(unit) ?? unit,value);
+        }
+
         public static string Description(TowerConfig tower, Func<string, string> translate = null)
         {
             if (tower == null) return string.Empty;

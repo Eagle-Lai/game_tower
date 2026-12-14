@@ -20,16 +20,16 @@ namespace FTProject
     {
         public const string LogicalName = "LoadingView";
 
-        /// <summary>进度条满宽（必须与 UIPrefabBuilder 里的 ProgressBar 宽度一致）。</summary>
+        /// <summary>旧版预制体的默认轨道宽度。</summary>
         public const float FillMaxWidth = 900f;
 
         private const float SmoothSec = 0.3f;
         private const float TipSwitchSec = 3.5f;
 
-        private static readonly Color TextPrimary = new Color(0.910f, 0.941f, 0.980f, 1f);   // #E8F0FA
-        private static readonly Color TextSecondary = new Color(0.624f, 0.702f, 0.784f, 1f); // #9FB3C8
-        private static readonly Color Gold = new Color(1f, 0.788f, 0.302f, 1f);              // #FFC94D
-        private static readonly Color Danger = new Color(1f, 0.302f, 0.369f, 1f);            // #FF4D5E
+        private static readonly Color TextPrimary = new Color(1f,.95f,.8f);
+        private static readonly Color TextSecondary = new Color(1f,.94f,.78f);
+        private static readonly Color Gold = new Color(1f,.86f,.45f);
+        private static readonly Color Danger = new Color(1f,.66f,.42f);
 
         /// <summary>
         /// 加载提示池（策划案 §A2 的 7 条，2026-10-14 起随穿透塔移除剩 6 条）。
@@ -173,23 +173,12 @@ namespace FTProject
         private void ApplyProgress(float t)
         {
             float clamped = Mathf.Clamp01(t);
-            SetFillWidth(_fill, clamped);
-            SetFillWidth(_glow, clamped);
+            HotUpdateView.SetFillWidth(_fill, clamped);
+            HotUpdateView.SetFillWidth(_glow, clamped);
             if (_percentText != null)
             {
                 _percentText.text = Mathf.RoundToInt(clamped * 100f) + "%";
             }
-        }
-
-        private static void SetFillWidth(RectTransform rt, float t)
-        {
-            if (rt == null)
-            {
-                return;
-            }
-            Vector2 size = rt.sizeDelta;
-            size.x = FillMaxWidth * t;
-            rt.sizeDelta = size;
         }
 
         private void ShowNextTip()

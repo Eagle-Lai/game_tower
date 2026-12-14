@@ -10,6 +10,8 @@ namespace FTProject
     {
         public const float BattleSideInset = 56;
         public const float BattleVerticalInset = 164;
+        [SerializeField] private bool useSongfeng;
+        public bool UseSongfeng { get => useSongfeng; set => useSongfeng = value; }
         private Vector2 _size;
         private bool _continue;
         private RectTransform _root;
@@ -39,6 +41,12 @@ namespace FTProject
             if (!force && size == _size && hasContinue == _continue && Screen.safeArea == _safeArea) return;
             _size = size; _continue = hasContinue; _safeArea = Screen.safeArea;
             float w = size.x, h = size.y;
+            if (useSongfeng)
+            {
+                if (_page == "HudView") FitBattleDisplay(w, h);
+                SongfengLayout.Refresh(_root, _page);
+                return;
+            }
             bool narrow = w / h < 1.5f;
             switch (_page)
             {
@@ -216,6 +224,7 @@ namespace FTProject
         }
         public static void ArrangeTowerCard(Transform card,bool comparison)
         {
+            if (card.Find("Body/Plinth")) return;
             var root=card as RectTransform;var body=card.Find("Body") as RectTransform;if(root==null||body==null)return;
             body.anchorMin=Vector2.zero;body.anchorMax=Vector2.one;body.offsetMin=body.offsetMax=Vector2.zero;body.localScale=Vector3.one;
             float w=root.rect.width,h=root.rect.height;if(w<=0 || h<=0)return;

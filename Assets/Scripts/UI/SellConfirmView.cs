@@ -22,18 +22,12 @@ namespace FTProject
     {
         public const string LogicalName = "SellConfirmView";
 
-        private static readonly Color TextPrimary = new Color(0.910f, 0.941f, 0.980f, 1f);
-        private static readonly Color TextSecondary = new Color(0.624f, 0.702f, 0.784f, 1f);
-        private static readonly Color Fire = new Color(1f, 0.478f, 0.161f, 1f);      // #FF7A29
-        private static readonly Color Gold = new Color(1f, 0.788f, 0.302f, 1f);      // #FFC94D
-
-        private TMP_Text _title;
         private TMP_Text _towerName;
         private TMP_Text _warnText;
         private TMP_Text _refundValue;
-        private TMP_Text _refundLabel;
-        private Image _topBar;
         private Image _towerIcon;
+        [SerializeField] private Sprite[] portraits;
+        public void ConfigurePortraits(Sprite[] values) => portraits = values;
         private Button _confirmBtn;
         private Button _cancelBtn;
 
@@ -64,15 +58,11 @@ namespace FTProject
 
         private void Awake()
         {
-            _title = FindText("Panel/TopBar/SellTitle");
             _towerName = FindText("Panel/TowerName");
             _warnText = FindText("Panel/WarnText");
             _refundValue = FindText("Panel/RefundValue");
-            _refundLabel = FindText("Panel/RefundLabel");
             _confirmBtn = FindButton("Panel/ConfirmBtn");
             _cancelBtn = FindButton("Panel/CancelBtn");
-            Transform bar = transform.Find("Panel/TopBar");
-            _topBar = bar != null ? bar.GetComponent<Image>() : null;
             Transform icon = transform.Find("Panel/TowerIcon");
             _towerIcon = icon != null ? icon.GetComponent<Image>() : null;
 
@@ -80,13 +70,8 @@ namespace FTProject
             if (_cancelBtn != null) _cancelBtn.onClick.AddListener(OnClickCancel);
             Button bg = FindButton("Bg");
             if (bg != null) bg.onClick.AddListener(OnClickCancel);
+            FindButton("Panel/CloseBtn").onClick.AddListener(OnClickCancel);
 
-            if (_title != null) _title.color = TextPrimary;
-            if (_towerName != null) _towerName.color = TextPrimary;
-            if (_warnText != null) _warnText.color = Fire;
-            if (_refundLabel != null) _refundLabel.color = TextSecondary;
-            if (_refundValue != null) _refundValue.color = Gold;
-            if (_topBar != null) _topBar.color = Fire;
             // 警告文案里的比例依赖"这一座塔"的实际投入，改到 Setup(tower) 里写 ——
             // 在 Awake 里只能拿到全局比例，遇到 0 投入的还原塔会写成"退回 70%"却到账 0。
         }
@@ -104,7 +89,7 @@ namespace FTProject
             if (_towerName != null)
             {
                 // DisplayName：过多语言表（"普通塔"），缺条目回退英文原文
-                _towerName.text = cfg.DisplayName + "  Lv." + cfg.Level;
+                _towerName.text = cfg.DisplayName + "  " + (Localization.Get("Lv. {0}",cfg.Level) ?? ("Lv. "+cfg.Level));
             }
 
             // 返还额走统一口径（TowerManager.RefundOf）：与真正到账的数字只允许有这一处公式
@@ -120,32 +105,10 @@ namespace FTProject
             {
                 int invested = Mathf.Max(0, tower.InvestedGold);
                 int percent = invested > 0 ? Mathf.RoundToInt(refund * 100f / invested) : 0;
-                _warnText.text = Localization.Get("Refund {0}% of total investment.\nThis cannot be undone.", percent)
-                    ?? string.Format("出售后将退回 {0}% 的累计投入\n且无法撤销", percent);
+                _warnText.text = (Localization.Get("Refund {0}%",percent) ?? ("Refund "+percent+"%"))
+                    + "    ·    " + (Localization.Get("This cannot be undone.") ?? "This cannot be undone.");
             }
-            if (_towerIcon != null)
-            {
-                // 图标缺失只是不好看，不影响功能：取不到就留一个暗色块
-                Sprite icon = ResLoader.Instance.IsReady
-                    ? ResLoader.Instance.Load<Sprite>("UI_TowerIcon_" + TypeSuffix(cfg.Type))
-                    : null;
-                if (icon != null)
-                {
-                    _towerIcon.sprite = icon;
-                    _towerIcon.color = Color.white;
-                }
-            }
-        }
-
-        /// <summary>TowerType → 图标名后缀（与 UIPrefabBuilder.TowerIconSpriteName 同一口径）。</summary>
-        private static string TypeSuffix(int type)
-        {
-            switch (type)
-            {
-                case 2: return "Power";
-                case 3: return "Retard";
-                default: return "Normal";
-            }
+            TowerPresentation.ShowPortrait(_towerIcon, portraits, cfg.Type, cfg.Level);
         }
 
         private void OnClickConfirm()

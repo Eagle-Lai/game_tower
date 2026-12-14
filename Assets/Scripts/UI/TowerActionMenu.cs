@@ -109,7 +109,7 @@ namespace FTProject
             if(_worldCamera==null)
                 _worldCamera=CameraController.Instance!=null ? CameraController.Instance.GetComponent<Camera>() : Camera.main;
             if(_worldCamera==null || _root==null) { SetVisible(false); return; }
-            Vector3 point=_worldCamera.WorldToScreenPoint(_tower.Position);
+            Vector3 point=_worldCamera.WorldToScreenPoint(BattleProjection.Anchor(_tower.Position));
             if(point.z<=0) { SetVisible(false); return; }
             Camera uiCamera=_canvas!=null && _canvas.renderMode!=RenderMode.ScreenSpaceOverlay ? _canvas.worldCamera : null;
             Vector2 local;
@@ -141,6 +141,8 @@ namespace FTProject
         private void UpdateRangeBackdrop(Camera uiCamera)
         {
             if (backdrop == null || _root == null || _worldCamera == null || _tower == null) return;
+            backdrop.gameObject.SetActive(!BattleStage.Active);
+            if (BattleStage.Active) return;
             float radius = _tower.Config != null ? _tower.Config.RadiusWorld : 0f;
             if (radius <= 0f) return;
             Vector3 center = _tower.Position;
@@ -224,7 +226,7 @@ namespace FTProject
             upgradePrice.text=cfg.IsMaxLevel ? (Localization.Get("MAX")??"MAX") : next!=null?"−"+next.Prices:"—";
             // Keep the reason visible when the action is unaffordable; never imply a free upgrade.
             upgradePrice.color=next!=null && PlayerDataManager.Instance.Gold<next.Prices
-                ? new Color(1f,.48f,.38f) : new Color(.89f,.95f,1f);
+                ? new Color(1f,.61f,.41f) : new Color(1f,.87f,.49f);
             sellLabel.text=Localization.Get("Sell")??"出售";
             // 返还额走统一口径（TowerManager.RefundOf）：还原塔按阵型记录里的累计投入算，
             // 与它退出前能卖的钱一致（2026-11-01 起；老存档没有投入字段时仍为 +0）

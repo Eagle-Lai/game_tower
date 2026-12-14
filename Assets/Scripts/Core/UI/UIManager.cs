@@ -160,6 +160,15 @@ namespace FTProject
                 rt.localScale = Vector3.one;
             }
             _opened[logicalName] = go;
+            // Do not let a previous gameplay toast cover the new dialog heading.
+            // New error messages produced by the dialog can still use the tips layer.
+            if (logicalName == PauseView.LogicalName || logicalName == LevelClearView.LogicalName ||
+                logicalName == SellConfirmView.LogicalName || logicalName == ConfirmView.LogicalName ||
+                logicalName == SettingView.LogicalName)
+            {
+                var tips = Get<TipsView>("TipsView");
+                if (tips) tips.ClearPending();
+            }
             UiAudio.Bind(go);
             EnsureFadeIn(go);
             return go;

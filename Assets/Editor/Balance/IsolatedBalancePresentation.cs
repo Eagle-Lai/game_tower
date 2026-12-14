@@ -13,6 +13,7 @@ namespace FTProject.EditorTools
         private static readonly FieldInfo EnemyList = typeof(CombatSystem).GetField("_enemies",PrivateInstance);
         private static readonly HashSet<long> Seen = new HashSet<long>();
         private static readonly HashSet<int> Towers = new HashSet<int>();
+        private static readonly List<Behaviour> DisabledViews = new List<Behaviour>();
         private static bool Initialized;
         private static string RunId;
         private static void Set(object target,string name,object value)
@@ -23,19 +24,40 @@ namespace FTProject.EditorTools
             if(field==null) throw new MissingFieldException(target.GetType().Name,name);
             field.SetValue(target,value);
         }
+        // Camera.main excludes disabled cameras. Restore the exact enabled instances
+        // before initializing the next level, even when that level also suppresses rendering.
+        public static void EndRun()
+        {
+            foreach (var view in DisabledViews)
+                if (view) view.enabled = true;
+            DisabledViews.Clear();
+            Seen.Clear();
+            Towers.Clear();
+            Initialized = false;
+            RunId = null;
+        }
+
+        private static void Suppress(Behaviour view)
+        {
+            if (!view.enabled) return;
+            DisabledViews.Add(view);
+            view.enabled = false;
+        }
+
         public static void Prepare()
         {
             if(!SaveManager.IsTestStorage) throw new InvalidOperationException("Presentation suppression requires isolated test storage.");
             string runId=GameFlowManager.Instance.RunMetrics.runId;
             if(!Initialized || RunId!=runId)
             {
+                if (BattleStage.Active) BattleStage.Current.SuppressForSimulation();
                 RunId=runId;
                 Initialized=true; Seen.Clear(); Towers.Clear();
                 foreach(string name in new[]{"_muzzleNormal","_muzzlePower","_blast"})
                     typeof(TowerFireFx).GetField(name,BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,new Sprite[0]);
                 typeof(AudioRuntime).GetProperty("Current").SetValue(null,null,null);
-                foreach(var camera in Camera.allCameras) camera.enabled=false;
-                foreach(var canvas in UnityEngine.Object.FindObjectsOfType<Canvas>()) canvas.enabled=false;
+                foreach(var camera in Camera.allCameras) Suppress(camera);
+                foreach(var canvas in UnityEngine.Object.FindObjectsOfType<Canvas>()) Suppress(canvas);
             }
             var global=Configs.Global;
             if(global!=null)
@@ -57,7 +79,8 @@ namespace FTProject.EditorTools
             foreach(var t in TowerManager.Instance.Towers)
             {
                 if(t==null || !Towers.Add(t.GetInstanceID()))continue;
-                Set(t,"_barrel",null);Set(t,"_muzzleFx",null);Set(t,"_auraView",null);
+                // Keep legacy barrel transforms: wave checkpoints validate and restore their pose.
+                Set(t,"_muzzleFx",null);Set(t,"_auraView",null);
                 foreach(var renderer in t.GetComponentsInChildren<Renderer>(true)) renderer.enabled=false;
             }
         }

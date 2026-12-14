@@ -242,6 +242,7 @@ namespace FTProject
             _muteLabel = FindText("Panel/AudioMuteToggle/AudioMuteLabel");
             if (_mute != null) _mute.onValueChanged.AddListener(value =>
             {
+                PositionMuteThumb(value);
                 var audio = AudioPreferences.Normalize(SaveManager.Instance.Settings.audio);
                 if (audio.muted == value) return;
                 audio.muted = value; SaveManager.Instance.SetAudioPreferences(audio);
@@ -249,6 +250,12 @@ namespace FTProject
                 GameAudio.Play(SoundCue.UiToggle);
             });
         }
+        public void PositionMuteThumb(bool muted)
+        {
+            var knob = transform.Find("Panel/AudioMuteToggle/Box/Knob") as RectTransform;
+            if (knob) knob.anchoredPosition = new Vector2(muted ? 117 : 37,-39);
+        }
+
         private void ChangeVolume(int index, float value)
         {
             var audio = AudioPreferences.Normalize(SaveManager.Instance.Settings.audio);
@@ -269,6 +276,7 @@ namespace FTProject
                 if (_volumeLabels[i] != null) { _volumeLabels[i].text = Localization.Get(keys[i]) ?? keys[i]; LanguageManager.ApplyFont(_volumeLabels[i]); }
             }
             if (_mute != null) _mute.SetIsOnWithoutNotify(audio.muted);
+            PositionMuteThumb(audio.muted);
             if (_muteLabel != null) { _muteLabel.text = Localization.Get("Mute") ?? "Mute"; LanguageManager.ApplyFont(_muteLabel); }
         }
 

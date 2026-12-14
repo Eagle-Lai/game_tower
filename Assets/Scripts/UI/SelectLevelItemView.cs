@@ -57,27 +57,37 @@ namespace FTProject
             if (_preview == null) return;
             _preview.preserveAspect = true;
             _preview.raycastTarget = false;
+            var sprite = Acquire(levelId, out _heldKey);
+            if (!sprite) return;
+            _preview.sprite = sprite;
+            _preview.enabled = true;
+            if (_placeholder != null) _placeholder.enabled = false;
+        }
+
+        // The grid, details and legacy card can display the same sprite at once.
+        // The loader tracks a single handle for the key, released by the last owner.
+        internal static Sprite Acquire(int levelId, out string heldKey)
+        {
+            heldKey = null;
             string key = LevelPreviewCatalog.LogicalName(levelId);
-            if (!ResLoader.Instance.IsReady || Missing.Contains(key)) return;
+            if (!ResLoader.Instance.IsReady || Missing.Contains(key)) return null;
             ResAddress address;
-            if (!ResTable.TryGet(key, out address)) { WarnMissing(key); return; }
+            if (!ResTable.TryGet(key, out address)) { WarnMissing(key); return null; }
 #if UNITY_EDITOR
             // Missing development images are expected while authoring new levels.
-            if (!System.IO.File.Exists(address.EditorPath)) { WarnMissing(key); return; }
+            if (!System.IO.File.Exists(address.EditorPath)) { WarnMissing(key); return null; }
 #endif
             Entry entry;
             if (!Loaded.TryGetValue(key, out entry))
             {
                 Sprite sprite = ResLoader.Instance.Load<Sprite>(key);
-                if (sprite == null) { ResLoader.Instance.Release(key); WarnMissing(key); return; }
+                if (sprite == null) { ResLoader.Instance.Release(key); WarnMissing(key); return null; }
                 entry = new Entry { Sprite = sprite };
                 Loaded.Add(key, entry);
             }
             entry.References++;
-            _heldKey = key;
-            _preview.sprite = entry.Sprite;
-            _preview.enabled = true;
-            if (_placeholder != null) _placeholder.enabled = false;
+            heldKey = key;
+            return entry.Sprite;
         }
 
         private static void WarnMissing(string key)
@@ -91,14 +101,19 @@ namespace FTProject
         {
             if (_preview != null) { _preview.sprite = null; _preview.enabled = false; }
             if (_placeholder != null) _placeholder.enabled = true;
-            if (_heldKey == null) return;
+            Release(ref _heldKey);
+        }
+
+        internal static void Release(ref string heldKey)
+        {
+            if (heldKey == null) return;
             Entry entry;
-            if (Loaded.TryGetValue(_heldKey, out entry) && --entry.References == 0)
+            if (Loaded.TryGetValue(heldKey, out entry) && --entry.References == 0)
             {
-                Loaded.Remove(_heldKey);
-                ResLoader.Instance.Release(_heldKey);
+                Loaded.Remove(heldKey);
+                ResLoader.Instance.Release(heldKey);
             }
-            _heldKey = null;
+            heldKey = null;
         }
     }
 }

@@ -27,22 +27,14 @@ namespace FTProject.EditorTools
         public static void BuildAll()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("UI migration requires Edit Mode.");
-            GenerateArt();
-            if (File.Exists(Art+"/Fonts/NotoSansCJKsc-Regular.otf")) TacticalForgeAssets.CreateFont();
-            _font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(Art+"/Fonts/TacticalSans.asset");
-            BuildGridItem();
-            BuildMonsterItem();
-            BuildBriefingEnemyItem();
-            foreach (string name in Pages) UpdateExisting(PathOf(name));
             TacticalForgeAssets.CreatePortraits();
-            AssetDatabase.SaveAssets();
-            Debug.Log("[TacticalForge] Production prefabs updated in place; no enemy/configuration assets changed.");
+            SongfengSkin.Rebuild();
         }
         [MenuItem("Tools/塔防/Tactical Forge/同步问题文档修正（2026-10-27）", false, 91)]
         public static void ApplyIssueDocumentFixes()
         {
             if(EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("Edit Mode required.");
-            GenerateArt();BuildBriefingEnemyItem();
+            SongfengSkin.UpdateViews("TacticalBriefingEnemyItem");
             foreach(string name in new[]{"HotUpdateView","MainMenuView","SelectView","LevelDetailView","GameIntroView","HudView","ConfirmView","PauseView","SettingView","TowerInfoView","SellConfirmView"})UpdateExisting(PathOf(name));
             AssetDatabase.SaveAssets();
             Debug.Log("[UIIssueFix] Updated 11 affected views and the enemy portrait item; retained audio controls and prefab GUIDs.");
@@ -100,7 +92,7 @@ namespace FTProject.EditorTools
             try
             {
                 EnsureWaveRestartButton(root);
-                Ensure<TacticalForgeLayout>(root).Refresh();
+                SongfengSkin.Apply(root);
                 PrefabUtility.SaveAsPrefabAsset(root, UIPrefabBuilder.HudPath);
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
@@ -160,6 +152,15 @@ namespace FTProject.EditorTools
         {
             string name = root.name.Replace("(Clone)","");
             if (!Applies(name)) return;
+            // Keep the older menu paths compatible with the shipping theme. Only use the shell
+            // generator below when UIPrefabBuilder is constructing a fresh scaffold.
+            if (root.GetComponent<TacticalForgeLayout>()?.UseSongfeng == true ||
+                name == "SelectLevelItem" || name == "TipsView" || name == "HotUpdateView" ||
+                (name == "TowerCodexItem" && root.transform.Find("Body/Plinth")))
+            {
+                SongfengSkin.Apply(root);
+                return;
+            }
             _font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(Art+"/Fonts/TacticalSans.asset");
             bool boot = name == "HotUpdateView";
             RectTransform backdrop = root.transform.Find("Bg") as RectTransform;
@@ -191,7 +192,7 @@ namespace FTProject.EditorTools
                 ColorBlock colors=button.colors; colors.normalColor=Color.white; colors.highlightedColor=Hex("7DE8FF");
                 colors.pressedColor=Hex("35E0FF");colors.selectedColor=Color.white;colors.disabledColor=new Color(.4f,.45f,.5f,.5f);button.colors=colors;
             }
-            if(name=="TowerCodexItem") {StyleCodexItem(root); return;}
+            if(name=="TowerCodexItem") {StyleCodexItem(root); SongfengSkin.Apply(root); return;}
             if(name=="SelectLevelItem") return;
             bool full = new[]{"MainMenuView","SelectView","LevelDetailView","LevelClearView","MonsterCodexView"}.Contains(name);
             if(!boot && !full && name!="TowerCodexView" && name!="TowerInfoView" && name!="HudView")
@@ -371,6 +372,7 @@ namespace FTProject.EditorTools
             if(name=="SettingView") AudioSettingsPrefabBuilder.Apply(root);
             if(!boot) ApplyContentSurfaces(root,name);
             ApplyBrandTypography(root,name);
+            SongfengSkin.Apply(root);
             EditorUtility.SetDirty(root);
         }
         private static void ApplyBrandTypography(GameObject root,string name)
@@ -475,7 +477,6 @@ namespace FTProject.EditorTools
             }
             foreach(string title in new[]{"Panel/TopBar/BodyTitle","Panel/TopBar/SellTitle"})
             {var tr=root.transform.Find(title);if(tr!=null)tr.GetComponent<TMP_Text>().margin=new Vector4(20,8,20,8);}
-            if(name=="ConfirmView")root.GetComponent<ConfirmView>().ArrangeContent(ConfirmType.Warning);
             surfaces.Refresh();
         }
         private static void SharedContentPlate(GameObject root,UIContentSurfaces surfaces,string path,float x,float y,float w,float h,string[] rows)
@@ -629,7 +630,7 @@ namespace FTProject.EditorTools
         }
         private static void StyleCodexItem(GameObject root)
         {
-            root.GetComponent<TowerCodexItem>().ConfigurePortraits(new[]{"normal","power","retard"}.Select(n=>AssetDatabase.LoadAssetAtPath<Sprite>(Art+"/TowerPortraits/tower-"+n+".png")).ToArray());
+            root.GetComponent<TowerCodexItem>().ConfigurePortraits(BattlePortraitBaker.TowerSprites());
             var details=ImageAt(root.transform,"Body/DetailsBacking");Skin(details,"panel",Surface);details.raycastTarget=false;details.transform.SetAsFirstSibling();Rim(details,Hex("30495F"));
             Stretch(Node(root.transform,"Body/CardBg"));
             var bar=Node(root.transform,"Body/TopBar");bar.anchorMin=new Vector2(0,1);bar.anchorMax=new Vector2(1,1);bar.sizeDelta=new Vector2(0,4);
@@ -699,12 +700,14 @@ namespace FTProject.EditorTools
                 string path=file.Replace((char)92,'/');var importer=AssetImporter.GetAtPath(path) as TextureImporter;if(importer==null)continue;
                 string before=EditorJsonUtility.ToJson(importer);
                 importer.textureType=TextureImporterType.Sprite;importer.spriteImportMode=SpriteImportMode.Single;
-                importer.alphaIsTransparency=true;importer.mipmapEnabled=false;importer.textureCompression=TextureImporterCompression.Uncompressed;
+                importer.alphaIsTransparency=true;importer.mipmapEnabled=path.Contains("/Portraits/") || path.Contains("/TowerPortraits/");
+                if(importer.mipmapEnabled){importer.mipMapBias=-.65f;importer.filterMode=FilterMode.Trilinear;importer.npotScale=TextureImporterNPOTScale.None;}
+                importer.textureCompression=TextureImporterCompression.Uncompressed;
                 importer.maxTextureSize=path.Contains("/TowerPortraits/")?1024:path.Contains("/Portraits/") || path.Contains("/TowerBuildIcons/")?512:2048;
                 bool photographic=path.Contains("/Portraits/") || path.Contains("/TowerPortraits/") || path.Contains("/TowerBuildIcons/") || path.EndsWith("/keyart.png") || path.EndsWith("/command-backdrop.png");
                 var android=importer.GetPlatformTextureSettings("Android");android.name="Android";android.overridden=true;
                 bool actionArt=System.IO.Path.GetFileName(path).StartsWith("action-",StringComparison.Ordinal);
-                android.maxTextureSize=actionArt?256:importer.maxTextureSize;android.format=photographic?TextureImporterFormat.ETC2_RGBA8:TextureImporterFormat.RGBA32;
+                android.maxTextureSize=actionArt || path.Contains("/Portraits/") ? 256 : path.Contains("/TowerPortraits/") ? 512 : importer.maxTextureSize;android.format=photographic?TextureImporterFormat.ETC2_RGBA8:TextureImporterFormat.RGBA32;
                 android.compressionQuality=50;importer.SetPlatformTextureSettings(android);
                 if(path.Contains("/Panels/")||path.Contains("/Buttons/"))importer.spriteBorder=actionArt?Vector4.zero:new Vector4(20,20,20,20);
                 if(before!=EditorJsonUtility.ToJson(importer))importer.SaveAndReimport();

@@ -31,17 +31,6 @@ namespace FTProject
     {
         public const string LogicalName = "LevelClearView";
 
-        private TMP_Text _title;
-        private TMP_Text _levelName;
-        private TMP_Text _stars;
-        private TMP_Text _starDetail;
-        private TMP_Text _recordTip;
-        private TMP_Text _stats;
-        private TMP_Text _ratingTimes;
-        private TMP_Text _ratingReasons;
-        private TMP_Text _ratingContext;
-        private Button _nextBtn;
-        private TMP_Text _nextLabel;
         private Button _retryBtn;
         private TMP_Text _retryLabel;
         private Button _selectBtn;
@@ -75,23 +64,13 @@ namespace FTProject
 
         private void BindNodes()
         {
-            _title = FindText("Panel/Title");
-            _levelName = FindText("Panel/LevelName");
-            _stars = FindText("Panel/Stars");
-            _starDetail = FindText("Panel/StarDetail");
-            _recordTip = FindText("Panel/RecordTip");
-            _stats = FindText("Panel/Stats");
-            _ratingTimes = FindText("Panel/RatingTimes");
-            _ratingReasons = FindText("Panel/RatingReasons");
-            _ratingContext = FindText("Panel/RatingContext");
-
-            _nextBtn = FindButton("Panel/NextBtn");
-            _nextLabel = FindText("Panel/NextBtn/Label");
+            var next = FindButton("Panel/NextBtn");
+            if (next != null) next.onClick.AddListener(OnClickNext);
+            FindButton("Panel/CloseBtn").onClick.AddListener(OnClickSelect);
             _retryBtn = FindButton("Panel/RetryBtn");
             _retryLabel = FindText("Panel/RetryBtn/Label");
             _selectBtn = FindButton("Panel/SelectBtn");
 
-            if (_nextBtn != null) _nextBtn.onClick.AddListener(OnClickNext);
             if (_retryBtn != null) _retryBtn.onClick.AddListener(OnClickRetry);
             if (_selectBtn != null) _selectBtn.onClick.AddListener(OnClickSelect);
 
@@ -115,108 +94,57 @@ namespace FTProject
                 return;
             }
 
-            SetText(_title, info.victory
-                ? (Localization.Get("Level Clear!") ?? "通关完成！")
-                : (Localization.Get("Defense Failed") ?? "防御失败"));
-            SetText(_levelName, string.IsNullOrEmpty(info.levelName)
-                ? (Localization.Get("Level {0}", info.levelId) ?? string.Format("关卡 {0}", info.levelId))
-                : info.levelName);
+            Render(info,Localization.Get);
+        }
 
-            // ---- 星级评价 ----
-            // 星星字形统一走 SelectView.StarRichText，避免"同一个星级在两处长得不一样"
-            // （金色实心 + 暗蓝灰空心，与效果图 05 一致）
-            SetText(_stars, SelectView.StarRichText(info.stars));
-
-            if (info.victory)
+        public void Render(LevelClearInfo info, System.Func<string,string> translate)
+        {
+            string Tr(string key) => translate(key) ?? key;
+            var panel=transform.Find("Panel");
+            void Label(string path,string value)
             {
-                SetText(_starDetail, Localization.Get("This {0}    Best {1}",
-                        info.stars + "/5", info.previousBest + "/5")
-                    ?? string.Format(
-                        "<color=#9FB3C8>本次</color> {0}　　<color=#9FB3C8>历史最高</color> {1}",
-                        info.stars + "/5", info.previousBest + "/5"));
+                var text=panel.Find(path).GetComponent<TMP_Text>();
+                SetText(text,value);
+                if (Application.isPlaying) LanguageManager.ApplyFont(text);
             }
-            else
-            {
-                // 失败不给星，但历史成绩仍然要显示 —— 这正是"重新进游戏也能看到记录"的体现
-                SetText(_starDetail, Localization.Get("<color=#9FB3C8>Best</color> {0}",
-                        info.previousBest + "/5")
-                    ?? string.Format(
-                        "<color=#9FB3C8>历史最高</color> {0}",
-                        info.previousBest + "/5"));
-            }
+            void Place(string path,float x,float y) =>
+                ((RectTransform)panel.Find(path)).anchoredPosition=new Vector2(x,-y);
+            bool won=info.victory;
+            bool next=won && info.progressSaved && !info.savePending && info.hasNext && info.nextLevelId>0;
+            Label("Title",Tr(won?"Victory":"Defense Failed"));
+            Label("Victory/Message",Tr("Stage clear!"));
+            panel.Find("Victory").gameObject.SetActive(won);
+            panel.Find("Defeat").gameObject.SetActive(!won);
+            panel.Find("StarRow").gameObject.SetActive(won);
+            for (int i=0;i<SaveManager.MaxStars;i++)
+                panel.Find("StarRow/Star"+i).GetComponent<Image>().color=i<info.stars
+                    ? Color.white : new Color(.52f,.47f,.4f,.45f);
+            Place("Stage",820,won?283:432);
+            Place("LevelName",820,won?281:430);
+            Label("LevelName",string.Format(Tr("Level {0}"),info.levelId));
+            string best = string.Format(Tr("Best stars: {0}/5"), info.previousBest);
+            if (won && info.progressSaved && !info.savePending && info.newRecord && info.stars > info.previousBest)
+                best += "  →  " + info.stars + "/" + SaveManager.MaxStars;
+            Label("StarDetail", best);
+            panel.Find("RecordTip").gameObject.SetActive(info.savePending || _saving || (won && info.progressSaved && info.newRecord));
+            Label("RecordTip",Tr(_saving?"Saving...":info.savePending?"Record could not be saved; retry save":"New record!"));
 
-            // "新纪录"只在真的超过历史最好成绩时出现
-            if (_recordTip != null)
-            {
-                bool show = info.savePending || _saving || (info.victory && info.progressSaved && info.newRecord);
-                if (_recordTip.gameObject.activeSelf != show)
-                {
-                    _recordTip.gameObject.SetActive(show);
-                }
-                if (show)
-                {
-                    _recordTip.color = info.savePending ? new Color(1f,.302f,.369f) : new Color(1f,.788f,.302f);
-                    SetText(_recordTip, _saving ? (Localization.Get("Saving...") ?? "Saving...")
-                        : info.savePending ? (Localization.Get("Record could not be saved; retry save") ?? "Record could not be saved; retry save")
-                        : (Localization.Get("★ New Record! Best stars improved") ?? "★ 新纪录！刷新了本关最高星级"));
-                }
-            }
+            string[] labels={"HP left","Kills","Leaks","Battle time","Total time"};
+            string[] values={info.hp+"/"+info.maxHp,info.killed.ToString(),info.leaked.ToString(),
+                SaveManager.FormatPreciseTime(info.combatTimeMs),SaveManager.FormatPreciseTime(info.levelTimeMs)};
+            for (int i=0;i<labels.Length;i++) Label("Result"+i+"/Value",Tr(labels[i])+"  "+values[i]);
+            Label("RatingContext",info.bossLeaked>0 ? string.Format(Tr("Boss leaks {0}"),info.bossLeaked) : string.Empty);
 
-            // ---- 战绩 ----
-            SetText(_stats, Localization.Get("HP {0}/{1}    Kills {2}    Leaks {3}", info.hp, info.maxHp, info.killed, info.leaked)
-                ?? string.Format("剩余生命 {0}/{1}　　击杀 {2}　　漏怪 {3}",
-                    info.hp, info.maxHp, info.killed, info.leaked));
-
-            // ---- 用时与首领漏怪 ----
-            // 【2026-11-01】星级评分体系下线后这里只剩纯统计：
-            //   原来的「评分原因 / 五星上限用时 / 调参预设 / 精英漏怪」全部删除，
-            //   `RatingReasons` 节点保留在预制体里但强制隐藏，避免旧布局留一块空白。
-            string combatTime = SaveManager.FormatPreciseTime(info.combatTimeMs);
-            string levelTime = SaveManager.FormatPreciseTime(info.levelTimeMs);
-            SetText(_ratingTimes, Localization.Get("Combat {0} · Level {1}", combatTime, levelTime)
-                ?? string.Format("战斗 {0} · 整局 {1}", combatTime, levelTime));
-            SetText(_ratingContext, info.bossLeaked > 0
-                ? (Localization.Get("Boss leaks {0}", info.bossLeaked) ?? string.Format("首领漏怪 {0}", info.bossLeaked))
-                : string.Empty);
-            if (_ratingReasons != null && _ratingReasons.gameObject.activeSelf) _ratingReasons.gameObject.SetActive(false);
-
-            // ---- 按钮 ----
-            // 三种情况分开处理，避免"最后一关却显示一个可点的下一关"或
-            // "失败时显示已是最后一关"这类自相矛盾的文案。
-            if (_nextBtn != null)
-            {
-                if (!info.victory || !info.progressSaved || info.savePending)
-                {
-                    _nextBtn.gameObject.SetActive(false);          // 失败没有下一关可言
-                }
-                else
-                {
-                    bool canGo = info.hasNext && info.nextLevelId > 0;
-                    _nextBtn.gameObject.SetActive(canGo);
-                    _nextBtn.interactable = canGo;
-                    if (!canGo)
-                    {
-                        SetText(_nextLabel, Localization.Get("Final Level") ?? "已是最后一关");
-                    }
-                    else if (!string.IsNullOrEmpty(info.nextLevelName))
-                    {
-                        SetText(_nextLabel, Localization.Get("Next: {0}", info.nextLevelName)
-                            ?? ("下一关：" + info.nextLevelName));
-                    }
-                    else
-                    {
-                        SetText(_nextLabel, Localization.Get("Next Level") ?? "下一关");
-                    }
-                }
-            }
-
-            SetText(_retryLabel, info.savePending
-                ? (Localization.Get("Retry Save") ?? "重试保存")
-                : info.victory
-                    ? (Localization.Get("Replay") ?? "重玩本关")
-                    : (Localization.Get("Try Again") ?? "重新挑战"));
-            if(_selectBtn!=null)_selectBtn.interactable=!_saving;
-            if(_retryBtn!=null)_retryBtn.interactable=!_saving;
+            // Saving failures retain the explicit retry path. A close action uses the same guard as level selection.
+            panel.Find("NextBtn").gameObject.SetActive(next);
+            panel.Find("RetryBtn/Primary").gameObject.SetActive(!next);
+            Place("SelectBtn",next?366.5f:581,843);
+            Place("RetryBtn",next?819.5f:1059,843);
+            Label("NextBtn/Label",Tr("Next Level"));
+            Label("RetryBtn/Label",Tr(info.savePending?"Retry Save":won?"Replay":"Try Again"));
+            Label("SelectBtn/Label",Tr("Back to map"));
+            foreach(string path in new[]{"RetryBtn","SelectBtn","CloseBtn"})
+                panel.Find(path).GetComponent<Button>().interactable=!_saving;
         }
 
         // ------------------------------------------------------------------

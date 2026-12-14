@@ -11,8 +11,7 @@ namespace FTProject
     ///
     /// 节点：根 TipsView（CanvasGroup + 本脚本）→ 子节点 TipBar（定位容器）→ 其下 TipText(TMP)
     /// （★ 2026-10-15 手工版把 TipText 从 root 直挂改为挂在 TipBar 之下，随条一起动）
-    /// （★ 2026-11-06 用户手工版删除了 TipBar 上的 Image 底条，提示改为纯文字浮层；
-    ///   TipBar 仅作定位容器保留，本脚本只关心 "TipBar/TipText" 这条路径与根节点的 CanvasGroup 淡入淡出）
+    /// 松风别苑使用九宫格提示底板，战斗中只占用顶部工具栏和棋盘间的空隙。
     /// </summary>
     public class TipsView : MonoBehaviour
     {
@@ -34,6 +33,9 @@ namespace FTProject
         private float _alpha;
         private float _fadeTarget;
         private bool _showing;
+        private RectTransform _bar;
+        private Vector2 _defaultPosition, _defaultSize;
+        private bool _battleLayout;
 
         private void Awake()
         {
@@ -54,6 +56,9 @@ namespace FTProject
             }
             else
             {
+                _bar = tr.parent as RectTransform;
+                _defaultPosition = _bar.anchoredPosition;
+                _defaultSize = _bar.sizeDelta;
                 _text = tr.GetComponent<TMP_Text>();
                 if (_text == null)
                 {
@@ -62,6 +67,44 @@ namespace FTProject
             }
 
             EventDispatcher.AddEventListener<string>(EventName.ShowTipEvent, Show);
+        }
+
+        internal void SetBattleLayout(bool spatial)
+        {
+            ClearPending();
+            _battleLayout = spatial;
+            if (!_bar) return;
+            if (spatial) FitBattleBar();
+            else
+            {
+                _bar.anchoredPosition = _defaultPosition;
+                _bar.sizeDelta = _defaultSize;
+            }
+        }
+
+        private void OnRectTransformDimensionsChange()
+        {
+            if (_battleLayout && _bar) FitBattleBar();
+        }
+
+        private void FitBattleBar()
+        {
+            // TipsPanel and NormalPanel use the same safe area. Top tools end at 114.
+            const float top = 114f;
+            const float bottom = TacticalForgeLayout.BattleVerticalInset;
+            float available = ((RectTransform)transform).rect.width - 2 * TacticalForgeLayout.BattleSideInset;
+            float needed = _text ? _text.GetPreferredValues(_text.text, Mathf.Infinity, Mathf.Infinity).x + 136 : 1020;
+            float width = Mathf.Min(available, Mathf.Clamp(needed, 436, 1200));
+            _bar.anchoredPosition = new Vector2(0, -(top + bottom) * .5f);
+            _bar.sizeDelta = new Vector2(Mathf.Max(1, width), bottom - top);
+        }
+
+        internal void ClearPending()
+        {
+            _queue.Clear();
+            _showing = false;
+            _holdRemain = _alpha = _fadeTarget = 0f;
+            if (_group) _group.alpha = 0f;
         }
 
         private void OnDestroy()
@@ -90,7 +133,7 @@ namespace FTProject
                 || Matches(message,"Not enough gold") || Matches(message,"Failed to load tower asset")
                 || Matches(message,"Upgrade failed: tower asset missing, gold refunded")
                 || Matches(message,"Record could not be saved; retry save");
-            t.Color=warning?new Color(1,.788f,.302f):failure?new Color(1,.302f,.369f):new Color(.208f,.878f,1);
+            t.Color=warning?new Color(1,.86f,.45f):failure?new Color(1,.68f,.44f):new Color(1,.95f,.8f);
             if(failure){_queue.Clear();_showing=false;}
             _queue.Enqueue(t);
         }
@@ -103,6 +146,14 @@ namespace FTProject
         }
 
         private void Update()
+        {
+#if UNITY_EDITOR
+            if (GameClock.IsManualSimulation) return;
+#endif
+            Advance(Time.unscaledDeltaTime);
+        }
+
+        internal void Advance(float dt)
         {
             // 当前没有在显示的，就从队列取一条
             if (!_showing)
@@ -117,6 +168,7 @@ namespace FTProject
                     _text.text = next.Message;
                     _text.color = next.Color;
                     LanguageManager.ApplyFont(_text);
+                    if (_battleLayout && _bar) FitBattleBar();
                 }
                 _showing = true;
                 _fadeTarget = 1f;
@@ -132,14 +184,14 @@ namespace FTProject
             // 淡入保持 → 计时结束后淡出
             if (_holdRemain > 0f)
             {
-                _holdRemain -= Time.unscaledDeltaTime;
+                _holdRemain -= dt;
                 if (_holdRemain <= 0f)
                 {
                     _fadeTarget = 0f;
                 }
             }
 
-            float step = Time.unscaledDeltaTime / Mathf.Max(0.01f, FadeSec);
+            float step = dt / Mathf.Max(0.01f, FadeSec);
             _alpha = Mathf.MoveTowards(_alpha, _fadeTarget, step);
             if (_group != null)
             {

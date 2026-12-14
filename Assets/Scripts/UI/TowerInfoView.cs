@@ -24,7 +24,8 @@ namespace FTProject
         private Button _bgBtn;
         private Button _rangeBtn;
         private TMP_Text _upgradeInfo;
-        private Image _towerIcon;
+        [SerializeField] private Sprite[] portraits;
+        public void ConfigurePortraits(Sprite[] values) => portraits = values;
         private bool _rangeVisible = true;
 
         /// <summary>当前面板展示的塔</summary>
@@ -83,16 +84,6 @@ namespace FTProject
         {
             _title = FindText("Panel/Title");
             _stats = FindText("Panel/Stats");
-            if (_stats != null)
-            {
-                _stats.enableWordWrapping = true;
-                _stats.enableAutoSizing = true;
-                _stats.fontSizeMin = 20f;
-                _stats.fontSizeMax = 32f;
-                Vector2 size = _stats.rectTransform.sizeDelta;
-                size.y = Mathf.Max(size.y, 130f);
-                _stats.rectTransform.sizeDelta = size;
-            }
 
             _upgradeBtn = FindButton("Panel/UpgradeBtn");
             _upgradeLabel = FindText("Panel/UpgradeBtn/Label");
@@ -102,7 +93,6 @@ namespace FTProject
             _bgBtn = FindButton("Bg");
             _rangeBtn = FindButton("Panel/RangeBtn");
             _upgradeInfo = FindText("Panel/UpgradeInfo");
-            _towerIcon = transform.Find("Panel/TowerIcon").GetComponent<Image>();
             if (_rangeBtn != null) _rangeBtn.onClick.AddListener(ToggleRange);
 
             if (_upgradeBtn != null)
@@ -160,7 +150,7 @@ namespace FTProject
                 return;
             }
             _tower = tower;
-            _rangeVisible = RangeIndicatorView.Instance != null && RangeIndicatorView.Instance.gameObject.activeSelf;
+            _rangeVisible = TowerPlacement.Instance && TowerPlacement.Instance.SelectedRangeVisible;
             // 【真机诊断埋点】面板被打开并喂了数据 —— 升级面板本身是活的
             Debug.Log("[TowerInfoView] Show: " + tower.name);
             _lastUpgradeInteractable = -1;   // 诊断状态随塔切换重置（新塔首次刷新必打一条可用性日志）
@@ -233,39 +223,52 @@ namespace FTProject
             }
 
             TowerConfig cfg = _tower.Config;
-            if (_towerIcon != null)
-            {
-                string suffix = cfg.Type == 2 ? "Power" : cfg.Type == 3 ? "Retard" : "Normal";
-                Sprite icon = ResLoader.Instance.IsReady ? ResLoader.Instance.Load<Sprite>("UI_TowerIcon_" + suffix) : null;
-                _towerIcon.sprite = icon;
-                _towerIcon.enabled = icon != null;
-                _towerIcon.preserveAspect = true;
-            }
-            // 塔名走 DisplayName（多语言表；缺条目回退英文原文）
-            SetText(_title, string.Format("{0}  Lv.{1}", cfg.DisplayName, cfg.Level));
-            // 带上 DPS：升级值不值得，玩家看"攻击力"是看不出来的，
-            // 而 power / CD 才是这条升级链真正在卖的东西。
-            if (cfg.IsSlowAura)
-            {
-                SetText(_stats, Localization.Get("Slow {0:P0}  Range {1}  Refresh {2:0.00}s  DPS 0",
-                        cfg.EffectValue, cfg.RadiusGrid, cfg.CooldownSec)
-                    ?? string.Format("减速 {0:P0}   覆盖 {1} 格   刷新 {2:0.00}s   DPS 0",
-                        cfg.EffectValue, cfg.RadiusGrid, cfg.CooldownSec));
-            }
-            else SetText(_stats, Localization.Get("ATK {0}  RNG {1}  SPD {2}s  DPS {3}",
-                    cfg.Power, cfg.RadiusGrid, cfg.CooldownSec, cfg.CooldownSec > 0 ? Mathf.Round(cfg.Power / cfg.CooldownSec * 10f) / 10f : 0f)
-                ?? string.Format("攻击 {0:0.#}   射程 {1:0.#} 格   攻速 {2:0.00}s   DPS {3:0.#}",
-                    cfg.Power, cfg.RadiusGrid, cfg.CooldownSec, cfg.CooldownSec > 0 ? Mathf.Round(cfg.Power / cfg.CooldownSec * 10f) / 10f : 0f));
-
+            var sceneCamera = CameraController.Instance ? CameraController.Instance.GetComponent<Camera>() : Camera.main;
+            PlaceOnLeft = sceneCamera && sceneCamera.WorldToScreenPoint(BattleProjection.Anchor(_tower.Position)).x > Screen.width * .5f;
+            GetComponent<TacticalForgeLayout>().Refresh();
+            ShowComparison(cfg,cfg.IsMaxLevel ? null : Configs.GetNextLevel(cfg),Localization.Get);
             RefreshButtons();
             RefreshRange();
         }
 
-        /// <summary>
-        /// 刷新升级/出售按钮：文案（含费用）+ 可用性。
-        /// - 升级：满级 → 禁用并显示「已满级」；否则显示「升级 (费用)」，金币不足置灰
-        /// - 出售：始终可用，显示「出售 (+返还)」
-        /// </summary>
+        public bool PlaceOnLeft { get; private set; }
+
+        public void ShowComparison(TowerConfig current, TowerConfig next, System.Func<string,string> translate)
+        {
+            string Tr(string key) => translate(key) ?? key;
+            var panel = transform.Find("Panel");
+            var tower = panel.Find("TowerIcon").GetComponent<Image>();
+            var upgrade = panel.Find("NextIcon").GetComponent<Image>();
+            panel.Find("Title").GetComponent<TMP_Text>().text = Tr(current.Name);
+            TowerPresentation.ShowPortrait(tower, portraits, current.Type, current.Level);
+            tower.rectTransform.anchoredPosition = new Vector2(next == null ? 355 : 199,-161.5f);
+            upgrade.gameObject.SetActive(next != null);
+            panel.Find("Arrow").gameObject.SetActive(next != null);
+            if (next != null) TowerPresentation.ShowPortrait(upgrade, portraits, next.Type, next.Level);
+
+            for (int i=0;i<5;i++)
+            {
+                var row = panel.Find("Row"+i);
+                // Aura towers do not attack. Leave the space for the range and affordability hints.
+                bool relevant = i != 4 || !current.IsSlowAura;
+                row.gameObject.SetActive(relevant);
+                if (!relevant) continue;
+                string key = i==0 ? "Grade" : i==4 ? "DPS" : TowerPresentation.AttributeKey(current,i-1);
+                string Value(TowerConfig t)
+                {
+                    if (i==0) return t.Level.ToString();
+                    if (i==4) return (t.CooldownSec<=0 ? 0f : t.Power/t.CooldownSec).ToString("0.#");
+                    return TowerPresentation.AttributeValue(t,i-1,Tr);
+                }
+                row.Find("Label").GetComponent<TMP_Text>().text = key == "DPS" ? key : Tr(key);
+                var value = row.Find("Current").GetComponent<TMP_Text>();
+                value.text = Value(current);
+                value.rectTransform.anchoredPosition = new Vector2(next == null ? 463 : 283,-23.5f);
+                row.Find("Arrow").gameObject.SetActive(next != null);
+                row.Find("Next").GetComponent<TMP_Text>().text = next == null ? string.Empty : Value(next);
+            }
+        }
+
         private void RefreshButtons()
         {
             if (_tower == null || _tower.Config == null)
@@ -293,10 +296,9 @@ namespace FTProject
                         ? (Localization.Get("Upgrade ({0})", cost) ?? string.Format("升级 ({0})", cost))
                         : (Localization.Get("No Next Level") ?? "无下一级"));
                 }
-                string detail = cfg.IsMaxLevel ? (Localization.Get("MAX") ?? "MAX")
-                    : next == null ? (Localization.Get("No Next Level") ?? "No Next Level")
-                    : TowerPresentation.UpgradeSummary(cfg, next);
-                if(next != null && pd.Gold < next.Prices) detail += "\n" + (Localization.Get("Not enough gold") ?? "Not enough gold") + "  −" + (next.Prices-pd.Gold);
+                string detail = next != null && pd.Gold < next.Prices
+                    ? (Localization.Get("Not enough gold") ?? "Not enough gold") + "  −" + (next.Prices-pd.Gold)
+                    : string.Empty;
                 SetText(_upgradeInfo,detail);
 
                 // 【真机诊断埋点】升级按钮可用性**变化时**打一条：置灰的 Button 不会触发
@@ -363,14 +365,21 @@ namespace FTProject
             UIManager.Instance.Close(LogicalName);
         }
 
-        private void ToggleRange() { _rangeVisible=!_rangeVisible;RefreshRange(); }
+        private void ToggleRange()
+        {
+            _rangeVisible = !_rangeVisible;
+            RefreshRange();
+        }
+
         private void RefreshRange()
         {
-            if(_tower==null || _tower.Config==null)return;
-            RangeIndicatorView range=RangeIndicatorView.Ensure();
-            if(range!=null) {if(_rangeVisible)range.Show(_tower.Position,_tower.Config.RadiusWorld);else range.Hide();}
-            if(_rangeBtn!=null)SetText(_rangeBtn.GetComponentInChildren<TMP_Text>(),
-                (_rangeVisible?"✓ ":"○ ")+(Localization.Get("Range")??"Range"));
+            if (_tower == null || _tower.Config == null || !TowerPlacement.Instance) return;
+            TowerPlacement.Instance.SetSelectedRange(_tower, _rangeVisible);
+            _rangeVisible = TowerPlacement.Instance.SelectedRangeVisible;
+            if (!_rangeBtn) return;
+            var tick = _rangeBtn.transform.Find("Check/Tick");
+            if (tick) tick.gameObject.SetActive(_rangeVisible);
+            SetText(_rangeBtn.GetComponentInChildren<TMP_Text>(), Localization.Get("Range") ?? "Range");
         }
 
         private static void SetText(TMP_Text t, string value)

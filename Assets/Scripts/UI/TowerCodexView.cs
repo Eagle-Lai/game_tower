@@ -1,45 +1,41 @@
-﻿using System.Collections.Generic;
+using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace FTProject
 {
-    /// <summary>Data-backed tower tabs and comparison, sharing reusable cards.</summary>
-    public class TowerCodexView : MonoBehaviour
+    /// <summary>Browsing the codex never changes the active battle level or unlock state.</summary>
+    public sealed class TowerCodexView : MonoBehaviour
     {
         public const string LogicalName = "TowerCodexView";
         [SerializeField] private GameObject cardPrefab;
         private readonly List<TowerCodexItem> _cards = new List<TowerCodexItem>();
-        private Transform _content;
-        private TMP_Text _empty, _compareLabel, _title;
         private bool _comparison;
-        private Button _retry;
-        private int _requestVersion;
-        private int _selectedIndex;
-        private readonly Button[] _tabs=new Button[3];
+        private int _requestVersion, _levelIndex = -1, _type = 1, _grade = 1;
+        public void Configure(GameObject prefab) => cardPrefab = prefab;
 
-        public void Configure(GameObject prefab) { cardPrefab = prefab; }
+        Button Btn(string name) => transform.Find("Panel/"+name).GetComponent<Button>();
+        TMP_Text TextAt(string name) => transform.Find("Panel/"+name).GetComponent<TMP_Text>();
 
         private void Awake()
         {
-            _content = transform.Find("Panel/Cards/Viewport/Content");
-            _empty = transform.Find("Panel/Empty").GetComponent<TMP_Text>();
-            _title = transform.Find("Panel/CodexTitle").GetComponent<TMP_Text>();
-            _compareLabel = transform.Find("Panel/CompareBtn/Label").GetComponent<TMP_Text>();
-            _retry = transform.Find("Panel/RetryBtn").GetComponent<Button>();
-            _retry.onClick.AddListener(Retry);
-            for(int i=0;i<_tabs.Length;i++)
+            Btn("RetryBtn").onClick.AddListener(Retry);
+            for (int i=0;i<TowerPresentation.KindCount;i++)
             {
-                int index=i;_tabs[i]=transform.Find("Panel/Tabs/Type"+i).GetComponent<Button>();
-                _tabs[i].onClick.AddListener(()=>{_selectedIndex=index;_comparison=false;Refresh();});
+                int choice=i+1;
+                Btn("Tabs/Type"+i).onClick.AddListener(() =>
+                {
+                    if (_comparison) _grade=choice;
+                    else _type=choice;
+                    Refresh();
+                });
             }
-            transform.Find("Panel/CloseBtn").GetComponent<Button>().onClick.AddListener(Close);
-            transform.Find("Panel/CompareBtn").GetComponent<Button>().onClick.AddListener(() =>
-            {
-                _comparison = !_comparison;
-                Refresh();
-            });
+            Btn("CloseBtn").onClick.AddListener(Close);
+            Btn("CompareBtn").onClick.AddListener(() => { _comparison=!_comparison; Refresh(); });
+            Btn("LeftBtn").onClick.AddListener(() => { --_levelIndex; Refresh(); });
+            Btn("RightBtn").onClick.AddListener(() => { ++_levelIndex; Refresh(); });
         }
 
         private void OnEnable()
@@ -54,61 +50,89 @@ namespace FTProject
             EventDispatcher.RemoveEventListener<int>(EventName.LanguageChangedEvent, OnLanguageChanged);
         }
 
-        private void OnLanguageChanged(int language) { Refresh(); }
+        private void OnLanguageChanged(int language) => Refresh();
 
         private void Retry()
         {
-            int version = ++_requestVersion; _retry.interactable = false;
-            _empty.text = Localization.Get("Loading config...") ?? "Loading config...";
+            int version=++_requestVersion;
+            Btn("RetryBtn").interactable=false;
+            TextAt("Empty").text=Localization.Get("Loading config...") ?? "Loading config...";
             Configs.LoadAsync(ok =>
             {
-                if (this == null || version != _requestVersion || !isActiveAndEnabled) return;
-                _retry.interactable = true; Refresh();
+                if (this && version==_requestVersion && isActiveAndEnabled) Refresh();
             });
         }
 
         private void Refresh()
         {
-            List<TowerConfig> towers = Configs.GetBaseTowers() ?? new List<TowerConfig>();
-            _selectedIndex=Mathf.Clamp(_selectedIndex,0,Mathf.Max(0,towers.Count-1));
-            while (_cards.Count < towers.Count)
+            var levels=Configs.LevelTable?.DataList;
+            if (_levelIndex < 0 && levels != null)
+                _levelIndex=Mathf.Max(0,levels.FindIndex(l=>l.Id==Configs.ActiveLevelId));
+            Render(Configs.TowerTable?.DataList,levels,Localization.Get);
+        }
+
+#if UNITY_EDITOR
+        public void Preview(List<cfg.TowerInfo> rows,List<cfg.SceneInfo> levels,Func<string,string> translate,int type,bool compare)
+        {
+            _type=type;
+            _comparison=compare;
+            _levelIndex=0;
+            Render(rows,levels,translate);
+        }
+#endif
+
+        private void Render(List<cfg.TowerInfo> rows,List<cfg.SceneInfo> levels,Func<string,string> translate)
+        {
+            string Tr(string key) => translate(key) ?? key;
+            int count=levels?.Count ?? 0;
+            _levelIndex=Mathf.Clamp(_levelIndex,0,Math.Max(0,count-1));
+            int id=count>0 ? levels[_levelIndex].Id : -1;
+            var shown=new List<TowerConfig>();
+            for(int i=1;i<=TowerPresentation.GradeCount;i++)
             {
-                GameObject card = Instantiate(cardPrefab, _content, false);
-                UiAudio.Bind(card);
+                int type=_comparison?i:_type, grade=_comparison?_grade:i;
+                var row=rows?.Find(r=>r.LevelId==id && r.Type==type && r.Level==grade);
+                if (row!=null) shown.Add(new TowerConfig(row));
+                var tab=Btn("Tabs/Type"+(i-1));
+                bool selected=i==(_comparison?_grade:_type);
+                tab.transform.Find("Selected").gameObject.SetActive(selected);
+                var label=tab.transform.Find("Label").GetComponent<TMP_Text>();
+                var baseRow=rows?.Find(r=>r.LevelId==id && r.Type==i && r.Level==1);
+                label.text=_comparison ? string.Format(Tr("Lv. {0}"),i) : baseRow==null?"":Tr(baseRow.Name);
+                label.color=selected ? new Color(1,.95f,.8f) : new Color(.06f,.23f,.2f);
+            }
+
+            bool available=shown.Count==TowerPresentation.GradeCount;
+            TextAt("CodexTitle").text=Tr("Tower Codex");
+            TextAt("CompareBtn/Label").text=Tr(_comparison?"Back":"Compare");
+            TextAt("PageText").text=count>0 ? string.Format(Tr("Level {0}"),id) : "";
+            TextAt("Empty").text=Tr("Config load failed, see Console");
+            TextAt("Empty").gameObject.SetActive(!available);
+            Btn("RetryBtn").gameObject.SetActive(!available);
+            Btn("RetryBtn").interactable=true;
+            Btn("LeftBtn").interactable=_levelIndex>0;
+            Btn("RightBtn").interactable=_levelIndex+1<count;
+            foreach(string path in new[]{"Cards","Tabs","CompareBtn","Description"})
+                transform.Find("Panel/"+path).gameObject.SetActive(available);
+            if (!available) return;
+
+            var content=transform.Find("Panel/Cards/Viewport/Content");
+            while (_cards.Count<shown.Count)
+            {
+                var card=Instantiate(cardPrefab,content,false);
                 card.SetActive(true);
                 _cards.Add(card.GetComponent<TowerCodexItem>());
             }
-            for (int i = 0; i < _cards.Count; i++)
-            {
-                _cards[i].gameObject.SetActive(i < towers.Count && (_comparison || i==_selectedIndex));
-                if (i >= towers.Count) continue;
-                _cards[i].SetData(towers[i], TowerCodexItem.RoleText(towers[i].Type));
-                _cards[i].ShowComparison(_comparison);
-            }
-            for(int i=0;i<_tabs.Length;i++)
-            {
-                _tabs[i].gameObject.SetActive(!_comparison && i<towers.Count);
-                if(i>=towers.Count)continue;
-                var label=_tabs[i].GetComponentInChildren<TMP_Text>(true);label.text=towers[i].DisplayName;LanguageManager.ApplyFont(label);
-                _tabs[i].GetComponent<Image>().color=i==_selectedIndex?new Color(.208f,.878f,1):new Color(.118f,.161f,.224f);
-                label.color=i==_selectedIndex?new Color(.031f,.043f,.071f):new Color(.91f,.94f,.98f);
-            }
-            _title.text = Localization.Get("Tower Codex") ?? "Tower Codex";
-            _compareLabel.text = Localization.Get(_comparison ? "Back" : "Compare") ?? (_comparison ? "Back" : "Compare");
-            _empty.gameObject.SetActive(towers.Count == 0);
-            _retry.gameObject.SetActive(towers.Count == 0); _retry.interactable = true;
-            _empty.text = Localization.Get("Config load failed, see Console") ?? "Config load failed, see Console";
-            LanguageManager.ApplyFont(_title);
-            LanguageManager.ApplyFont(_compareLabel);
-            LanguageManager.ApplyFont(_empty);
-            GetComponent<TacticalForgeLayout>().SetTowerComparison(_comparison);
+            for (int i=0;i<_cards.Count;i++) _cards[i].Show(shown[i],_comparison,Tr);
+            TextAt("Description").text=_comparison
+                ? string.Join("    ·    ",shown.ConvertAll(t=>Tr(t.Name)))
+                : TowerPresentation.Description(shown[0],Tr);
         }
 
         private void Close()
         {
-            if(_comparison){_comparison=false;Refresh();return;}
             UIManager.Instance.Close(LogicalName);
-            UIManager.Instance.Open<MainMenuView>(MainMenuView.LogicalName, UILayout.NormalPanel);
+            UIManager.Instance.Open<MainMenuView>(MainMenuView.LogicalName,UILayout.NormalPanel);
         }
     }
 }

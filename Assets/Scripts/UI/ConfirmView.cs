@@ -30,16 +30,8 @@ namespace FTProject
     {
         public const string LogicalName = "ConfirmView";
 
-        private static readonly Color Cyan = new Color(0.208f, 0.878f, 1f, 1f);          // #35E0FF
-        private static readonly Color Gold = new Color(1f, 0.788f, 0.302f, 1f);          // #FFC94D
-        private static readonly Color DangerRed = new Color(1f, 0.302f, 0.369f, 1f);     // #FF4D5E
-        private static readonly Color Fire = new Color(1f, 0.478f, 0.161f, 1f);          // #FF7A29
-        private static readonly Color TextPrimary = new Color(0.910f, 0.941f, 0.980f, 1f);
-        private static readonly Color TextSecondary = new Color(0.624f, 0.702f, 0.784f, 1f);
-
         private TMP_Text _title;
         private TMP_Text _body;
-        private Image _topBar;
         private Button _confirmBtn;
         private Button _cancelBtn;
         private TMP_Text _confirmLabel;
@@ -74,8 +66,7 @@ namespace FTProject
             _cancelBtn = FindButton("Panel/CancelBtn");
             _confirmLabel = FindText("Panel/ConfirmBtn/Label");
             _cancelLabel = FindText("Panel/CancelBtn/Label");
-            Transform bar = transform.Find("Panel/TopBar");
-            _topBar = bar != null ? bar.GetComponent<Image>() : null;
+            FindButton("Panel/CloseBtn").onClick.AddListener(OnClickCancel);
             if (_confirmBtn != null) _confirmBtn.onClick.AddListener(OnClickConfirm);
             if (_cancelBtn != null) _cancelBtn.onClick.AddListener(OnClickCancel);
             // 点背景 = 取消（与"点右上角关闭"同义；不做成"确定"，避免误触致不可撤销）
@@ -98,62 +89,25 @@ namespace FTProject
             SetText(_cancelLabel, string.IsNullOrEmpty(cancelLabel)
                 ? (Localization.Get("Cancel") ?? "取消") : cancelLabel);
 
-            if (_title != null) _title.color = TextPrimary;
-            if (_body != null) _body.color = TextSecondary;
-
-            Color accent = ColorFor(type);
-            if (_topBar != null) _topBar.color = accent;
-
             ArrangeContent(type);
         }
 
         /// <summary>Shared by runtime and the prefab generator; measures text rather than character count.</summary>
         public void ArrangeContent(ConfirmType type)
         {
-            var panel = transform.Find("Panel") as RectTransform;
-            if (panel == null) return;
+            var sign = transform.Find("Panel/Sign");
             var body = transform.Find("Panel/BodyText").GetComponent<TMP_Text>();
-            body.enableWordWrapping = true;
-            body.enableAutoSizing = true;
-            body.fontSize = body.fontSizeMax = 30;
-            body.fontSizeMin = 20;
-            body.overflowMode = TextOverflowModes.Ellipsis;
-            float bodyHeight = Mathf.Clamp(body.GetPreferredValues(body.text, 712, Mathf.Infinity).y + 32, 132, 380);
-            float height = 140 + bodyHeight + 152;
-            panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(.5f, .5f);
-            panel.anchoredPosition = Vector2.zero;
-            panel.sizeDelta = new Vector2(960, height);
-            Place(panel.Find("TopBar") as RectTransform, 32, 28, 896, 80);
-            Place(body.rectTransform, 48, 140, 864, bodyHeight);
-            Place(panel.Find("ConfirmBtn") as RectTransform, 48, height - 120, 416, 88);
-            Place(panel.Find("CancelBtn") as RectTransform, 496, height - 120, 416, 88);
-            Color accent = ColorFor(type);
-            panel.Find("TopBar").GetComponent<Image>().color = accent;
-            panel.Find("ConfirmBtn").GetComponent<Image>().color = accent;
-            panel.Find("ConfirmBtn/Label").GetComponent<TMP_Text>().color = new Color(.03f, .04f, .07f);
-            var surfaces = GetComponent<UIContentSurfaces>();
-            if (surfaces != null) surfaces.Refresh();
-            var fit = panel.GetComponent<UIFitInParent>();
-            if (fit != null) fit.Refresh();
-        }
-
-        private static void Place(RectTransform rect, float x, float y, float width, float height)
-        {
-            if (rect == null) return;
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, 1);
-            rect.anchoredPosition = new Vector2(x, -y);
-            rect.sizeDelta = new Vector2(width, height);
-        }
-
-        private static Color ColorFor(ConfirmType type)
-        {
-            switch (type)
-            {
-                case ConfirmType.Success: return Gold;
-                case ConfirmType.Danger: return DangerRed;
-                case ConfirmType.Warning: return Fire;
-                default: return Cyan;
-            }
+            string title = transform.Find("Panel/TopBar/BodyTitle").GetComponent<TMP_Text>().text;
+            string symbol = type == ConfirmType.Success ? "check" : type == ConfirmType.Danger ? "lock" :
+                type == ConfirmType.Info ? "gear" : title == Localization.Get("Quit Game") ? "quit" :
+                title == Localization.Get("Previous Wave") ? "back" : "retry";
+            foreach (Transform child in sign) child.gameObject.SetActive(child.name == symbol);
+            bool longText = body.text.Length > 115 || body.text.Split('\n').Length > 3;
+            sign.gameObject.SetActive(!longText);
+            body.rectTransform.anchoredPosition = new Vector2(582,longText ? -277 : -358);
+            body.rectTransform.sizeDelta = new Vector2(908,longText ? 321 : 166);
+            body.fontSizeMax = longText ? 34 : 45;
+            body.fontSizeMin = 19;
         }
 
         private void OnClickConfirm()

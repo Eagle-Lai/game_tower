@@ -41,8 +41,8 @@ namespace FTProject
         private static readonly int[] ButtonTypes = { 1, 2, 3 };
 
         /// <summary>价格文字颜色：可负担 = 金色，买不起 = 红。</summary>
-        private static readonly Color PriceColor = new Color(1f, 0.8f, 0.34f, 1f);
-        private static readonly Color PriceBlockedColor = new Color(1f, 0.48f, 0.38f, 1f);
+        private static readonly Color PriceColor = new Color(1f, 0.94f, 0.74f, 1f);
+        private static readonly Color PriceBlockedColor = new Color(1f, 0.60f, 0.42f, 1f);
         private static readonly Color ButtonFaceColor = Color.clear;
         private static readonly Color PriceBadgeColor = new Color(0.29f, 0.205f, 0.075f, 1f);
         private static readonly Color CoinColor = new Color(1f, 0.76f, 0.24f, 1f);
@@ -105,6 +105,9 @@ namespace FTProject
 
         private void ApplyButtonVisuals()
         {
+            // The Songfeng prefab already carries the correct sliced sprites, padding and hit targets.
+            var layout = GetComponent<TacticalForgeLayout>();
+            if (layout && layout.UseSongfeng) return;
             if (_backdrop != null)
             {
                 _backdrop.sizeDelta = new Vector2(340f, 340f);
@@ -382,7 +385,7 @@ namespace FTProject
                 return;
             }
             Vector2 world = board.CellCenter(_row, _col);
-            Vector3 point = _worldCamera.WorldToScreenPoint(new Vector3(world.x, world.y, 0f));
+            Vector3 point = _worldCamera.WorldToScreenPoint(BattleProjection.Anchor(world));
             if (point.z <= 0)
             {
                 SetVisible(false);
@@ -449,7 +452,7 @@ namespace FTProject
                 button.interactable = affordable;
                 if (_nameLabels[i] != null)
                 {
-                    _nameLabels[i].text = cfg.DisplayName;
+                    _nameLabels[i].text = TowerPresentation.BuildLabel(cfg.DisplayName);
                 }
                 if (_priceTexts[i] != null)
                 {

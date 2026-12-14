@@ -159,20 +159,15 @@ namespace FTProject
             //   它不在 Assets/Resources/BootUI 里，走不到引导期兜底，所以必须登记。
             { "GameIntroView",   new ResAddress(ResBundle.UiHud, "GameIntroView",   "Assets/Prefabs/UI/GameIntroView.prefab") },
 
-            // 塔图鉴图标（UI 补全 B2；2026-10-14 三塔型收敛后仅 Normal/Power/Retard 三张）
-            // 【为什么必须登记】图鉴卡片是**池化复用**的同一个模板，3 种塔共用一张卡，
-            // 图标只能运行时按塔型换 —— 而 UIPrefabBuilder 生成时烘 sprite 的写法
-            // （HudView 建造栏那种）只能表达"固定一张图"，救不了复用场景。
-            // 于是这里登记为运行时逻辑名，TowerCodexItem 用 ResLoader.Load<Sprite>() 取。
+            // The one-frame transition reuses the loading painting without instantiating the boot UI.
+            { "UI_SongfengLoading", new ResAddress(ResBundle.UiHud, "loading", "Assets/_UIAssets/UI/Songfeng/loading.png") },
+
+            // The HUD and legacy fallback use these small icons. Graded portraits are serialized by the UI prefabs.
             { "UI_TowerIcon_Normal", new ResAddress(ResBundle.UiHud, "UI_TowerIcon_Normal", "Assets/_UIAssets/UI/UI_TowerIcon_Normal.png") },
             { "UI_TowerIcon_Power",  new ResAddress(ResBundle.UiHud, "UI_TowerIcon_Power",  "Assets/_UIAssets/UI/UI_TowerIcon_Power.png") },
             { "UI_TowerIcon_Retard", new ResAddress(ResBundle.UiHud, "UI_TowerIcon_Retard", "Assets/_UIAssets/UI/UI_TowerIcon_Retard.png") },
 
-            // 品牌 Logo（2026-10-16；SplashView / LoadingView / MainMenuView 三处 Logo 节点引用）。
-            // 【为什么登记】同字体/塔贴图先例：不登记会被 YooAsset 按"未登记降级"处理
-            //   （无同树可跟随 → misc_art 兜底包）；登记（UiHud）后随 ui_hud 打包，
-            //   boot_ui 的两个界面经 bundle 依赖自动加载。运行时不通过 ResLoader 加载，
-            //   登记只为打包与自检。同目录其余尺寸图会"跟随同树已登记资源"一并归 ui_hud。
+            // 保留旧的资源键供已有包和自检使用。松风主题的启动和菜单使用独立题字。
             { "UI_AppLogo", new ResAddress(ResBundle.UiHud, "app_icon_512x512", "Assets/Art/Logo/app_icon_512x512.png") },
 
             // ------------------------------------------------------------------
@@ -234,6 +229,7 @@ namespace FTProject
         static ResTable()
         {
             RegisterMonsters();
+            BattleModelCatalog.Register(_map);
             AudioResourceMap.Register(_map);
             foreach (int levelId in LevelPreviewIds.All)
             {
