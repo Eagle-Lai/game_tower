@@ -1,0 +1,62 @@
+{
+  "name": "B3D_Enemy_Monkey",
+  "folder": "Enemies",
+  "style": "biped / tuft / 21 22 20 / painted",
+  "bounds": [
+    [
+      -0.253427,
+      0.0,
+      -0.30528
+    ],
+    [
+      0.253427,
+      0.680857,
+      0.241044
+    ]
+  ],
+  "parts": {
+    "Body": 256,
+    "LeftLeg": 68,
+    "LeftWing": 84,
+    "RightLeg": 68,
+    "RightWing": 84,
+    "Head": 1612,
+    "Tail": 112
+  },
+  "triangles": 2284,
+  "palette": [
+    7,
+    20
+  ],
+  "sha256": "f8fd462b6a9d5e33020fb1f143b06c74950c515f1de7d7a44a1d13b44849198e",
+  "selection": [
+    "|B3D_Enemy_Monkey"
+  ],
+  "flags": {
+    "BakeComplexAnimation": false,
+    "SmoothingGroups": true,
+    "Triangulate": true,
+    "EmbeddedTextures": false,
+    "Cameras": false,
+    "Lights": false,
+    "Constraints": false,
+    "InputConnections": false,
+    "InAscii": false,
+    "SmoothMesh": false
+  },
+  "Enemies/B3D_Enemy_Monkey/v002/B3D_Enemy_Monkey.ma": [
+    494857,
+    "34f938520825b94c7d90ce535cefc4c51097643cfefbb8b9720a2a77fcafa3fd"
+  ],
+  "Enemies/B3D_Enemy_Monkey/v002/B3D_Enemy_Monkey.fbx": [
+    132400,
+    "2cbac155149a8235e498a3d5509baf960e68d7cdce7e82fac9b4afaf2f1cdd1a"
+  ],
+  "maya": "2025",
+  "fbx": "2020.3.6",
+  "scripts": {
+    "build.py": "5ba9f8cfc81f92a75e9fa95d654e19cc0e37b495a8c24275db4929cbecd2b488",
+    "creatures.py": "adcd5ebb32a06766d86b93b8ce75ead0c5aa9c000a3e45d3471d31d8a689bb4d",
+    "towers.py": "529f54cec43c6d16a4c5b33559c17ff0748858816770b1326d0282d2882e28e9"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "name": "B3D_Enemy_Gobbler",
+  "folder": "Enemies",
+  "style": "fan tail / 19 21 12 / painted",
+  "bounds": [
+    [
+      -0.243577,
+      0.0,
+      -0.295972
+    ],
+    [
+      0.242728,
+      0.536,
+      0.327432
+    ]
+  ],
+  "parts": {
+    "Body": 386,
+    "Head": 1262,
+    "LeftWing": 378,
+    "LeftLeg": 64,
+    "RightWing": 378,
+    "RightLeg": 64
+  },
+  "triangles": 2532,
+  "palette": [
+    7,
+    11,
+    12,
+    22
+  ],
+  "sha256": "c0f62e0476ae26032912c413627d88d49aaa215ab3ac9d6cd58692a8c6a74510",
+  "selection": [
+    "|B3D_Enemy_Gobbler"
+  ],
+  "flags": {
+    "BakeComplexAnimation": false,
+    "SmoothingGroups": true,
+    "Triangulate": true,
+    "EmbeddedTextures": false,
+    "Cameras": false,
+    "Lights": false,
+    "Constraints": false,
+    "InputConnections": false,
+    "InAscii": false,
+    "SmoothMesh": false
+  },
+  "Enemies/B3D_Enemy_Gobbler/v002/B3D_Enemy_Gobbler.ma": [
+    552491,
+    "7a67b05aef8d714abfb75967e742f8c976d1a4b3bd8804fa148ba54ee7629103"
+  ],
+  "Enemies/B3D_Enemy_Gobbler/v002/B3D_Enemy_Gobbler.fbx": [
+    130096,
+    "3337bcc001b8ed7b6264214fbefc00ba3baf394648cb90364a9bdcf05e3cd066"
+  ],
+  "maya": "2025",
+  "fbx": "2020.3.6",
+  "scripts": {
+    "build.py": "5ba9f8cfc81f92a75e9fa95d654e19cc0e37b495a8c24275db4929cbecd2b488",
+    "creatures.py": "adcd5ebb32a06766d86b93b8ce75ead0c5aa9c000a3e45d3471d31d8a689bb4d",
+    "towers.py": "529f54cec43c6d16a4c5b33559c17ff0748858816770b1326d0282d2882e28e9"
+  }
+}

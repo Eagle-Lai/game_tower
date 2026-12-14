@@ -1,0 +1,64 @@
+{
+  "name": "B3D_Enemy_Rooster",
+  "folder": "Enemies",
+  "style": "crested bird / 30 19 10 / painted",
+  "bounds": [
+    [
+      -0.243577,
+      0.0,
+      -0.295972
+    ],
+    [
+      0.242728,
+      0.571,
+      0.327432
+    ]
+  ],
+  "parts": {
+    "Body": 310,
+    "Head": 1262,
+    "LeftWing": 378,
+    "LeftLeg": 64,
+    "RightWing": 378,
+    "RightLeg": 64
+  },
+  "triangles": 2456,
+  "palette": [
+    7,
+    10,
+    11,
+    12,
+    22
+  ],
+  "sha256": "c528a893dc2476b61a660152cd26b07c847c07768d927482eee76587d6f1f2cf",
+  "selection": [
+    "|B3D_Enemy_Rooster"
+  ],
+  "flags": {
+    "BakeComplexAnimation": false,
+    "SmoothingGroups": true,
+    "Triangulate": true,
+    "EmbeddedTextures": false,
+    "Cameras": false,
+    "Lights": false,
+    "Constraints": false,
+    "InputConnections": false,
+    "InAscii": false,
+    "SmoothMesh": false
+  },
+  "Enemies/B3D_Enemy_Rooster/v002/B3D_Enemy_Rooster.ma": [
+    538709,
+    "130d17ed743511127eb5e53374a559b1009c2ffc194d33afd5f611ac4c8ba216"
+  ],
+  "Enemies/B3D_Enemy_Rooster/v002/B3D_Enemy_Rooster.fbx": [
+    127520,
+    "e613ab61d8f6291e8a43239bfdfdaf6e8c69e582a92db8238eed9cff3b856022"
+  ],
+  "maya": "2025",
+  "fbx": "2020.3.6",
+  "scripts": {
+    "build.py": "5ba9f8cfc81f92a75e9fa95d654e19cc0e37b495a8c24275db4929cbecd2b488",
+    "creatures.py": "adcd5ebb32a06766d86b93b8ce75ead0c5aa9c000a3e45d3471d31d8a689bb4d",
+    "towers.py": "529f54cec43c6d16a4c5b33559c17ff0748858816770b1326d0282d2882e28e9"
+  }
+}

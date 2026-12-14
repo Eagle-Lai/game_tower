@@ -1,0 +1,63 @@
+{
+  "name": "B3D_Enemy_BattlePanther",
+  "folder": "Enemies",
+  "style": "cat, saddle stripe; coat 25, muzzle 16, trim 21 / painted",
+  "bounds": [
+    [
+      -0.202,
+      0.0,
+      -0.397231
+    ],
+    [
+      0.202,
+      0.434,
+      0.325187
+    ]
+  ],
+  "parts": {
+    "Body": 388,
+    "Tail": 40,
+    "Head": 1340,
+    "LeftLeg": 136,
+    "RightLeg": 136
+  },
+  "triangles": 2040,
+  "palette": [
+    7,
+    13,
+    16,
+    23,
+    61
+  ],
+  "sha256": "f89ede4b1c4e5ab0cf0317915eeb0ce8e1794e93a8e04d6ad4cdb392abab144f",
+  "selection": [
+    "|B3D_Enemy_BattlePanther"
+  ],
+  "flags": {
+    "BakeComplexAnimation": false,
+    "SmoothingGroups": true,
+    "Triangulate": true,
+    "EmbeddedTextures": false,
+    "Cameras": false,
+    "Lights": false,
+    "Constraints": false,
+    "InputConnections": false,
+    "InAscii": false,
+    "SmoothMesh": false
+  },
+  "Enemies/B3D_Enemy_BattlePanther/v002/B3D_Enemy_BattlePanther.ma": [
+    445772,
+    "7fecdbbaca2653ec648ab772aa185777b730885365cf0944d79295abcf3d858a"
+  ],
+  "Enemies/B3D_Enemy_BattlePanther/v002/B3D_Enemy_BattlePanther.fbx": [
+    121104,
+    "7b4c14745040c4118bbe0f14c6349914fb1a174e7dd468c1960e466a2819abb1"
+  ],
+  "maya": "2025",
+  "fbx": "2020.3.6",
+  "scripts": {
+    "build.py": "5ba9f8cfc81f92a75e9fa95d654e19cc0e37b495a8c24275db4929cbecd2b488",
+    "creatures.py": "adcd5ebb32a06766d86b93b8ce75ead0c5aa9c000a3e45d3471d31d8a689bb4d",
+    "towers.py": "529f54cec43c6d16a4c5b33559c17ff0748858816770b1326d0282d2882e28e9"
+  }
+}

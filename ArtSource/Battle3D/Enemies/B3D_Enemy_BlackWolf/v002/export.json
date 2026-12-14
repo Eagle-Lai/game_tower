@@ -1,0 +1,61 @@
+{
+  "name": "B3D_Enemy_BlackWolf",
+  "folder": "Enemies",
+  "style": "dog, mane fang; coat 25, muzzle 17, trim 16 / painted",
+  "bounds": [
+    [
+      -0.208,
+      0.0,
+      -0.399501
+    ],
+    [
+      0.208,
+      0.434,
+      0.382187
+    ]
+  ],
+  "parts": {
+    "Body": 300,
+    "Tail": 58,
+    "Head": 1548,
+    "LeftLeg": 136,
+    "RightLeg": 136
+  },
+  "triangles": 2178,
+  "palette": [
+    6,
+    7,
+    17
+  ],
+  "sha256": "2cd07beac1e395927657d7b3230f77e52b1c019beb1da29a22aed201709930db",
+  "selection": [
+    "|B3D_Enemy_BlackWolf"
+  ],
+  "flags": {
+    "BakeComplexAnimation": false,
+    "SmoothingGroups": true,
+    "Triangulate": true,
+    "EmbeddedTextures": false,
+    "Cameras": false,
+    "Lights": false,
+    "Constraints": false,
+    "InputConnections": false,
+    "InAscii": false,
+    "SmoothMesh": false
+  },
+  "Enemies/B3D_Enemy_BlackWolf/v002/B3D_Enemy_BlackWolf.ma": [
+    480524,
+    "f7037e445463ce105b72bfd5b5f7df5894ab96f1e7bc78886f3ba2905c1a49d1"
+  ],
+  "Enemies/B3D_Enemy_BlackWolf/v002/B3D_Enemy_BlackWolf.fbx": [
+    125616,
+    "69e9239e8d0880e6dba923574586661f95442416be9143b330c09d4b5d19b80c"
+  ],
+  "maya": "2025",
+  "fbx": "2020.3.6",
+  "scripts": {
+    "build.py": "5ba9f8cfc81f92a75e9fa95d654e19cc0e37b495a8c24275db4929cbecd2b488",
+    "creatures.py": "adcd5ebb32a06766d86b93b8ce75ead0c5aa9c000a3e45d3471d31d8a689bb4d",
+    "towers.py": "529f54cec43c6d16a4c5b33559c17ff0748858816770b1326d0282d2882e28e9"
+  }
+}

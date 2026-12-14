@@ -1,0 +1,60 @@
+{
+  "name": "B3D_Enemy_DarkBunny",
+  "folder": "Enemies",
+  "style": "rabbit, spot crest; coat 26, muzzle 28, trim 20 / painted",
+  "bounds": [
+    [
+      -0.176,
+      0.0,
+      -0.299112
+    ],
+    [
+      0.176,
+      0.605085,
+      0.325187
+    ]
+  ],
+  "parts": {
+    "Body": 388,
+    "Tail": 100,
+    "Head": 2054,
+    "LeftLeg": 136,
+    "RightLeg": 136
+  },
+  "triangles": 2814,
+  "palette": [
+    6,
+    7
+  ],
+  "sha256": "c68d6296dbb51b1ac5695d2a7dc1f774ad9bda688e40ef1004ec3a1c1e6f9292",
+  "selection": [
+    "|B3D_Enemy_DarkBunny"
+  ],
+  "flags": {
+    "BakeComplexAnimation": false,
+    "SmoothingGroups": true,
+    "Triangulate": true,
+    "EmbeddedTextures": false,
+    "Cameras": false,
+    "Lights": false,
+    "Constraints": false,
+    "InputConnections": false,
+    "InAscii": false,
+    "SmoothMesh": false
+  },
+  "Enemies/B3D_Enemy_DarkBunny/v002/B3D_Enemy_DarkBunny.ma": [
+    622714,
+    "adcfeba2b7fdc3f7ed624633ae979fab98c89eb30d009060510617cfd1a8cae4"
+  ],
+  "Enemies/B3D_Enemy_DarkBunny/v002/B3D_Enemy_DarkBunny.fbx": [
+    143216,
+    "29ae6fef4a27c9741ca747f0f2949b81335a270492f004cd627c9956e520f1de"
+  ],
+  "maya": "2025",
+  "fbx": "2020.3.6",
+  "scripts": {
+    "build.py": "5ba9f8cfc81f92a75e9fa95d654e19cc0e37b495a8c24275db4929cbecd2b488",
+    "creatures.py": "adcd5ebb32a06766d86b93b8ce75ead0c5aa9c000a3e45d3471d31d8a689bb4d",
+    "towers.py": "529f54cec43c6d16a4c5b33559c17ff0748858816770b1326d0282d2882e28e9"
+  }
+}

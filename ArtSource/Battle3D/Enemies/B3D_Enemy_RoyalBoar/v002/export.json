@@ -1,0 +1,63 @@
+{
+  "name": "B3D_Enemy_RoyalBoar",
+  "folder": "Enemies",
+  "style": "pig, crest royal tusk; coat 12, muzzle 22, trim 6 / painted",
+  "bounds": [
+    [
+      -0.201,
+      0.0,
+      -0.292506
+    ],
+    [
+      0.201,
+      0.47,
+      0.359258
+    ]
+  ],
+  "parts": {
+    "Body": 196,
+    "Tail": 96,
+    "Head": 1526,
+    "LeftLeg": 136,
+    "RightLeg": 136
+  },
+  "triangles": 2090,
+  "palette": [
+    6,
+    7,
+    10,
+    12,
+    13
+  ],
+  "sha256": "90ced0ced4dd165c923e35944e851348be2a8280087af703ca8fa5f525ebd870",
+  "selection": [
+    "|B3D_Enemy_RoyalBoar"
+  ],
+  "flags": {
+    "BakeComplexAnimation": false,
+    "SmoothingGroups": true,
+    "Triangulate": true,
+    "EmbeddedTextures": false,
+    "Cameras": false,
+    "Lights": false,
+    "Constraints": false,
+    "InputConnections": false,
+    "InAscii": false,
+    "SmoothMesh": false
+  },
+  "Enemies/B3D_Enemy_RoyalBoar/v002/B3D_Enemy_RoyalBoar.ma": [
+    461800,
+    "fd1f71d7072102c0b5ef1fcb2e8a1fb154a2e79b0a7aa790145bbdef36b0bd58"
+  ],
+  "Enemies/B3D_Enemy_RoyalBoar/v002/B3D_Enemy_RoyalBoar.fbx": [
+    118736,
+    "5629925070e040a51ac522be9b74ab9a6360b038944f99d2559adfd2e6c6c9eb"
+  ],
+  "maya": "2025",
+  "fbx": "2020.3.6",
+  "scripts": {
+    "build.py": "5ba9f8cfc81f92a75e9fa95d654e19cc0e37b495a8c24275db4929cbecd2b488",
+    "creatures.py": "adcd5ebb32a06766d86b93b8ce75ead0c5aa9c000a3e45d3471d31d8a689bb4d",
+    "towers.py": "529f54cec43c6d16a4c5b33559c17ff0748858816770b1326d0282d2882e28e9"
+  }
+}

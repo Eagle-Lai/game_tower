@@ -1,0 +1,60 @@
+{
+  "name": "B3D_Enemy_WinterBoar",
+  "folder": "Enemies",
+  "style": "pig, crest stripe tusk; coat 7, muzzle 27, trim 17 / painted",
+  "bounds": [
+    [
+      -0.201,
+      0.0,
+      -0.292506
+    ],
+    [
+      0.201,
+      0.44,
+      0.359258
+    ]
+  ],
+  "parts": {
+    "Body": 292,
+    "Tail": 96,
+    "Head": 1390,
+    "LeftLeg": 136,
+    "RightLeg": 136
+  },
+  "triangles": 2050,
+  "palette": [
+    6,
+    7
+  ],
+  "sha256": "cc25cced821a0780161b2b97c3068305c1fbb63f638a2590cb2f44cbe76bc567",
+  "selection": [
+    "|B3D_Enemy_WinterBoar"
+  ],
+  "flags": {
+    "BakeComplexAnimation": false,
+    "SmoothingGroups": true,
+    "Triangulate": true,
+    "EmbeddedTextures": false,
+    "Cameras": false,
+    "Lights": false,
+    "Constraints": false,
+    "InputConnections": false,
+    "InAscii": false,
+    "SmoothMesh": false
+  },
+  "Enemies/B3D_Enemy_WinterBoar/v002/B3D_Enemy_WinterBoar.ma": [
+    448566,
+    "bd7eaff588705ceae0bf35ef9a37deee6bccfdda9b0312df5625e16ccdd2a49a"
+  ],
+  "Enemies/B3D_Enemy_WinterBoar/v002/B3D_Enemy_WinterBoar.fbx": [
+    117872,
+    "3e7f9eade0879c50f90b4626758cad4b7bb49f1fa764b6652eff566eef9cefca"
+  ],
+  "maya": "2025",
+  "fbx": "2020.3.6",
+  "scripts": {
+    "build.py": "5ba9f8cfc81f92a75e9fa95d654e19cc0e37b495a8c24275db4929cbecd2b488",
+    "creatures.py": "adcd5ebb32a06766d86b93b8ce75ead0c5aa9c000a3e45d3471d31d8a689bb4d",
+    "towers.py": "529f54cec43c6d16a4c5b33559c17ff0748858816770b1326d0282d2882e28e9"
+  }
+}

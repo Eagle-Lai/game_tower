@@ -1,0 +1,60 @@
+{
+  "name": "B3D_Enemy_Cow",
+  "folder": "Enemies",
+  "style": "bull, spot; coat 6, muzzle 23, trim 25 / painted",
+  "bounds": [
+    [
+      -0.22,
+      0.0,
+      -0.398105
+    ],
+    [
+      0.22,
+      0.529,
+      0.359258
+    ]
+  ],
+  "parts": {
+    "Body": 388,
+    "Tail": 40,
+    "Head": 1524,
+    "LeftLeg": 136,
+    "RightLeg": 136
+  },
+  "triangles": 2224,
+  "palette": [
+    6,
+    7
+  ],
+  "sha256": "3648e95aa9b6420a50e6a4f2e37d74a9b08d5200f729c24f1e2c8f615175a51f",
+  "selection": [
+    "|B3D_Enemy_Cow"
+  ],
+  "flags": {
+    "BakeComplexAnimation": false,
+    "SmoothingGroups": true,
+    "Triangulate": true,
+    "EmbeddedTextures": false,
+    "Cameras": false,
+    "Lights": false,
+    "Constraints": false,
+    "InputConnections": false,
+    "InAscii": false,
+    "SmoothMesh": false
+  },
+  "Enemies/B3D_Enemy_Cow/v002/B3D_Enemy_Cow.ma": [
+    494066,
+    "47bc8b177c0dc938a0c7422f7b216287a22f781111a053e0a0b33fbfc28cbd66"
+  ],
+  "Enemies/B3D_Enemy_Cow/v002/B3D_Enemy_Cow.fbx": [
+    123040,
+    "c8613d5c5e225e0bdbc86f0e59053ec005e927089390abe30eada98344624055"
+  ],
+  "maya": "2025",
+  "fbx": "2020.3.6",
+  "scripts": {
+    "build.py": "5ba9f8cfc81f92a75e9fa95d654e19cc0e37b495a8c24275db4929cbecd2b488",
+    "creatures.py": "adcd5ebb32a06766d86b93b8ce75ead0c5aa9c000a3e45d3471d31d8a689bb4d",
+    "towers.py": "529f54cec43c6d16a4c5b33559c17ff0748858816770b1326d0282d2882e28e9"
+  }
+}

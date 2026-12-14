@@ -1,0 +1,62 @@
+{
+  "name": "B3D_Enemy_Lion",
+  "folder": "Enemies",
+  "style": "cat, mane; coat 21, muzzle 22, trim 12 / painted",
+  "bounds": [
+    [
+      -0.208,
+      0.0,
+      -0.397231
+    ],
+    [
+      0.208,
+      0.434,
+      0.325187
+    ]
+  ],
+  "parts": {
+    "Body": 300,
+    "Tail": 40,
+    "Head": 1548,
+    "LeftLeg": 136,
+    "RightLeg": 136
+  },
+  "triangles": 2160,
+  "palette": [
+    7,
+    12,
+    22,
+    23
+  ],
+  "sha256": "31968598f64d9db2aa34c365985beae068002bdda1d8cce9496ea81f6390b3c3",
+  "selection": [
+    "|B3D_Enemy_Lion"
+  ],
+  "flags": {
+    "BakeComplexAnimation": false,
+    "SmoothingGroups": true,
+    "Triangulate": true,
+    "EmbeddedTextures": false,
+    "Cameras": false,
+    "Lights": false,
+    "Constraints": false,
+    "InputConnections": false,
+    "InAscii": false,
+    "SmoothMesh": false
+  },
+  "Enemies/B3D_Enemy_Lion/v002/B3D_Enemy_Lion.ma": [
+    478336,
+    "1c49c7d9b37724294aaca522ab1b33f1d0032621c17644623953fd7a292f82dc"
+  ],
+  "Enemies/B3D_Enemy_Lion/v002/B3D_Enemy_Lion.fbx": [
+    125536,
+    "19532c4f5c24e2e32afeaee9e58e30ea0d55f4062c1a6f33327a6009e9ab7feb"
+  ],
+  "maya": "2025",
+  "fbx": "2020.3.6",
+  "scripts": {
+    "build.py": "5ba9f8cfc81f92a75e9fa95d654e19cc0e37b495a8c24275db4929cbecd2b488",
+    "creatures.py": "adcd5ebb32a06766d86b93b8ce75ead0c5aa9c000a3e45d3471d31d8a689bb4d",
+    "towers.py": "529f54cec43c6d16a4c5b33559c17ff0748858816770b1326d0282d2882e28e9"
+  }
+}

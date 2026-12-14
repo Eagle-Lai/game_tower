@@ -1,0 +1,63 @@
+{
+  "name": "B3D_Enemy_RedScorpion",
+  "folder": "Enemies",
+  "style": "armored pincers / 10 / painted",
+  "bounds": [
+    [
+      -0.306,
+      0.0,
+      -0.34326
+    ],
+    [
+      0.306,
+      0.497,
+      0.361
+    ]
+  ],
+  "parts": {
+    "Body": 1232,
+    "LeftLeg": 156,
+    "LeftWing": 172,
+    "RightLeg": 156,
+    "RightWing": 172,
+    "Tail": 526
+  },
+  "triangles": 2414,
+  "palette": [
+    7,
+    10,
+    13,
+    138
+  ],
+  "sha256": "99a6b45cde7666044c85741efcf5d00f05300f44cd5e7c47cc2ecbf743fb51e3",
+  "selection": [
+    "|B3D_Enemy_RedScorpion"
+  ],
+  "flags": {
+    "BakeComplexAnimation": false,
+    "SmoothingGroups": true,
+    "Triangulate": true,
+    "EmbeddedTextures": false,
+    "Cameras": false,
+    "Lights": false,
+    "Constraints": false,
+    "InputConnections": false,
+    "InAscii": false,
+    "SmoothMesh": false
+  },
+  "Enemies/B3D_Enemy_RedScorpion/v002/B3D_Enemy_RedScorpion.ma": [
+    530920,
+    "a5a5506512118e7091930e0ee2a44a17ca038ad146410e08467daa40a43f26c7"
+  ],
+  "Enemies/B3D_Enemy_RedScorpion/v002/B3D_Enemy_RedScorpion.fbx": [
+    124672,
+    "ce642192a8d24b330c964a0075d008193d2fc26b14758ff83101e61077b54b0c"
+  ],
+  "maya": "2025",
+  "fbx": "2020.3.6",
+  "scripts": {
+    "build.py": "5ba9f8cfc81f92a75e9fa95d654e19cc0e37b495a8c24275db4929cbecd2b488",
+    "creatures.py": "adcd5ebb32a06766d86b93b8ce75ead0c5aa9c000a3e45d3471d31d8a689bb4d",
+    "towers.py": "529f54cec43c6d16a4c5b33559c17ff0748858816770b1326d0282d2882e28e9"
+  }
+}

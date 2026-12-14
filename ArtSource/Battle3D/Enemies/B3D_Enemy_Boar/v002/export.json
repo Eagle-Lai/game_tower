@@ -1,0 +1,60 @@
+{
+  "name": "B3D_Enemy_Boar",
+  "folder": "Enemies",
+  "style": "pig, tusk spot; coat 19, muzzle 21, trim 17 / painted",
+  "bounds": [
+    [
+      -0.201,
+      0.0,
+      -0.292506
+    ],
+    [
+      0.201,
+      0.434,
+      0.359258
+    ]
+  ],
+  "parts": {
+    "Body": 388,
+    "Tail": 96,
+    "Head": 1312,
+    "LeftLeg": 136,
+    "RightLeg": 136
+  },
+  "triangles": 2068,
+  "palette": [
+    6,
+    7
+  ],
+  "sha256": "af3e5a639c840de7a8fd8c914c06e1e1ca92900d6e3e77c38e97a13d409eb255",
+  "selection": [
+    "|B3D_Enemy_Boar"
+  ],
+  "flags": {
+    "BakeComplexAnimation": false,
+    "SmoothingGroups": true,
+    "Triangulate": true,
+    "EmbeddedTextures": false,
+    "Cameras": false,
+    "Lights": false,
+    "Constraints": false,
+    "InputConnections": false,
+    "InAscii": false,
+    "SmoothMesh": false
+  },
+  "Enemies/B3D_Enemy_Boar/v002/B3D_Enemy_Boar.ma": [
+    456657,
+    "e726611efdb1d2118875f10fac5be58be9d84de86195052e3dd3f94275dd88a4"
+  ],
+  "Enemies/B3D_Enemy_Boar/v002/B3D_Enemy_Boar.fbx": [
+    114304,
+    "30bab7d83aa2a3a5c81eef7099fa5e632e2f23981fb21f2374b035570061d2cf"
+  ],
+  "maya": "2025",
+  "fbx": "2020.3.6",
+  "scripts": {
+    "build.py": "5ba9f8cfc81f92a75e9fa95d654e19cc0e37b495a8c24275db4929cbecd2b488",
+    "creatures.py": "adcd5ebb32a06766d86b93b8ce75ead0c5aa9c000a3e45d3471d31d8a689bb4d",
+    "towers.py": "529f54cec43c6d16a4c5b33559c17ff0748858816770b1326d0282d2882e28e9"
+  }
+}

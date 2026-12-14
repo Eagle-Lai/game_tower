@@ -1,0 +1,63 @@
+{
+  "name": "B3D_Enemy_Butcher",
+  "folder": "Enemies",
+  "style": "biped / chef / 27 30 17 / painted",
+  "bounds": [
+    [
+      -0.325,
+      0.0,
+      -0.180157
+    ],
+    [
+      0.315394,
+      0.691,
+      0.247
+    ]
+  ],
+  "parts": {
+    "Body": 284,
+    "LeftLeg": 68,
+    "LeftWing": 204,
+    "RightLeg": 68,
+    "RightWing": 204,
+    "Head": 1620
+  },
+  "triangles": 2448,
+  "palette": [
+    7,
+    13,
+    17,
+    155
+  ],
+  "sha256": "f6e8c80cadff34f8e4638466a0d973be1714c61a3c30af5d41e9c0c6500290b8",
+  "selection": [
+    "|B3D_Enemy_Butcher"
+  ],
+  "flags": {
+    "BakeComplexAnimation": false,
+    "SmoothingGroups": true,
+    "Triangulate": true,
+    "EmbeddedTextures": false,
+    "Cameras": false,
+    "Lights": false,
+    "Constraints": false,
+    "InputConnections": false,
+    "InAscii": false,
+    "SmoothMesh": false
+  },
+  "Enemies/B3D_Enemy_Butcher/v002/B3D_Enemy_Butcher.ma": [
+    524766,
+    "abdba5be0783b1695464e9f8eb7136bd359060a1d25c9cbc9af92ff761327e95"
+  ],
+  "Enemies/B3D_Enemy_Butcher/v002/B3D_Enemy_Butcher.fbx": [
+    138768,
+    "6c815c2b00939935181ef7a75e208612a2de6f4afd5f86df5f53b6327d64573b"
+  ],
+  "maya": "2025",
+  "fbx": "2020.3.6",
+  "scripts": {
+    "build.py": "5ba9f8cfc81f92a75e9fa95d654e19cc0e37b495a8c24275db4929cbecd2b488",
+    "creatures.py": "adcd5ebb32a06766d86b93b8ce75ead0c5aa9c000a3e45d3471d31d8a689bb4d",
+    "towers.py": "529f54cec43c6d16a4c5b33559c17ff0748858816770b1326d0282d2882e28e9"
+  }
+}

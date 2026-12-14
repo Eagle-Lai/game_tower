@@ -1,0 +1,60 @@
+{
+  "name": "B3D_Enemy_Hog",
+  "folder": "Enemies",
+  "style": "pig, tusk spot crest; coat 21, muzzle 22, trim 18 / painted",
+  "bounds": [
+    [
+      -0.201,
+      0.0,
+      -0.292506
+    ],
+    [
+      0.201,
+      0.44,
+      0.359258
+    ]
+  ],
+  "parts": {
+    "Body": 388,
+    "Tail": 96,
+    "Head": 1390,
+    "LeftLeg": 136,
+    "RightLeg": 136
+  },
+  "triangles": 2146,
+  "palette": [
+    6,
+    7
+  ],
+  "sha256": "1ad1b33ceb1cdbcb188d823c6f8fec7bb28d464a2f732731ba5eace1e5dca3e3",
+  "selection": [
+    "|B3D_Enemy_Hog"
+  ],
+  "flags": {
+    "BakeComplexAnimation": false,
+    "SmoothingGroups": true,
+    "Triangulate": true,
+    "EmbeddedTextures": false,
+    "Cameras": false,
+    "Lights": false,
+    "Constraints": false,
+    "InputConnections": false,
+    "InAscii": false,
+    "SmoothMesh": false
+  },
+  "Enemies/B3D_Enemy_Hog/v002/B3D_Enemy_Hog.ma": [
+    473956,
+    "65cabb1a5abfac9d27e24da2b4e462ad52d73118965e6623fad83845fbf5cc32"
+  ],
+  "Enemies/B3D_Enemy_Hog/v002/B3D_Enemy_Hog.fbx": [
+    117808,
+    "a6667a5909c9319a59fe29159bb08d25ee2f0438d0e9df90c2d527472b1e126c"
+  ],
+  "maya": "2025",
+  "fbx": "2020.3.6",
+  "scripts": {
+    "build.py": "5ba9f8cfc81f92a75e9fa95d654e19cc0e37b495a8c24275db4929cbecd2b488",
+    "creatures.py": "adcd5ebb32a06766d86b93b8ce75ead0c5aa9c000a3e45d3471d31d8a689bb4d",
+    "towers.py": "529f54cec43c6d16a4c5b33559c17ff0748858816770b1326d0282d2882e28e9"
+  }
+}

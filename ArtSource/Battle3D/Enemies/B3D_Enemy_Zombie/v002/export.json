@@ -1,0 +1,64 @@
+{
+  "name": "B3D_Enemy_Zombie",
+  "folder": "Enemies",
+  "style": "biped / undead / 27 26 25 / painted",
+  "bounds": [
+    [
+      -0.325,
+      0.0,
+      -0.180157
+    ],
+    [
+      0.315394,
+      0.601,
+      0.247
+    ]
+  ],
+  "parts": {
+    "Body": 284,
+    "LeftLeg": 68,
+    "LeftWing": 204,
+    "RightLeg": 68,
+    "RightWing": 204,
+    "Head": 1380
+  },
+  "triangles": 2208,
+  "palette": [
+    7,
+    13,
+    25,
+    103,
+    155
+  ],
+  "sha256": "6db032312c86dc742f6e2bf9a6fa2be190c7c2e352ea3b1b41f008f89a3f8e20",
+  "selection": [
+    "|B3D_Enemy_Zombie"
+  ],
+  "flags": {
+    "BakeComplexAnimation": false,
+    "SmoothingGroups": true,
+    "Triangulate": true,
+    "EmbeddedTextures": false,
+    "Cameras": false,
+    "Lights": false,
+    "Constraints": false,
+    "InputConnections": false,
+    "InAscii": false,
+    "SmoothMesh": false
+  },
+  "Enemies/B3D_Enemy_Zombie/v002/B3D_Enemy_Zombie.ma": [
+    476298,
+    "f6ddb057d9a7548545cf2d38bbba73567d60311311685a6aa363d876e799e86d"
+  ],
+  "Enemies/B3D_Enemy_Zombie/v002/B3D_Enemy_Zombie.fbx": [
+    129808,
+    "534e49f281bfaf86eb389c237f1572214c00cd476be5e5509f8cf5d76d035714"
+  ],
+  "maya": "2025",
+  "fbx": "2020.3.6",
+  "scripts": {
+    "build.py": "5ba9f8cfc81f92a75e9fa95d654e19cc0e37b495a8c24275db4929cbecd2b488",
+    "creatures.py": "adcd5ebb32a06766d86b93b8ce75ead0c5aa9c000a3e45d3471d31d8a689bb4d",
+    "towers.py": "529f54cec43c6d16a4c5b33559c17ff0748858816770b1326d0282d2882e28e9"
+  }
+}

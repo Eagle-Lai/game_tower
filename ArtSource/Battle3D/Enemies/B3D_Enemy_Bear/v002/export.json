@@ -1,0 +1,60 @@
+{
+  "name": "B3D_Enemy_Bear",
+  "folder": "Enemies",
+  "style": "bear, mane; coat 19, muzzle 18, trim 20 / painted",
+  "bounds": [
+    [
+      -0.208,
+      0.0,
+      -0.324651
+    ],
+    [
+      0.208,
+      0.43,
+      0.382187
+    ]
+  ],
+  "parts": {
+    "Body": 300,
+    "Tail": 64,
+    "Head": 1704,
+    "LeftLeg": 136,
+    "RightLeg": 136
+  },
+  "triangles": 2340,
+  "palette": [
+    7,
+    18
+  ],
+  "sha256": "fcc391dedd1390e5bcc3e4a0795546287d6fd8e5f22291eaae2faa81d238d4bd",
+  "selection": [
+    "|B3D_Enemy_Bear"
+  ],
+  "flags": {
+    "BakeComplexAnimation": false,
+    "SmoothingGroups": true,
+    "Triangulate": true,
+    "EmbeddedTextures": false,
+    "Cameras": false,
+    "Lights": false,
+    "Constraints": false,
+    "InputConnections": false,
+    "InAscii": false,
+    "SmoothMesh": false
+  },
+  "Enemies/B3D_Enemy_Bear/v002/B3D_Enemy_Bear.ma": [
+    518790,
+    "72e4133b64c4f489b46dee0c874e13110199faa64fd656866e0c3d8279ccf2c3"
+  ],
+  "Enemies/B3D_Enemy_Bear/v002/B3D_Enemy_Bear.fbx": [
+    130096,
+    "fc3f8ef6cf2fe17ab18c082b3d3d4f9507e7428af8eecae913ca85d79c5548bf"
+  ],
+  "maya": "2025",
+  "fbx": "2020.3.6",
+  "scripts": {
+    "build.py": "5ba9f8cfc81f92a75e9fa95d654e19cc0e37b495a8c24275db4929cbecd2b488",
+    "creatures.py": "adcd5ebb32a06766d86b93b8ce75ead0c5aa9c000a3e45d3471d31d8a689bb4d",
+    "towers.py": "529f54cec43c6d16a4c5b33559c17ff0748858816770b1326d0282d2882e28e9"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "name": "B3D_Enemy_Goose",
+  "folder": "Enemies",
+  "style": "wide beak / 31 7 20 / painted",
+  "bounds": [
+    [
+      -0.243577,
+      0.0,
+      -0.295972
+    ],
+    [
+      0.242728,
+      0.509,
+      0.331
+    ]
+  ],
+  "parts": {
+    "Body": 310,
+    "Head": 1060,
+    "LeftWing": 378,
+    "LeftLeg": 64,
+    "RightWing": 378,
+    "RightLeg": 64
+  },
+  "triangles": 2254,
+  "palette": [
+    7,
+    11,
+    12,
+    22
+  ],
+  "sha256": "0f5360bf9a0b9ae332c4d7f137d7dfc1c514a280ec561f7846a4b9417b428f74",
+  "selection": [
+    "|B3D_Enemy_Goose"
+  ],
+  "flags": {
+    "BakeComplexAnimation": false,
+    "SmoothingGroups": true,
+    "Triangulate": true,
+    "EmbeddedTextures": false,
+    "Cameras": false,
+    "Lights": false,
+    "Constraints": false,
+    "InputConnections": false,
+    "InAscii": false,
+    "SmoothMesh": false
+  },
+  "Enemies/B3D_Enemy_Goose/v002/B3D_Enemy_Goose.ma": [
+    490979,
+    "8156e902011cf399e47ecd72a24dfef2cb7b7fbd72c289b34515db23367684ac"
+  ],
+  "Enemies/B3D_Enemy_Goose/v002/B3D_Enemy_Goose.fbx": [
+    126272,
+    "0947f79b60fa096dcd45e3298fe296d563b78a7bf55d0d3190bf543b677dcd06"
+  ],
+  "maya": "2025",
+  "fbx": "2020.3.6",
+  "scripts": {
+    "build.py": "5ba9f8cfc81f92a75e9fa95d654e19cc0e37b495a8c24275db4929cbecd2b488",
+    "creatures.py": "adcd5ebb32a06766d86b93b8ce75ead0c5aa9c000a3e45d3471d31d8a689bb4d",
+    "towers.py": "529f54cec43c6d16a4c5b33559c17ff0748858816770b1326d0282d2882e28e9"
+  }
+}
