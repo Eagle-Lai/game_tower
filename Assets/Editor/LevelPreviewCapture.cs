@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 
 namespace FTProject.EditorTools
 {
-    /// <summary>Builds real BoardView cells in a preview scene; never calls InitLevel or touches saves.</summary>
+    /// <summary>Builds the same 3D deck as gameplay in a preview scene; never calls InitLevel or touches saves.</summary>
     [InitializeOnLoad]
     public static class LevelPreviewCapture
     {
@@ -23,7 +23,9 @@ namespace FTProject.EditorTools
         private static readonly List<int> Completed = new List<int>();
         private static Scene _scene;
         private static Camera _camera;
-        private static BoardView _board;
+        private static GameObject _geometry;
+        private static Action _releaseMesh;
+        private static Material _overlay;
         private static int _index, _readyFrame;
         private static double _started;
         private static bool _running;
@@ -48,8 +50,8 @@ namespace FTProject.EditorTools
             if (EditorApplication.isPlaying) { Begin(ValidIds()); return; }
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorUtility.scriptCompilationFailed)
                 throw new InvalidOperationException("An idle, compilable editor is required");
-            var main = AssetDatabase.LoadAssetAtPath<SceneAsset>("Assets/Scenes/main.unity");
-            if (main == null) throw new FileNotFoundException("Assets/Scenes/main.unity");
+            var main = AssetDatabase.LoadAssetAtPath<SceneAsset>("Assets/Scenes/Main.unity");
+            if (main == null) throw new FileNotFoundException("Assets/Scenes/Main.unity");
             SessionState.SetString(OldScene, EditorSceneManager.playModeStartScene != null
                 ? AssetDatabase.GetAssetPath(EditorSceneManager.playModeStartScene) : "");
             SessionState.SetString(OldStorage, SessionState.GetString(StorageKey, ""));
@@ -134,49 +136,61 @@ namespace FTProject.EditorTools
             if (map == null || !string.IsNullOrEmpty(map.Validate()))
                 throw new InvalidDataException("Invalid map for level " + levelId);
             _scene = EditorSceneManager.NewPreviewScene();
-            var geometry = new GameObject("LevelPreview pristine geometry " + levelId);
-            SceneManager.MoveGameObjectToScene(geometry, _scene);
-            // An inactive owner never runs Awake, so BoardView.Instance remains the live gameplay board.
-            var owner = new GameObject("Inactive BoardView builder"); owner.SetActive(false);
-            SceneManager.MoveGameObjectToScene(owner, _scene);
-            _board = owner.AddComponent<BoardView>();
+            _geometry = new GameObject("LevelPreview pristine geometry " + levelId);
+            SceneManager.MoveGameObjectToScene(_geometry, _scene);
+            var shader = AssetDatabase.LoadAssetAtPath<Shader>(ResTable.Get(BattleModelCatalog.Surface).EditorPath);
+            if (!shader || !shader.isSupported)
+                throw new InvalidDataException("Missing Battle3D shader");
+            _overlay = new Material(shader) { name = "Preview overlays", hideFlags = HideFlags.HideAndDontSave };
+            _overlay.SetFloat("_VertexTint", 1);
+            _overlay.SetFloat("_Unlit", 1);
             float size = Configs.Global.CellSize;
-            Vector2 origin = new Vector2(-map.Cols * size * .5f, map.Rows * size * .5f);
-            _board.Build(map, size, origin, geometry.transform);
+            _releaseMesh = BattleStage.DrawPreviewDeck(_geometry.transform, map, size, _overlay, AssetDatabase.LoadAssetAtPath);
             var cameraObject = new GameObject("LevelPreview camera");
             SceneManager.MoveGameObjectToScene(cameraObject, _scene);
             _camera = cameraObject.AddComponent<Camera>(); _camera.enabled = false;
             _camera.scene = _scene; _camera.orthographic = true;
-            _camera.transform.position = new Vector3(0f, 0f, -10f);
             _camera.clearFlags = CameraClearFlags.SolidColor;
-            _camera.backgroundColor = new Color(.055f, .085f, .13f, 1f);
+            _camera.backgroundColor = new Color32(8, 11, 18, 255);
             _camera.aspect = (float)Width / Height;
-            _camera.orthographicSize = Mathf.Max(map.Rows * size * .5f, map.Cols * size * .5f / _camera.aspect) * 1.06f;
-            _camera.nearClipPlane = .1f; _camera.farClipPlane = 30f;
-            _camera.allowHDR = false; _camera.allowMSAA = false;
+            _camera.transform.position = BattleProjection.Fit(_camera, map.Rows, map.Cols, size,
+                Vector2.zero, new Rect(.055f, .14f, .89f, .72f));
+            _camera.allowHDR = false; _camera.allowMSAA = true;
             _readyFrame = Time.frameCount + 2;
         }
 
         private static void ValidateBoard(int levelId)
         {
             var map = Configs.GetLevelMapOfLevel(levelId);
-            if (_board == null || !_board.IsBuilt || _board.Rows != map.Rows || _board.Cols != map.Cols)
-                throw new InvalidOperationException("Board dimensions do not match level " + levelId);
+            int expected = 0;
             for (int row = 0; row < map.Rows; row++)
                 for (int col = 0; col < map.Cols; col++)
-                {
-                    var view = _board.GetView(row, col);
-                    var renderer = view != null ? view.GetComponent<SpriteRenderer>() : null;
-                    if (renderer == null || renderer.sprite == null || renderer.sprite.texture == null)
-                        throw new InvalidOperationException("Missing cell sprite at level " + levelId + ": " + row + "," + col);
-                }
-            if (_board.SpawnCell == null || _board.EndCell == null) throw new InvalidOperationException("Missing spawn/end cell");
+                    if (BoardGeometry.ParseCell(map.GetCell(row, col)) == CellType.Obstacle) expected++;
+            if (!_geometry) throw new InvalidDataException("Missing courtyard " + levelId);
+            var renderers = _geometry.GetComponentsInChildren<MeshRenderer>().Where(r => r.enabled).ToArray();
+            if (renderers.Count(r => r.name == "Lawn") != 1 ||
+                renderers.Count(r => r.name == "JadeSeal") != 1 ||
+                renderers.Count(r => r.name == "CinnabarSeal") != 1 ||
+                renderers.Count(r => r.name == "Rocks" && Mathf.Abs(r.transform.localPosition.x) < map.Cols*.5f
+                    && Mathf.Abs(r.transform.localPosition.z) < map.Rows*.5f) != expected ||
+                !renderers.Any(r => r.name == "Paifang"))
+                throw new InvalidDataException("Garden layout mismatch at level " + levelId);
+            foreach (var renderer in renderers)
+            {
+                var filter = renderer.GetComponent<MeshFilter>();
+                var material = renderer.sharedMaterial;
+                if (!renderer.enabled || renderer.gameObject.scene != _scene || !filter ||
+                    !filter.sharedMesh || filter.sharedMesh.vertexCount == 0 ||
+                    !material || !material.shader || !material.shader.isSupported)
+                    throw new InvalidDataException("Invalid preview geometry at level " + levelId);
+            }
         }
 
         public static void SaveFrame(Camera camera, string path)
         {
             var previous = RenderTexture.active; var previousTarget = camera.targetTexture;
-            RenderTexture target = RenderTexture.GetTemporary(Width, Height, 24, RenderTextureFormat.ARGB32);
+            RenderTexture target = RenderTexture.GetTemporary(Width, Height, 24,
+                RenderTextureFormat.ARGB32, RenderTextureReadWrite.Default, camera.allowMSAA ? 4 : 1);
             Texture2D image = null;
             try
             {
@@ -198,16 +212,33 @@ namespace FTProject.EditorTools
             AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
             var importer = AssetImporter.GetAtPath(path) as TextureImporter;
             if (importer == null) throw new InvalidDataException("PNG importer missing: " + path);
+            // The lawn is opaque. Keep the source dimensions and avoid 30 RGB24 images on Android.
+            var android = importer.GetPlatformTextureSettings("Android");
+            if (importer.textureType == TextureImporterType.Sprite && importer.spriteImportMode == SpriteImportMode.Single &&
+                !importer.mipmapEnabled && !importer.isReadable && !importer.alphaIsTransparency &&
+                importer.maxTextureSize == 1024 && importer.textureCompression == TextureImporterCompression.Uncompressed &&
+                importer.npotScale == TextureImporterNPOTScale.None && importer.wrapMode == TextureWrapMode.Clamp &&
+                importer.filterMode == FilterMode.Bilinear && android.overridden && android.maxTextureSize == 1024 &&
+                android.format == TextureImporterFormat.ETC2_RGB4 && android.compressionQuality == 100) return;
             importer.textureType = TextureImporterType.Sprite; importer.spriteImportMode = SpriteImportMode.Single;
             importer.mipmapEnabled = false; importer.isReadable = false; importer.alphaIsTransparency = false;
             importer.maxTextureSize = 1024; importer.textureCompression = TextureImporterCompression.Uncompressed;
             importer.npotScale = TextureImporterNPOTScale.None; importer.wrapMode = TextureWrapMode.Clamp;
-            importer.filterMode = FilterMode.Bilinear; importer.SaveAndReimport();
+            importer.filterMode = FilterMode.Bilinear;
+            android.overridden = true;
+            android.maxTextureSize = 1024;
+            android.format = TextureImporterFormat.ETC2_RGB4;
+            android.compressionQuality = 100;
+            importer.SetPlatformTextureSettings(android);
+            importer.SaveAndReimport();
         }
 
         private static void ClearStage()
         {
-            _camera = null; _board = null;
+            _camera = null; _geometry = null;
+            _releaseMesh?.Invoke(); _releaseMesh = null;
+            if (_overlay != null) UnityEngine.Object.DestroyImmediate(_overlay);
+            _overlay = null;
             if (_scene.IsValid()) EditorSceneManager.ClosePreviewScene(_scene);
             _scene = default(Scene);
         }

@@ -25,6 +25,10 @@ namespace FTProject.EditorTools
         private static void Refresh(SelectView view)
         {
             Canvas.ForceUpdateCanvases(); Call(view, "LateUpdate");
+            // World-space captures change aspect between renders in the same frame.
+            // Run the layout's normal LateUpdate work before sampling the resized canvas.
+            var layout = view.GetComponent<TacticalForgeLayout>();
+            if (layout) layout.Refresh();
             SetLayer(view.transform);
             foreach (TMP_Text text in view.GetComponentsInChildren<TMP_Text>(false)) text.ForceMeshUpdate(true, true);
             Canvas.ForceUpdateCanvases();
@@ -94,6 +98,12 @@ namespace FTProject.EditorTools
                             SetLayer(stage.transform); instance.SetActive(true);
                             var view = instance.GetComponent<SelectView>(); Refresh(view);
                             var list = instance.GetComponentInChildren<LoopListView2>();
+                            if (instance.transform.Find("Panel/Grid/Viewport/Content") != null)
+                            {
+                                VerifyGrid(view, camera, canvasRect, output, report, reopen, ref enterId);
+                                continue;
+                            }
+                            Require(list != null, "Missing level selector");
                             Require(list.ItemTotalCount == Configs.LevelTable.DataList.Count, "Incorrect list count");
                             foreach (Language language in new[] { Language.ChineseSimplified, Language.English, Language.ChineseTraditional })
                             {
@@ -127,8 +137,12 @@ namespace FTProject.EditorTools
                     var cache = (System.Collections.IDictionary)typeof(SelectLevelItemView).GetField("Loaded", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
                     Require(cache.Count == 0, "Preview references leaked after destroying cards");
                     report["previewReferencesAfterClose"] = cache.Count;
-                    report["pooledForwardBackwardPasses"] = 12; report["reopenCount"] = 2;
-                    report["inputVerified"] = "Arrows, ScrollRect drag, image raycast passthrough, locked card rejection, centered entry, off-center snap then entry, default detail window";
+                    report["reopenCount"] = 2;
+                    if (!report.HasKey("gridForwardBackwardPasses"))
+                    {
+                        report["pooledForwardBackwardPasses"] = 12;
+                        report["inputVerified"] = "Arrows, ScrollRect drag, image raycast passthrough, locked card rejection, centered entry, off-center snap then entry, default detail window";
+                    }
                 }
                 report["passed"] = true;
             }
@@ -145,6 +159,91 @@ namespace FTProject.EditorTools
             report["playerOrRealAssetBundleBuildExecuted"] = false;
             File.WriteAllText(Path.Combine(output, "verification.json"), report.ToString(2));
             return report.ToString(2);
+        }
+
+        private static void VerifyGrid(SelectView view, Camera camera, RectTransform canvas, string output,
+            JSONNode report, int reopen, ref int enterId)
+        {
+            var root = view.transform;
+            var levels = Configs.LevelTable.DataList;
+            var grid = root.Find("Panel/Grid/Viewport/Content");
+            var map = root.Find("Panel/Preview/Map").GetComponent<LevelMapPreviewGraphic>();
+            var briefing = root.Find("Panel/Preview/BriefingBtn").GetComponent<Button>();
+            Require(grid.childCount == Mathf.Min(levels.Count, SelectView.PageSize), "Incorrect grid pool size");
+
+            void Choose(int index)
+            {
+                int targetPage = index / SelectView.PageSize;
+                for (int steps=0;view.CurrentPage != targetPage && steps < levels.Count;steps++)
+                {
+                    var arrow = root.Find(targetPage < view.CurrentPage ? "Panel/LeftBtn" : "Panel/RightBtn").GetComponent<Button>();
+                    Require(arrow.interactable,"Disabled page arrow");
+                    arrow.onClick.Invoke();
+                }
+                Require(view.CurrentPage == targetPage, "Could not reach page " + targetPage);
+                var body = grid.GetChild(index % SelectView.PageSize).Find("Body");
+                Require(body.gameObject.activeInHierarchy && body.Find("Label").GetComponent<TMP_Text>().text == levels[index].Id.ToString(),
+                    "Wrong level tile");
+                body.GetComponent<Button>().onClick.Invoke();
+                string expected = LevelPreviewCatalog.LogicalName(levels[index].Id);
+                Require(!map.raycastTarget && map.Preview && map.Preview.name == expected &&
+                    map.mainTexture == map.Preview.texture, "Wrong grid sprite: " + expected);
+                Require(body.Find("Selected").gameObject.activeSelf, "Missing selection");
+            }
+
+            foreach (var language in new[] { Language.ChineseSimplified, Language.English, Language.ChineseTraditional })
+            {
+                LanguageManager.SetLanguage(language); Refresh(view);
+                for (int i = 0; i < levels.Count; i++) Choose(i);
+                for (int i = levels.Count - 1; i >= 0; i--) Choose(i);
+            }
+            if (reopen != 0) return;
+            LanguageManager.SetLanguage(Language.ChineseSimplified); Refresh(view);
+            for (int i = 0; i < levels.Count; i++)
+            {
+                Choose(i);
+                briefing.onClick.Invoke();
+                var detail = UnityEngine.Object.FindObjectOfType<LevelDetailView>();
+                Require(detail != null, "Briefing did not open");
+                var detailMap = detail.GetComponentInChildren<LevelMapPreviewGraphic>();
+                Require(detailMap && detailMap.Preview == map.Preview, "Wrong briefing sprite");
+                var portraits = detail.transform.Find("Panel/EnemyPortraits/Viewport/Content")
+                    .Cast<Transform>().Where(t => t.gameObject.activeSelf).ToArray();
+                Require(portraits.Length > 0 && portraits.All(t => t.Find("Icon").GetComponent<Image>().sprite),
+                    "Missing briefing portrait at level " + levels[i].Id);
+                var play = detail.transform.Find("Panel/PlayBtn").GetComponent<Button>();
+                enterId = 0;
+                play.onClick.Invoke();
+                bool unlocked = SaveManager.Instance.IsUnlocked(levels[i].Id);
+                Require(enterId == (unlocked ? levels[i].Id : 0), "Briefing entry ignored unlock state");
+                UIManager.Instance.Close(LevelDetailView.LogicalName);
+                Require(map.Preview && map.Preview.texture, "Closing briefing lost grid texture");
+            }
+            map.Bind((LevelMapConfig)null);
+            Require(!map.Preview, "Old preview retained by map fallback");
+            map.Bind(Configs.GetLevelMapOfLevel(levels[0].Id));
+            Refresh(view);
+            Require(!map.Preview && map.canvasRenderer.GetMesh().vertexCount > 4, "Missing procedural map fallback");
+            report["missingPreviewFallback"] = true;
+            report["gridForwardBackwardPasses"] = 12;
+            report["briefings"] = levels.Count;
+            report["inputVerified"] = "Grid, details, portraits, locked entry rejection and unlocked entry";
+            foreach (int index in new[] { 0, levels.Count / 2, levels.Count - 1 })
+            {
+                Choose(index); Refresh(view);
+                string path = Path.Combine(output, "select-level-" + levels[index].Id.ToString("D3") + ".png");
+                CaptureUi(camera, path, 1920, 1080); report["screenshots"].Add(path);
+            }
+            foreach (var size in new[] { new Vector2Int(1024,768), new Vector2Int(2340,1080) })
+            {
+                float scale = Mathf.Sqrt(size.x / 1920f * (size.y / 1080f));
+                canvas.sizeDelta = new Vector2(size.x / scale, size.y / scale);
+                camera.orthographicSize = canvas.rect.height * .5f; camera.aspect = (float)size.x / size.y;
+                Choose(0); Refresh(view);
+                string path = Path.Combine(output, "select-" + size.x + "x" + size.y + ".png");
+                CaptureUi(camera, path, size.x, size.y); report["screenshots"].Add(path);
+            }
+            canvas.sizeDelta = new Vector2(1920,1080); camera.orthographicSize = 540f; camera.aspect = 1920f/1080f;
         }
 
         private static void VerifyAssets(JSONNode report)
