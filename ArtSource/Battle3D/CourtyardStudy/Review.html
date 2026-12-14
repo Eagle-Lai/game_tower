@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>松风别苑 · 方案 C</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111c1b;color:#f0eadc;font:16px/1.6 "Microsoft Yahei",sans-serif}
+main{width:min(94%,1360px);margin:26px auto 48px}
+header,nav,footer,.group{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,nav,footer{justify-content:space-between}
+h1{font:600 clamp(24px,3vw,34px)/1.4 serif;margin:0;letter-spacing:.08em}
+header span,a{color:#e8c999;text-decoration:none}
+p,footer{color:#bdd0c9;font-size:14px}
+nav{margin:18px 0 12px}
+button{color:#c6d9d3;border:1px solid #42615b;background:#172624;padding:7px 16px;font:inherit;border-radius:6px;cursor:pointer}
+button[aria-pressed=true]{background:#e2c496;color:#1c261f;border-color:#e2c496}
+button:hover{border-color:white}
+.group{gap:6px}
+figure{margin:0}
+img{display:block;width:100%;border-radius:8px}
+figcaption{padding:10px 0}
+footer{padding-top:12px;margin-top:8px;border-top:1px solid #304a43}
+@media(max-width:620px){button{padding:5px 8px;font-size:14px}}
+</style>
+<main>
+<header><h1>松风别苑 · 方案 C</h1><span>自由人塔防　/　美术样板</span></header>
+<p>选择镜头，再切换版本。两版使用同一张地图、相机和站位。点击图片查看原尺寸。</p>
+<nav>
+<div class="group" id="angles"><button>六件近景</button><button>庭院全景</button><button>转角阵形</button><button>怪物侧面</button></div>
+<div class="group" id="versions"><button>方案 C</button><button>现有模型</button></div>
+</nav>
+<figure><a id="zoom" href="Close-C.png"><img id="frame" src="Close-C.png" alt="六件近景"></a><figcaption id="caption"></figcaption></figure>
+<footer><span>第一关 · Unity 编辑器静态布景，未替换正式关卡</span><a href="README.md">制作与检查记录 ↗</a></footer>
+</main>
+<script>
+const angles=['Close','Garden','Corner','Side'];
+const notes=[
+ '42°　上排为普通塔、火力塔、减速塔。下排为灰狼、披甲野猪、铜甲机关虫。',
+ '45°　按游戏单位比例放置，观察同一座庭院里三类塔与队列的轮廓。',
+ '45°　放大转角处，观察相邻单位和高低建筑之间的遮挡。',
+ '22°　观察动物步姿、甲片和六足关节。'
+];
+const views=document.querySelectorAll('#angles button'), versions=document.querySelectorAll('#versions button');
+let angle=0,version=0;
+function show(){
+ views.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===angle)));
+ versions.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===version)));
+ const path=angles[angle]+(version===0?'-C.png':'-Old.png');
+ const frame=document.getElementById('frame');
+ frame.src=path;frame.alt=views[angle].textContent+' · '+versions[version].textContent;
+ document.getElementById('zoom').href=path;
+ document.getElementById('caption').textContent=notes[angle];
+}
+views.forEach((b,i)=>b.onclick=()=>{angle=i;show()});
+versions.forEach((b,i)=>b.onclick=()=>{version=i;show()});
+show();
+</script>
+</html>
