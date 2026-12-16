@@ -9,7 +9,7 @@ namespace FTProject
     {
         // The first three slots keep the original Normal / Power / Retard order.
         // Each additional grade adds another row, independent of the active level's IDs.
-        public const int KindCount = 3;
+        public const int KindCount = 6;
         public const int GradeCount = 3;
 
         // In the small build wheel the shared noun would crowd out the kind and price.
@@ -44,42 +44,45 @@ namespace FTProject
         // Shared by the codex and the live upgrade panel. Keep two decimals for ranges like 2.15.
         public static string AttributeKey(TowerConfig tower, int row)
         {
-            if (row == 0) return tower.IsSlowAura ? "Slow" : "Damage";
+            if (row == 0) return tower.IsGlue ? "Slow" : "Damage";
             if (row == 1) return "Reach";
-            return tower.IsSlowAura ? "Pulse" : "Interval";
+            return "Interval";
         }
 
         public static string AttributeValue(TowerConfig tower, int row, Func<string,string> translate)
         {
-            if (row == 0) return tower.IsSlowAura
+            if (row == 0) return tower.IsGlue
                 ? (tower.EffectValue*100).ToString("0.#") + "%" : tower.Power.ToString("0.##");
             string unit = row == 1 ? "{0} tiles" : "{0} s";
             string value = row == 1 ? tower.RadiusGrid.ToString("0.##") : tower.CooldownSec.ToString("0.00");
+            if (row == 1 && tower.Raw.MinRadius > 0) value = tower.Raw.MinRadius.ToString("0.#") + "–" + value;
             return string.Format(translate(unit) ?? unit,value);
         }
 
         public static string Description(TowerConfig tower, Func<string, string> translate = null)
         {
             if (tower == null) return string.Empty;
-            if (tower.IsSlowAura)
-                return Text(translate, "Tower description: slow", "Slows enemies in range. Upgrade to strengthen the slow and widen coverage.");
-            if (tower.IsAoe)
-                return Text(translate, "Tower description: blast", "Area damage against groups. Upgrade to increase damage and reach.");
-            return Text(translate, "Tower description: normal", "Fast single-target attacks. Upgrade to increase damage, range and attack speed.");
+            string text = Text(translate, "Six " + tower.Attack, tower.Name);
+            if (tower.Attack != AttackMode.Mortar) return text;
+            var radii = new string[GradeCount];
+            for (int i=0; i<GradeCount && tower!=null; i++)
+            {
+                radii[i] = Configs.GetBullet(tower.BulletId)?.AoeRadius.ToString("0.##");
+                tower = Configs.GetNextLevel(tower);
+            }
+            return string.Format(text,string.Join("/",radii));
         }
 
         public static string UpgradeSummary(TowerConfig current, TowerConfig next, Func<string, string> translate = null)
         {
             if (current == null || next == null) return string.Empty;
             string heading = Format(translate, "Tower level upgrade: {0} → {1}", "Level {0} → {1}", current.Level, next.Level);
-            string primary = current.IsSlowAura
+            string primary = current.IsGlue
                 ? Format(translate, "Slow upgrade: {0:P0} → {1:P0}", "Slow {0:P0} → {1:P0}", current.EffectValue, next.EffectValue)
                 : Format(translate, "Damage upgrade: {0:0.#} → {1:0.#} · DPS {2:0.#} → {3:0.#}",
                     "Damage {0:0.#} → {1:0.#} · DPS {2:0.#} → {3:0.#}", current.Power, next.Power, Dps(current), Dps(next));
             string range = Format(translate, "Range upgrade: {0:0.##} → {1:0.##}", "Range {0:0.##} → {1:0.##} tiles", current.RadiusGrid, next.RadiusGrid);
-            string interval = current.IsSlowAura
-                ? Format(translate, "Aura refresh upgrade: {0:0.00}s → {1:0.00}s", "Aura refresh {0:0.00}s → {1:0.00}s", current.CooldownSec, next.CooldownSec)
-                : Format(translate, "Attack interval upgrade: {0:0.00}s → {1:0.00}s", "Attack interval {0:0.00}s → {1:0.00}s", current.CooldownSec, next.CooldownSec);
+            string interval = Format(translate, "Attack interval upgrade: {0:0.00}s → {1:0.00}s", "Attack interval {0:0.00}s → {1:0.00}s", current.CooldownSec, next.CooldownSec);
             return heading + "\n" + primary + "\n" + range + "\n" + interval;
         }
 

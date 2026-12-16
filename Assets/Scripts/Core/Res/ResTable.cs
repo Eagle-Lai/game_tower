@@ -228,6 +228,17 @@ namespace FTProject
 
         static ResTable()
         {
+            for (int type = 4; type <= TowerPresentation.KindCount; type++)
+            {
+                var suffix = TowerCodexItem.IconSuffix(type);
+                var icon = "UI_TowerIcon_" + suffix;
+                _map.Add(icon, new ResAddress(ResBundle.UiHud, icon, "Assets/_UIAssets/UI/" + icon + ".png"));
+                for (int i = 0; i < 3; i++)
+                {
+                    var key = "Tower_" + suffix + i;
+                    _map.Add(key, new ResAddress(ResBundle.TowerNormal, key, "Assets/Prefabs/Tower/" + key + ".prefab"));
+                }
+            }
             RegisterMonsters();
             BattleModelCatalog.Register(_map);
             AudioResourceMap.Register(_map);

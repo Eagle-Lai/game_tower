@@ -80,7 +80,7 @@ public sealed partial class BulletData :  Bright.Config.BeanBase
     /// </summary>
     public int LifeTimeMs { get; private set; }
     /// <summary>
-    /// 爆炸半径（格）0=单体
+    /// 落点半径 格
     /// </summary>
     public float AoeRadius { get; private set; }
     /// <summary>

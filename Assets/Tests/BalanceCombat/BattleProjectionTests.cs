@@ -239,7 +239,7 @@ namespace FTProject.Tests
                 }
                 ++count;
             }
-            Assert.AreEqual(118,count);
+            Assert.AreEqual(109 + TowerPresentation.KindCount * TowerPresentation.GradeCount,count);
         }
     }
 }

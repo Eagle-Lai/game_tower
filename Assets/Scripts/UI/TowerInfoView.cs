@@ -250,7 +250,7 @@ namespace FTProject
             {
                 var row = panel.Find("Row"+i);
                 // Aura towers do not attack. Leave the space for the range and affordability hints.
-                bool relevant = i != 4 || !current.IsSlowAura;
+                bool relevant = i != 4 || !current.IsGlue;
                 row.gameObject.SetActive(relevant);
                 if (!relevant) continue;
                 string key = i==0 ? "Grade" : i==4 ? "DPS" : TowerPresentation.AttributeKey(current,i-1);
@@ -265,7 +265,13 @@ namespace FTProject
                 value.text = Value(current);
                 value.rectTransform.anchoredPosition = new Vector2(next == null ? 463 : 283,-23.5f);
                 row.Find("Arrow").gameObject.SetActive(next != null);
-                row.Find("Next").GetComponent<TMP_Text>().text = next == null ? string.Empty : Value(next);
+                var nextValue = row.Find("Next").GetComponent<TMP_Text>();
+                nextValue.text = next == null ? string.Empty : Value(next);
+                if (i == 0)
+                {
+                    value.color = TowerGradePalette.For(current.Level).Text;
+                    if (next != null) nextValue.color = TowerGradePalette.For(next.Level).Text;
+                }
             }
         }
 

@@ -9,6 +9,11 @@ namespace FTProject
             public Vector3 origin, end;
             public Color color;
             public float radius, life, duration;
+            public AttackMode mode;
+            public int grade;
+            public Vector3 second, third;
+            public BaseEnemy target;
+            public uint spawn;
         }
         readonly Feedback[] _events = new Feedback[96];
         int _next;
@@ -51,16 +56,66 @@ namespace FTProject
             return BattleProjection.ToWorld(enemy.Position, enemy.Config.IsFlying ? .86f * Cell : 0) + local;
         }
 
-        internal void Fire(BaseTower tower, BaseEnemy target, float blast)
+        internal void Fire(BaseTower tower, BaseEnemy target, AttackMode mode)
         {
             if (!_towers.TryGetValue(tower, out var view)) return;
-            var color = blast > 0 ? Orange : Gold;
-            // Capture positions before instant damage, kill, or pooled reuse.
-            Vector3 to = HitPosition(target);
-            _events[_next] = new Feedback { origin = view.FxOrigin.position, end = to, color = color,
-                life = .10f, duration = .10f };
+            EmitShot(view, new TowerVisualState(tower), mode, HitPosition(target), target);
+        }
+
+        void EmitShot(BattleModel view, in TowerVisualState tower, AttackMode mode,
+            Vector3 hit, BaseEnemy target = null)
+        {
+            view.Launch(tower);
+            if (mode == AttackMode.Flame) return;
+            // These are visual lifetimes only. Give the muzzle, moving light and
+            // contact their own frames, even at double playback speed.
+            bool follows = mode == AttackMode.Glue || mode == AttackMode.Gatling || mode == AttackMode.Tesla;
+            float duration = mode == AttackMode.Glue ? .226f : mode == AttackMode.Tesla ? .34f :
+                mode == AttackMode.Gatling ? .257f : mode == AttackMode.Mortar ? .32f : .24f;
+            // Higher grades have a separate follow-through. Keep the initial
+            // contact aligned with the original shot and never change the cooldown.
+            if (tower.Config.Level > 1)
+            {
+                bool imperial = tower.Config.Level == 3;
+                switch (mode)
+                {
+                    case AttackMode.Gatling: duration = imperial ? .388f : .352f; break;
+                    case AttackMode.Glue: duration = imperial ? .332f : .291f; break;
+                    case AttackMode.Tesla: duration = imperial ? .614f : .482f; break;
+                }
+            }
+            Enqueue(new Feedback
+            {
+                mode = mode, grade = tower.Config.Level, origin = view.LaunchPosition, end = hit,
+                second = view.Outlet((tower.FireCount + 1) % view.OutletCount),
+                third = view.Outlet((tower.FireCount + 2) % view.OutletCount),
+                target = follows ? target : null, spawn = target ? target.SpawnId : 0u
+            }, duration);
+        }
+
+        internal void MissileContact(BaseEnemy enemy, int grade) => MissileContact(HitPosition(enemy), grade);
+
+        void MissileContact(Vector3 hit, int grade)
+        {
+            Enqueue(new Feedback
+            {
+                mode = AttackMode.Missile, grade = grade, origin = hit, radius = .43f * Cell
+            }, grade == 3 ? .535f : grade == 2 ? .424f : .335f);
+        }
+
+        internal void ShellImpact(Vector2 point, float radius, int grade)
+        {
+            Enqueue(new Feedback
+            {
+                mode = AttackMode.Mortar, grade = grade, origin = BattleProjection.ToWorld(point, .084f * Cell), radius = radius
+            }, grade == 3 ? .92f : grade == 2 ? .76f : .58f);
+        }
+
+        void Enqueue(Feedback item, float duration)
+        {
+            item.life = item.duration = duration;
+            _events[_next] = item;
             _next = (_next + 1) % _events.Length;
-            if (blast > 0) Pulse(target.Position, blast, Orange);
         }
 
         internal void Hit(BaseEnemy enemy)
@@ -73,15 +128,17 @@ namespace FTProject
         internal void Pulse(Vector2 p, float radius, Color color)
         {
             if (!gameObject.activeSelf || radius <= 0) return;
-            _events[_next] = new Feedback { origin = BattleProjection.ToWorld(p, .088f * Cell),
-                radius = radius, color = color, life = .22f, duration = .22f };
-            _next = (_next + 1) % _events.Length;
+            Enqueue(new Feedback
+            {
+                origin = BattleProjection.ToWorld(p, .088f * Cell), radius = radius, color = color
+            }, .22f);
         }
 
         internal void ClearTransient()
         {
             System.Array.Clear(_events, 0, _events.Length);
             _next = 0;
+            ClearEffects();
             _highlight = null;
             _state = CellHighlight.None;
             _radius = 0;
@@ -109,16 +166,16 @@ namespace FTProject
             shadows.Clear();
             _bars.Clear();
             _fx.Clear();
+            BeginEffects(dt);
             foreach (var pair in _towers)
             {
                 var t = pair.Key;
                 if (!t || !t.IsBuilt) continue;
-                pair.Value.Aim(t, dt);
+                var state = new TowerVisualState(t);
+                pair.Value.Aim(state, dt);
                 shadows.Shadow(BattleProjection.ToWorld(t.Position, .008f * Cell) +
                     new Vector3(.088f, 0, .045f) * Cell, .54f * Cell, .49f * Cell, .63f);
-                if (t.Config.IsSlowAura)
-                    _fx.Ring(BattleProjection.ToWorld(t.Position, .023f * Cell),
-                        t.Config.RadiusWorld, .018f * Cell, new Color32(65,149,178,255), 1, true);
+                DrawTowerEffects(state, pair.Value, dt);
             }
             var up = _camera.transform.up;
             var front = -_camera.transform.forward;
@@ -137,7 +194,7 @@ namespace FTProject
                 float r = (e.Config.IsFlying ? .25f : .30f) * Cell * e.DeathScale;
                 shadows.Shadow(floor + new Vector3(.058f, 0, -.036f)*Cell, r, r*.8f, e.Config.IsFlying ? .31f : .54f);
                 if (!e.IsAlive) continue;
-                if (e.Slowed) _fx.Ring(floor + Vector3.up * (.035f * Cell), .226f * Cell, .024f * Cell, Ice, 4, true);
+                if (e.Slowed) Slime(view.HitAnchor.position);
                 if (e.CurrentHp >= e.TotalHp || e.TotalHp <= 0) continue;
                 float fill = Mathf.Clamp01(e.CurrentHp / e.TotalHp);
                 var anchor = view.HpAnchor.position + front * (1.2f * Cell);
@@ -146,7 +203,7 @@ namespace FTProject
                     anchor = anchor, fill = fill,
                     area = new Rect(anchor.x - width * .5f - pixel, Vector3.Dot(anchor, up) - 2 * pixel,
                         width + 2 * pixel, height + 4 * pixel),
-                    color = fill < .27f ? Danger : e.Slowed ? Ice : Green
+                    color = fill < .27f ? Danger : e.Slowed ? new Color(.78f,1,.3f) : Green
                 });
             }
             shadows.Flush();
@@ -161,22 +218,34 @@ namespace FTProject
                 right = left + Vector3.right * (width * bar.fill);
                 _bars.Quad(left, left + h, right + h, right, bar.color);
             }
+            DrawFeedback(dt);
+            _bars.Flush();
+            _fx.Flush();
+            _particles?.Flush();
+        }
+
+        void DrawFeedback(float dt, Showcase[] previews = null)
+        {
             for (int i = 0; i < _events.Length; ++i)
             {
                 var item = _events[i];
                 if (item.life <= 0) continue;
                 float life = item.life / item.duration;
-                if (item.radius > 0)
+                if (item.mode == AttackMode.None)
                     _fx.Ring(item.origin, item.radius * (1 - life * life), (.015f + .046f * life) * Cell, item.color, 2);
                 else
                 {
-                    _fx.Stripe(item.origin, item.end, .04f * Cell * life, item.color);
-                    _fx.Ring(item.end, .096f * Cell * life, .055f * Cell, Color.white, 4);
+                    // Freeze at the last live anchor on death or pool reuse. Never
+                    // let a lingering flash jump to the next spawn at the gate.
+                    if (item.target && item.target.IsAlive && item.target.SpawnId == item.spawn)
+                        _events[i].end = item.end = HitPosition(item.target);
+                    else if (previews != null && item.grade > 0 && item.grade <= previews.Length &&
+                             (item.mode == AttackMode.Glue || item.mode == AttackMode.Gatling || item.mode == AttackMode.Tesla))
+                        item.end = previews[item.grade-1].actors[0].HitAnchor.position;
+                    DrawAttack(item, 1-life);
                 }
                 _events[i].life -= dt;
             }
-            _bars.Flush();
-            _fx.Flush();
         }
     }
 }

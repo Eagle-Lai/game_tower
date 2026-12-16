@@ -34,17 +34,7 @@ namespace FTProject
     /// "表里填 2 以为在说 AOE、代码里 2 却当成持续伤害"这类只有运行时才暴露的错。
     /// 共用一个枚举 + 一份图例，是这个项目里成本最低的一致性保障。
     ///
-    /// 【谁说了算】真正的**命中效果**以子弹的 effectType 为准；
-    /// 塔的 effectType 目前只用于①分类展示（塔型级的行为差异改由 TowerType 判定）。
-    /// 效果**强度**：塔的 effectValue > 0 时覆盖子弹的 effectValue，否则用子弹自己的。
-    ///
-    /// 【减速塔（TowerType.Slow / 美术名 Retard）是例外】它不走"命中"这条路：
-    ///   M3 起改为**范围光环**——射程内所有敌人持续减速，不发射子弹、不索敌。
-    ///   其 effectValue 直接就是减速比例（0.5/0.6/0.7），由 BaseTower.TickSlowAura 使用；
-    ///   塔表里保留 effectType=1 只为让 UI 分类与图例口径一致，**不参与运行时判定**
-    ///   （判定用 TowerConfig.IsSlowAura，即 Type==3）。
-    ///
-    /// 【2026-10-14 三塔型收敛】原 Laser(4) 已随激光塔一并删除，编号不回收不复用。
+    /// 攻击方式由 attackMode 指定。胶水的 effectValue 由目标按塔来源维护。
     /// </summary>
     public enum EffectType
     {

@@ -39,10 +39,15 @@ public sealed partial class TowerInfo :  Bright.Config.BeanBase
         { if(!_json["canAttackAir"].IsNumber) { throw new SerializationException(); }  CanAttackAir = _json["canAttackAir"]; }
         { if(!_json["airDamageScale"].IsNumber) { throw new SerializationException(); }  AirDamageScale = _json["airDamageScale"]; }
         { if(!_json["levelId"].IsNumber) { throw new SerializationException(); }  LevelId = _json["levelId"]; }
+        { if(!_json["attackMode"].IsNumber) { throw new SerializationException(); }  AttackMode = _json["attackMode"]; }
+        { if(!_json["preferAir"].IsNumber) { throw new SerializationException(); }  PreferAir = _json["preferAir"]; }
+        { if(!_json["minRadius"].IsNumber) { throw new SerializationException(); }  MinRadius = _json["minRadius"]; }
+        { if(!_json["coneDegrees"].IsNumber) { throw new SerializationException(); }  ConeDegrees = _json["coneDegrees"]; }
+        { if(!_json["delayMs"].IsNumber) { throw new SerializationException(); }  DelayMs = _json["delayMs"]; }
         PostInit();
     }
 
-    public TowerInfo(int id, int type, string name, string resName, int level, float radius, int power, float CD, int prices, int bulletId, int targetMode, int searchIntervalMs, float rotateSpeed, int upgradeTo, int sellPrice, int effectType, float effectValue, string desc, int canAttackAir, float airDamageScale, int levelId ) 
+    public TowerInfo(int id, int type, string name, string resName, int level, float radius, int power, float CD, int prices, int bulletId, int targetMode, int searchIntervalMs, float rotateSpeed, int upgradeTo, int sellPrice, int effectType, float effectValue, string desc, int canAttackAir, float airDamageScale, int levelId, int attackMode, int preferAir, float minRadius, float coneDegrees, int delayMs ) 
     {
         this.Id = id;
         this.Type = type;
@@ -65,6 +70,11 @@ public sealed partial class TowerInfo :  Bright.Config.BeanBase
         this.CanAttackAir = canAttackAir;
         this.AirDamageScale = airDamageScale;
         this.LevelId = levelId;
+        this.AttackMode = attackMode;
+        this.PreferAir = preferAir;
+        this.MinRadius = minRadius;
+        this.ConeDegrees = coneDegrees;
+        this.DelayMs = delayMs;
         PostInit();
     }
 
@@ -75,7 +85,7 @@ public sealed partial class TowerInfo :  Bright.Config.BeanBase
 
     public int Id { get; private set; }
     /// <summary>
-    /// 类型 1普通/2火力(AOE)/3减速光环
+    /// 塔种
     /// </summary>
     public int Type { get; private set; }
     /// <summary>
@@ -95,11 +105,11 @@ public sealed partial class TowerInfo :  Bright.Config.BeanBase
     /// </summary>
     public float Radius { get; private set; }
     /// <summary>
-    /// 攻击力（减速塔=光环，本列不参与运行）
+    /// 单次伤害
     /// </summary>
     public int Power { get; private set; }
     /// <summary>
-    /// 攻击间隔（减速塔=光环施加节拍）
+    /// 间隔 毫秒
     /// </summary>
     public float CD { get; private set; }
     /// <summary>
@@ -107,7 +117,7 @@ public sealed partial class TowerInfo :  Bright.Config.BeanBase
     /// </summary>
     public int Prices { get; private set; }
     /// <summary>
-    /// 发射的子弹 id → TBBulletData（减速塔填 0，不发射）
+    /// 弹效编号
     /// </summary>
     public int BulletId { get; private set; }
     /// <summary>
@@ -131,11 +141,11 @@ public sealed partial class TowerInfo :  Bright.Config.BeanBase
     /// </summary>
     public int SellPrice { get; private set; }
     /// <summary>
-    /// 特殊效果类型 0无/1减速(光环)/2持续伤害/3范围伤害
+    /// 命中效果
     /// </summary>
     public int EffectType { get; private set; }
     /// <summary>
-    /// 特殊效果参数（减速=减速比例 0~1）
+    /// 减速比例
     /// </summary>
     public float EffectValue { get; private set; }
     /// <summary>
@@ -143,7 +153,7 @@ public sealed partial class TowerInfo :  Bright.Config.BeanBase
     /// </summary>
     public string Desc { get; private set; }
     /// <summary>
-    /// 是否可攻击飞行单位 0否/1是（留空视为 0。三塔型定案：普通1/火力0/减速1）
+    /// 可对空
     /// </summary>
     public int CanAttackAir { get; private set; }
     /// <summary>
@@ -154,6 +164,26 @@ public sealed partial class TowerInfo :  Bright.Config.BeanBase
     /// 所属关卡 id（本表每关独立一份，2026-10-30 拆分）
     /// </summary>
     public int LevelId { get; private set; }
+    /// <summary>
+    /// 攻击方式 1速射 2追踪 3胶水 4电击 5火焰 6定点
+    /// </summary>
+    public int AttackMode { get; private set; }
+    /// <summary>
+    /// 优先对空
+    /// </summary>
+    public int PreferAir { get; private set; }
+    /// <summary>
+    /// 最小射程 格
+    /// </summary>
+    public float MinRadius { get; private set; }
+    /// <summary>
+    /// 扇形全角
+    /// </summary>
+    public float ConeDegrees { get; private set; }
+    /// <summary>
+    /// 落点延迟 毫秒
+    /// </summary>
+    public int DelayMs { get; private set; }
 
     public const int __ID__ = -86035657;
     public override int GetTypeId() => __ID__;
@@ -191,6 +221,11 @@ public sealed partial class TowerInfo :  Bright.Config.BeanBase
         + "CanAttackAir:" + CanAttackAir + ","
         + "AirDamageScale:" + AirDamageScale + ","
         + "LevelId:" + LevelId + ","
+        + "AttackMode:" + AttackMode + ","
+        + "PreferAir:" + PreferAir + ","
+        + "MinRadius:" + MinRadius + ","
+        + "ConeDegrees:" + ConeDegrees + ","
+        + "DelayMs:" + DelayMs + ","
         + "}";
     }
     

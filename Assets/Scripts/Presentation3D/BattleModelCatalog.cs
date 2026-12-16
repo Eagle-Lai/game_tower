@@ -6,6 +6,10 @@ namespace FTProject
     public static class BattleModelCatalog
     {
         public const string Surface = "B3D_Surface";
+        public const string Effects = "CourtVfx";
+        public const string Rocket = "SkyArrow";
+        public const string Shell = "EmberShell";
+        public const string Drop = "JadeDrop";
         public const string Tile = "B3D_Tile_Ground";
         public const string Garden = "B3D_GardenKit";
         public const string Grass = "GardenGrass";
@@ -25,6 +29,9 @@ namespace FTProject
             addresses.Add(Surface, new ResAddress(Common, "BattleSurface", Art + "Shaders/BattleSurface.shader"));
             addresses.Add(Material, new ResAddress(Common, "BattlePalette", Art + "Materials/BattlePalette.mat"));
             addresses.Add("B3D_Palette", new ResAddress(Common, "Palette", Art + "Textures/Palette.png"));
+            addresses.Add(Effects, new ResAddress(Common, Effects, Art + "Shaders/" + Effects + ".shader"));
+            foreach (var name in new[] { Rocket, Shell, Drop })
+                addresses.Add(name, new ResAddress(Common, name, Art + "Models/Towers/" + name + ".asset"));
             const string garden = Art + "Garden/";
             addresses.Add(Garden, new ResAddress(Common, Garden, garden + Garden + ".fbx"));
             foreach (var name in new[] { Grass, Leaves })
@@ -33,9 +40,15 @@ namespace FTProject
                 addresses.Add(name, new ResAddress(Common, name, garden + name + ".shader"));
             Model(addresses, Tile, "Board", Common);
             Model(addresses, "B3D_Meter", "Board", Common);
-            foreach (var type in new[] { "Normal", "Power", "Retard" })
+            for (int kind = 1; kind <= TowerPresentation.KindCount; kind++)
                 for (int rank = 0; rank < 3; rank++)
-                    Model(addresses, Key("Tower_" + type + rank), "Towers", "battle3d_" + type.ToLowerInvariant());
+                {
+                    string type = TowerCodexItem.IconSuffix(kind);
+                    string key = Key("Tower_" + type + rank);
+                    string bundle = "battle3d_" + type.ToLowerInvariant();
+                    addresses.Add(key + "_Mesh", new ResAddress(bundle, key, Art + "Models/Towers/" + key + ".asset"));
+                    addresses.Add(key, new ResAddress(bundle, key, Prefabs + "Towers/" + key + ".prefab"));
+                }
 
             // Keep unused legacy entries in their original family atlases.
             var reserve = new HashSet<string>
@@ -59,9 +72,9 @@ namespace FTProject
         public static HashSet<string> LevelKeys(LevelConfig level)
         {
             var keys = new HashSet<string>();
-            for (int type = 1; type <= 3; type++)
-                for (int rank = 1; rank <= 3; rank++)
-                    keys.Add(Key(Configs.GetTowerByTypeAndLevel(type, rank).ResName));
+            foreach (var tower in Configs.GetBaseTowers())
+                for (var grade = tower; grade != null; grade = Configs.GetNextLevel(grade))
+                    keys.Add(Key(grade.ResName));
             var visited = new HashSet<int>();
             foreach (var roundId in level.RoundIds)
                 foreach (int groupId in Configs.GetRound(roundId).WaveIds)

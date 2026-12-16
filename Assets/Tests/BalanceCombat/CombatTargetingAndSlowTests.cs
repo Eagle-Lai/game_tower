@@ -6,7 +6,7 @@ using UnityEngine;
 namespace FTProject.Tests
 {
     /// <summary>直接调用真实命中和状态逻辑，避免用镜像算法替代战斗验证。</summary>
-    public class CombatTargetingAndSlowTests
+    public partial class CombatTargetingAndSlowTests
     {
         private readonly List<GameObject> _objects = new List<GameObject>();
         private EnemyGrid _originalGrid;
@@ -195,7 +195,7 @@ namespace FTProject.Tests
             _objects.Add(go);
             BaseTower tower = go.AddComponent<BaseTower>();
             SetProperty(tower, "Config", new TowerConfig(new cfg.TowerInfo(4, 2, "Test", "Test", 1,
-                3, 14, 1000f, 45, 2, 0, 100, 360f, 0, 31, 3, 0f, string.Empty, canAttackAir ? 1 : 0, 1f, 1)));
+                3, 14, 1000f, 45, 2, 0, 100, 360f, 0, 31, 3, 0f, string.Empty, canAttackAir ? 1 : 0, 1f, 1, 6, 0, 1f, 0, 650)));
             return tower;
         }
 

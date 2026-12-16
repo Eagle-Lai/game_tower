@@ -189,12 +189,28 @@ namespace FTProject
         /// 由 EnemyManager 在生成时调用（不使用 Unity 的 Awake/Start，
         /// 因为对象是池化复用的，Awake 只跑一次）。
         /// </summary>
+        public uint SpawnId { get; private set; }
+        readonly Dictionary<BaseTower, float> _glue = new Dictionary<BaseTower, float>();
+        internal float GlueStrength { get; private set; }
+
+        internal void SetGlue(BaseTower source, float strength)
+        {
+            if (strength <= 0) _glue.Remove(source);
+            else _glue[source] = Mathf.Clamp01(strength);
+            GlueStrength = 0;
+            foreach (float value in _glue.Values) GlueStrength = Mathf.Max(GlueStrength, value);
+            SetSpeedScale(1 - Mathf.Max(_slowRatio, GlueStrength));
+        }
+
         public void Init(EnemyConfig cfg, List<Point> path)
         {
 #if UNITY_EDITOR
             EvidenceSpawnSerial = ++_evidenceSpawnSequence;
 #endif
             Config = cfg;
+            SpawnId++;
+            _glue.Clear();
+            GlueStrength = 0;
             _speed = cfg.Speed;
             TotalHp = cfg.Hp;
             CurrentHp = cfg.Hp;
@@ -1095,7 +1111,7 @@ namespace FTProject
         /// <summary>当前减速比例（0 = 未减速）</summary>
         private float _slowRatio;
         private float _slowTimer;
-        internal bool Slowed => _slowTimer > 0 && _slowRatio > 0;
+        internal bool Slowed => GlueStrength > 0 || _slowTimer > 0 && _slowRatio > 0;
         internal float DeathScale => _deathFade;
         internal Vector2 Heading => _lastDir;
 
@@ -1125,7 +1141,7 @@ namespace FTProject
             }
             _slowTimer = ratio > _slowRatio ? durationSec : Mathf.Max(_slowTimer, durationSec);
             _slowRatio = ratio;
-            SetSpeedScale(1f - ratio);
+            SetSpeedScale(1f - Mathf.Max(GlueStrength, ratio));
         }
 
         /// <summary>施加持续伤害（每秒 dps 点，持续 durationSec 秒）。重复施加取更强的一层并刷新时长。</summary>
@@ -1152,7 +1168,7 @@ namespace FTProject
                 {
                     _slowTimer = 0f;
                     _slowRatio = 0f;
-                    ResetSpeed();
+                    SetSpeedScale(1 - GlueStrength);
                 }
             }
 

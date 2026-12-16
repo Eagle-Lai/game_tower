@@ -23,7 +23,7 @@ namespace FTProject
         CameraClearFlags _clear;
         Material _flat;
         readonly BattleGarden _garden = new BattleGarden();
-        BattleMesh _path, _preview, _selection, _fx, _bars;
+        BattleMesh _grid, _path, _preview, _selection, _fx, _bars;
         bool _disposed;
 
         static Transform Child(Transform parent, string name)
@@ -92,11 +92,13 @@ namespace FTProject
             _units = Child(transform, "Enemies");
             _defenses = Child(transform, "Towers");
             _garden.Prepare(_board, _flat);
+            _grid = new BattleMesh(transform, "Build grid", _garden.OverlayMaterial);
             _path = new BattleMesh(transform, "Paths", _flat);
             _preview = new BattleMesh(transform, "Preview", _flat);
             _selection = new BattleMesh(transform, "Selection", _garden.OverlayMaterial);
             _fx = new BattleMesh(transform, "Fx", _flat, true);
             _bars = new BattleMesh(transform, "Overlays", _flat, true);
+            PrepareEffects();
         }
 
         public static void Close()
@@ -127,9 +129,11 @@ namespace FTProject
                 _camera.clearFlags = _clear;
             }
             _garden.Dispose();
+            _grid?.Dispose();
             _path?.Dispose();
             _preview?.Dispose();
             _selection?.Dispose();
+            DisposeEffects();
             _fx?.Dispose();
             _bars?.Dispose();
             if (_flat) Destroy(_flat);
@@ -153,11 +157,8 @@ namespace FTProject
             var root = Child(parent, config.ResName);
             root.localScale = new Vector3(.8f, .8f, 1);
             var pivot = Child(Child(root, "barbette"), "Img_gun");
-            if (config.IsSlowAura) pivot.localPosition = new Vector3(0, .357f, 0);
             Child(pivot, "BarrelPoint").localPosition = new Vector3(.001f, .627f, 0);
-            if (config.IsSlowAura) root.gameObject.AddComponent<RetardTower>();
-            else if (config.IsAoe) root.gameObject.AddComponent<PowerTower>();
-            else root.gameObject.AddComponent<NormalTower>();
+            root.gameObject.AddComponent<BaseTower>();
             return root.gameObject;
         }
 
@@ -171,6 +172,7 @@ namespace FTProject
         public GameObject Ghost(TowerConfig config)
         {
             var ghost = Spawn(config.ResName, _defenses);
+            ghost.YawPivot.localRotation = BattleModel.RestFacing;
             ghost.Paint(new Color(.62f, .94f, 1, .55f), .15f);
             return ghost.gameObject;
         }

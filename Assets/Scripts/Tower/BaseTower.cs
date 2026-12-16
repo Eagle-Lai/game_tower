@@ -4,40 +4,9 @@ using UnityEngine;
 
 namespace FTProject
 {
-    /// <summary>
-    /// 塔型。编号与 TBTowerInfo.type 一一对应（2026-10-14 收敛定案的**三类**）。
-    ///
-    /// 【命名与行为的偏差，只在这里解释一次】
-    ///   · Aoe(2) 是美术名「Power/强力塔」（火力塔），其**行为**是范围伤害 —— 见 TBTowerInfo.effectType=3；
-    ///   · Slow(3) 的行为是**范围减速光环**（进入射程的怪持续被减速，不发射子弹），
-    ///     而美术、节点名、资源目录一律叫 "Retard"
-    ///     （映射表在 HudView.TowerTypeOf，别处不要再推导一遍）。
-    ///
-    /// 【2026-10-14 三塔型收敛】原 Pierce(4)/Laser(5) 已整体删除
-    /// （表行、子弹、音效、图标、文档同步清理）；塔型若要扩展，从配置表加行开始。
-    /// </summary>
-    public enum TowerType
-    {
-        None = 0,
-        /// <summary>单体：普通塔。可攻击**飞行与行走**两类怪物（canAttackAir=1）</summary>
-        Normal = 1,
-        /// <summary>范围伤害：火力塔（美术名 Power，行为是 AOE）。**仅能攻击行走怪物**（canAttackAir=0）</summary>
-        Aoe = 2,
-        /// <summary>减速：美术名 Retard。**行为是范围光环**（见 SlowAuraView），不发射子弹；飞行与行走都覆盖（canAttackAir=1）</summary>
-        Slow = 3,
-    }
+    public enum TowerType { None, Gatling, Missile, Glue, Tesla, Flame, Mortar }
+    public enum AttackMode { None, Gatling, Missile, Glue, Tesla, Flame, Mortar }
 
-    /// <summary>
-    /// 防御塔基类（v2.1 的 2D 版）。
-    ///
-    /// 相对 v1.0 的关键改动：
-    ///   - 去掉 Renderer/GetComponentsInChildren 换色 → 改 SpriteRenderer.color
-    ///   - **攻击逻辑抽出为 TickAttack(dt)，由 CombatSystem 集中驱动**（不再自行订阅 UpdateEvent）
-    ///   - 索敌走 EnemyGrid 空间哈希 + 节流 + 目标锁定（不再用 SphereCollider / OnTriggerEnter）
-    ///   - **对空优先**：能打飞行单位的塔，射程内有飞行怪就先打飞行怪，没有才打地面（2026-10-21）
-    ///   - **无目标绝不开火**（v1.0 是每 0.2s 无条件空放）
-    ///   - 塔头转向目标；数值全部来自 TBTowerInfo
-    /// </summary>
     public class BaseTower : MonoBehaviour
     {
         public TowerConfig Config { get; private set; }
@@ -118,32 +87,16 @@ namespace FTProject
         private SpriteRenderer[] _renderers;
         private Vector2 _lastDir = Vector2.right;
         internal Vector2 Aim => _lastDir;
+        internal bool IsTracking => Flight.Active || FlameTime > 0 ||
+            (_target && _target.IsAlive && _target.SpawnId == _lockedSpawn);
 
         private const float MinRotateStep = 0.5f;
 
-        // ---- 减速光环（Slow / 美术名 Retard）----
-        /// <summary>
-        /// 减速时长的额外余量（秒）：实际时长 = 塔的冷却间隔 + 本值。
-        /// 取 0.1s，刷新周期之外只保留短暂的离场缓冲，
-        /// 又不至于让玩家觉得"明明出圈了还慢"。
-        /// </summary>
-        private const float SlowAuraLingerSec = 0.1f;
-
-        /// <summary>光环命中时的视觉脉冲时长（秒），每次结算触发一次。</summary>
-        private const float AuraPulseSec = 0.15f;
-
-        // ---- 命中效果时长（秒）----
-        /// <summary>
-        /// 减速 / 持续伤害的持续时长。**这里是唯一权威**。
-        ///
-        /// 【为什么在这里】原先这两个常数挂在 BaseBullet 上，2026-10-31 删除废子弹系统后
-        /// 迁到塔侧 —— 即时命中（ApplyHitEffect）是如今唯一的命中结算入口，
-        /// 再留一个"子弹类"当权威只会让人以为还有另一条链路。
-        /// </summary>
+        private uint _lockedSpawn;
+        private BulletConfig _bullet;
+        private SpriteRenderer _marker;
         private const float SlowDurationSec = 2f;
         private const float DotDurationSec = 3f;
-        private float _auraPulseTimer;
-        private SlowAuraView _auraView;
 
         // ---- 开火后坐（M4-3）----
         /// <summary>炮管后坐距离（世界单位）。要小到"几乎看不见但能感觉到"。</summary>
@@ -157,7 +110,7 @@ namespace FTProject
         // ---- 开火序列帧（2026-10-17 表现改版）----
         /// <summary>
         /// 枪口焰播放器（挂在炮管下的子物体，随炮管旋转）。
-        /// 普通塔/火力塔开火时重放一遍；减速光环塔不挂（永不开火）。
+        /// 仅用于二维回退。
         /// </summary>
         private TowerFireFx _muzzleFx;
 
@@ -182,6 +135,9 @@ namespace FTProject
         public void Init(TowerConfig cfg, CellData cell)
         {
             Config = cfg;
+            _bullet = null;
+            Flight = default;
+            FlameTime = 0;
             Cell = cell;
             IsBuilt = true;
             _fireTimer = 0f;
@@ -218,38 +174,16 @@ namespace FTProject
             if (BattleStage.Active)
             {
                 BattleStage.Current.Bind(this);
-                _auraPulseTimer = 0f;
                 return;
             }
             SetTint(Color.white);
 
             // 非光环塔挂枪口焰播放器（幂等：已挂则复用；光环塔不索敌不开火，不挂）
-            if (!cfg.IsSlowAura && _barrel != null)
+            if (_barrel != null)
             {
                 _muzzleFx = TowerFireFx.AttachMuzzle(_barrel, _muzzle);
             }
 
-            // 减速塔：挂一个光环表现（射程圈 + 命中脉冲），并常亮显示射程
-            if (cfg.IsSlowAura)
-            {
-                if (_auraView == null)
-                {
-                    _auraView = SlowAuraView.Attach(transform, cfg.RadiusWorld);
-                }
-                else
-                {
-                    _auraView.SetRadius(cfg.RadiusWorld);
-                }
-                if (_auraView != null)
-                {
-                    _auraView.SetVisible(true);
-                }
-            }
-            else if (_auraView != null)
-            {
-                _auraView.SetVisible(false);
-            }
-            _auraPulseTimer = 0f;
         }
 
         public Vector2 Position
@@ -262,7 +196,7 @@ namespace FTProject
         {
             snapshot.runtimeStateSaved = true;
             snapshot.fireTimer = _fireTimer; snapshot.searchTimer = _searchTimer;
-            snapshot.recoilTimer = _recoilTimer; snapshot.auraPulseTimer = _auraPulseTimer;
+            snapshot.recoilTimer = _recoilTimer; snapshot.auraPulseTimer = 0;
             snapshot.lastDirection = _lastDir;
             snapshot.barrelPoseSaved = _barrel != null;
             snapshot.barrelBaseCached = _barrel != null && _barrelBaseCached;
@@ -278,7 +212,7 @@ namespace FTProject
         {
             if (snapshot == null || !snapshot.HasValidRuntimeState() || snapshot.barrelPoseSaved != (_barrel != null)) return false;
             _fireTimer = snapshot.fireTimer; _searchTimer = snapshot.searchTimer;
-            _recoilTimer = snapshot.recoilTimer; _auraPulseTimer = snapshot.auraPulseTimer;
+            _recoilTimer = snapshot.recoilTimer; Flight = default;
             _lastDir = snapshot.lastDirection; _target = null; _candidates.Clear();
             _barrelBaseCached = snapshot.barrelBaseCached; _barrelBasePos = snapshot.barrelBasePosition;
             if (_barrel != null) { _barrel.localPosition = snapshot.barrelLocalPosition; _barrel.localRotation = snapshot.barrelLocalRotation; }
@@ -309,38 +243,29 @@ namespace FTProject
                 return;
             }
 
-            // ① 光环塔（减速）：逻辑与普通塔完全不同 —— 不索敌、不转向、不开火，
-            //    只是把射程内的**所有**敌人持续施加减速。单独一条支路，避免
-            //    在下面那条"锁定单目标"的流程里塞 if，两者语义本就不同。
-            if (Config.IsSlowAura)
+            AdvanceShot(dt);
+            FlameTime = Mathf.Max(0, FlameTime - dt);
+            if (_target && (!_target.IsAlive || _target.SpawnId != _lockedSpawn || !InRange(_target)))
+                ReleaseLock();
+            if (Flight.Active)
             {
-                TickSlowAura(dt);
+                _fireTimer = Mathf.Min(Config.CooldownSec, _fireTimer + dt);
                 return;
             }
-
-            // ② 目标有效性检查：死亡/回收/走出射程 → 立即解除锁定
-            if (_target != null && (!_target.IsAlive || !InRange(_target)))
-            {
-                _target = null;
-            }
-
-            // ③ 节流索敌
-            //    · 无锁定 → 整圈找：飞行单位优先，没有飞行单位才选地面；
-            //    · 已锁定**地面**目标 → 每个节拍复查一次，只要圈里有飞行单位就立刻抢断
-            //      （否则塔会一直咬着地面怪，飞行怪整队从头顶溜过去 —— 这正是本次需求的由来）。
-            //    · 已锁定飞行目标 → 不再复查，保持地面目标原有的"锁定不抖动"手感。
             if (ConsumeCadence(ref _searchTimer, dt, Config.SearchIntervalSec) > 0)
             {
                 if (_target == null)
                 {
                     _target = FindTarget();
+                    if (_target) _lockedSpawn = _target.SpawnId;
                 }
-                else if (Config.CanAttackAir && !IsFlying(_target))
+                else if (Config.PreferAir && Config.CanAttackAir && !IsFlying(_target))
                 {
                     BaseEnemy air = FindAirTarget();
                     if (air != null)
                     {
                         _target = air;
+                        _lockedSpawn = air.SpawnId;
                     }
                 }
             }
@@ -362,11 +287,13 @@ namespace FTProject
                 if (_target == null || !_target.IsAlive || !InRange(_target))
                 {
                     _target = FindTarget();
+                    if (_target) _lockedSpawn = _target.SpawnId;
                 }
                 if (_target == null)
                 {
                     break;
                 }
+                if (i > 0 && Config.Attack == AttackMode.Flame) RotateBarrelTowards(_target.Position,dt);
                 Fire(_target);
             }
         }
@@ -382,118 +309,36 @@ namespace FTProject
             return count;
         }
 
-        /// <summary>
-        /// 减速光环：把射程内全部存活敌人施加/刷新减速。
-        ///
-        /// 【为什么按冷却间隔结算，而不是每帧刷】每帧调用 ApplySlow 会把怪的
-        /// _slowTimer 一直顶在满值，那么"离开光环后该多久恢复"就取决于帧率 ——
-        /// 用冷却间隔（CD）作为**施加节拍**，时长取 CD + 一个固定余量，
-        /// 于是"站在光环里 = 一直被减速，走出去 0.x 秒后恢复"这件事是确定的。
-        ///
-        /// 【为什么不做目标列表缓存】减速塔射程内的怪随时进出，缓存要维护增删，
-        /// 而空间哈希查询本身就是常数级 —— 直接查更简单也更不容易出错。
-        ///
-        /// 【对空规则与普通塔同一口径（2026-10-14 三塔型收敛）】
-        /// 飞行单位是否吃光环，同样由塔表 canAttackAir 决定（减速塔填 1，行为不变）。
-        /// 这样"这座塔能不能打到飞行怪"在代码里**只有一条判定**（FindTarget 与此处相同），
-        /// 不会出现塔型分支各说各话。目标模式不在此过滤 —— 那是"选哪个目标打"的概念，
-        /// 光环没有选择行为，范围内一律结算。
-        ///
-        /// 【不参与"对空优先"（2026-10-21 确认）】光环没有单目标，射程内的飞行与地面
-        /// 一律同时结算，"优先打飞行"在这里没有落点。**不要**为了对齐而加
-        /// "圈里有飞行就跳过地面"的分支 —— 那会白白削掉地面减速，属于改坏而不是改好。
-        /// </summary>
-        private void TickSlowAura(float dt)
-        {
-            // 同一帧只按当前站位施加一次光环，仍保留脉冲周期的余量。
-            if (ConsumeCadence(ref _fireTimer, dt, Config.CooldownSec) == 0)
-            {
-                return;
-            }
-
-            CombatSystem cs = CombatSystem.Instance;
-            if (cs == null || cs.Grid == null)
-            {
-                return;
-            }
-
-            float radius = Config.RadiusWorld;
-            _candidates.Clear();
-            cs.Grid.QueryCircle(Position, radius, _candidates);
-            if (_candidates.Count == 0)
-            {
-                return;
-            }
-
-            float r2 = radius * radius;
-            Vector2 self = Position;
-            float ratio = Config.EffectValue;          // 配置中的减速比例
-            float duration = Config.CooldownSec + SlowAuraLingerSec;
-            int applied = 0;
-            for (int i = 0; i < _candidates.Count; i++)
-            {
-                BaseEnemy e = _candidates[i];
-                if (e == null || !e.IsAlive)
-                {
-                    continue;
-                }
-                // 对空过滤：与 FindTarget 同一条口径 —— 本塔打不到飞行单位时直接跳过
-                if (e.Config != null && e.Config.IsFlying && !Config.CanAttackAir)
-                {
-                    continue;
-                }
-                // 网格查询会带出圆形包围盒外的元素，这里精确过滤成圆形射程
-                if ((e.Position - self).sqrMagnitude > r2)
-                {
-                    continue;
-                }
-                e.ApplySlow(ratio, duration);
-#if UNITY_EDITOR
-                EvidenceSlowApplications++;
-                RecordEvidenceEffect(e);
-#endif
-                applied++;
-            }
-
-            // 有怪被减速才算"开火"，供自检区分"空放"与"有效作用"
-            if (applied > 0)
-            {
-                if (BattleStage.Active) BattleStage.Current.Pulse(Position, radius, BattleStage.Ice);
-                GameAudio.FrostPulse(this);
-                FireCount++;
-                _auraPulseTimer = AuraPulseSec;   // 触发一次视觉脉冲
-            }
-        }
-
-        /// <summary>
-        /// 光环表现的每帧推进（脉冲渐隐）。**独立于结算节拍** ——
-        /// 结算每 CD 才跑一次，而渐隐必须每帧推进，否则脉冲会"跳"没。
-        /// 由 CombatSystem 的 TickTowers 每帧调用（与 TickAttack 并列）。
-        /// </summary>
+        // Effects use the same simulation clock as combat.
         public void TickVisual(float dt)
         {
-            if (_auraView == null && !(BattleStage.Active && Config.IsSlowAura))
+            if (BattleStage.Active || !IsBuilt) return;
+            bool glue = Config.IsGlue && _target && _target.IsAlive && _target.GlueStrength > 0;
+            bool lob = Config.Attack == AttackMode.Mortar;
+            if (!Flight.Active && !glue)
             {
+                if (_marker) _marker.enabled = false;
                 return;
             }
-            if (_auraPulseTimer > 0f)
+            if (!_marker)
             {
-                _auraPulseTimer -= dt;
-                if (_auraPulseTimer < 0f)
-                {
-                    _auraPulseTimer = 0f;
-                }
+                var sprite = ResLoader.Instance.Load<Sprite>(RangeIndicatorView.LogicalName);
+                if (!sprite) return;
+                _marker = new GameObject("Target").AddComponent<SpriteRenderer>();
+                _marker.transform.SetParent(transform,false);
+                _marker.sprite = sprite;
+                _marker.sortingLayerName = BoardSorting.LayerMain;
+                _marker.sortingOrder = 20;
             }
-            if (_auraView != null) _auraView.SetPulse(_auraPulseTimer / AuraPulseSec);
+            _marker.enabled = true;
+            _marker.transform.position = glue ? _target.Position : lob ? Flight.point : Flight.position;
+            _marker.color = glue ? Color.green : lob ? BattleStage.Orange : BattleStage.Gold;
+            float radius = glue ? .3f : lob ? Flight.bullet.AoeRadius : .1f;
+            _marker.transform.localScale = Vector3.one * (radius * Configs.Global.CellSize * 2 /
+                (_marker.sprite.bounds.size.x * transform.lossyScale.x));
         }
 
-        /// <summary>
-        /// 开火后坐：炮管沿自身"向后"退一点再回位。
-        ///
-        /// 【为什么要乘 localRotation】炮管是跟着目标转的，直接改 localPosition.y
-        /// 在后坐方向上就错了（转 90° 时变成横着平移）。
-        /// 正确做法是把"本地朝下"这个方向用炮管自身的旋转转换到父空间
-        /// —— 炮管贴图原生朝上（见 BarrelNativeAngle），所以本地 -Y 就是"向后"。
+        /// <summary>炮管贴图原生朝上（见 BarrelNativeAngle），所以本地 -Y 就是"向后"。
         /// </summary>
         private void TickRecoil(float dt)
         {
@@ -526,7 +371,8 @@ namespace FTProject
         private bool InRange(BaseEnemy e)
         {
             float r = Config.RadiusWorld;
-            return (e.Position - Position).sqrMagnitude <= r * r;
+            float d = (e.Position - Position).sqrMagnitude;
+            return d <= r * r && d >= Config.MinRadiusWorld * Config.MinRadiusWorld;
         }
 
         /// <summary>本怪是否飞行（Config 缺失时按地面处理，与原对空过滤口径一致）</summary>
@@ -581,7 +427,7 @@ namespace FTProject
 
             float radius = Config.RadiusWorld;
             return PickBestTarget(_candidates, Position, radius * radius,
-                Config.TargetMode, Config.CanAttackAir, flyingOnly);
+                Config.TargetMode, Config.CanAttackAir, flyingOnly, Config.PreferAir, Config.MinRadiusWorld);
         }
 
         /// <summary>
@@ -591,7 +437,7 @@ namespace FTProject
         ///   ② 对空优先 → 有可打的飞行单位就绝不选地面，层内再按 targetMode 打分。
         /// </summary>
         internal static BaseEnemy PickBestTarget(IList<BaseEnemy> candidates, Vector2 self, float radiusSqr,
-            TargetMode targetMode, bool canAttackAir, bool flyingOnly)
+            TargetMode targetMode, bool canAttackAir, bool flyingOnly, bool preferAir = true, float minimum = 0)
         {
             if (candidates == null)
             {
@@ -622,13 +468,13 @@ namespace FTProject
                     continue;
                 }
                 float d2 = (e.Position - self).sqrMagnitude;
-                if (d2 > radiusSqr)
+                if (d2 > radiusSqr || d2 < minimum * minimum)
                 {
                     continue;   // 网格查询会带出范围外元素，这里精确过滤
                 }
 
                 float score = ScoreCandidate(e, d2, targetMode);
-                if (flying)
+                if (flying && preferAir)
                 {
                     if (score > bestAirScore)
                     {
@@ -687,69 +533,107 @@ namespace FTProject
             }
         }
 
-        /// <summary>
-        /// 开火（冷却到点、有目标时由 TickAttack 调用）。
-        ///
-        /// 【2026-10-17 表现改版：移除真实子弹，《坚守阵地》式即时命中】
-        ///   开火瞬间直接结算伤害，塔上只重放一段枪口焰序列帧（TowerFireFx）；
-        ///   火力塔在落点补播爆炸序列帧。攻击节奏完全不变：
-        ///   冷却间隔（CooldownSec）、索敌/锁定、伤害值（Power）、后坐全部照旧
-        ///   （原开火/爆炸的震屏已于 2026-10-30 移除，见下方 Fire 内注释）。
-        ///   唯一的判定差异是"伤害不再等弹体飞行"——即时命中本来就是去掉真实子弹后的题中之义。
-        ///
-        /// 【为什么数值仍从子弹表取】aoeRadius / effectType / effectValue 的权威来源
-        ///   依旧是 TBBulletData（见 BulletConfig 注释），这里只是把"弹体飞到落点才结算"
-        ///   换成"开火瞬间在落点结算"，表驱动的方式没有变。
-        /// </summary>
-        private void Fire(BaseEnemy target)
+        // 追踪导弹和迫击炮由模拟推进。表现只读取飞行位置和剩余时间。
+        internal struct Shot
         {
-            _recoilTimer = RecoilDurationSec;   // M4-3：开火即后坐，回位在 TickRecoil 里推进
+            public BaseEnemy enemy;
+            public uint spawn;
+            public Vector2 point, position;
+            public float remaining, damage;
+            public BulletConfig bullet;
+            public bool Active => bullet != null;
+        }
+        internal Shot Flight;
+        internal float FlameTime;
 
-            // 【2026-10-30 用户定规】关卡内只允许"怪到达终点"震屏：
-            // 满级塔开火的 0.15 倍震动已移除，开火手感只保留炮管后坐与枪口焰。
+        void ReleaseLock()
+        {
+            if (_target && Config.IsGlue && _target.SpawnId == _lockedSpawn)
+                _target.SetGlue(this, 0);
+            _target = null;
+            FlameTime = 0;
+        }
 
-            // 减速光环塔走 TickSlowAura，永远不会到这里（防御分支）
-            if (!Config.CanFire)
+        void AdvanceShot(float dt)
+        {
+            if (!Flight.Active) return;
+            if (Config.Attack == AttackMode.Missile)
             {
-                return;
-            }
-
-            BulletConfig bulletCfg = Configs.GetBullet(Config.BulletId);
-            if (bulletCfg == null)
-            {
-                return;
-            }
-
-            if (BattleStage.Active)
-                BattleStage.Current.Fire(this, target, Config.IsAoe ? bulletCfg.AoeRadius : 0f);
-            GameAudio.Play(Config.IsAoe ? SoundCue.BlastFire : SoundCue.NormalFire);
-            if (Config.IsAoe)
-            {
-                GameAudio.Play(SoundCue.BlastHit);
-                // 火力塔：落点 = 发射瞬间锁定的目标位置（与原"落点弹"锁定时机一致），
-                // 对落点 aoeRadius（格）内全部存活敌人造成同等伤害 + 命中效果。
-                Vector2 center = target.Position;
-                DetonateAt(center, bulletCfg.AoeRadius, Config.Power, bulletCfg);
-                // 【2026-10-30 用户定规】火力塔落点爆炸不再震动（原按漏怪 0.3 倍抖一下）。
-                if (!BattleStage.Active) TowerFireFx.PlayBlastAt(center);
+                var enemy = Flight.enemy;
+                if (!enemy || !enemy.IsAlive || enemy.SpawnId != Flight.spawn)
+                {
+                    Flight = default;
+                    return;
+                }
+                Flight.position = Vector2.MoveTowards(Flight.position, enemy.Position, Flight.bullet.Speed * dt);
+                if (Flight.position != enemy.Position) return;
+                if (BattleStage.Active) BattleStage.Current.MissileContact(enemy, Config.Level);
+                HurtEnemy(enemy, Flight.damage, Flight.bullet);
+                GameAudio.Play(SoundCue.NormalHit);
             }
             else
             {
-                // 普通塔：单体即时命中（原为追踪弹命中才结算，此处只去掉飞行环节）
-                GameAudio.Play(SoundCue.NormalHit);
-                HurtEnemy(target, Config.Power, bulletCfg);
+                Flight.remaining -= dt;
+                if (Flight.remaining > 0) return;
+                float radius = Flight.bullet.AoeRadius * Configs.Global.CellSize;
+                DetonateAt(Flight.point, radius, Flight.damage, Flight.bullet);
+                if (BattleStage.Active) BattleStage.Current.ShellImpact(Flight.point, radius, Config.Level);
+                else if (Application.isPlaying) TowerFireFx.PlayBlastAt(Flight.point);
+                GameAudio.Play(SoundCue.BlastHit);
             }
+            Flight = default;
+        }
 
-            // 枪口焰序列帧（普通塔黄白细焰 / 火力塔橙红重焰）
-            if (_muzzleFx != null)
+        private void Fire(BaseEnemy target)
+        {
+            if (!Config.CanFire || Flight.Active) return;
+            var bullet = _bullet ?? (_bullet = Configs.GetBullet(Config.BulletId));
+            if (bullet == null) return;
+            var mode = Config.Attack;
+            _recoilTimer = RecoilDurationSec;
+            if (BattleStage.Active)
+                BattleStage.Current.Fire(this, target, mode);
+            switch (mode)
             {
-                _muzzleFx.PlayMuzzle(TowerFireFx.GetMuzzleFrames(Config.IsAoe));
+                case AttackMode.Missile:
+                case AttackMode.Mortar:
+                    Flight = new Shot { enemy = target, spawn = target.SpawnId, point = target.Position,
+                        position = Position, remaining = Config.FlightSeconds, damage = Config.Power, bullet = bullet };
+                    break;
+                case AttackMode.Glue:
+                    target.SetGlue(this, Config.EffectValue);
+#if UNITY_EDITOR
+                    EvidenceSlowApplications++;
+                    RecordEvidenceEffect(target);
+#endif
+                    break;
+                case AttackMode.Flame:
+                    FlameTime = Config.CooldownSec;
+                    var radius = Config.RadiusWorld;
+                    var limit = Mathf.Cos(Config.Raw.ConeDegrees * .5f * Mathf.Deg2Rad);
+                    _candidates.Clear();
+                    CombatSystem.Instance.Grid.QueryCircle(Position, radius, _candidates);
+                    foreach (var e in _candidates)
+                    {
+                        if (!e || !e.IsAlive || (!Config.CanAttackAir && IsFlying(e))) continue;
+                        var delta = e.Position - Position;
+                        if (delta.sqrMagnitude <= radius * radius && Vector2.Dot(delta, Aim) >= limit * delta.magnitude)
+                            HurtEnemy(e, Config.Power, bullet);
+                    }
+                    break;
+                default:
+                    HurtEnemy(target, Config.Power, bullet);
+                    break;
             }
+            GameAudio.Play(mode == AttackMode.Mortar ? SoundCue.BlastFire :
+                mode == AttackMode.Glue ? SoundCue.NormalHit :
+                mode == AttackMode.Tesla ? SoundCue.BlastHit : SoundCue.NormalFire);
+            if (_muzzleFx && !Config.IsGlue)
+                _muzzleFx.PlayMuzzle(TowerFireFx.GetMuzzleFrames(mode == AttackMode.Flame));
             FireCount++;
         }
 
-        /// <summary>
-        /// 对单个敌人结算一次伤害 + 命中效果（效果语义见 ApplyHitEffect）。
+        /// <summary>对单个敌人结算一次伤害 + 命中效果（效果语义见 ApplyHitEffect）。
         /// </summary>
         private void HurtEnemy(BaseEnemy e, float damage, BulletConfig bulletCfg)
         {
@@ -886,13 +770,10 @@ namespace FTProject
         {
             if (BattleStage.Active) BattleStage.Current.Unbind(this);
             IsBuilt = false;
-            _target = null;
+            ReleaseLock();
+            Flight = default;
             // 枪口焰是挂在**炮管下**的子物体，随塔一起销毁；这里只清引用
             _muzzleFx = null;
-            // 光环表现是挂在**塔自己**的 transform 上的子物体，随塔一起销毁；
-            // 这里只把引用清掉，避免持有已销毁对象
-            _auraView = null;
-            _auraPulseTimer = 0f;
         }
     }
 
@@ -1067,8 +948,8 @@ namespace FTProject
                 return tower;
             }
 
-            if (charge && BattleStage.Active) BattleStage.Current.Pulse(tower.Position, Configs.Global.CellSize * .55f, BattleStage.Cyan);
-            if (charge) GameAudio.Play(cfg.IsSlowAura ? SoundCue.FrostActivate : SoundCue.TowerBuild);
+            if (charge && BattleStage.Active) BattleStage.Current.RaiseTower(tower, false);
+            if (charge) GameAudio.Play(SoundCue.TowerBuild);
             EventDispatcher.TriggerEvent<BaseTower>(EventName.BuildTowerSuccess, tower);
             astar.RequestRefresh();      // 节流重算，敌人改道
 
@@ -1249,11 +1130,13 @@ namespace FTProject
 
             // ③ 新塔已就位，才拆旧塔：只摘战斗注册与列表引用，**不动格子阻挡与路径**。
             //    顺序不变量：先 Unregister 旧的，再 Register 新的（避免双份 tick）。
+            var pending = old.Flight;
             old.MarkDestroyed();
             _towers.Remove(old);
             CombatSystem.Instance.UnregisterTower(old);
 
             tower.Init(nextCfg, cell);
+            tower.Flight = pending;
             // 记账：新实例继承旧塔的投入，再加上这次升级费。
             // 换实例会丢掉旧的 InvestedGold，不补这一步的话"还原塔升级后卖掉"会把本金当利润。
             tower.SetInvestedGold(old.InvestedGold + nextCfg.Prices);
@@ -1280,7 +1163,7 @@ namespace FTProject
 
             // 【为什么不用 BuildTowerSuccess】它的语义是"新建了一座塔"，
             // HudView 收到会退出放置态并复位按钮 —— 升级时发它会把 HUD 状态搅乱。
-            if (BattleStage.Active) BattleStage.Current.Pulse(tower.Position, Configs.Global.CellSize * .75f, BattleStage.Gold);
+            if (BattleStage.Active) BattleStage.Current.RaiseTower(tower, true);
             GameAudio.Play(SoundCue.TowerUpgrade);
             EventDispatcher.TriggerEvent<BaseTower>(EventName.TowerUpgradeSuccess, tower);
             Tips(Localization.Get("Upgraded to {0} Lv.{1}", nextCfg.DisplayName, nextCfg.Level)

@@ -319,7 +319,7 @@ namespace FTProject
                         if (_enemies[k] != null) t.ObserveEvidenceRange(_enemies[k]);
 #endif
                 t.TickAttack(dt);
-                t.TickVisual(dt);   // 光环脉冲渐隐等纯表现，必须每帧推进
+                t.TickVisual(dt);
             }
         }
 

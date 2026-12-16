@@ -11,6 +11,7 @@ namespace FTProject
         readonly List<Color32> colors = new List<Color32>();
         readonly List<int> indices = new List<int>();
         List<Vector2> shadowUV;
+        List<Vector4> particleUV;
         readonly Mesh mesh;
         readonly MeshRenderer renderer;
         readonly bool linear = QualitySettings.activeColorSpace == ColorSpace.Linear;
@@ -46,6 +47,7 @@ namespace FTProject
             colors.Clear();
             indices.Clear();
             shadowUV?.Clear();
+            particleUV?.Clear();
         }
 
         public void Flush()
@@ -57,6 +59,7 @@ namespace FTProject
             mesh.SetVertices(vertices);
             mesh.SetColors(colors);
             if (shadowUV != null) mesh.SetUVs(0, shadowUV);
+            if (particleUV != null) mesh.SetUVs(0, particleUV);
             mesh.SetTriangles(indices, 0);
         }
 
@@ -74,6 +77,18 @@ namespace FTProject
             colors.Add(tint); colors.Add(tint); colors.Add(tint); colors.Add(tint);
             indices.Add(n); indices.Add(n + 1); indices.Add(n + 2);
             indices.Add(n); indices.Add(n + 2); indices.Add(n + 3);
+        }
+
+        // A dedicated particle batch carries the shader profile and animation phase per quad.
+        public void Particle(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color tint, float profile, float phase,
+            float v0 = 0, float v1 = 1)
+        {
+            if (particleUV == null) particleUV = new List<Vector4>(1024);
+            Quad(a, b, c, d, tint);
+            particleUV.Add(new Vector4(0, v0, profile, phase));
+            particleUV.Add(new Vector4(1, v0, profile, phase));
+            particleUV.Add(new Vector4(1, v1, profile, phase));
+            particleUV.Add(new Vector4(0, v1, profile, phase));
         }
 
         public void Stripe(Vector3 a, Vector3 b, float width, Color color)
