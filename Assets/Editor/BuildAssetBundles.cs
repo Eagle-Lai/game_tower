@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
@@ -176,7 +176,7 @@ namespace FTProject.EditorTools
             {
                 report.Error(string.Format(
                     "有 {0} 张配置表读不到内容（不是有效 TextAsset）：\n{1}\n" +
-                    "      修复：执行 Luban/gen_code_json.bat 重新导出（输出目录为 Assets/ConfigJson）",
+                    "      修复：使用 Tools/塔防/3. 导出配置表（Luban）（输出目录为 Assets/ConfigJson）",
                     missing.Count, string.Join("\n", missing.ToArray())));
                 return false;
             }

@@ -171,7 +171,7 @@ namespace FTProject.EditorTools
         private static void CheckAOTMetaSync(EditorUtil.Report report)
         {
             const string refPath = "Assets/HybridCLRGenerate/AOTGenericReferences.cs";
-            string full = Path.Combine(Directory.GetCurrentDirectory(), refPath);
+            string full = Path.Combine(Path.GetDirectoryName(Application.dataPath), refPath);
             if (!File.Exists(full))
             {
                 report.Warn("找不到 " + refPath + "（需先执行「HybridCLR ▸ Generate ▸ All」）");

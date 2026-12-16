@@ -206,11 +206,11 @@ namespace FTProject.EditorTools
             for (int i = 0; i < expected.Length; i++)
             {
                 string path = dir + "/" + expected[i] + ".json";
-                string full = Path.Combine(Directory.GetCurrentDirectory(), path);
+                string full = Path.Combine(Path.GetDirectoryName(Application.dataPath), path);
                 if (!File.Exists(full))
                 {
                     report.Error(string.Format(
-                        "{0}.json 缺失 —— 请执行 Luban/gen_code_json.bat 导出配置表", expected[i]));
+                        "{0}.json 缺失 —— 请使用 Tools/塔防/3. 导出配置表（Luban）", expected[i]));
                     continue;
                 }
                 try
@@ -327,7 +327,6 @@ namespace FTProject.EditorTools
             CheckUiPrefab(report, UIPrefabBuilder.PausePath, "PauseView", new[] { "Bg", "Panel" });
             CheckUiPrefab(report, UIPrefabBuilder.SettingPath, "SettingView", new[] { "Bg", "Panel" });
             // 关卡结算弹窗：没有它，通关后玩家看不到任何结算界面
-            // （深一层的节点契约由 .workbuddy/tools/check_ui_contract.py 校验）
             CheckUiPrefab(report, UIPrefabBuilder.LevelClearPath, "LevelClearView", new[] { "Bg", "Panel" });
             // 游戏介绍弹窗（2026-10-14）
             CheckUiPrefab(report, UIPrefabBuilder.GameIntroPath, "GameIntroView", new[] { "Bg", "Panel" });
@@ -479,7 +478,7 @@ namespace FTProject.EditorTools
         {
             report.Head("④ 主场景");
             string path = SceneMainBuilder.MainScenePath;
-            string full = Path.Combine(Directory.GetCurrentDirectory(), path);
+            string full = Path.Combine(Path.GetDirectoryName(Application.dataPath), path);
             if (!File.Exists(full))
             {
                 report.Error("主场景不存在：" + path + "（请执行「高级（单步重建）▸ 重建 main 场景」）");

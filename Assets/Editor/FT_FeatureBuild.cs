@@ -97,7 +97,7 @@ namespace FTProject.EditorTools
         }
 
         // ------------------------------------------------------------------
-        // ① Luban 导出（前置：.workbuddy/tools 的脚本已把新词条写进 Localization.xlsx）
+        // ① Luban 导出（数据源包含 Localization.xlsx）
         // ------------------------------------------------------------------
 
         private static void TickLuban()

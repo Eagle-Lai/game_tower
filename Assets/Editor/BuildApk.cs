@@ -1,7 +1,6 @@
-﻿using System.IO;
+using System.IO;
 using System.Text;
 using UnityEditor;
-using UnityEditor.Android;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
@@ -85,7 +84,7 @@ namespace FTProject.EditorTools
                 return;
             }
 
-            string outputPath = Path.GetFullPath(OutputRelative);
+            string outputPath = EditorUtil.ProjectPath(OutputRelative);
             string outputDir = Path.GetDirectoryName(outputPath);
             if (!string.IsNullOrEmpty(outputDir))
             {
@@ -126,10 +125,20 @@ namespace FTProject.EditorTools
         {
             EditorUtil.Report env = new EditorUtil.Report();
             env.Head("构建环境自检");
-            CheckEnv("JDK", AndroidExternalToolsSettings.jdkRootPath, env);
-            CheckEnv("SDK", AndroidExternalToolsSettings.sdkRootPath, env);
-            CheckEnv("NDK", AndroidExternalToolsSettings.ndkRootPath, env);
-            string gradlePath = AndroidExternalToolsSettings.gradlePath;
+            // The Android extension assembly is optional on workstations that only edit assets.
+            var settings = System.Type.GetType("UnityEditor.Android.AndroidExternalToolsSettings, UnityEditor.Android.Extensions", false);
+            if (settings == null || !BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, BuildTarget.Android))
+            {
+                Debug.LogError("[BuildApk] 当前 Unity 缺少 Android Build Support，请在 Unity Hub 为当前版本添加模块。");
+                WriteStatus("DONE FAIL android_module");
+                return false;
+            }
+            string ToolPath(string key) => settings.GetProperty(key, System.Reflection.BindingFlags.Static |
+                System.Reflection.BindingFlags.Public)?.GetValue(null, null) as string;
+            CheckEnv("JDK", ToolPath("jdkRootPath"), env);
+            CheckEnv("SDK", ToolPath("sdkRootPath"), env);
+            CheckEnv("NDK", ToolPath("ndkRootPath"), env);
+            string gradlePath = ToolPath("gradlePath");
             CheckEnv("Gradle", gradlePath, env);
             if (!string.IsNullOrEmpty(gradlePath) && Directory.Exists(gradlePath))
             {
@@ -180,7 +189,7 @@ namespace FTProject.EditorTools
         {
             try
             {
-                File.AppendAllText(Path.GetFullPath(StatusFileRelative),
+                File.AppendAllText(EditorUtil.ProjectPath(StatusFileRelative),
                     System.DateTime.Now.ToString("HH:mm:ss") + " " + line + "\n");
             }
             catch (System.Exception e)
@@ -405,7 +414,7 @@ namespace FTProject.EditorTools
         {
             string root = Path.Combine("Bundles",
                 EditorUserBuildSettings.activeBuildTarget.ToString(), YooPackageName);
-            string fullRoot = Path.GetFullPath(root);
+            string fullRoot = EditorUtil.ProjectPath(root);
 
             int major = 1, minor = 0, patch = -1;
             if (Directory.Exists(fullRoot))

@@ -1,4 +1,4 @@
-﻿using UnityEditor;
+using UnityEditor;
 using UnityEngine;
 
 namespace FTProject.EditorTools
@@ -67,7 +67,7 @@ namespace FTProject.EditorTools
                         report.Error(string.Format(
                             "资源不存在：{0}\n      逻辑名「{1}」\n      " +
                             "请检查 ResTable 的 EditorPath，或先执行对应的生成脚本" +
-                            "（配置表要先跑 Luban/gen_code_json.bat）",
+                            "（配置表请先使用 Tools/塔防/3. 导出配置表（Luban））",
                             addr.EditorPath, logicalName));
                         continue;
                     }
