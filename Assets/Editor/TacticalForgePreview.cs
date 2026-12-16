@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using TMPro;
@@ -14,7 +14,7 @@ namespace FTProject.EditorTools
         public static string Capture(string name,int width=1920,int height=1080,string language="en",string state="formal-config",string outputFolder=null)
         {
             if(EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("Edit mode preview only.");
-            string output=outputFolder??".battle3d-progress/songfeng-preview";Directory.CreateDirectory(output);
+            string output=EditorUtil.ProjectPath(outputFolder??".battle3d-progress/songfeng-preview");Directory.CreateDirectory(output);
             string path=name=="HotUpdateView"?"Assets/Resources/BootUI/HotUpdateView.prefab":name=="SplashView"||name=="LoadingView"?"Assets/HotUpdateUI/"+name+".prefab":"Assets/Prefabs/UI/"+name+".prefab";
             GameObject stage=new GameObject("Tactical Forge disposable preview");stage.hideFlags=HideFlags.HideAndDontSave;
             var scene=UnityEditor.SceneManagement.EditorSceneManager.NewPreviewScene();
@@ -54,7 +54,7 @@ namespace FTProject.EditorTools
         // Reads shipping exports only. No Configs/SaveManager/LanguageManager singleton state is changed.
         private static void Populate(GameObject root,string name,string language,string state)
         {
-            var words=SimpleJSON.JSONNode.Parse(File.ReadAllText("Assets/ConfigJson/tblocalization.json"));
+            var words=SimpleJSON.JSONNode.Parse(File.ReadAllText(EditorUtil.ProjectPath("Assets/ConfigJson/tblocalization.json")));
             Func<string,string> tr=key=>
             {
                 foreach(SimpleJSON.JSONNode row in words.Children)
@@ -66,8 +66,8 @@ namespace FTProject.EditorTools
                 var text=localizer.GetComponent<TMP_Text>();
                 text.text=tr(string.IsNullOrEmpty(localizer.Key)?text.text:localizer.Key);
             }
-            var levels=new cfg.TBSceneInfo(SimpleJSON.JSONNode.Parse(File.ReadAllText("Assets/ConfigJson/tbsceneinfo.json"))).DataList;
-            var maps=new cfg.TBLevelMap(SimpleJSON.JSONNode.Parse(File.ReadAllText("Assets/ConfigJson/tblevelmap.json"))).DataList;
+            var levels=new cfg.TBSceneInfo(SimpleJSON.JSONNode.Parse(File.ReadAllText(EditorUtil.ProjectPath("Assets/ConfigJson/tbsceneinfo.json")))).DataList;
+            var maps=new cfg.TBLevelMap(SimpleJSON.JSONNode.Parse(File.ReadAllText(EditorUtil.ProjectPath("Assets/ConfigJson/tblevelmap.json")))).DataList;
             var level=new LevelConfig(levels[0]);
             var map=maps.FirstOrDefault(x=>x.LevelId==level.Id);
             Action<string,string> textAt=(path,value)=>{var node=root.transform.Find(path);if(node!=null)node.GetComponent<TMP_Text>().text=value;};
@@ -139,7 +139,7 @@ namespace FTProject.EditorTools
             if(name=="SellConfirmView")
             {
                 textAt("Panel/TowerName",tr("Normal Tower")+"  "+string.Format(tr("Lv. {0}"),1));
-                var globals=SimpleJSON.JSONNode.Parse(File.ReadAllText("Assets/ConfigJson/tblevelrules.json"));float rate=globals[0]["sellRefundRate"].AsFloat;
+                var globals=SimpleJSON.JSONNode.Parse(File.ReadAllText(EditorUtil.ProjectPath("Assets/ConfigJson/tblevelrules.json")));float rate=globals[0]["sellRefundRate"].AsFloat;
                 textAt("Panel/WarnText",string.Format(tr("Refund {0}%"),69)+"    ·    "+tr("This cannot be undone."));
                 textAt("Panel/RefundValue","22");
             }
@@ -203,12 +203,12 @@ namespace FTProject.EditorTools
                 textAt("Panel/PlayBtn/Label",tr("Start Challenge"));
                 textAt("Panel/EnemyLabel",tr("Enemies in this level"));
                 textAt("Panel/EnemyIcons",tr("Current version unrated"));
-                var roundRows=SimpleJSON.JSONNode.Parse(File.ReadAllText("Assets/ConfigJson/tbrounddata.json"));
-                var groupRows=SimpleJSON.JSONNode.Parse(File.ReadAllText("Assets/ConfigJson/tbenemylist.json"));
+                var roundRows=SimpleJSON.JSONNode.Parse(File.ReadAllText(EditorUtil.ProjectPath("Assets/ConfigJson/tbrounddata.json")));
+                var groupRows=SimpleJSON.JSONNode.Parse(File.ReadAllText(EditorUtil.ProjectPath("Assets/ConfigJson/tbenemylist.json")));
                 var waveIds=new System.Collections.Generic.HashSet<int>();var enemyIds=new System.Collections.Generic.HashSet<int>();
                 foreach(SimpleJSON.JSONNode row in roundRows.Children)if(level.RoundIds.Contains(row["id"].AsInt))foreach(SimpleJSON.JSONNode id in row["EnemyIndexs"].Children)waveIds.Add(id.AsInt);
                 foreach(SimpleJSON.JSONNode row in groupRows.Children)if(waveIds.Contains(row["id"].AsInt))foreach(SimpleJSON.JSONNode id in row["EnemyIndexs"].Children)enemyIds.Add(id.AsInt);
-                var enemyRows=new cfg.TBEnemyData(SimpleJSON.JSONNode.Parse(File.ReadAllText("Assets/ConfigJson/tbenemydata.json"))).DataList.Where(x=>enemyIds.Contains(x.Id)).GroupBy(x=>x.ResName).Select(x=>x.First());
+                var enemyRows=new cfg.TBEnemyData(SimpleJSON.JSONNode.Parse(File.ReadAllText(EditorUtil.ProjectPath("Assets/ConfigJson/tbenemydata.json")))).DataList.Where(x=>enemyIds.Contains(x.Id)).GroupBy(x=>x.ResName).Select(x=>x.First());
                 var itemPrefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/TacticalBriefingEnemyItem.prefab");
                 foreach(var enemy in enemyRows)
                 {
@@ -241,7 +241,7 @@ namespace FTProject.EditorTools
                 root.transform.Find("Btn_Pause/Symbol").gameObject.SetActive(!paused);
                 root.transform.Find("Btn_Pause/Resume").gameObject.SetActive(paused);
                 textAt("StartButton/Label",tr("Start"));
-                var tierOne=new cfg.TBTowerInfo(SimpleJSON.JSONNode.Parse(File.ReadAllText("Assets/ConfigJson/tbtowerinfo.json"))).DataList;
+                var tierOne=new cfg.TBTowerInfo(SimpleJSON.JSONNode.Parse(File.ReadAllText(EditorUtil.ProjectPath("Assets/ConfigJson/tbtowerinfo.json")))).DataList;
                 foreach(var t in tierOne.Where(x=>x.LevelId==level.Id&&x.Level==1))
                     textAt("Btn_Tower_"+TowerCodexItem.IconSuffix(t.Type)+"/PriceText",t.Prices.ToString());
                 if(state=="wave-retry" || state=="previous-wave")
@@ -275,11 +275,11 @@ namespace FTProject.EditorTools
                     var build=(RectTransform)root.transform.Find("TowerBuildMenu");
                     build.anchoredPosition=selected;
                     build.gameObject.SetActive(true);
-                    var positions=new[]{upgradePosition,sellPosition,morePosition};
+                    build.localScale=Vector3.one*Mathf.Min(1,rootRect.width/510,rootRect.height/380);
                     foreach(var tower in tierOne.Where(x=>x.LevelId==level.Id&&x.Level==1))
                     {
                         string button="TowerBuildMenu/BuildBtn_"+TowerCodexItem.IconSuffix(tower.Type);
-                        ((RectTransform)root.transform.Find(button)).anchoredPosition=positions[tower.Type-1]-selected;
+                        ((RectTransform)root.transform.Find(button)).anchoredPosition=TowerBuildMenu.SlotPosition(tower.Type-1);
                         textAt(button+"/Label",TowerPresentation.BuildLabel(tr(tower.Name)));
                         textAt(button+"/PriceText",tower.Prices.ToString());
                     }
@@ -307,7 +307,7 @@ namespace FTProject.EditorTools
             }
             if(name=="TowerInfoView")
             {
-                var towerRows=new cfg.TBTowerInfo(SimpleJSON.JSONNode.Parse(File.ReadAllText("Assets/ConfigJson/tbtowerinfo.json"))).DataList;
+                var towerRows=new cfg.TBTowerInfo(SimpleJSON.JSONNode.Parse(File.ReadAllText(EditorUtil.ProjectPath("Assets/ConfigJson/tbtowerinfo.json")))).DataList;
                 int towerType=state.Contains("slow")?3:state.Contains("blast")?2:1;
                 int towerLevel=state.Contains("level2")?2:state.Contains("max")?3:1;
                 var tower=new TowerConfig(towerRows.First(x=>x.Type==towerType&&x.Level==towerLevel));
@@ -318,20 +318,20 @@ namespace FTProject.EditorTools
                 textAt("Panel/UpgradeInfo",next!=null&&state.Contains("poor")?tr("Not enough gold")+"  −"+(next.Prices-20):"");
                 textAt("Panel/UpgradeBtn/Label",next!=null?string.Format(tr("Upgrade ({0})"),next.Prices):tr("MAX"));
                 root.transform.Find("Panel/UpgradeBtn").GetComponent<Button>().interactable=next!=null&&!state.Contains("poor");
-                var globals=SimpleJSON.JSONNode.Parse(File.ReadAllText("Assets/ConfigJson/tblevelrules.json"));
+                var globals=SimpleJSON.JSONNode.Parse(File.ReadAllText(EditorUtil.ProjectPath("Assets/ConfigJson/tblevelrules.json")));
                 float refundRate=globals[0]["sellRefundRate"].AsFloat;
                 textAt("Panel/SellBtn/Label",string.Format(tr("Sell (+{0})"),Mathf.Max(0,Mathf.RoundToInt(tower.SellPrice*refundRate))));
                 textAt("Panel/RangeBtn/Label",tr("Range"));
             }
             if(name=="TowerCodexView")
             {
-                var rows=new cfg.TBTowerInfo(SimpleJSON.JSONNode.Parse(File.ReadAllText("Assets/ConfigJson/tbtowerinfo.json"))).DataList;
+                var rows=new cfg.TBTowerInfo(SimpleJSON.JSONNode.Parse(File.ReadAllText(EditorUtil.ProjectPath("Assets/ConfigJson/tbtowerinfo.json")))).DataList;
                 int type=state.Contains("blast")?2:state.Contains("slow")?3:1;
                 root.GetComponent<TowerCodexView>().Preview(rows,levels,tr,type,state.Contains("compare"));
             }
             if(name=="MonsterCodexView")
             {
-                var rows=new cfg.TBEnemyData(SimpleJSON.JSONNode.Parse(File.ReadAllText("Assets/ConfigJson/tbenemydata.json"))).DataList;
+                var rows=new cfg.TBEnemyData(SimpleJSON.JSONNode.Parse(File.ReadAllText(EditorUtil.ProjectPath("Assets/ConfigJson/tbenemydata.json")))).DataList;
                 root.GetComponent<MonsterCodexView>().Preview(rows,tr,state.StartsWith("entry-")?int.Parse(state.Substring(6)):state.Contains("last")?106:state.Contains("detail")?4:0);
             }
             var notice=new GameObject("Preview evidence label",typeof(RectTransform),typeof(TextMeshProUGUI));notice.transform.SetParent(root.transform,false);

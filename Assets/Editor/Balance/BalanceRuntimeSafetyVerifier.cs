@@ -53,7 +53,7 @@ namespace FTProject.EditorTools
             }
             bool passed = true; foreach (var item in results) if (!item.Value["passed"].AsBool) passed = false;
             root["passed"] = passed; root["finishedUtc"] = DateTime.UtcNow.ToString("o");
-            outputPath = Path.GetFullPath(outputPath); Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            outputPath = EditorUtil.ProjectPath(outputPath); Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
             File.WriteAllText(outputPath, root.ToString(2));
             return outputPath;
         }

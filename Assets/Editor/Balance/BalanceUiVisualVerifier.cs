@@ -21,7 +21,7 @@ namespace FTProject.EditorTools
         {
             if (!EditorApplication.isPlaying || !SaveManager.IsTestStorage || !Configs.IsLoaded || !LanguageManager.IsReady)
                 throw new InvalidOperationException("UI capture requires a booted PlayMode scene with isolated balance-test storage.");
-            outputDirectory = Path.GetFullPath(outputDirectory);
+            outputDirectory = EditorUtil.ProjectPath(outputDirectory);
             Directory.CreateDirectory(outputDirectory);
             var results = new JSONArray();
             Language previousLanguage = LanguageManager.Current;

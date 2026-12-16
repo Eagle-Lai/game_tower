@@ -13,6 +13,13 @@ namespace FTProject.EditorTools
     /// </summary>
     public static class EditorUtil
     {
+        /// <summary>文件读写从 Unity 工程根解析，保留用户选择的绝对路径。AssetDatabase 仍用 Assets/...。</summary>
+        public static string ProjectPath(string path)
+        {
+            string root = System.IO.Path.GetDirectoryName(Application.dataPath);
+            return System.IO.Path.GetFullPath(System.IO.Path.Combine(root, path.Replace('\\', '/')));
+        }
+
         /// <summary>所有程序生成的占位美术都放这里</summary>
         public const string GeneratedArtDir = "Assets/Art/Generated";
 

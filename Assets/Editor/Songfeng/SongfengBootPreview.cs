@@ -20,17 +20,18 @@ namespace FTProject.EditorTools
         [MenuItem("Tools/塔防/松风别苑/记录隔离启动画面")]
         static void StartCapture()
         {
-            string dir = Path.GetFullPath("Library/SongfengBoot/" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+            string dir = EditorUtil.ProjectPath("Library/SongfengBoot/" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
             Start(dir);
         }
 
         public static void Start(string folder)
         {
+            folder = EditorUtil.ProjectPath(folder);
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling ||
                 BuildPipeline.isBuildingPlayer || SaveManager.IsTestStorage || Directory.Exists(folder))
                 throw new InvalidOperationException("Capture requires Edit Mode and a new output directory.");
             Directory.CreateDirectory(folder);
-            SessionState.SetString(Key, Path.GetFullPath(folder));
+            SessionState.SetString(Key, folder);
             if (!EditorApplication.ExecuteMenuItem(BootMenu))
             {
                 Stop();
