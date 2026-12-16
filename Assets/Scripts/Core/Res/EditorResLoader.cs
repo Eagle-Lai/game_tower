@@ -340,7 +340,7 @@ namespace FTProject
                     "   ① 文件扩展名不是 .json/.txt/.bytes，或未被识别为 TextAsset\n" +
                     "   ② {2}\n" +
                     "  修复：确认该路径在普通 Assets 目录下（配置表应为 Assets/ConfigJson/，\n" +
-                    "        由 Luban/gen_code_json.bat 导出）",
+                    "        由 Tools/塔防/3. 导出配置表（Luban）导出）",
                     logicalName, addr.EditorPath,
                     inStreamingAssets
                         ? "★该文件在 StreamingAssets 下 —— 这类文件不会被导入成 TextAsset，必须移到普通 Assets 目录"

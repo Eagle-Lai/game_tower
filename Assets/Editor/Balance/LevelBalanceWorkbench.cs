@@ -11,7 +11,7 @@ namespace FTProject.EditorTools
 {
     public sealed class BalanceDraft : ScriptableObject { public string json; }
 
-    /// <summary>The editor is a view over the CLI's resolved plan, never a second formula implementation.</summary>
+    /// <summary>所有候选、差异和正式应用共用编辑器内的配置计算。</summary>
     public sealed class LevelBalanceWorkbench : EditorWindow
     {
         private const string RecipeRel = "Luban/BalanceDesign/balance_design.json";
@@ -61,12 +61,24 @@ namespace FTProject.EditorTools
             _draft = CreateInstance<BalanceDraft>(); _draft.hideFlags = HideFlags.HideAndDontSave;
             string path = File.Exists(DraftPath) ? DraftPath : Path.Combine(Root, RecipeRel);
             LoadRecipe(path);
-            _lastOutput = EditorPrefs.GetString("FT.Balance.LastOutput", "");
-            _rollbackPath = EditorPrefs.GetString("FT.Balance.LastBackup", "");
+            _lastOutput = LocalRecord("FT.Balance.LastOutput");
+            _rollbackPath = LocalRecord("FT.Balance.LastBackup");
             LoadPreview();
             Undo.undoRedoPerformed += UndoChanged;
             EditorApplication.update += UpdatePreview;
             BalanceWorkbenchProcess.Completed += JobCompleted;
+        }
+
+        private string LocalRecord(string key)
+        {
+            string path = EditorPrefs.GetString(key, "");
+            if (string.IsNullOrEmpty(path)) return "";
+            try
+            {
+                string local = Path.GetFullPath(Local) + Path.DirectorySeparatorChar;
+                return Path.GetFullPath(path).StartsWith(local, StringComparison.Ordinal) ? path : "";
+            }
+            catch (Exception) { return ""; }
         }
 
         private void OnDisable()
@@ -203,23 +215,28 @@ namespace FTProject.EditorTools
                         if (pair.Value["levelId"].AsInt == _level)
                         {
                             var audit = pair.Value;
-                            EditorGUILayout.LabelField("可建 B / 合法容量 C", audit["buildableCells"] + " / " + audit["capacity"]);
-                            EditorGUILayout.LabelField("一级混合 F / 末波前收入上限", audit["mixedLevelOneCost"] + " / " + audit["perfectIncomeBeforeFinalWave"]);
-                            EditorGUILayout.LabelField("旧 85% 占用对照", audit["legacyOccupancyComparisonTowers"] + " 座（长路线优先，不作为达标条件）");
-                            EditorGUILayout.LabelField("长路线参考 / 重复覆盖塔", audit["mazePathLength"] + " 步 / " + audit["mazeRepeatedCoverageTowers"] + " 座");
-                            EditorGUILayout.LabelField("路线施工塔数 / 一级预算", audit["mazeTowerCount"] + " / " + audit["mazeLevelOneCost"]);
-                            EditorGUILayout.HelpBox("先比较真实 S→E 路径和同塔分段复用，再比较资金与战斗贡献；参考图不自动落塔，实际结果须匹配当前 hash。", MessageType.Info);
+                            EditorGUILayout.LabelField("可建格 / 保留最短路后的可建格", audit["buildableCells"] + " / " + audit["capacity"]);
+                            EditorGUILayout.LabelField("一级塔均价 / 末波前收入上限", audit["mixedLevelOneCost"].AsDouble.ToString("F2") + " / " + audit["perfectIncomeBeforeFinalWave"].AsDouble.ToString("F2"));
+                            EditorGUILayout.LabelField("当前最短路线", audit["pathLength"].AsInt + " 步");
                         }
             }
             EditorGUILayout.Space(10);
             EditorGUILayout.LabelField("精确覆盖 · 后设置的更细作用域优先", EditorStyles.boldLabel);
-            _scope = EditorGUILayout.Popup("作用域", _scope, new[] { "单波", "本关连续波段", "整关", "全战役" });
+            _scope = _target == 0
+                ? EditorGUILayout.Popup("作用域", _scope, new[] { "单波", "本关连续波段", "整关", "全战役" })
+                : 2 + EditorGUILayout.Popup("作用域", Mathf.Clamp(_scope - 2, 0, 1), new[] { "整关", "全战役" });
             if (_scope == 1) _lastWave = EditorGUILayout.IntSlider("至第几波", _lastWave, _wave, CampaignWaves);
-            _target = EditorGUILayout.Popup("对象", _target, new[] { "波次 wave", "关卡经济 level", "塔 tower" });
-            if (_target == 2) _towerId = EditorGUILayout.IntSlider("塔配置 ID", _towerId, 1, 9);
+            int target = EditorGUILayout.Popup("对象", _target, new[] { "波次 wave", "关卡经济 level", "塔 tower" });
+            if (target != _target)
+            {
+                _target = target;
+                if (_target != 0) _scope = Math.Max(2, _scope);
+                _field = new[] { "targetEhp", "initialGold", "power" }[_target];
+            }
+            if (_target == 2) _towerId = EditorGUILayout.IntSlider("关内塔编号", _towerId, 1, TowerPresentation.KindCount * TowerPresentation.GradeCount);
             _field = EditorGUILayout.TextField("字段", _field);
             EditorGUILayout.LabelField(_target == 0 ? "count / targetEhp / spawnIntervalMs / speedMultiplier / rewardGold" : _target == 1 ? "initialGold / initialHp" : "power / CD / radius / prices / effectValue / canAttackAir", EditorStyles.wordWrappedMiniLabel);
-            EditorGUILayout.LabelField("支持字段由配方/core定义；数量和间隔必须是整数。塔与地图请在各自页编辑。", EditorStyles.wordWrappedMiniLabel);
+            EditorGUILayout.LabelField("数量和间隔需为整数。关内塔编号对应各关表中 ID 的后三位。", EditorStyles.wordWrappedMiniLabel);
             _operation = EditorGUILayout.Popup("操作", _operation, new[] { "最终值 set", "增量倍率 multiply" });
             _value = EditorGUILayout.TextField("值（按字段单位）", _value);
             if (GUILayout.Button("加入覆盖并预览受影响范围", GUILayout.Height(28))) AddOverride();
@@ -233,7 +250,9 @@ namespace FTProject.EditorTools
                     for (int i = array.Count - 1; i >= 0; i--)
                     {
                         var s = array[i];
-                        if (s["levelId"].AsInt == _level && (s["waveOrdinal"].AsInt == _wave || s["waveStart"].AsInt == _wave)) array.Remove(i);
+                        if (s["target"].Value == "wave" && s["profileId"].Value == ProfileId &&
+                            s["levelId"].AsInt == _level && (s["scope"].Value == "wave" && s["waveOrdinal"].AsInt == _wave ||
+                            s["scope"].Value == "range" && s["waveStart"].AsInt == _wave)) array.Remove(i);
                     }
                 Changed();
             }
@@ -271,9 +290,11 @@ namespace FTProject.EditorTools
 
         private void DrawRecipe()
         {
-            EditorGUILayout.HelpBox("这些控件直接编辑配方草稿，生成和校验仍由同一核心执行。改变塔、经济、地图或评分参数后旧 Par 校准证据失效。", MessageType.Info);
+            EditorGUILayout.HelpBox("以分关 Excel 为基准，已有历史配方不会重复套用。修改预设和覆盖后先查看差异。旧版生成参数及评级只作参考。", MessageType.Info);
             foreach (var kv in _recipe)
-                if (kv.Key != "overrides") DrawNode(kv.Value, kv.Key, 0);
+                if (kv.Key != "overrides")
+                    using (new EditorGUI.DisabledScope(!new[] { "formula", "profiles", "towerValues", "bulletValues", "mapDefinitions" }.Contains(kv.Key)))
+                        DrawNode(kv.Value, kv.Key, 0);
             _showRaw = EditorGUILayout.Foldout(_showRaw, "高级配方 JSON / 导入", true);
             if (_showRaw)
             {
@@ -395,19 +416,29 @@ namespace FTProject.EditorTools
             _comparisonPolicy = EditorGUILayout.Popup("布防对照", _comparisonPolicy, new[] { "三类常规策略", "长路线扩建", "Ksmall 稀疏", "Klow 稀疏", "旧密铺对照" });
             _overlayProfiles = EditorGUILayout.Toggle("叠加八档报告", _overlayProfiles);
             if (GUILayout.Button("重新读取已生成的对比报告")) _comparisonFiles.Clear();
-            if (_curve >= 5) EditorGUILayout.HelpBox("余额/清场曲线来自最近离线 " + new[] { "normal", "power", "mixed" }[_strategy] + " 策略，绑定该次 planHash。缺失或过期时不画预测曲线，请先生成对应策略报告。", MessageType.Info);
+            if (_curve >= 5) EditorGUILayout.HelpBox("余额和波次时长为一级塔沿最短路布防的估算，未模拟升级和实际索敌。当前 " + new[] { "normal", "power", "mixed" }[_strategy] + " 策略，绑定该次 planHash。缺失或过期时不画预测曲线，请先生成对应策略报告。", MessageType.Info);
             Rect rect = GUILayoutUtility.GetRect(600, 210, GUILayout.ExpandWidth(true));
             EditorGUI.DrawRect(rect, new Color(.12f, .14f, .17f));
             var series = new Dictionary<string, List<JSONNode>>();
             foreach (string profile in _overlayProfiles ? Enumerable.Range(1, 8).Select(i => "D" + i.ToString("00")) : new[] { ProfileId })
             {
                 JSONNode source;
-                if (_curve < 5) source = profile == ProfileId ? _preview["waves"] : ComparisonFile(Path.Combine(Root, "Luban/BalanceDesign/Evidence30x25/Reports", profile, "waves.json"));
+                if (_curve < 5)
+                {
+                    var snapshots = ComparisonFile(Path.Combine(_lastOutput, "profiles.json"));
+                    source = profile == ProfileId ? _preview["waves"] :
+                        snapshots != null && snapshots.HasKey(profile) ? snapshots[profile] :
+                        ComparisonFile(Path.Combine(Root, "Luban/BalanceDesign/Evidence30x25/Reports", profile, "waves.json"));
+                }
                 else
                 {
                     string strategy = _comparisonPolicy == 0 ? new[] { "normal", "power", "mixed" }[_strategy] : "mixed";
                     string policy = new[] { "baseline", "maze", "small", "low", "high" }[_comparisonPolicy];
                     source = ComparisonFile(Path.Combine(Root, "Luban/BalanceDesign/Evidence30x25/Simulation", policy, profile, strategy, "L" + _level.ToString("00") + "-" + strategy, "result.json"));
+                    var matrix = ComparisonFile(Path.Combine(_lastOutput, "simulation.json"));
+                    if (_comparisonPolicy == 0 && matrix != null)
+                        source = matrix.Children.FirstOrDefault(n => n["strategy"].Value == strategy &&
+                            n["profileId"].Value == profile && n["levelId"].AsInt == _level);
                     if (source != null && profile == ProfileId)
                     {
                         string hash = "";
@@ -462,11 +493,11 @@ namespace FTProject.EditorTools
 
         private void DrawStrategy()
         {
-            _strategy = EditorGUILayout.Popup("可复现策略", _strategy, new[] { "普通塔为主 normal", "火力聚怪 power", "减速混合 mixed" });
+            _strategy = EditorGUILayout.Popup("可复现策略", _strategy, new[] { "加特林为主 normal", "导弹追踪 power", "混合火力 mixed" });
             _step = EditorGUILayout.Slider("固定步长 秒", _step, .01f, .1f);
             _seed = EditorGUILayout.IntField("固定种子", _seed);
             _allProfiles = EditorGUILayout.Toggle("八档×" + CampaignLevels + "关", _allProfiles);
-            EditorGUILayout.HelpBox("离线输出标为预测。真实回放从合法初始余额开始，使用隔离测试存档；单波调试不作为通关证据。正式应用和已有对局间以新局为重载边界。", MessageType.Info);
+            EditorGUILayout.HelpBox("离线按最短路径和一级输出塔估算火力，忽略控制、升级和实际索敌。真实回放从合法初始余额开始，使用隔离测试存档；单波调试不作为通关证据。正式应用和已有对局间以新局为重载边界。", MessageType.Info);
             using (new EditorGUI.DisabledScope(BalanceWorkbenchProcess.Running))
             {
                 if (GUILayout.Button("运行离线策略矩阵")) Run("simulate");
@@ -504,7 +535,7 @@ namespace FTProject.EditorTools
                     if (l["levelId"].AsInt == _level)
                     {
                         EditorGUILayout.LabelField("本关计划摘要", l["planHash"]);
-                        EditorGUILayout.LabelField("五星战斗上限", l["parCombatTimeMs"] + " ms · " + l["calibrationStatus"]);
+                        EditorGUILayout.LabelField("历史战斗时间参考", l["parCombatTimeMs"] + " ms · " + l["calibrationStatus"]);
                     }
                 }
             }
@@ -546,7 +577,7 @@ namespace FTProject.EditorTools
                 }
                 _newPreset = GUILayout.TextField(_newPreset, GUILayout.Width(110));
                 if (GUILayout.Button("另存预设")) SaveAsPreset();
-                BalanceWorkbenchProcess.Python = EditorGUILayout.TextField("Python", BalanceWorkbenchProcess.Python);
+                GUILayout.Label("Unity C# · 分关工作簿", EditorStyles.miniLabel);
             }
         }
 
@@ -574,23 +605,29 @@ namespace FTProject.EditorTools
 
         private void Run(string command)
         {
-            PersistDraft(); _dirtyAt = -1;
-            string job = DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff") + "-" + command;
-            _lastOutput = Path.Combine(Local, job);
-            string args = "--profile " + BalanceWorkbenchProcess.Quote(ProfileId) + " --recipe " + BalanceWorkbenchProcess.Quote(DraftPath) + " --out " + BalanceWorkbenchProcess.Quote(_lastOutput);
-            if (command == "simulate")
-                args += " --strategy " + new[] { "normal", "power", "mixed" }[_strategy] + " --step " + _step.ToString("R", CultureInfo.InvariantCulture) + " --seed " + _seed + (_allProfiles ? " --all-profiles" : " --level-min " + _level + " --level-max " + _level);
-            if (command == "rollback") args += " --transaction " + BalanceWorkbenchProcess.Quote(_rollbackPath);
-            if (BalanceWorkbenchProcess.Start(command, args, _lastOutput))
+            if (BalanceWorkbenchProcess.Running) { _status = "请等待当前任务完成。"; return; }
+            PersistDraft();
+            _dirtyAt = -1;
+            string job = DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fffffff") + "-" + command;
+            var request = new BalanceJob
             {
+                Command = command, Output = Path.Combine(Local, job), Profile = ProfileId,
+                Draft = _recipe.ToString(), Level = _level, Transaction = _rollbackPath,
+                Strategy = new[] { "normal", "power", "mixed" }[_strategy],
+                Step = _step, Seed = _seed, AllProfiles = _allProfiles
+            };
+            if (BalanceWorkbenchProcess.Start(request))
+            {
+                _lastOutput = request.Output;
                 _status = "运行 " + command + " · " + job;
                 EditorPrefs.SetString("FT.Balance.LastOutput", _lastOutput);
             }
-            else _status = "未启动。检查任务日志、Python和编译状态。";
+            else _status = "未启动，请查看任务日志和编译状态。";
         }
 
         private void LoadPreview()
         {
+            _comparisonFiles.Clear();
             _preview = null; _plan = null;
             if (string.IsNullOrEmpty(_lastOutput)) return;
             string p = Path.Combine(_lastOutput, "preview.json");
@@ -605,20 +642,16 @@ namespace FTProject.EditorTools
 
         private void JobCompleted()
         {
-            _lastOutput = BalanceWorkbenchProcess.DirectoryPath; LoadPreview();
+            _lastOutput = BalanceWorkbenchProcess.DirectoryPath;
             bool ok = BalanceWorkbenchProcess.ExitCode == 0;
-            _status = (ok ? "已完成 " : "失败（正式应用未认证成功） ") + BalanceWorkbenchProcess.Command + " · " + BalanceWorkbenchProcess.ElapsedSeconds.ToString("F2") + "s · " + _lastOutput;
+            if (ok) LoadPreview(); else { _plan = null; _preview = null; }
+            _status = (ok ? "已完成 " : "失败或取消，详见任务日志 ") + BalanceWorkbenchProcess.Command + " · " + BalanceWorkbenchProcess.ElapsedSeconds.ToString("F2") + "s · " + _lastOutput;
+            if (!ok) _status = BalanceWorkbenchProcess.Failure + "  详情见任务日志。";
             if (ok && BalanceWorkbenchProcess.IsMutation)
             {
                 if (BalanceWorkbenchProcess.Command == "apply") _rollbackPath = Path.Combine(_lastOutput, "transaction.json");
-                string result = Path.Combine(_lastOutput, "result.json");
-                if (File.Exists(result))
-                {
-                    var n = JSON.Parse(File.ReadAllText(result));
-                    if (!string.IsNullOrEmpty(n["backup"].Value)) _rollbackPath = n["backup"];
-                }
+                else _rollbackPath = "";
                 EditorPrefs.SetString("FT.Balance.LastBackup", _rollbackPath);
-                AssetDatabase.Refresh();
             }
             Repaint();
         }

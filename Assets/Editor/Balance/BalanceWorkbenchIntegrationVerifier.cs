@@ -1,7 +1,6 @@
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -15,7 +14,7 @@ using UnityEngine;
 namespace FTProject.EditorTools
 {
     /// <summary>
-    /// Explicit asynchronous integration checks for the real workbench/process pair.
+    /// Explicit asynchronous integration checks for the real managed editor jobs.
     /// Only Library candidates are generated; this suite never applies formal data or enters PlayMode.
     /// The final phase explicitly requests a real script-domain reload and resumes from its own journal.
     /// </summary>
@@ -33,7 +32,7 @@ namespace FTProject.EditorTools
 
         static BalanceWorkbenchIntegrationVerifier() { EditorApplication.update += Poll; }
 
-        [MenuItem("Tools/塔防/数值验证/运行工作台进程与重载专项", false, 170)]
+        [MenuItem("Tools/塔防/数值验证/运行工作台任务与重载专项", false, 170)]
         public static void RunFromMenu() { Start(); }
 
         public static string Start()
@@ -56,18 +55,16 @@ namespace FTProject.EditorTools
             state["windowWasOpen"] = open;
             state["draftExisted"] = File.Exists(DraftPath);
             state["originalDraftBase64"] = File.Exists(DraftPath) ? Convert.ToBase64String(File.ReadAllBytes(DraftPath)) : "";
-            state["pythonPrefExisted"] = EditorPrefs.HasKey("FT.Balance.Python");
-            state["pythonPref"] = EditorPrefs.GetString("FT.Balance.Python", "");
             state["lastOutputPref"] = EditorPrefs.GetString("FT.Balance.LastOutput", "");
             state["lastBackupPref"] = EditorPrefs.GetString("FT.Balance.LastBackup", "");
             state["formalBefore"] = FormalDigest(); state["officialSavesBefore"] = OfficialSaveDigest();
             state["output"] = Path.Combine(Root, "Docs/BalanceEvidence/workbench-integration-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff"));
             Directory.CreateDirectory(state["output"].Value);
-            state["coverage"] = "Actual window handlers and owned Python preview processes; real log file lock, cancellation, injected runner clock timeout, actual script-domain reload; no formal apply and no PlayMode.";
+            state["coverage"] = "Actual window handlers and managed C# preview tasks; real log file lock, cancellation, injected runner clock timeout, actual script-domain reload; no formal apply and no PlayMode.";
             Call(window, "LoadRecipe", Path.Combine(Root, "Luban/BalanceDesign/balance_design.json"));
             Call(window, "PersistDraft");
             state["testDraft"] = Recipe(window).ToString();
-            Next("missing-python");
+            Next("start-preview");
             return StatePath;
         }
 
@@ -95,22 +92,8 @@ namespace FTProject.EditorTools
                 if (phase != "failure-wait" && Age(state["phaseStartedUtc"].Value) > 120)
                     throw new TimeoutException("Integration phase timed out: " + phase);
 
-                if (phase == "missing-python")
+                if (phase == "start-preview")
                 {
-                    string previous = BalanceWorkbenchProcess.Python;
-                    try
-                    {
-                        BalanceWorkbenchProcess.Python = Path.Combine(Local, "missing-python-" + Guid.NewGuid().ToString("N") + ".exe");
-                        Call(Window(), "Run", "preview");
-                        state["jobId"] = BalanceWorkbenchProcess.JobId;
-                        state["jobOutput"] = BalanceWorkbenchProcess.DirectoryPath;
-                        Check(!BalanceWorkbenchProcess.Running, "an actual missing Python executable refuses startup without creating a live job");
-                        Check(BalanceWorkbenchProcess.Log.Contains("Dependency repair:") && BalanceWorkbenchProcess.Log.Contains("unavailable"),
-                            "missing dependency reports the executable failure and an actionable repair command");
-                    }
-                    finally { BalanceWorkbenchProcess.Python = previous; }
-                    Check(ReadDraft() == state["testDraft"].Value, "dependency failure preserves the complete draft");
-                    Check(FormalDigest() == state["formalBefore"].Value, "dependency failure leaves all formal files unchanged");
                     StartPreview("locked-log");
                     ProbeLockedLogAndReentry();
                     Next("locked-log-wait");
@@ -126,8 +109,7 @@ namespace FTProject.EditorTools
                 {
                     CheckCancelled("explicit preview cancellation terminates the owned job and retains a cancellation marker");
                     StartPreview("timeout");
-                    Process process = OwnedProcess();
-                    Check(process != null && !process.HasExited, "timeout probe observes a real live preview process before the clock injection");
+                    Check(BalanceWorkbenchProcess.Running, "timeout probe observes a live managed preview");
                     DateTime original = (DateTime)GetProcessField("_started");
                     try
                     {
@@ -135,7 +117,7 @@ namespace FTProject.EditorTools
                         CallProcessPoll();
                     }
                     finally { SetProcessField("_started", original); }
-                    state["timeoutProbe"] = "Only the editor runner's private start clock was advanced by reflection. The real non-mutation timeout branch cancels the real preview child; no production timeout parameter is injected.";
+                    state["timeoutProbe"] = "Only the editor runner's private start clock was advanced by reflection. The real non-mutation timeout branch cancels the managed preview; no production timeout parameter is injected.";
                     Next("timeout-wait");
                 }
                 else if (phase == "timeout-wait" && !BalanceWorkbenchProcess.Running)
@@ -160,19 +142,16 @@ namespace FTProject.EditorTools
                         Check(true, "RequestScriptReload actually replaced the script domain and resumed the persisted verifier phase");
                         Check(BalanceWorkbenchProcess.JobId == state["reloadJobId"].Value &&
                               BalanceWorkbenchProcess.DirectoryPath == state["reloadDirectory"].Value,
-                            "the process runner recovers the exact journal job identity after domain reload");
+                            "the managed runner recovers the exact journal job identity after domain reload");
                         Check((bool)GetProcessField("_recovered"), "the production runner executed its persisted-job recovery path");
-                        state["liveChildObservedAfterReload"] = BalanceWorkbenchProcess.Running;
-                        state["recoveryObservation"] = BalanceWorkbenchProcess.Running
-                            ? "Observed an owned live child after reload, then waited for its exit."
-                            : "Child had already exited by the first resumed observation; validated terminal receipt and recovered outcome instead.";
+                        state["recoveryObservation"] = "The editor deferred reload until the managed job published its result.";
                         Persist();
                     }
                     if (BalanceWorkbenchProcess.Running) return;
                     CheckPreviewCompleted("the domain-recovered preview publishes its actual successful terminal outcome");
-                    JSONNode receipt = JSON.Parse(File.ReadAllText(Path.Combine(state["reloadDirectory"].Value, "cli-exit.json")));
+                    JSONNode receipt = JSON.Parse(File.ReadAllText(Path.Combine(state["reloadDirectory"].Value, "result.json")));
                     Check(receipt["jobId"].Value == state["reloadJobId"].Value && receipt["command"].Value == "preview" && receipt["exitCode"].AsInt == 0,
-                        "the recovered outcome matches the real CLI terminal receipt, job ID and command");
+                        "the recovered outcome matches the managed job result, job ID and command");
                     Check(ReadDraft() == state["testDraft"].Value, "the actual domain reload preserves the complete workbench draft");
                     Finish(true);
                 }
@@ -192,8 +171,7 @@ namespace FTProject.EditorTools
 
         private static void ProbeLockedLogAndReentry()
         {
-            Process process = OwnedProcess();
-            Check(process != null && !process.HasExited, "log-lock probe observes a real live owned preview child");
+            Check(BalanceWorkbenchProcess.Running, "log-lock probe observes a live managed preview");
             string jobId = BalanceWorkbenchProcess.JobId;
             string directory = BalanceWorkbenchProcess.DirectoryPath;
             string journalBefore = File.ReadAllText(Path.Combine(directory, "editor-job.json"));
@@ -201,16 +179,16 @@ namespace FTProject.EditorTools
             {
                 SetProcessField("_lastPersist", double.NegativeInfinity);
                 CallProcessPoll();
-                Check(!process.HasExited && BalanceWorkbenchProcess.Running && BalanceWorkbenchProcess.JobId == jobId,
-                    "an actual exclusive editor.log lock cannot detach a child observed alive before and after monitor polling");
+                Check(BalanceWorkbenchProcess.Running && BalanceWorkbenchProcess.JobId == jobId,
+                    "an actual exclusive editor.log lock cannot detach an active editor task");
                 Check(BalanceWorkbenchProcess.Log.Contains("Cannot persist diagnostic log"),
-                    "the locked log produces a diagnostic while process ownership is retained");
+                    "the locked log produces a diagnostic while the job stays active");
             }
             var window = Window(); Call(window, "PersistDraft"); window.Close();
             var reopened = Window();
             Check(BalanceWorkbenchProcess.Running && BalanceWorkbenchProcess.JobId == jobId &&
                   File.ReadAllText(Path.Combine(directory, "editor-job.json")) == journalBefore,
-                "closing and reopening the window leaves the active process and its ownership journal intact");
+                "closing and reopening the window leaves the active task and its journal intact");
             var second = ScriptableObject.CreateInstance<LevelBalanceWorkbench>();
             try
             {
@@ -228,7 +206,7 @@ namespace FTProject.EditorTools
             Call(Window(), "Run", "preview");
             state["jobId"] = BalanceWorkbenchProcess.JobId;
             state["jobOutput"] = BalanceWorkbenchProcess.DirectoryPath;
-            Check(BalanceWorkbenchProcess.Running, label + " starts an actual asynchronous CLI preview");
+            Check(BalanceWorkbenchProcess.Running, label + " starts an asynchronous C# preview");
             string full = Path.GetFullPath(BalanceWorkbenchProcess.DirectoryPath).Replace('\\', '/');
             string local = Path.GetFullPath(Local).Replace('\\', '/').TrimEnd('/') + "/";
             Check(full.StartsWith(local, StringComparison.OrdinalIgnoreCase), "preview output stays below Library/BalanceWorkbench");
@@ -252,7 +230,6 @@ namespace FTProject.EditorTools
         }
 
         private static bool OwnsCurrentJob() { return state != null && BalanceWorkbenchProcess.JobId == state["jobId"].Value && BalanceWorkbenchProcess.DirectoryPath == state["jobOutput"].Value; }
-        private static Process OwnedProcess() { return GetProcessField("_process") as Process; }
         private static object GetProcessField(string name) { return typeof(BalanceWorkbenchProcess).GetField(name, StaticPrivate).GetValue(null); }
         private static void SetProcessField(string name, object value) { typeof(BalanceWorkbenchProcess).GetField(name, StaticPrivate).SetValue(null, value); }
         private static void CallProcessPoll() { typeof(BalanceWorkbenchProcess).GetMethod("Poll", StaticPrivate).Invoke(null, null); }
@@ -306,8 +283,6 @@ namespace FTProject.EditorTools
             catch (Exception error) { errors.Add(error); }
             try
             {
-                if (state["pythonPrefExisted"].AsBool) EditorPrefs.SetString("FT.Balance.Python", state["pythonPref"].Value);
-                else EditorPrefs.DeleteKey("FT.Balance.Python");
                 EditorPrefs.SetString("FT.Balance.LastOutput", state["lastOutputPref"].Value);
                 EditorPrefs.SetString("FT.Balance.LastBackup", state["lastBackupPref"].Value);
             }

@@ -100,7 +100,7 @@ namespace FTProject.EditorTools
                     state["levelOverrideId"] = level["id"].Value;
                     Check(level["scope"].Value == "level" && level["levelId"].AsInt == 2 && !level.HasKey("waveOrdinal"),
                         "same window handler records a whole-level override without a wave cursor");
-                    Set(w, "_target", 3); Set(w, "_scope", 3); Set(w, "_towerId", 1);
+                    Set(w, "_target", 2); Set(w, "_scope", 3); Set(w, "_towerId", 1);
                     Set(w, "_field", "power"); Set(w, "_operation", 0); Set(w, "_value", "7"); Call(w, "AddOverride");
                     SwitchProfile(w, 0); Check(Recipe(w)["selectedProfileId"].Value == "D01", "draft profile switches to D01");
                     SwitchProfile(w, 3); Check(Recipe(w)["selectedProfileId"].Value == "D04", "draft profile switches back to D04");
@@ -122,7 +122,7 @@ namespace FTProject.EditorTools
                     var p = JSON.Parse(File.ReadAllText(Path.Combine(output, "preview.json")));
                     Check(p["validation"]["passed"].AsBool && p["changes"].Count > 0, "preview validates and lists concrete differences");
                     var plan = JSON.Parse(File.ReadAllText(Path.Combine(output, "resolved-plan.json")));
-                    Check(plan["tables"]["tbtowerinfo"].Children.First(n => n["id"].AsInt == 1)["power"].AsDouble == 7, "resolved shared core contains tower 1 power 7");
+                    Check(plan["tables"]["tbtowerinfo"].Children.First(n => n["levelId"].AsInt == 1 && n["id"].AsInt % 1000 == 1)["power"].AsDouble == 7, "resolved shared core contains tower 1 power 7");
                     string suffix = "-" + state["profileId"].Value;
                     var waves = plan["waves"].Children.ToArray();
                     Check(waves.Single(n => n["levelId"].AsInt == 1 && n["waveOrdinal"].AsInt == 2)["overrideSources"]["targetEhp"]["id"].Value == state["waveOverrideId"].Value + suffix,
@@ -150,7 +150,7 @@ namespace FTProject.EditorTools
                 {
                     state["applyOutput"] = state["jobOutput"].Value;
                     state["transaction"] = Path.Combine(state["applyOutput"].Value, "transaction.json");
-                    Check(JSON.Parse(File.ReadAllText(state["transaction"].Value))["phase"].Value == "committed", "staged Excel and real Luban apply commit one transaction");
+                    Check(JSON.Parse(File.ReadAllText(state["transaction"].Value))["phase"].Value == "committed", "staged Excel and managed export commit one transaction");
                     Check(JSON.Parse(File.ReadAllText(Path.Combine(state["applyOutput"].Value, "validation.json")))["passed"].AsBool, "formal readback validation succeeds");
                     state["appliedPlanHash"] = ConfigContentIdentity(); state["runtimeContentHash"] = "";
                     Check(state["appliedPlanHash"].Value == state["candidatePlanHash"].Value, "formal export contains the previewed enemy config content");
@@ -244,11 +244,11 @@ namespace FTProject.EditorTools
         private static string HashBytes(byte[] data) { using (var hash = SHA256.Create()) return BitConverter.ToString(hash.ComputeHash(data)).Replace("-", "").ToLowerInvariant(); }
         private static string KeyShardHash() { return PlayerPrefs.HasKey("FT.KeyShard.B.v1") ? HashBytes(Encoding.UTF8.GetBytes(PlayerPrefs.GetString("FT.KeyShard.B.v1"))) : "absent"; }
         private static JSONNode HashFiles(IEnumerable<string> files, string root) { var hashes = new JSONObject(); foreach (var p in files.OrderBy(p => p, StringComparer.Ordinal)) hashes[Path.GetFullPath(p).Substring(Path.GetFullPath(root).Length).Replace('\\', '/')] = HashBytes(File.ReadAllBytes(p)); return hashes; }
-        /// <summary>正式敌人配置 JSON 的 SHA256，充当"当前应用的配置身份"。</summary>
+        /// <summary>正式敌人配置 JSON 规范化后的 SHA256，充当"当前应用的配置身份"。</summary>
         private static string ConfigContentIdentity()
         {
             string path = Path.Combine(Root, "Assets/ConfigJson/tbenemydata.json");
-            using (var sha = SHA256.Create()) return BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(path))).Replace("-", "").ToLowerInvariant();
+            return HashText(JSON.Parse(File.ReadAllText(path)).ToString());
         }
 
         private static string HashText(string text)

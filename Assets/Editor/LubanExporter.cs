@@ -1,214 +1,151 @@
-﻿using System.Diagnostics;
+using System;
+using System.IO;
+using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
 
 namespace FTProject.EditorTools
 {
-    /// <summary>
-    /// 在 Unity 内直接导出配置表（Luban），不必再去双击 Luban\gen_code_json.bat。
-    ///
-    /// 【为什么不能直接调 bat】bat 末尾有 `pause`，用 Process 调它会在"请按任意键继续"处
-    /// 永久挂起。所以这里直接调 Luban 的 exe，并把 bat 里的关键设置复刻过来：
-    ///   · 环境变量 DOTNET_ROLL_FORWARD=LatestMajor（本机只有 .NET 8/10 时必需）
-    ///   · `-j cfg -c .cache.meta --` 的参数顺序（job 参数必须在 `--` 之后，
-    ///     否则报 "unknown argument:-d"）
-    ///   · 数据输出到 Assets/ConfigJson（原因见 gen_code_json.bat 顶部注释）
-    ///
-    /// 导出成功后会自动 AssetDatabase.Refresh()，让新表立刻生效。
-    ///
-    /// 菜单：Tools ▸ 塔防 ▸ 3. 导出配置表（Luban）
-    /// </summary>
+    /// <summary>工程当前 Luban 表定义的 Unity 内导出入口。布局变更只重新生成相关行类型。</summary>
     public static class LubanExporter
     {
-        private const string LubanExe = "Luban/Tools/Luban.ClientServer/Luban.ClientServer.exe";
-        private const string CacheMeta = "Luban/.cache.meta";
-        private const string RootXml = "Luban/Config/Defines/__root__.xml";
-        private const string DataDir = "Luban/Config/Datas";
-        private const string OutCodeDir = "Assets/Gen";
-        private const string OutDataDir = "Assets/ConfigJson";
-
-        /// <summary>Luban 正常 1~2 秒跑完，给 120 秒兜底（首次可能要预热）</summary>
-        private const int TimeoutMs = 120000;
-
-        /// <summary>
-        /// 导出代码目录里**不由 Luban 生成、但必须保留**的文件（相对 OutCodeDir）。
-        ///
-        /// 【为什么需要】Luban 在写 --output_code_dir 时会**清掉目录里它不认识的旧文件**。
-        /// 而 `FTProject.Gen.asmdef` 是手工放进 `Assets/Gen/` 的程序集定义（把 Gen 钉成独立热更集），
-        /// Luban 不认识它 → 每次导出都会被删除，导致 Gen 的脚本掉回 Assembly-CSharp、
-        /// 破坏 HybridCLR 的程序集划分。这里在导出前后自动备份/还原它们。
-        /// </summary>
-        private static readonly string[] KeepFilesInCodeDir = { "FTProject.Gen.asmdef", "FTProject.Gen.asmdef.meta" };
-
         [MenuItem("Tools/塔防/3. 导出配置表（Luban）", false, 103)]
         public static void ExportFromMenu()
         {
-            EditorUtil.Report report = new EditorUtil.Report();
-            bool ok = ExportInternal(report);
-            AssetDatabase.Refresh();
+            var report = new EditorUtil.Report();
+            if (ExportInternal(report)) Debug.Log("[配置表] " + report.Text);
+            else Debug.LogError("[配置表] " + report.Text);
+        }
 
-            if (ok)
+        public static bool ExportInternal(EditorUtil.Report report)
+        {
+            report.Head("导出配置表（Unity C#）");
+            try
             {
-                UnityEngine.Debug.Log("[Luban] 导出成功：\n" + report.Text);
+                if (BalanceWorkbenchProcess.Running && BalanceWorkbenchProcess.IsMutation)
+                    throw new InvalidOperationException("数值工作台正在写入，请等任务结束。");
+                string root = Directory.GetParent(Application.dataPath).FullName;
+                var tx = new ConfigTransaction(root, Path.Combine(root, "Library/ConfigExport",
+                    DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fffffff")));
+                EditorUtility.DisplayProgressBar("导出配置表", "正在读取项目工作簿…", .3f);
+                var data = new EditorConfigTables(tx);
+                int generated = PrepareSchema(data, tx);
+                EditorUtility.DisplayProgressBar("导出配置表", "正在生成 JSON…", .8f);
+                if (generated == 0) new cfg.Tables(name => data.Tables[name]);
+                data.StageJson(data.Tables);
+                tx.Commit();
+                AssetDatabase.Refresh();
+                report.Ok($"已导出 {data.Tables.Count} 张表至 Assets/ConfigJson，更新 {generated} 个 C# 行类型。记录 {tx.Journal}");
+                return true;
             }
-            else
+            catch (Exception e) { report.Error(e.Message); return false; }
+            finally { EditorUtility.ClearProgressBar(); }
+        }
+
+        // Keep the project's existing table manager, indices, type ids and partial-class hooks.
+        // Reject incompatible definitions before staging data, including a removed table.
+        internal static int PrepareSchema(EditorConfigTables data, ConfigTransaction tx)
+        {
+            int changed = 0;
+            var tables = typeof(cfg.Tables).GetProperties().Where(p => p.Name.StartsWith("TB", StringComparison.Ordinal)).ToArray();
+            if (tables.Length != data.Classes.Count) throw new InvalidDataException("__tables__ 表数量与 cfg.Tables 不一致");
+            foreach (var table in tables)
             {
-                UnityEngine.Debug.LogError("[Luban] 导出失败：\n" + report.Text);
+                string key = table.Name.ToLowerInvariant();
+                if (!data.Classes.TryGetValue(key, out string name) || table.PropertyType.GetProperty("DataList")
+                    ?.PropertyType.GetGenericArguments()[0].Name != name)
+                    throw new InvalidDataException("表登记与现有 C# 类型不一致 " + table.Name);
+                var schema = data.Schema(key);
+                var row = typeof(cfg.Tables).Assembly.GetType("cfg." + name, true);
+                if (schema.TypeOf("id") != (row.GetProperty("Id").PropertyType == typeof(string) ? "string" : "int"))
+                    throw new InvalidDataException(name + " 主键类型发生变化，请同步修改表索引");
+                var fields = schema.Fields;
+                var props = row.GetProperties().Where(p => p.DeclaringType == row).OrderBy(p => p.MetadataToken).ToArray();
+                string path = "Assets/Gen/" + name + ".cs";
+                if (tx.Read(path) != null && props.Length == fields.Count &&
+                    fields.Select((f, i) => props[i].Name == Property(f) && props[i].PropertyType == FieldType(schema.TypeOf(f))).All(v => v))
+                    continue;
+                byte[] existing = tx.Read(path);
+                if (existing != null && !ConfigTransaction.Utf8.GetString(existing).Contains("<auto-generated>"))
+                    throw new InvalidDataException("已保留非自动生成的源码，请先处理字段差异 " + path);
+                int typeId = (int)row.GetField("__ID__").GetRawConstantValue();
+                tx.StageText(path, RowSource(name, schema, typeId));
+                changed++;
+            }
+            return changed;
+        }
+
+        private static string Property(string field)
+        {
+            if (!Regex.IsMatch(field, @"^[a-zA-Z_][a-zA-Z_0-9]*\z")) throw new InvalidDataException("非法字段名 " + field);
+            return char.ToUpperInvariant(field[0]) + field.Substring(1);
+        }
+
+        private static Type FieldType(string type)
+        {
+            switch (type)
+            {
+                case "int": return typeof(int);
+                case "float": return typeof(float);
+                case "string": return typeof(string);
+                case "vector3": return typeof(Vector3);
+                case "(list#sep=,),int": return typeof(System.Collections.Generic.List<int>);
+                case "(list#sep=|),string": return typeof(System.Collections.Generic.List<string>);
+                default: throw new InvalidDataException("不支持的字段类型 " + type);
             }
         }
 
-        /// <summary>供一键向导调用（不弹窗）。失败返回 false 并已写入 report。</summary>
-        public static bool ExportInternal(EditorUtil.Report report)
+        private static string RowSource(string name, EditorWorkbook schema, int id)
         {
-            report.Head("导出配置表（Luban）");
-
-            string projectRoot = System.IO.Directory.GetParent(Application.dataPath).FullName;
-            string exe = System.IO.Path.Combine(projectRoot, LubanExe.Replace('/', '\\'));
-
-            // 前置校验：工具 / 定义 / 源表目录，缺一个都不用往下走
-            if (!System.IO.File.Exists(exe))
+            var fields = schema.Fields;
+            if (fields.Select(Property).Distinct().Count() != fields.Count) throw new InvalidDataException(name + " 的字段名冲突");
+            string TypeName(string f)
             {
-                report.Error("找不到 Luban 工具：" + LubanExe);
-                return false;
+                var t = FieldType(schema.TypeOf(f));
+                if (t == typeof(Vector3)) return "UnityEngine.Vector3";
+                if (t == typeof(System.Collections.Generic.List<int>)) return "List<int>";
+                if (t == typeof(System.Collections.Generic.List<string>)) return "List<string>";
+                return schema.TypeOf(f);
             }
-            if (!System.IO.File.Exists(System.IO.Path.Combine(projectRoot, RootXml.Replace('/', '\\'))))
-            {
-                report.Error("找不到配置定义文件：" + RootXml);
-                return false;
-            }
-            if (!System.IO.Directory.Exists(System.IO.Path.Combine(projectRoot, DataDir.Replace('/', '\\'))))
-            {
-                report.Error("找不到配置源表目录：" + DataDir);
-                return false;
-            }
-            System.IO.Directory.CreateDirectory(System.IO.Path.Combine(projectRoot, OutDataDir.Replace('/', '\\')));
 
-            string args = string.Format(
-                "-j cfg -c \"{0}\" -- -d \"{1}\" --input_data_dir \"{2}\" --output_code_dir \"{3}\" " +
-                "--output_data_dir \"{4}\" --gen_types code_cs_unity_json,data_json -s all",
-                System.IO.Path.Combine(projectRoot, CacheMeta.Replace('/', '\\')),
-                System.IO.Path.Combine(projectRoot, RootXml.Replace('/', '\\')),
-                System.IO.Path.Combine(projectRoot, DataDir.Replace('/', '\\')),
-                System.IO.Path.Combine(projectRoot, OutCodeDir.Replace('/', '\\')),
-                System.IO.Path.Combine(projectRoot, OutDataDir.Replace('/', '\\')));
-
-            StringBuilder output = new StringBuilder();
-            ProcessStartInfo psi = new ProcessStartInfo();
-            psi.FileName = exe;
-            psi.Arguments = args;
-            psi.WorkingDirectory = projectRoot;
-            psi.UseShellExecute = false;
-            psi.RedirectStandardOutput = true;
-            psi.RedirectStandardError = true;
-            psi.CreateNoWindow = true;
-            // 本机若只装了 .NET 8/10，没有这个变量 Luban 会报 "You must install .NET"
-            psi.EnvironmentVariables["DOTNET_ROLL_FORWARD"] = "LatestMajor";
-
-            // --- 保护 OutCodeDir 里非 Luban 产物（见 KeepFilesInCodeDir 说明）---
-            string outCodeAbs = System.IO.Path.Combine(projectRoot, OutCodeDir.Replace('/', '\\'));
-            var kept = new System.Collections.Generic.Dictionary<string, string>();
-            foreach (string name in KeepFilesInCodeDir)
+            var b = new StringBuilder();
+            b.AppendLine("// <auto-generated> Unity configuration exporter </auto-generated>");
+            b.AppendLine("using System.Collections.Generic;\nusing Bright.Serialization;\nusing SimpleJSON;\nnamespace cfg\n{");
+            b.AppendLine($"public sealed partial class {name} : Bright.Config.BeanBase\n{{");
+            foreach (string f in fields) b.AppendLine($"    public {TypeName(f)} {Property(f)} {{ get; private set; }}");
+            b.AppendLine($"    public {name}(JSONNode json)\n    {{");
+            foreach (string f in fields)
             {
-                string p = System.IO.Path.Combine(outCodeAbs, name);
-                if (System.IO.File.Exists(p))
+                string p = Property(f), type = TypeName(f), v = "json[\"" + f + "\"]";
+                string check = type.StartsWith("List<") ? "IsArray" : type == "UnityEngine.Vector3" ? "IsObject" :
+                    type == "string" ? "IsString" : "IsNumber";
+                b.AppendLine($"        if (!{v}.{check}) throw new SerializationException();");
+                if (check == "IsArray")
                 {
-                    kept[p] = System.IO.File.ReadAllText(p);
+                    string test = type == "List<int>" ? "IsNumber" : "IsString";
+                    b.AppendLine($"        {p} = new {type}();");
+                    b.AppendLine($"        foreach (JSONNode x in {v}.Children) {{ if (!x.{test}) throw new SerializationException(); {p}.Add(x); }}");
                 }
-            }
-
-            EditorUtility.DisplayProgressBar("导出配置表", "正在运行 Luban…", 0.5f);
-            int exitCode;
-            try
-            {
-                using (Process p = Process.Start(psi))
+                else if (check == "IsObject")
                 {
-                    p.OutputDataReceived += delegate(object s, DataReceivedEventArgs e)
-                    {
-                        if (e.Data != null)
-                        {
-                            lock (output) { output.AppendLine(e.Data); }
-                        }
-                    };
-                    p.ErrorDataReceived += delegate(object s, DataReceivedEventArgs e)
-                    {
-                        if (e.Data != null)
-                        {
-                            lock (output) { output.AppendLine(e.Data); }
-                        }
-                    };
-                    p.BeginOutputReadLine();
-                    p.BeginErrorReadLine();
-
-                    if (!p.WaitForExit(TimeoutMs))
-                    {
-                        p.Kill();
-                        report.Error("导出超时（超过 " + (TimeoutMs / 1000) + " 秒），已终止进程");
-                        return false;
-                    }
-                    exitCode = p.ExitCode;
+                    b.AppendLine($"        if (!{v}[\"x\"].IsNumber || !{v}[\"y\"].IsNumber || !{v}[\"z\"].IsNumber) throw new SerializationException();");
+                    b.AppendLine($"        {p} = new UnityEngine.Vector3({v}[\"x\"], {v}[\"y\"], {v}[\"z\"]);");
                 }
+                else b.AppendLine($"        {p} = {v};");
             }
-            catch (System.Exception ex)
-            {
-                report.Error("启动 Luban 失败：" + ex.Message);
-                return false;
-            }
-            finally
-            {
-                EditorUtility.ClearProgressBar();
-
-                // 还原被 Luban 清掉的受保护文件（并补回 .meta，避免 Unity 重新分配 GUID）
-                foreach (var kv in kept)
-                {
-                    if (!System.IO.File.Exists(kv.Key))
-                    {
-                        System.IO.File.WriteAllText(kv.Key, kv.Value);
-                    }
-                }
-            }
-
-            // 工具的输出对排查很有用（表缺列、类型不匹配都会在这里），全部落到 Console
-            string text = output.ToString();
-            if (!string.IsNullOrEmpty(text))
-            {
-                UnityEngine.Debug.Log("[Luban] 工具输出：\n" + text.TrimEnd());
-            }
-
-            if (exitCode != 0)
-            {
-                report.Error(string.Format("Luban 返回非 0（exitCode={0}），请看上方 [Luban] 工具输出", exitCode));
-                return false;
-            }
-
-            // 产物自检：各表必须都在，且能被当作 TextAsset 读到
-            int ok = 0;
-            string[] tables = { "tbenemydata", "tbtowerinfo", "tbenemylist", "tbrounddata",
-                                "tbsceneinfo", "tbbulletdata", "tblevelmap", "tbglobal",
-                                "tblevelrules", "tblocalization", "tbwavetuning" };
-            for (int i = 0; i < tables.Length; i++)
-            {
-                string path = OutDataDir + "/" + tables[i] + ".json";
-                if (AssetDatabase.LoadAssetAtPath<TextAsset>(path) == null)
-                {
-                    report.Error("产物缺失：" + path);
-                }
-                else
-                {
-                    ok++;
-                }
-            }
-
-            if (ok < tables.Length)
-            {
-                report.Error(string.Format("只产出 {0}/{1} 张表", ok, tables.Length));
-                return false;
-            }
-
-            AssetDatabase.Refresh();
-            report.Ok(string.Format("导出成功：代码 → {0}，数据 → {1}（{2} 张表）",
-                OutCodeDir, OutDataDir, ok));
-            return true;
+            b.AppendLine("        PostInit();\n    }");
+            b.AppendLine($"    public {name}(" + string.Join(", ", fields.Select(f => TypeName(f) + " @" + f)) + ")\n    {");
+            foreach (string f in fields) b.AppendLine($"        this.{Property(f)} = @{f};");
+            b.AppendLine("        PostInit();\n    }");
+            b.AppendLine($"    public static {name} Deserialize{name}(JSONNode json) => new {name}(json);");
+            b.AppendLine($"    public const int __ID__ = {id};");
+            b.AppendLine("    public override int GetTypeId() => __ID__;");
+            b.AppendLine("    public void Resolve(Dictionary<string, object> tables) => PostResolve();");
+            b.AppendLine("    public void TranslateText(System.Func<string, string, string> translator) { }");
+            b.AppendLine("    partial void PostInit();\n    partial void PostResolve();\n}\n}");
+            return b.ToString();
         }
     }
 }
