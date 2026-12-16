@@ -45,12 +45,14 @@ namespace FTProject.EditorTools
         {
             Frame("CodexTitle",1640);
             Hide("Panel/List");
-            Box("Panel/Tabs",261,111,1118,98);
-            for (int i=0;i<3;i++)
+            const float stripWidth = 1470;
+            Box("Panel/Tabs",85,111,stripWidth,98);
+            float slot = stripWidth / TowerPresentation.KindCount;
+            for (int i=0;i<TowerPresentation.KindCount;i++)
             {
                 string path="Panel/Tabs/Type"+i;
-                Action(path,"cream",i*376,0,366,94,42);
-                Plate(path+"/Selected","jade",0,0,366,94).transform.SetAsFirstSibling();
+                Action(path,"cream",i*slot+5,4,slot-10,90,36);
+                Plate(path+"/Selected","jade",0,0,slot-10,90).transform.SetAsFirstSibling();
                 Hide(path+"/Selected");
                 var loc=Node(path+"/Label").GetComponent<TextLocalizer>();
                 if(loc)loc.enabled=false;
@@ -79,10 +81,12 @@ namespace FTProject.EditorTools
         void MonsterBook()
         {
             Frame("Title");
-            Hide("Panel/Stats");
-            Box("Panel/Grid",94,126,906,625);
+            Hide("Panel/Stats","Panel/PageBand","Panel/PageText","Panel/LeftBtn","Panel/RightBtn");
+            var scroll=Box("Panel/Grid",94,126,906,748).GetComponent<ScrollRect>();
             Grid("Panel/Grid",3,288,293,12,16);
-            Pager(302,758,490);
+            scroll.vertical=scroll.inertia=true;
+            scroll.content.anchorMin=TopLeft;
+            scroll.content.pivot=new Vector2(.5f,1);
             Divider("Panel/Divider",1024,141,3,689);
             Art("Panel/Garden","garden",1083,86,583,547);
             var portrait=Art("Panel/Portrait",null,1185,187,389,354);

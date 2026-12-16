@@ -133,6 +133,31 @@ namespace FTProject
             return new Vector4(col + .5f - halfWidth, halfDepth - row - .5f, dx, dz);
         }
 
+        // The camera captures three adjacent crops. Repeat the scenery around
+        // each centre and put the joins in the unused gaps between the cards.
+        internal void BuildShowcase(Vector2 center, float spacing, int count)
+        {
+            root.position = BattleProjection.ToWorld(center);
+            meadow.SetVector("_Board", new Vector4(4,3,spacing,12));
+            for (int i=0; i<count; ++i)
+            {
+                float x = (i-(count-1)*.5f)*spacing;
+                Put("Lawn",x,0,length:spacing,width:12);
+                for (int side=-1; side<=1; side+=2)
+                {
+                    Put("Rocks", x+side*2.15f, 2.18f, .68f, side*34);
+                    Put("Bamboo", x+side*2.38f, 2.69f, .74f, side*18);
+                    Put("ShrubLeaves", x+side*1.91f, 2.57f, .89f, side*63);
+                    Put("Flowers", x+side*1.61f, 2.19f, .69f, side*43);
+                    Put("Verge", x+side*2.2f, -1.52f, .71f, side*56);
+                    Put("Pebbles", x+side*1.73f, -1.38f, .63f, side*26);
+                    Put("Flowers", x+side*1.95f, -1.24f, .47f, side*14);
+                }
+                Put("Petals",x-.51f,1.53f,.54f);
+            }
+            shadeBatch.Flush();
+        }
+
         public void Build(LevelMapConfig map, float size, Vector2 center, float viewPitch)
         {
             halfWidth = map.Cols * .5f;
