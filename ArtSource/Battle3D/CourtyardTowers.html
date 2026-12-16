@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自由人塔防 · 六塔图录</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#163e3b;--gold:#ffda8b}
+body{margin:0 auto;max-width:1512px;padding:2.5rem clamp(14px,4vw,55px);background:radial-gradient(ellipse at 42% 0,#21564b,transparent 70%),#0c2927;color:#fff4d5;font:15px/1.65 "Microsoft YaHei",sans-serif}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+small,footer,footer a{color:var(--gold);letter-spacing:.1em}h1,h2{font-family:"STZhongsong","SimSun",serif;letter-spacing:.08em;margin:4px 0}
+h1{font-size:clamp(29px,3vw,42px)}h2{font-size:20px;line-height:1.75}p{margin:0}
+button{color:#fff3ce;font:inherit;cursor:pointer;border:1px solid #efba62;background:#123d38;padding:.42rem 1rem;border-radius:20px}
+button[aria-pressed=true],button:hover{background:#ffdf92;color:var(--ink)}nav{gap:7px}
+main{display:grid;grid-template-columns:repeat(6,1fr);margin:24px 0;gap:clamp(8px,1vw,18px)}
+article{border-radius:16px;border:2px solid #d99a46;overflow:hidden;background:#ffedc7;color:var(--ink);box-shadow:0 6px 12px #011b1966}
+article header{display:block;text-align:center;padding:11px 6px;color:#ffe4a0;background:linear-gradient(180deg,#19615a,#0d403c);border-bottom:2px solid #d79e45}
+article p{font-size:13px;color:#fcf1d7}
+figure{margin:0;position:relative;text-align:center;background:radial-gradient(ellipse at 50% 77%,#d9b67555 0%,transparent 52%),linear-gradient(140deg,#fff3d4,#f8e0b5);border-bottom:1px solid #d5ac71;padding:6px 0 12px}
+figcaption{font-size:13px;letter-spacing:.03em;font-weight:600} figcaption strong{display:inline-block;border-radius:10px;padding:0 8px;background:#164b47;color:#fff0bc;margin-right:5px} main.small figcaption strong{font-size:12px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;margin-top:12px}
+.legend[hidden]{display:none}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend span::before{content:"";width:.8em;height:.8em;border-radius:50%;background:#129783;border:2px solid #ffd36b}
+.legend [data-level="2"]::before{background:#9543f5;border-color:#cfdeff}
+.legend [data-level="3"]::before{background:#ffb521;border-color:#c72b16}
+figure[data-level="2"] figcaption strong{background:linear-gradient(#7536c3,#48208e);color:#f4dcff;box-shadow:0 0 0 1px #cfdeff}
+figure[data-level="3"] figcaption strong{background:linear-gradient(#c72b16,#751711);color:#fff4bc;box-shadow:0 0 0 1px #ffb521}
+img{display:block;width:94%;margin:auto;filter:drop-shadow(0 6px 3px #26140937);transition:transform .19s}
+a:hover img{transform:translateY(-3px) scale(1.05)}
+main.meadow figure{background:radial-gradient(ellipse at 44% 34%,#d1dd77,#94ad56)}
+main.small img{width:72px}main.small figure{padding:10px 0}
+main.small article p{display:none}
+figure.compare{display:none}
+main.compare figure.grade{display:none}
+main.compare figure.compare{display:block}
+figure.current figcaption{background:#13544b;color:#ffe2a2;display:inline-block;padding:2px 13px;border-radius:1em}
+figure.previous figcaption{opacity:.8}
+a:focus-visible,button:focus-visible{outline:3px solid #eaac42;outline-offset:2px}
+footer{font-size:13px}
+@media(max-width:1060px){main{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:570px){main{grid-template-columns:repeat(2,1fr)}button{padding:.32rem .75rem}body{padding-top:18px}}
+</style>
+<header>
+<div><small>自由人塔防　／　战场模型</small><h1>六塔图录</h1><p>每列展示一座塔从一级到三级的形态。点击立绘查看原图。</p>
+<div class="legend"><span>一级 · 各塔原色</span><span data-level="2">二级 · 紫晶亮银</span><span data-level="3">三级 · 赤金朱红</span></div></div>
+<nav>
+<button id="compare" aria-pressed="false">一级图标回顾</button>
+<button id="ground" aria-pressed="false">草地底色</button>
+<button id="size" aria-pressed="false">缩至 72 像素</button>
+</nav>
+</header>
+<main id="gallery"></main>
+<footer><span>当前版直接引用工程内的图鉴与建造图标。动态效果在 3D 战斗中播放。</span><a href="Gallery.html">查看怪物与历版模型 →</a></footer>
+<script>
+const towers=[
+    ['normal','加特林塔','转轮齐动 · 交错曳光',['翠鸟羽冠','双轮展翼','三轮孔雀屏']],
+    ['power','导弹塔','轮换发射 · 盘旋尾焰',['双弹架','三角弹阵','六弹朱雀']],
+    ['retard','胶水塔','黏液拉丝 · 花瓣飞溅',['花冠葫芦','双瓢莲花','花树垂果']],
+    ['tesla','特斯拉塔','分股电弧 · 单点汇聚',['弦月晶体','双晶雷叉','日轮星轨']],
+    ['flame','喷火塔','多首吐焰 · 火舌汇流',['赤龙','双首游龙','三首金龙']],
+    ['mortar','迫击炮塔','弧线尾迹 · 落地冲击',['铜炮赤旗','双筒战鼓','金角狮钟']]
+];
+const main=document.querySelector('main');
+for (const [id,name,detail,forms] of towers) {
+    const card=document.createElement('article');
+    card.innerHTML='<header><h2>'+name+'</h2><p>'+detail+'</p></header>';
+    function portrait(path, label, group) {
+        const figure=document.createElement('figure');
+        figure.className=group;
+        figure.innerHTML='<a href="'+path+'" target="_blank" rel="noopener"><img loading="lazy" src="'+path+'" alt="'+name+' · '+label+'"></a><figcaption>'+label+'</figcaption>';
+        card.appendChild(figure);
+        return figure;
+    }
+    const art='../../Assets/_UIAssets/UI/TacticalForge/';
+    for (let grade=1; grade<=3; grade++) {
+        const image=art+'TowerPortraits/tower-'+id+(grade>1?'-lv'+grade:'')+'.png';
+        const label=grade+' 级';
+        const figure=portrait(image,label+' '+forms[grade-1],'grade');
+        figure.dataset.level=grade;
+        figure.querySelector('figcaption').innerHTML='<strong>'+label+'</strong>'+forms[grade-1];
+    }
+    portrait(art+'TowerBuildIcons/tower-'+id+'.png','当前版','compare current');
+    portrait('CourtyardTowers/v007/tower-'+id+'.png','上一版','compare previous');
+    main.appendChild(card);
+}
+for (const [id,mode] of [['ground','meadow'],['size','small'],['compare','compare']]) {
+    const button=document.getElementById(id);
+    function toggle(on) {
+        main.classList.toggle(mode,on);
+        button.setAttribute('aria-pressed',String(on));
+        if (mode==='compare') {
+            document.querySelector('.legend').hidden=on;
+            button.textContent=on?'查看三级造型':'一级图标回顾';
+        }
+    }
+    if (mode==='compare') toggle(location.hash==='#compare');
+    button.onclick=()=>toggle(!main.classList.contains(mode));
+}
+</script>
+</html>
