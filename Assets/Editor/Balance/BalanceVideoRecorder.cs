@@ -1,5 +1,5 @@
 using System;
-using System.Diagnostics;
+using UnityEditor.Media;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
@@ -10,27 +10,7 @@ using Debug = UnityEngine.Debug;
 
 namespace FTProject.EditorTools
 {
-    /// <summary>
-    /// Silent, unattended frame capture for the fixed-step balance replay.
-    ///
-    /// ScreenCapture.CaptureScreenshotAsTexture is not usable from EditorApplication.update
-    /// (it returns no texture outside the end of a frame), so this recorder writes numbered
-    /// PNG frames through the asynchronous ScreenCapture.CaptureScreenshot API and lets ffmpeg
-    /// assemble them once the run finishes. Every frame is produced by a rendered GameView
-    /// frame, so the HUD is included. No dialogs, no focus stealing, no extra windows.
-    ///
-    /// 【为什么倍速在录制端做，而且只出倍速片】
-    ///   回放是固定步长手动时钟：<c>BalancePlayModeVerifier</c> 调
-    ///   <c>GameClock.StepManualFrame(step / GameClock.Speed)</c>，而 <c>GameClock</c> 内部又乘回
-    ///   <c>Speed</c>，两者精确抵消，每步推进恒为 step 秒。所以游戏内切 2x/3x 只会改一个显示值，
-    ///   既不会加快录制、也不会让视频变快（这是刻意设计：保证 1x/2x/3x 对比时战斗结果完全一致）。
-    ///   真正的倍速只能在输出端把同一批帧按更高帧率声明 —— 按 <c>fps × speed</c> 声明输入帧率即可，
-    ///   时长精确为 1/speed。
-    ///
-    ///   2026-10-23 起按用户要求**只产出倍速成片**，不再另写 1x 母版：<c>outputMp4</c> 仍按母版命名
-    ///   传入（帧目录与日志也用它，保持稳定），带倍速时实际文件加 <c>_Nx</c> 后缀。
-    ///   L02 实测：17931 帧，1x 为 1075.858s、2x 为 537.931s，精确对半且一帧不丢。
-    /// </summary>
+    /// <summary>按手动时钟捕获 GameView，在 Unity 内编码带 HUD 的倍速 MP4。</summary>
     [InitializeOnLoad]
     public static class BalanceVideoRecorder
     {
@@ -42,7 +22,9 @@ namespace FTProject.EditorTools
         private static string _output;
         private static string _frameDir;
         private static string _logPath;
-        private static string _ffmpegPath;
+        private static MediaEncoder _encoder;
+        private static Texture2D _texture;
+        private static string _temporaryOutput;
         private static int _width, _height, _frames, _stride, _strideCounter, _pendingFrame;
         private static double _actualFps, _speed;
         private static bool _sizeReady;
@@ -52,11 +34,6 @@ namespace FTProject.EditorTools
         private static PropertyInfo _selection;
         private static int _oldIndex = -1, _addedIndex = -1;
         private static long _lastFrameBytes = -1;
-
-        [System.Runtime.InteropServices.DllImport("user32.dll")]
-        private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
-        [System.Runtime.InteropServices.DllImport("user32.dll")]
-        private static extern bool IsIconic(IntPtr hWnd);
 
         public static bool Running { get; private set; }
         public static int FrameCount { get { return _frames; } }
@@ -68,16 +45,18 @@ namespace FTProject.EditorTools
             get { return Running && _sizeReady && _pendingFrame <= 0; }
         }
 
-        static BalanceVideoRecorder() { }
+        static BalanceVideoRecorder()
+        {
+            AssemblyReloadEvents.beforeAssemblyReload += Abort;
+            EditorApplication.quitting += Abort;
+        }
 
         public static void Begin(string outputMp4, int width, int height, double targetFps,
-                                 double stepSeconds, string ffmpegPath, double videoSpeed = 1.0)
+                                 double stepSeconds, double videoSpeed = 1.0)
         {
             if (Running) throw new InvalidOperationException("BalanceVideoRecorder is already running.");
             if (!EditorApplication.isPlaying || !SaveManager.IsTestStorage)
                 throw new InvalidOperationException("Video capture requires an isolated PlayMode scene.");
-            if (string.IsNullOrEmpty(ffmpegPath) || !File.Exists(ffmpegPath))
-                throw new FileNotFoundException("ffmpeg executable not found: " + ffmpegPath);
             if (width < 16 || height < 16) throw new ArgumentOutOfRangeException("width");
             if (targetFps < 1 || targetFps > 60) throw new ArgumentOutOfRangeException("targetFps");
             if (stepSeconds <= 0 || stepSeconds > 0.1) throw new ArgumentOutOfRangeException("stepSeconds");
@@ -90,7 +69,6 @@ namespace FTProject.EditorTools
             LastError = null; _frames = 0; _pendingFrame = 0;
             _sizeReady = false; _sizeWait = 0; _frameWait = 0; _lastFrameBytes = -1;
             _width = width; _height = height;
-            _ffmpegPath = ffmpegPath;
             string requested = Path.GetFullPath(outputMp4);
             _speed = videoSpeed > 0 ? videoSpeed : 1.0;
             // Only the requested cut is written; with a speed it gets the _Nx suffix and no 1x
@@ -98,37 +76,33 @@ namespace FTProject.EditorTools
             _output = DeliveredPath(requested, _speed);
             string dir = Path.GetDirectoryName(requested);
             Directory.CreateDirectory(dir);
-            _frameDir = Path.Combine(dir, "_frames_" + Path.GetFileNameWithoutExtension(requested));
+            string token = Guid.NewGuid().ToString("N");
+            _frameDir = Path.Combine(dir, "_frames_" + token);
+            _temporaryOutput = Path.Combine(dir, token + ".mp4");
             Directory.CreateDirectory(_frameDir);
-            foreach (string stale in Directory.GetFiles(_frameDir, "frame_*.png")) File.Delete(stale);
             _logPath = Path.ChangeExtension(requested, ".log.txt");
-            if (File.Exists(_output)) File.Delete(_output);
-
-            EnsureHostWindowVisible();
-            ApplyGameViewSize(width, height);
             Running = true;
+            try
+            {
+                var video = new VideoTrackAttributes
+                {
+                    width = (uint)width, height = (uint)height, includeAlpha = false,
+                    bitRateMode = VideoBitrateMode.High,
+                    frameRate = new MediaRational(checked((int)Math.Round(_actualFps * _speed * 10000)), 10000)
+                };
+                _encoder = new MediaEncoder(_temporaryOutput, video);
+                _texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+                ApplyGameViewSize(width, height);
+            }
+            catch (Exception e)
+            {
+                LastError = "Unity 无法创建 MP4 编码器或设置 GameView。" + e.Message;
+                Abort();
+                throw new InvalidOperationException(LastError, e);
+            }
             Log("begin " + _output + " " + width + "x" + height + " step=" + stepSeconds.ToString("0.#####") +
                 " stride=" + _stride + " fps=" + (_actualFps * _speed).ToString("0.###") +
                 (Math.Abs(_speed - 1.0) < 0.001 ? "" : " speed=" + _speed.ToString("0.###")));
-        }
-
-        /// <summary>
-        /// A minimized editor cannot render the GameView backbuffer, which would silently
-        /// produce frames of the wrong size. Restore it without activating (no focus steal).
-        /// </summary>
-        private static void EnsureHostWindowVisible()
-        {
-            try
-            {
-                IntPtr handle = System.Diagnostics.Process.GetCurrentProcess().MainWindowHandle;
-                if (handle == IntPtr.Zero) return;
-                if (IsIconic(handle))
-                {
-                    ShowWindow(handle, 4); // SW_SHOWNOACTIVATE
-                    Log("host window was minimized; restored without activation");
-                }
-            }
-            catch (Exception error) { Log("ensure window visible failed: " + error.Message); }
         }
 
         /// <summary>
@@ -153,44 +127,24 @@ namespace FTProject.EditorTools
             if (_pendingFrame <= 0) return;
 
             string path = FramePath(_pendingFrame);
-            if (!File.Exists(path))
-            {
-                if (++_frameWait > MaxFrameWaitFrames)
-                    throw new TimeoutException("Screenshot frame " + _pendingFrame + " never appeared: " + path);
-                return;
-            }
-            var info = new FileInfo(path);
-            if (info.Length < 1024) return;
-            // Wait one poll for the size to settle so we never read a half-written PNG.
-            if (_lastFrameBytes >= 0 && info.Length != _lastFrameBytes) { _lastFrameBytes = info.Length; return; }
-            _lastFrameBytes = -1;
-
-            int pngWidth, pngHeight;
-            if (!TryReadPngSize(path, out pngWidth, out pngHeight)) return;
-            if (pngWidth != _width || pngHeight != _height)
-                throw new InvalidDataException("Captured frame is " + pngWidth + "x" + pngHeight + ", expected " +
-                                               _width + "x" + _height +
-                                               ". The editor GameView was probably minimized or too small.");
-            _frames = _pendingFrame; _pendingFrame = 0; _frameWait = 0;
-        }
-
-        private static bool TryReadPngSize(string path, out int width, out int height)
-        {
-            width = height = 0;
+            if (++_frameWait > MaxFrameWaitFrames)
+                throw new TimeoutException("等待 GameView 截图超时，请保持编辑器窗口可见。" + path);
+            if (!File.Exists(path)) return;
+            byte[] bytes;
             try
             {
-                using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
-                {
-                    if (stream.Length < 24) return false;
-                    byte[] head = new byte[24];
-                    int read = stream.Read(head, 0, 24);
-                    if (read < 24) return false;
-                    width = (head[16] << 24) | (head[17] << 16) | (head[18] << 8) | head[19];
-                    height = (head[20] << 24) | (head[21] << 16) | (head[22] << 8) | head[23];
-                    return width > 0 && height > 0;
-                }
+                long size = new FileInfo(path).Length;
+                if (size < 24 || size != _lastFrameBytes) { _lastFrameBytes = size; return; }
+                bytes = File.ReadAllBytes(path);
             }
-            catch { return false; }
+            catch (IOException) { return; }
+            if (bytes.Length < 12 || Encoding.ASCII.GetString(bytes, bytes.Length - 8, 4) != "IEND") return;
+            if (!_texture.LoadImage(bytes, false) || _texture.width != _width || _texture.height != _height)
+                throw new InvalidDataException("截图尺寸异常，请保持 GameView 可见。");
+            if (!_encoder.AddFrame(_texture)) throw new IOException("Unity 视频编码失败，帧 " + _pendingFrame);
+            File.Delete(path);
+            _lastFrameBytes = -1;
+            _frames = _pendingFrame; _pendingFrame = 0; _frameWait = 0;
         }
 
         /// <summary>Requests one rendered frame; the replay blocks on Ready until it lands.</summary>
@@ -210,50 +164,22 @@ namespace FTProject.EditorTools
             bool ok = false;
             try
             {
-                // Drain the last requested frame before encoding.
-                double deadline = EditorApplication.timeSinceStartup + 30;
-                while (_pendingFrame > 0 && EditorApplication.timeSinceStartup < deadline)
-                {
-                    try { ProbeReady(); } catch { break; }
-                    if (_pendingFrame > 0) System.Threading.Thread.Sleep(20);
-                }
-                if (_frames <= 0) { LastError = "no frames were captured."; return false; }
-
-                string pattern = Path.Combine(_frameDir, "frame_%06d.png");
-                // The declared input rate already carries the playback speed: one frame per
-                // (stepSeconds * stride / speed) of game time, so the cut is exactly 1/speed long.
-                // L02 verified with ffprobe: 17931 frames, 537.931s at 2x (half of 1075.858s),
-                // no frame dropped or duplicated.
-                string arguments = string.Format(CultureInfo.InvariantCulture,
-                    "-y -hide_banner -loglevel warning -framerate {0:0.####} -i \"{1}\" " +
-                    "-c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -movflags +faststart \"{2}\"",
-                    _actualFps * _speed, pattern, _output);
-
-                var info = new ProcessStartInfo
-                {
-                    FileName = _ffmpegPath, Arguments = arguments,
-                    UseShellExecute = false, CreateNoWindow = true,
-                    RedirectStandardError = true, RedirectStandardOutput = true,
-                    WorkingDirectory = Path.GetDirectoryName(_output)
-                };
-                using (var ffmpeg = Process.Start(info))
-                {
-                    string stderr = ffmpeg.StandardError.ReadToEnd();
-                    ffmpeg.WaitForExit();
-                    if (ffmpeg.ExitCode != 0)
-                        LastError = "ffmpeg exit " + ffmpeg.ExitCode + ": " + Trim(stderr);
-                    else if (!File.Exists(_output) || new FileInfo(_output).Length < 4096)
-                        LastError = "mp4 missing or empty.";
-                    else ok = true;
-                }
+                if (_pendingFrame > 0) throw new InvalidOperationException("最后一帧尚未完成。");
+                if (_frames == 0) throw new InvalidOperationException("没有可用的画面。");
+                var encoder = _encoder;
+                _encoder = null;
+                encoder.Dispose();
+                if (!File.Exists(_temporaryOutput) || new FileInfo(_temporaryOutput).Length < 1024)
+                    throw new IOException("Unity 没有生成有效的 MP4 文件。");
+                if (File.Exists(_output)) File.Replace(_temporaryOutput, _output, null);
+                else File.Move(_temporaryOutput, _output);
+                ok = true;
             }
             catch (Exception error) { LastError = error.Message; }
             finally
             {
-                Running = false; _sizeReady = false; _pendingFrame = 0;
-                RestoreGameViewSize();
+                Release();
                 Log("end ok=" + ok + " frames=" + _frames + (LastError == null ? "" : " error=" + LastError));
-                try { if (ok) CleanupFrames(); } catch { }
             }
             return ok;
         }
@@ -261,10 +187,20 @@ namespace FTProject.EditorTools
         public static void Abort()
         {
             if (!Running) return;
-            Running = false; _sizeReady = false; _pendingFrame = 0;
-            RestoreGameViewSize();
+            Release();
             Log("abort frames=" + _frames + (LastError == null ? "" : " error=" + LastError));
-            try { if (File.Exists(_output)) File.Delete(_output); } catch { }
+        }
+
+        private static void Release()
+        {
+            Running = false; _sizeReady = false; _pendingFrame = 0;
+            try { _encoder?.Dispose(); } catch (Exception e) { Log(e.Message); }
+            _encoder = null;
+            if (_texture != null) UnityEngine.Object.DestroyImmediate(_texture);
+            _texture = null;
+            RestoreGameViewSize();
+            try { if (File.Exists(_temporaryOutput)) File.Delete(_temporaryOutput); } catch (IOException e) { Log(e.Message); }
+            CleanupFrames();
         }
 
         private static void CleanupFrames()
@@ -297,13 +233,6 @@ namespace FTProject.EditorTools
                 : speed.ToString("0.##", CultureInfo.InvariantCulture).Replace(".", "p");
             return Path.Combine(Path.GetDirectoryName(requestedPath),
                 Path.GetFileNameWithoutExtension(requestedPath) + "_" + tag + "x" + Path.GetExtension(requestedPath));
-        }
-
-        private static string Trim(string text)
-        {
-            if (string.IsNullOrEmpty(text)) return "";
-            text = text.Trim();
-            return text.Length > 400 ? text.Substring(0, 400) : text;
         }
 
         // ---- GameView resolution: same reflection route used by BalanceGameplayCapture ----

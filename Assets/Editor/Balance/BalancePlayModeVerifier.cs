@@ -267,7 +267,6 @@ namespace FTProject.EditorTools
         {
             string root = BalanceWorkbenchProcess.ProjectRoot;
             string evidence = Path.Combine(root, "Docs/BalanceEvidence/L02-L30-ManualBalance-100Gold");
-            string ffmpeg = ResolveFfmpeg();
             double videoSpeed = SessionState.GetFloat("FT.Balance.VideoSpeed", 2f);
             var skipped = new List<string>();
 
@@ -299,15 +298,12 @@ namespace FTProject.EditorTools
                 string videoPath = Path.Combine(root, "Docs/LevelVideos", levelTag + "_完整通关.mp4");
                 // Resume support: a multi-hour batch must not re-render a level that already has a
                 // valid cut, otherwise any restart costs a full pass over the finished levels.
-                // 16MB is far below a real cut (shortest level is ~80MB) but far above a truncated one.
-                // The size alone is not enough: ffmpeg writes the mp4 incrementally, so a level
-                // caught mid-encode looks "done" by size (L10 on 2026-10-23 sat at 276MB while
-                // its end line was still seconds away). The recorder's run log is the authority.
+                // A completed encoder run publishes its output by atomic rename.
                 string delivered = BalanceVideoRecorder.DeliveredPath(videoPath, videoSpeed);
                 string runLog = Path.ChangeExtension(videoPath, ".log.txt");
                 bool finished = File.Exists(runLog)
-                    && File.ReadAllText(runLog).Contains("end ok=True");
-                if (finished && File.Exists(delivered) && new FileInfo(delivered).Length > 16L * 1024 * 1024)
+                    && System.Linq.Enumerable.LastOrDefault(File.ReadLines(runLog))?.Contains("end ok=True") == true;
+                if (finished && File.Exists(delivered) && new FileInfo(delivered).Length >= 1024)
                 {
                     skipped.Add(levelTag);
                     continue;
@@ -321,7 +317,6 @@ namespace FTProject.EditorTools
                 run["recordVideo"] = true;
                 run["videoOutput"] = videoPath;
                 run["videoWidth"] = 1280; run["videoHeight"] = 720; run["videoFps"] = 15;
-                run["videoFfmpeg"] = ffmpeg;
                 // Delivered playback speed. The in-game 2x/3x toggle cannot speed up a fixed-step
                 // replay (step / Speed is multiplied back by Speed inside GameClock), so the speed
                 // is applied at encode time by declaring a higher input framerate. Only the fast
@@ -343,20 +338,6 @@ namespace FTProject.EditorTools
             UnityEngine.Debug.Log("[BalanceVideo] request written: " + path + " runs=" + request["runs"].Count +
                                   (skipped.Count > 0 ? " skipped=" + string.Join(",", skipped.ToArray()) : ""));
             StartBatch(path);
-        }
-
-        private static string ResolveFfmpeg()
-        {
-            string configured = SessionState.GetString("FT.Balance.Ffmpeg", "");
-            if (!string.IsNullOrEmpty(configured) && File.Exists(configured)) return configured;
-            string[] candidates =
-            {
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-                    ".workbuddy/tools/ffmpeg/bin/ffmpeg.exe"),
-                @"C:\ffmpeg\bin\ffmpeg.exe"
-            };
-            foreach (var candidate in candidates) if (File.Exists(candidate)) return candidate;
-            throw new FileNotFoundException("ffmpeg not found; set Tools/塔防/数值验证 config or SessionState FT.Balance.Ffmpeg.");
         }
 
         private static void ModeChanged(PlayModeStateChange state)
@@ -511,7 +492,6 @@ namespace FTProject.EditorTools
                             run["videoHeight"].AsInt > 0 ? run["videoHeight"].AsInt : 720,
                             run["videoFps"].AsDouble > 0 ? run["videoFps"].AsDouble : 15,
                             _request["stepSeconds"].AsDouble,
-                            run["videoFfmpeg"].Value,
                             run["videoSpeed"].AsDouble > 0 ? run["videoSpeed"].AsDouble : 1.0);
                     }
                     WriteStatus("running");
@@ -1121,7 +1101,7 @@ namespace FTProject.EditorTools
                 }
             }
             catch { }
-            // Single收口点: normally flush the mp4, otherwise kill ffmpeg immediately.
+            // Single收口点: normally flush the mp4, otherwise release the encoder immediately.
             if (BalanceVideoRecorder.Running)
             {
                 if (phase == "complete") BalanceVideoRecorder.End();
