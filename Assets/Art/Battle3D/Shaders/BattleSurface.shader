@@ -57,11 +57,60 @@ Shader "FT/BattleSurface"
                 o.flash = UNITY_ACCESS_INSTANCED_PROP(Props, _Flash);
                 return o;
             }
+            // The tower artist supplies coverage in UV.y. The other battle meshes use
+            // palette UVs and keep their original lighting and material assignments.
+            half3 Enamel(half3 paint, half finish, half visibility, half3 n, half3 eye)
+            {
+                half3 sun = half3(-.48h,.79h,-.37h);
+                half facing = saturate(dot(n,eye));
+                half direct = dot(n,sun);
+                half rim = 1-facing;
+                half sky = saturate(n.y*.58h+.48h);
+                half metal = smoothstep(.485h,.54h,finish)*(1-smoothstep(.605h,.685h,finish));
+                half glass = smoothstep(.68h,.89h,finish);
+                half smoothCoat = smoothstep(.17h,.40h,finish);
+                half3 light = lerp(half3(.44,.37,.51),half3(.68,.75,.88),sky);
+                light += smoothstep(-.42,.83,direct)*half3(.60,.49,.31);
+                half3 color = paint * light;
+                // Broad reflected sky above a dark horizon, with a narrow warm sun
+                // reflection. The gold is tinted in the shadows, ivory at the edges.
+                half3 r = reflect(-eye,n);
+                half band = smoothstep(-.11,.11,r.y)-smoothstep(.23,.65,r.y);
+                half strip = smoothstep(.83,.94,r.y + r.x*.19);
+                half highlight = saturate(dot(n,normalize(sun+eye)));
+                half h4 = highlight*highlight;
+                h4 *= h4;
+                half h8 = h4*h4;
+                half h32 = h8*h8;
+                h32 *= h32;
+                half3 reflection = lerp(half3(.69,.89,1),half3(1,.83,.43),metal);
+                color *= 1 + metal*(.28*band-.24*(1-smoothstep(-.22,.04,r.y)));
+                color += reflection * smoothCoat * (.054*band + .078*strip + .064*h8);
+                color += half3(1,.968,.84) * smoothCoat * (.46*h32 + .15*strip*metal);
+                half border = rim*rim*rim;
+                color += reflection * border * sky * (.28+.36*glass);
+                color *= 1-.34*smoothstep(.87,.995,rim);
+                half3 shadow = lerp(half3(.43,.37,.48),half3(1,1,1),visibility);
+                color *= shadow;
+                color = lerp(color, paint*1.06 + .18*h8 + border*.22, glass*.79);
+                half3 over = max(0,color-.86);
+                color -= over*over/(over+.145);
+                #ifndef UNITY_COLORSPACE_GAMMA
+                    color = GammaToLinearSpace(color);
+                #endif
+                return color;
+            }
+
             fixed4 frag(v2f i) : SV_Target
             {
                 if (i.color.a < .99)
                     clip(i.color.a - frac(dot(floor(i.vertex.xy),float2(.25,.5))) - .1);
                 if (_Unlit > .5) return fixed4(i.color.rgb,1);
+                if (i.uv.x < -.5)
+                {
+                    half3 enamelColor = Enamel(i.paint.rgb, i.paint.a, i.uv.y, normalize(i.normal), UNITY_MATRIX_V[2].xyz);
+                    return fixed4(lerp(enamelColor * i.color.rgb, 1, i.flash), 1);
+                }
                 // Legacy meshes have no paint. Unit RGB is baked pigment and occlusion.
                 // Alpha identifies the finish independently of placement opacity.
                 half painted = 1 - step(.97h,i.paint.a);
