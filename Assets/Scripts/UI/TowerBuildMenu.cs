@@ -4,31 +4,7 @@ using UnityEngine.UI;
 
 namespace FTProject
 {
-    /// <summary>
-    /// 建造圆盘菜单（2026-11-01）：点击"可建造的空格"时，在该格弹出的径向菜单。
-    /// 圆盘上三颗塔图标按钮（普通/火力/减速），点图标即在**该格**建造对应塔型
-    /// —— 先选格子、再选塔型，与 HUD 建造栏"先选塔型再选格子"互为补充。
-    ///
-    /// 【视觉与定位复用 TowerActionMenu】
-    ///   · 节点结构一致：TowerBuildMenu（零尺寸、中心 = 格子屏幕位置）+ Backdrop 装饰圆盘
-    ///     （raycastTarget=false，按钮缝隙的点击仍落到棋盘）+ 三颗 124px 圆钮
-    ///     （action-circle 贴图 + CircularRaycastFilter 圆形射线）；
-    ///   · 屏幕边缘内收直接复用 TowerActionMenu.TryGetButtonPositions（几何同名：上/左下/右下）；
-    ///   · 有模态弹窗时自动隐藏（HasModal 与 TowerActionMenu 同一张清单）。
-    ///
-    /// 【prefab 契约】节点由 Assets/Editor/TacticalForgePrefabBuilder.BuildTowerBuildMenu 生成：
-    ///   TowerBuildMenu/{Backdrop, BuildBtn_Normal, BuildBtn_Power, BuildBtn_Retard}，
-    ///   每颗按钮含 Icon（塔头像）/ Label（塔名）/ PriceText（价格）。改结构必须与该生成器成对修改。
-    ///
-    /// 【与放置态（ghost 跟手）的关系】HUD 塔按钮的两条旧路径（快速点按 = 经典放置态、
-    ///   长按拖拽 = 拖拽建造）原样保留；本菜单是第三条建造入口。
-    ///   落地统一走 TowerManager.TryBuild —— 可建/无塔/金币/不堵死路径的校验、扣费、
-    ///   事件（BuildTowerSuccess / BuildTowerFail）与旧路径完全同源，不另写一份判定。
-    ///
-    /// 【事件驱动】开/关全部由事件驱动，不轮询游戏状态：
-    ///   BuildCellChosenEvent（打开/平移/同格 toggle）→ TowerSelectedEvent / TowerDeselectedEvent（关闭）
-    ///   → GoldChangeEvent / LanguageChangedEvent（刷新价格与塔名）。LateUpdate 只做"跟随格子"。
-    /// </summary>
+    /// <summary>在选中格旁显示六个建造按钮，点击按钮之外的区域收起菜单。</summary>
     [DisallowMultipleComponent]
     public sealed class TowerBuildMenu : MonoBehaviour
     {
@@ -37,8 +13,8 @@ namespace FTProject
         [SerializeField] private Button powerButton;     // type=2 火力（BuildBtn_Power）
         [SerializeField] private Button retardButton;    // type=3 减速（BuildBtn_Retard；节点名 Retard ↔ 枚举 Slow，映射口径见 HudView）
 
-        /// <summary>三颗按钮对应的塔型（下标与 _buttons 对齐）。</summary>
-        private static readonly int[] ButtonTypes = { 1, 2, 3 };
+        /// <summary>建造按钮对应的塔型（下标与 _buttons 对齐）。</summary>
+        private static readonly int[] ButtonTypes = { 1, 2, 3, 4, 5, 6 };
 
         /// <summary>价格文字颜色：可负担 = 金色，买不起 = 红。</summary>
         private static readonly Color PriceColor = new Color(1f, 0.94f, 0.74f, 1f);
@@ -54,9 +30,9 @@ namespace FTProject
             new Color(0.34f, 0.82f, 1f, 1f)
         };
 
-        private readonly Button[] _buttons = new Button[3];
-        private readonly TMP_Text[] _nameLabels = new TMP_Text[3];
-        private readonly TMP_Text[] _priceTexts = new TMP_Text[3];
+        private readonly Button[] _buttons = new Button[ButtonTypes.Length];
+        private readonly TMP_Text[] _nameLabels = new TMP_Text[ButtonTypes.Length];
+        private readonly TMP_Text[] _priceTexts = new TMP_Text[ButtonTypes.Length];
         /// <summary>装饰圆盘（TowerBuildMenu/Backdrop），prefab 序列化引用；旧 prefab 缺失时 Awake 兜底 Find。</summary>
         [SerializeField] private RectTransform _backdrop;
 
@@ -64,13 +40,13 @@ namespace FTProject
         private int _row = -1;
         private int _col = -1;
         private RectTransform _root;
+        private Button _dismissMask;
         private Canvas _canvas;
         private Camera _worldCamera;
         private int _lastActionFrame = -1;
         private Vector2 _lastAnchor;
         private Rect _lastBounds;
         private bool _hasPlacement;
-        private Button _dismissMask;
 
         public void Configure(RectTransform actions, Button normal, Button power, Button retard)
         {
@@ -90,7 +66,9 @@ namespace FTProject
             _buttons[0] = normalButton;
             _buttons[1] = powerButton;
             _buttons[2] = retardButton;
-            for (int i = 0; i < 3; i++)
+            for (int i = 3; i < _buttons.Length; i++)
+                _buttons[i] = menu.Find("BuildBtn_" + TowerCodexItem.IconSuffix(i+1))?.GetComponent<Button>();
+            for (int i = 0; i < _buttons.Length; i++)
             {
                 if (_buttons[i] == null)
                 {
@@ -133,7 +111,7 @@ namespace FTProject
                     continue;
                 }
 
-                Color accent = ButtonAccents[i];
+                Color accent = ButtonAccents[i % ButtonAccents.Length];
                 face.color = ButtonFaceColor;
                 ColorBlock buttonColors = button.colors;
                 buttonColors.normalColor = ButtonFaceColor;
@@ -272,6 +250,11 @@ namespace FTProject
             normalButton.onClick.AddListener(BuildNormal);
             powerButton.onClick.AddListener(BuildPower);
             retardButton.onClick.AddListener(BuildRetard);
+            for (int i = 3; i < _buttons.Length; i++)
+            {
+                int slot = i;
+                if (_buttons[i]) _buttons[i].onClick.AddListener(() => Build(slot));
+            }
             SetVisible(false);
         }
 
@@ -280,6 +263,7 @@ namespace FTProject
             EventDispatcher.AddEventListener<int, int>(EventName.BuildCellChosenEvent, ShowAt);
             EventDispatcher.AddEventListener<BaseTower>(EventName.TowerSelectedEvent, OnTowerSelected);
             EventDispatcher.AddEventListener(EventName.TowerDeselectedEvent, Hide);
+            EventDispatcher.AddEventListener(EventName.BuildCellDismissedEvent, Hide);
             EventDispatcher.AddEventListener<int, int>(EventName.GoldChangeEvent, OnGoldChanged);
             EventDispatcher.AddEventListener<int>(EventName.LanguageChangedEvent, OnLanguageChanged);
         }
@@ -289,6 +273,7 @@ namespace FTProject
             EventDispatcher.RemoveEventListener<int, int>(EventName.BuildCellChosenEvent, ShowAt);
             EventDispatcher.RemoveEventListener<BaseTower>(EventName.TowerSelectedEvent, OnTowerSelected);
             EventDispatcher.RemoveEventListener(EventName.TowerDeselectedEvent, Hide);
+            EventDispatcher.RemoveEventListener(EventName.BuildCellDismissedEvent, Hide);
             EventDispatcher.RemoveEventListener<int, int>(EventName.GoldChangeEvent, OnGoldChanged);
             EventDispatcher.RemoveEventListener<int>(EventName.LanguageChangedEvent, OnLanguageChanged);
             Hide();
@@ -299,7 +284,7 @@ namespace FTProject
             if (normalButton != null) normalButton.onClick.RemoveListener(BuildNormal);
             if (powerButton != null) powerButton.onClick.RemoveListener(BuildPower);
             if (retardButton != null) retardButton.onClick.RemoveListener(BuildRetard);
-            if (_dismissMask != null) _dismissMask.onClick.RemoveListener(DismissOutside);
+            if (_dismissMask != null) _dismissMask.onClick.RemoveListener(Hide);
         }
 
         // ------------------------------------------------------------------
@@ -328,15 +313,12 @@ namespace FTProject
 
         private void Hide()
         {
+            bool hadCell = _row >= 0;
             _row = -1;
             _col = -1;
+            if (hadCell && TowerPlacement.Instance) TowerPlacement.Instance.ClearGroundFocus();
             _hasPlacement = false;
             SetVisible(false);
-        }
-
-        private void DismissOutside()
-        {
-            Hide();
         }
 
         /// <summary>选中了某座塔 → 塔动作菜单接管，建造圆盘让位。</summary>
@@ -399,19 +381,19 @@ namespace FTProject
             {
                 return;
             }
-            // 锚点始终钉在格子上；贴近屏幕边缘时三颗按钮整体内收（与塔动作菜单同一套几何）。
+            // 优先放到空间较大的一侧，留出选中格和穿过它的路线。
             if (!_hasPlacement || local != _lastAnchor || _root.rect != _lastBounds)
             {
-                Vector2 first, second, third;
-                if (!TowerActionMenu.TryGetButtonPositions(local, _root.rect, out first, out second, out third))
-                {
-                    SetVisible(false);
-                    return;
-                }
-                menu.localPosition = new Vector3(local.x, local.y, 0);
-                ((RectTransform)_buttons[0].transform).anchoredPosition = first - local;
-                ((RectTransform)_buttons[1].transform).anchoredPosition = second - local;
-                ((RectTransform)_buttons[2].transform).anchoredPosition = third - local;
+                var bounds = _root.rect;
+                float scale = Mathf.Min(1, bounds.width/1120, bounds.height/640);
+                float offset = local.x < bounds.center.x ? 310*scale : -310*scale;
+                menu.localScale = Vector3.one * scale;
+                menu.localPosition = new Vector3(
+                    Mathf.Clamp(local.x + offset, bounds.xMin+250*scale, bounds.xMax-250*scale),
+                    Mathf.Clamp(local.y, bounds.yMin+300*scale, bounds.yMax-300*scale), 0);
+                for (int i=0; i<_buttons.Length; i++)
+                    if (_buttons[i]) ((RectTransform)_buttons[i].transform).anchoredPosition =
+                        SlotPosition(i);
                 _lastAnchor = local;
                 _lastBounds = _root.rect;
                 _hasPlacement = true;
@@ -424,17 +406,21 @@ namespace FTProject
         // ------------------------------------------------------------------
 
         /// <summary>按当前金币与语言刷新三颗按钮（塔名 / 价格 / 可负担性）；表里没有的塔型直接隐藏。</summary>
+        public static Vector2 SlotPosition(int index) =>
+            new Vector2((index%3-1)*166, index<3 ? 91 : -91);
+
         private void RefreshButtons()
         {
             PlayerDataManager pd = PlayerDataManager.Instance;
-            for (int i = 0; i < 3; i++)
+            var available = Configs.GetBaseTowers();
+            for (int i = 0; i < _buttons.Length; i++)
             {
                 Button button = _buttons[i];
                 if (button == null)
                 {
                     continue;
                 }
-                TowerConfig cfg = Configs.GetTowerByTypeAndLevelSilent(ButtonTypes[i], 1);
+                TowerConfig cfg = available.Find(t => t.Type == ButtonTypes[i]);
                 if (cfg == null)
                 {
                     // 与 HUD 塔按钮同口径：表里没这个塔型就不留"点了没反应"的死按钮
@@ -488,6 +474,9 @@ namespace FTProject
             CellData cell = board.GetCell(_row, _col);
             if (cell == null || !cell.IsBuildable || cell.HasTower)
             {
+                GameAudio.Play(SoundCue.TowerBuildFail);
+                EventDispatcher.TriggerEvent<string>(EventName.ShowTipEvent, cell != null && cell.HasTower
+                    ? Localization.Get("Tower already there") : Localization.Get("Not Buildable Here"));
                 Hide();
                 return;
             }
@@ -513,70 +502,49 @@ namespace FTProject
                 || ui.IsOpen("ConfirmView");
         }
 
-        private void SetVisible(bool value)
-        {
-            if (menu == null)
-            {
-                return;
-            }
-
-            if (value)
-            {
-                EnsureDismissMask();
-                if (!_dismissMask.gameObject.activeSelf)
-                {
-                    Transform maskTransform = _dismissMask.transform;
-                    if (maskTransform.GetSiblingIndex() != maskTransform.parent.childCount - 1)
-                    {
-                        maskTransform.SetAsLastSibling();
-                    }
-                    _dismissMask.gameObject.SetActive(true);
-                }
-                if (!menu.gameObject.activeSelf)
-                {
-                    menu.gameObject.SetActive(true);
-                }
-                if (menu.GetSiblingIndex() != menu.parent.childCount - 1)
-                {
-                    menu.SetAsLastSibling();
-                }
-                return;
-            }
-
-            if (_dismissMask != null && _dismissMask.gameObject.activeSelf)
-            {
-                _dismissMask.gameObject.SetActive(false);
-            }
-            if (menu.gameObject.activeSelf)
-            {
-                menu.gameObject.SetActive(false);
-            }
-        }
-
         private void EnsureDismissMask()
         {
-            if (_dismissMask != null)
-            {
-                return;
-            }
+            if (_dismissMask) return;
 
-            GameObject maskObject = new GameObject("TowerBuildDismissMask",
-                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
-            RectTransform rect = (RectTransform)maskObject.transform;
+            // 与菜单同级，避免跟随选中格移动或缩放。外扩到根画布，覆盖安全区外的边缘。
+            var mask = new GameObject("TowerBuildDismissMask", typeof(RectTransform), typeof(Image));
+            mask.SetActive(false);
+            var rect = (RectTransform)mask.transform;
             rect.SetParent(menu.parent, false);
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            mask.AddComponent<UIFullScreenBackground>();
 
-            Image image = maskObject.GetComponent<Image>();
+            var image = mask.GetComponent<Image>();
             image.color = Color.clear;
             image.raycastTarget = true;
-
-            _dismissMask = maskObject.GetComponent<Button>();
-            _dismissMask.transition = Selectable.Transition.None;
+            _dismissMask = mask.AddComponent<Button>();
             _dismissMask.targetGraphic = image;
-            _dismissMask.onClick.AddListener(DismissOutside);
+            _dismissMask.transition = Selectable.Transition.None;
+            _dismissMask.navigation = new Navigation { mode = Navigation.Mode.None };
+            _dismissMask.onClick.AddListener(Hide);
+        }
+
+        private void SetVisible(bool value)
+        {
+            if (!menu) return;
+            if (!value)
+            {
+                if (_dismissMask && _dismissMask.gameObject.activeSelf) _dismissMask.gameObject.SetActive(false);
+                if (menu.gameObject.activeSelf) menu.gameObject.SetActive(false);
+                return;
+            }
+
+            EnsureDismissMask();
+            int last = menu.parent.childCount - 1;
+            if (menu.GetSiblingIndex() != last || _dismissMask.transform.GetSiblingIndex() != last - 1)
+            {
+                _dismissMask.transform.SetAsLastSibling();
+                menu.SetAsLastSibling();
+            }
+            if (!_dismissMask.gameObject.activeSelf) _dismissMask.gameObject.SetActive(true);
+            if (!menu.gameObject.activeSelf) menu.gameObject.SetActive(true);
         }
     }
 }

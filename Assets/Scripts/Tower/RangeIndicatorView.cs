@@ -30,7 +30,7 @@ namespace FTProject
         /// <summary>圈的颜色：半透明白，避免盖住格子与塔</summary>
         private static readonly Color RingColor = new Color(1f, 1f, 1f, 0.55f);
 
-        private SpriteRenderer _sr;
+        private SpriteRenderer _sr, _inner;
         private float _nativeDiameter = 1f;
         private bool _ready;
 
@@ -77,7 +77,7 @@ namespace FTProject
         }
 
         /// <summary>显示一个以 center 为圆心、半径 radiusWorld（世界单位）的圈。</summary>
-        public void Show(Vector2 center, float radiusWorld)
+        public void Show(Vector2 center, float radiusWorld, float minimum = 0)
         {
             if (!_ready || radiusWorld <= 0f)
             {
@@ -87,6 +87,20 @@ namespace FTProject
             if (!gameObject.activeSelf)
             {
                 gameObject.SetActive(true);
+            }
+            if (minimum > 0 && !_inner)
+            {
+                _inner = new GameObject("Blind zone").AddComponent<SpriteRenderer>();
+                _inner.transform.SetParent(transform,false);
+                _inner.sprite = _sr.sprite;
+                _inner.sortingLayerID = _sr.sortingLayerID;
+                _inner.sortingOrder = _sr.sortingOrder + 1;
+                _inner.color = BattleStage.Orange;
+            }
+            if (_inner)
+            {
+                _inner.enabled = minimum > 0;
+                _inner.transform.localScale = Vector3.one * (minimum / radiusWorld);
             }
             float diameter = radiusWorld * 2f;
             float s = _nativeDiameter > 0.0001f ? diameter / _nativeDiameter : diameter;

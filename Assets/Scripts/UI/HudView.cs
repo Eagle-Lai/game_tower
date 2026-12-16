@@ -116,11 +116,11 @@ namespace FTProject
         /// </summary>
         private static readonly string[] TowerNodeNames =
         {
-            "Btn_Tower_Normal", "Btn_Tower_Power", "Btn_Tower_Retard",
+            "Btn_Tower_Normal", "Btn_Tower_Power", "Btn_Tower_Retard", "Btn_Tower_Tesla", "Btn_Tower_Flame", "Btn_Tower_Mortar",
         };
 
         // 与 TowerNodeNames 一一对应（TowerType：1单体/2范围/3减速）
-        private static readonly int[] TowerNodeTypes = { 1, 2, 3 };
+        private static readonly int[] TowerNodeTypes = { 1, 2, 3, 4, 5, 6 };
 
         private void Awake()
         {
@@ -709,6 +709,7 @@ namespace FTProject
                 return;
             }
             PlayerDataManager pd = PlayerDataManager.Instance;
+            var available = Configs.GetBaseTowers();
             for (int i = 0; i < _towerButtons.Length; i++)
             {
                 Button btn = _towerButtons[i];
@@ -719,7 +720,7 @@ namespace FTProject
 
                 // 按配置表决定这颗按钮是否登场：表里没有这个 type 就隐藏，
                 // 免得留下"点了没反应"的死按钮。新增塔型 = 加配置行 + 加节点名。
-                TowerConfig cfg = Configs.GetTowerByTypeAndLevelSilent(_towerButtonTypes[i], 1);
+                TowerConfig cfg = available.Find(t => t.Type == _towerButtonTypes[i]);
                 if (cfg == null)
                 {
                     if (btn.gameObject.activeSelf)

@@ -55,6 +55,10 @@ namespace FTProject
         private GameObject _ghost;
         private readonly List<SpriteRenderer> _ghostRenderers = new List<SpriteRenderer>(8);
 
+        private CellData _groundFocus;
+        private float _blockedUntil;
+        private int _buildMenuDismissedFrame = -1;
+        private bool HasBuildMenuFocus => _groundFocus != null && _blockedUntil == 0;
         private int _hoverRow = -1;
         private int _hoverCol = -1;
         private CellHighlight _hoverState = CellHighlight.None;
@@ -200,6 +204,7 @@ namespace FTProject
             // 进入放置态时先取消已选中的塔（否则面板不会自动关，两个状态并存会互相干扰）
             Deselect();
 
+            ShowGrid(true);
             CreateGhost(cfg);
             if (_ghost != null && _dragMode)
             {
@@ -245,6 +250,7 @@ namespace FTProject
             // 对照本文件 UpdatePlacement 里"点已建塔自动退出并选中"的处理是否生效。
             Debug.Log(string.Format("[Place] ExitPlacement built={0}", built));
             ClearHover();
+            ShowGrid(false);
             HideRange();
             DestroyGhost();
             EventDispatcher.TriggerEvent(EventName.CancelBuildRequestEvent);
@@ -340,15 +346,23 @@ namespace FTProject
             }
             if (hit == null)
             {
+                bool toggle = cell != null && cell == _groundFocus && _blockedUntil == 0;
                 Deselect();
-                // 【2026-11-01 建造圆盘】点到"可建造的空格"→ 在该格弹出三塔图标圆盘（先选格子再选塔型）。
-                //   不可建的空格（障碍/装饰/空洞/已有塔）维持原行为：只取消选中。
-                //   堵死路径的格子也不发（圆盘上三个塔型全会被 TryBuild 拒，开了等于骗点）；
-                //   A* 未就绪时降级放行，落地仍有 TryBuild 全套校验兜底。
-                if (cell != null && cell.IsBuildable && CellKeepsPathOpen(row, col))
+                if (toggle || cell == null) return;
+
+                // The same temporary wall probe drives both tap and drag previews.
+                if (!cell.IsBuildable || !PreviewPathThrough(row,col))
                 {
-                    EventDispatcher.TriggerEvent<int, int>(EventName.BuildCellChosenEvent, row, col);
+                    var reason = cell.IsBuildable ? "Cannot fully block the path" : TerrainReason(cell);
+                    MarkBlocked(cell);
+                    GameAudio.Play(SoundCue.TowerBuildFail);
+                    Tips(Localization.Get(reason) ?? FallbackBlockReason(reason));
+                    return;
                 }
+                _groundFocus = cell;
+                ShowGrid(true);
+                board.SetHighlight(row,col,CellHighlight.Buildable);
+                EventDispatcher.TriggerEvent<int,int>(EventName.BuildCellChosenEvent,row,col);
                 return;
             }
             Select(hit);
@@ -373,8 +387,52 @@ namespace FTProject
         }
 
         /// <summary>选中一座塔：广播事件（UI 据此打开面板）。重复点同一座不重复广播。</summary>
+        private static void ShowGrid(bool visible)
+        {
+            // The sprite board already renders each cell with a gap between tiles.
+            if (BattleStage.Active) BattleStage.Current.ShowBuildGrid(visible);
+        }
+
+        private static string TerrainReason(CellData cell)
+        {
+            switch (cell.Type)
+            {
+                case CellType.Spawn: return "Build blocked spawn";
+                case CellType.End: return "Build blocked exit";
+                case CellType.Obstacle: return "Build blocked obstacle";
+                case CellType.Hole: return "Build blocked hole";
+                case CellType.Decor: return "Build blocked decor";
+                default: return "Not Buildable Here";
+            }
+        }
+
+        private void MarkBlocked(CellData cell)
+        {
+            if (cell == null) return;
+            _groundFocus = cell;
+            _blockedUntil = Time.unscaledTime + 2f;
+            ShowGrid(true);
+            BoardView.Instance.SetHighlight(cell.Row,cell.Col,CellHighlight.Blocked);
+        }
+
+        internal void ClearGroundFocus()
+        {
+            if (_groundFocus == null) return;
+            if (HasBuildMenuFocus) _buildMenuDismissedFrame = Time.frameCount;
+            var cell = _groundFocus;
+            _groundFocus = null;
+            _blockedUntil = 0;
+            var board = BoardView.Instance;
+            if (board && board.GetCell(cell.Row,cell.Col) == cell)
+                board.ResetHighlight(cell.Row,cell.Col);
+            ClearPreview();
+            ShowGrid(false);
+            EventDispatcher.TriggerEvent(EventName.BuildCellDismissedEvent);
+        }
+
         public void Select(BaseTower tower)
         {
+            ClearGroundFocus();
             if (tower == null)
             {
                 Deselect();
@@ -399,6 +457,7 @@ namespace FTProject
         /// <summary>取消选中：广播事件（UI 据此关闭面板）。</summary>
         public void Deselect()
         {
+            ClearGroundFocus();
             if (_selected == null)
             {
                 RestoreSelectionOrder();
@@ -457,7 +516,7 @@ namespace FTProject
                 _selectionGroup.sortingOrder=BoardSorting.SelectedTower;
             }
             SetCellHighlight(tower.Cell, CellHighlight.Selected);
-            ShowRange(tower.Position, tower.Config != null ? tower.Config.RadiusWorld : 0f);
+            ShowRange(tower.Position, tower.Config);
         }
 
         /// <summary>
@@ -509,17 +568,18 @@ namespace FTProject
         /// 显示射程圈。RangeIndicatorView.Ensure 在占位贴图缺失时返回 null ——
         /// 射程圈是"锦上添花"，不该因为一张图没生成就把整局玩法拖下水。
         /// </summary>
-        private static void ShowRange(Vector2 center, float radiusWorld)
+        private static void ShowRange(Vector2 center, TowerConfig config)
         {
+            float radiusWorld = config?.RadiusWorld ?? 0;
             if (BattleStage.Active)
             {
-                BattleStage.Current.Range(center, radiusWorld);
+                BattleStage.Current.Range(center, radiusWorld, config?.MinRadiusWorld ?? 0);
                 return;
             }
             RangeIndicatorView v = RangeIndicatorView.Ensure();
             if (v != null)
             {
-                v.Show(center, radiusWorld);
+                v.Show(center, radiusWorld, config?.MinRadiusWorld ?? 0);
             }
         }
 
@@ -530,7 +590,7 @@ namespace FTProject
         internal void SetSelectedRange(BaseTower tower, bool visible)
         {
             if (tower == null || tower != _selected || tower.Config == null) return;
-            if (visible) ShowRange(tower.Position, tower.Config.RadiusWorld);
+            if (visible) ShowRange(tower.Position, tower.Config);
             else HideRange();
         }
 
@@ -567,6 +627,8 @@ namespace FTProject
 
         private void Update()
         {
+            if (_blockedUntil > 0 && Time.unscaledTime >= _blockedUntil)
+                ClearGroundFocus();
             bool down = Input.GetMouseButtonDown(0);
             bool up = Input.GetMouseButtonUp(0);
             bool cancel = !BattlePointer.Valid || Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.Escape);
@@ -593,7 +655,8 @@ namespace FTProject
             if (down)
             {
                 _pressPos = pointer;
-                _pressOverUi = overUi;
+                // 触摸按下时 EventSystem 可能还没完成射线检测，建塔菜单仍须独占这次点击。
+                _pressOverUi = overUi || HasBuildMenuFocus;
                 _tapPending = true;
             }
             if (!up) return;
@@ -601,7 +664,8 @@ namespace FTProject
                 && (pointer - _pressPos).sqrMagnitude <= TapSlopPx * TapSlopPx;
             _tapPending = false;
             _pressOverUi = false;
-            if (tap) HandleSelectClick(pointer);
+            // 快速点按可能在同一帧按下、抬起并先由 UI 关闭菜单。
+            if (tap && _buildMenuDismissedFrame != Time.frameCount) HandleSelectClick(pointer);
         }
 
         private void UpdatePlacement(Vector2 pointer, bool down, bool up, bool overUi)
@@ -626,7 +690,7 @@ namespace FTProject
                 }
                 _ghost.transform.position = BattleProjection.Anchor(board.CellCenter(row, col));
                 // 射程圈跟着悬停格走：放置前就能看清这座塔能覆盖到哪几格
-                ShowRange(board.CellCenter(row, col), _cfg != null ? _cfg.RadiusWorld : 0f);
+                ShowRange(board.CellCenter(row, col), _cfg);
             }
             else
             {
@@ -657,6 +721,7 @@ namespace FTProject
             if (existing != null)
             {
                 ExitPlacement(false);
+                Tips(Localization.Get("Tower already there") ?? "该位置已有防御塔");
                 Select(existing);
             }
             else
@@ -696,6 +761,7 @@ namespace FTProject
                 Tips(BlockReasonText());
             }
             ExitPlacement(false);
+            MarkBlocked(hitCell);
         }
 
         /// <summary>校验某个格子能否建塔。只做廉价判断 + 一次 A* 推演（推演结果同时用作预览）。</summary>
@@ -713,7 +779,7 @@ namespace FTProject
             }
             if (!cell.IsBuildable)
             {
-                _blockReason = "Not Buildable Here";
+                _blockReason = TerrainReason(cell);
                 ClearPreview();
                 return;
             }
@@ -882,6 +948,11 @@ namespace FTProject
             switch (key)
             {
                 case "Cannot Build Here": return "超出棋盘范围";
+                case "Build blocked spawn": return "怪物入口不能建塔";
+                case "Build blocked exit": return "终点不能建塔";
+                case "Build blocked obstacle": return "这里有障碍物，不能建塔";
+                case "Build blocked hole": return "空洞上不能建塔";
+                case "Build blocked decor": return "此格仅供通行，不能建塔";
                 case "Not Buildable Here": return "该位置不可建造";
                 case "Tower already there": return "该位置已有防御塔";
                 case "Not enough gold, need {0}": return "金币不足（需要 {0}）";

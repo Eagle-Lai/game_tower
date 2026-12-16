@@ -36,9 +36,8 @@ namespace FTProject
             Pin("Btn_PreviousWave",1,1,-275,-56);
             Pin("Btn_RestartWave",1,1,-481,-56);
             Pin("Btn_Pause",1,1,-662,-56);
-            Pin("Btn_Tower_Normal",0,0,113,88);
-            Pin("Btn_Tower_Power",0,0,287,88);
-            Pin("Btn_Tower_Retard",0,0,461,88);
+            for (int i = 0; i < TowerPresentation.KindCount; i++)
+                Pin("Btn_Tower_" + TowerCodexItem.IconSuffix(i+1),0,0,113+174*i,88);
             Pin("StartButton",1,0,-194,73);
             Pin("SpeedButton",1,0,-460,69);
         }

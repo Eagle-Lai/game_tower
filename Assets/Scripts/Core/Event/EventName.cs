@@ -189,6 +189,7 @@ namespace FTProject
         /// 不可建/已占用的格子不发，A* 未就绪时降级放行（落地仍有 TryBuild 全套校验兜底）。
         /// </summary>
         public const string BuildCellChosenEvent = "BuildCellChosenEvent";
+        public const string BuildCellDismissedEvent = "BuildCellDismissedEvent";
 
         // ------------------------------------------------------------------
         // 波次与流程

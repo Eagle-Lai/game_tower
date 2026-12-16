@@ -30,14 +30,11 @@ namespace FTProject
         /// <summary>箭头占格子的比例（相对格子边长，不是相对精灵原生尺寸）</summary>
         private const float ArrowScale = 0.5f;
 
-        /// <summary>真实路径箭头：白色半透明（现状不变）</summary>
-        private static readonly Color PathColor = new Color(1f, 1f, 1f, 0.75f);
+        /// <summary>当前地面路线使用蓝色箭头。</summary>
+        private static readonly Color PathColor = new Color(.23f, .88f, 1f, .95f);
 
-        /// <summary>
-        /// 预览箭头：红色（2026-10-22 用户定：预览线路显示为红色）。
-        /// 与白色真实路径一眼可分，且"红 = 将要变成这样"的语义比青色更直觉。
-        /// </summary>
-        private static readonly Color PreviewColor = new Color(1f, 0.23f, 0.23f, 0.9f);
+        /// <summary>建造后的绕行路线使用金色箭头。</summary>
+        private static readonly Color PreviewColor = new Color(1f, .77f, .25f, 1f);
 
         /// <summary>箭头精灵的原生世界尺寸（由 Init 从 Sprite 实测，避免写死缩放）</summary>
         private float _arrowNativeSize = 0.64f;
