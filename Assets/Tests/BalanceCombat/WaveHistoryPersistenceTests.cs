@@ -52,6 +52,33 @@ namespace FTProject.Tests
             Storage.SetValue(SaveManager.Instance, _storage);
         }
 
+        [TestCase(false), TestCase(true)]
+        public void SixTowerSaveLeavesLegacyBookIntact(bool sqlite)
+        {
+            Open(sqlite);
+            var old = History();
+            old.version=1;
+            var layout=old.checkpoints[2].layout;
+            layout.towers.Add(new TowerLayoutEntry {row=4,col=5,type=2,level=3,hasInvested=true,investedGold=139});
+            layout.towerCount=layout.towers.Count;
+            var book=new LevelLayoutBook();
+            book.levels.Add(layout);
+            book.waveHistories.Add(old);
+            var raw=JsonUtility.ToJson(book);
+            SaveManager.Instance.SetUserValue("layout/campaign", raw, true);
+            Assert.IsTrue(LevelLayoutStore.TryGet(1,out var migrated,out var history));
+            Assert.AreEqual(1,history.version);
+            Assert.IsFalse(LevelLayoutStore.SaveCapturedLevel(migrated,history));
+            migrated.towerRules=WaveRestartHistory.CurrentVersion;
+            Assert.IsTrue(LevelLayoutStore.SaveCapturedLevel(migrated));
+            Open(sqlite);
+            Assert.IsTrue(SaveManager.Instance.TryGetUserValue("layout/campaign",out var backup));
+            Assert.AreEqual(raw,backup);
+            Assert.IsTrue(LevelLayoutStore.TryGet(1,out var current,out var fresh));
+            Assert.IsNull(fresh);
+            Assert.AreEqual(JsonUtility.ToJson(layout.towers[layout.towerCount-1]),JsonUtility.ToJson(current.towers[current.towerCount-1]));
+        }
+
         private static WaveRestartHistory History(int level = 1, string run = "run-one")
         {
             var result = new WaveRestartHistory { levelId = level, runId = run, contentSignature = "test-content", roundIds = new List<int> { 11, 12, 13 } };
@@ -119,7 +146,7 @@ namespace FTProject.Tests
             Assert.That(LevelLayoutStore.SaveCapturedLevel(history.checkpoints[2].layout, history), Is.True);
             string before = ReadPair(1);
             if (sqlite)
-                _db.Execute("CREATE TRIGGER wave_history_abort BEFORE INSERT ON kv_store WHEN NEW.k='layout/campaign' BEGIN SELECT RAISE(ABORT,'wave-history-test-failure'); END");
+                _db.Execute("CREATE TRIGGER wave_history_abort BEFORE INSERT ON kv_store WHEN NEW.k='" + LevelLayoutStore.StorageKey + "' BEGIN SELECT RAISE(ABORT,'wave-history-test-failure'); END");
             else Directory.CreateDirectory(Path.Combine(_directory, "freetower_kv.json.tmp"));
             LogAssert.Expect(LogType.Warning, new Regex(sqlite ? ".*写入键值.*失败.*" : ".*写入键值文件失败.*", RegexOptions.Singleline));
             history.checkpoints.RemoveAt(2);

@@ -97,6 +97,7 @@ namespace FTProject
         // after stopping/restarting. Teardown only releases the in-memory copy.
         private readonly Dictionary<int, WaveRestartCheckpoint> _waveRestartHistory = new Dictionary<int, WaveRestartCheckpoint>();
         private string _waveHistoryContentSignature;
+        private bool _layoutMigrated;
         private bool _restartWaveConfirmOpen;
         private bool _restoringWave;
         private int _waveRestartRevision;
@@ -406,6 +407,7 @@ namespace FTProject
             _roundCursor = 0;
             _waveRestartCheckpoint = null;
             _waveRestartHistory.Clear();
+            _layoutMigrated = false;
             _waveHistoryContentSignature = BuildWaveHistoryContentSignature();
             // 计划量取自关卡配置本身（回合 → 波次 → 怪物列表），不再依赖评级表。
             _run.expectedWaveCount = _roundIds.Count;
@@ -438,7 +440,10 @@ namespace FTProject
                 "[Flow] 关卡 {0}「{1}」就绪：棋盘 {2}×{3}，格子 {4} 世界单位，回合 {5} 个\n{6}",
                 Level.Id, Level.Name, Map.Cols, Map.Rows, cellSize, _roundIds.Count,
                 AStarManager.Instance.DescribeCurrentPath()));
-            Tips(Localization.Get("Level ready: {0}, click Start to fight", Localization.LevelName(Level.Id, Level.Name)) ?? string.Format("关卡就绪：{0}，点击「开始」迎战", Localization.LevelName(Level.Id, Level.Name)));
+            if (_layoutMigrated)
+                ConfirmView.Show(Localization.Get("Restart this level?"), Localization.Get("Tower rules changed"),
+                    ConfirmType.Warning, RestartLevel, Localization.Get("Restart Level"), Localization.Get("Continue"));
+            else Tips(Localization.Get("Level ready: {0}, click Start to fight", Localization.LevelName(Level.Id, Level.Name)) ?? string.Format("关卡就绪：{0}，点击「开始」迎战", Localization.LevelName(Level.Id, Level.Name)));
 
             // ⑪ 【真机诊断】缺失脚本扫描：延时 1 秒，覆盖 HUD / 资源预加载 / 快照恢复
             //    全部就位后的对象树。无缺失打一行 OK；有缺失则列出"对象路径 + 槽位数"
@@ -484,6 +489,14 @@ namespace FTProject
                 return;
             }
 
+            if (saved.towerRules != WaveRestartHistory.CurrentVersion ||
+                (history != null && (history.version != WaveRestartHistory.CurrentVersion ||
+                 history.contentSignature != _waveHistoryContentSignature)))
+            {
+                _layoutMigrated = true;
+                history = null;
+                saved.runSaved = false;
+            }
             LevelRunMetrics metrics = null;
             if (saved.runSaved && saved.runMetrics != null)
             {
@@ -577,16 +590,9 @@ namespace FTProject
             // 【为什么逐级登记】Normal / Power / Retard 各有 3 个分等级 prefab，升级时要换实例。
             // 这里一次全预载：塔就那么几座，省掉升级瞬间的加载卡顿比省内存更划算。
             // 新增塔型/等级时此处必须同步 —— 漏了会在升级时报"资源加载失败"。
-            keys.Add("Tower_Normal0");
-            keys.Add("Tower_Normal1");
-            keys.Add("Tower_Normal2");
-            keys.Add("Tower_Power0");
-            keys.Add("Tower_Power1");
-            keys.Add("Tower_Power2");
-            keys.Add("Tower_Retard0");
-            keys.Add("Tower_Retard1");
-            keys.Add("Tower_Retard2");
-
+            foreach (var tower in Configs.GetBaseTowers())
+                for (var grade = tower; grade != null; grade = Configs.GetNextLevel(grade))
+                    keys.Add(grade.ResName);
             if (Level.RoundIds != null)
             {
                 for (int i = 0; i < Level.RoundIds.Count; i++)
@@ -700,6 +706,7 @@ namespace FTProject
                     TowerLayoutEntry entry = checkpoint.towers.Find(e => e.row == tower.Cell.Row && e.col == tower.Cell.Col);
                     if (entry == null) { _waveRestartCheckpoint = null; break; }
                     var phase = new TowerSnapshot { row = entry.row, col = entry.col, type = entry.type, level = entry.level };
+                    tower.Flight = default; // enemy-free wave boundary
                     tower.CaptureCheckpointState(phase);
                     if (!phase.HasValidRuntimeState()) { _waveRestartCheckpoint = null; break; }
                     _waveRestartCheckpoint.towerStates.Add(phase);
@@ -1639,7 +1646,7 @@ namespace FTProject
             try
             {
                 System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
-                var text = new System.Text.StringBuilder("wave-history-v1\n");
+                var text = new System.Text.StringBuilder("wave-history-v2\n");
                 System.Action<object> append = row => text.Append(row != null ? row.ToString() : "null").Append('\n');
                 append(Level.Raw); append(Map.Raw); append(Configs.Global != null ? Configs.Global.Raw : null);
                 append(Configs.Global != null ? Configs.Global.RawRules : null);

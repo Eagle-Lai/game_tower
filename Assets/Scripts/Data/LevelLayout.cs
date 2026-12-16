@@ -62,6 +62,7 @@ namespace FTProject
         /// <summary>产生这份记录的那一局的 runId（只有整关通关那次才有，波次写传 null）。</summary>
         public string runId;
         /// <summary>冗余计数：读档时先做一次廉价校验，不必盲信列表长度。</summary>
+        public int towerRules;
         public int towerCount;
         public List<TowerLayoutEntry> towers = new List<TowerLayoutEntry>();
 
@@ -174,7 +175,7 @@ namespace FTProject
     [Serializable]
     public sealed class WaveRestartHistory
     {
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
         public int version = CurrentVersion;
         public int levelId;
         public string runId;
@@ -209,7 +210,9 @@ namespace FTProject
         public const int FormatVersion = 1;
 
         /// <summary>kv_store 里的唯一键。改它等于让老玩家的阵型记录全部失联。</summary>
-        public const string StorageKey = "layout/campaign";
+        public const string StorageKey = "layout/campaign-six";
+        // Read the previous book only until the first copy-on-write. Never overwrite it.
+        private const string LegacyKey = "layout/campaign";
 
         /// <summary>
         /// 是否加密存放。阵型能换来"免费塔"，属于"改了能占便宜"的数据，
@@ -357,6 +360,7 @@ namespace FTProject
                 levelId = levelId,
                 savedAtUnix = SaveSchema.Now(),
                 runId = runId,
+                towerRules = WaveRestartHistory.CurrentVersion,
                 towerCount = entries.Count,
                 towers = entries,
             };
@@ -525,7 +529,8 @@ namespace FTProject
         {
             string json;
             LevelLayoutBook book = null;
-            if (SaveManager.Instance.TryGetUserValue(StorageKey, out json) && !string.IsNullOrEmpty(json))
+            if ((SaveManager.Instance.TryGetUserValue(StorageKey, out json) ||
+                 SaveManager.Instance.TryGetUserValue(LegacyKey, out json)) && !string.IsNullOrEmpty(json))
             {
                 try
                 {
