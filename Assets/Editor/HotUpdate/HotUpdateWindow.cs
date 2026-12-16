@@ -68,6 +68,16 @@ namespace FTProject.EditorTools
             HotUpdatePipeline.StartVerifyOnly();
         }
 
+        [MenuItem(MenuRoot + "10d. 局域网真机联调（HTTP 和 UDP 发现）", false, 118)]
+        public static void ToggleLanServer()
+        {
+            if (HotUpdateLocalServer.IsLan) { HotUpdateLocalServer.Stop(); return; }
+            if (!EditorUtility.DisplayDialog("启动局域网联调",
+                "将通过网络提供 HotUpdateServer 目录内的热更文件，并每秒广播服务端口。请仅在可信网络上开启，调试后点停止服务。",
+                "启动联调", "取消")) return;
+            if (!HotUpdateLocalServer.StartLan(out string error)) Debug.LogError("[HotUpdate] " + error);
+        }
+
         [MenuItem(MenuServer, false, 117)]
         public static void ToggleServer()
         {
@@ -82,7 +92,7 @@ namespace FTProject.EditorTools
             if (HotUpdateLocalServer.Start(HotUpdatePaths.CdnRoot, HotUpdateSettings.VerifyPort, out error))
             {
                 Debug.Log("[HotUpdate] 本地热更服务器：" + HotUpdateLocalServer.Url +
-                          "（模拟器用 http://10.0.2.2:" + HotUpdateSettings.VerifyPort + "，真机请用 python 脚本绑 0.0.0.0）");
+                          "（模拟器用 http://10.0.2.2:" + HotUpdateSettings.VerifyPort + "，真机请使用菜单 10d）");
             }
             else
             {
@@ -176,7 +186,7 @@ namespace FTProject.EditorTools
             bool serverRunning = HotUpdateLocalServer.IsRunning;
             EditorGUILayout.LabelField("本地热更服务器",
                 serverRunning
-                    ? HotUpdateLocalServer.Url + "（已服务 " + HotUpdateLocalServer.ServedCount + " 个请求）"
+                    ? (HotUpdateLocalServer.IsLan ? "局域网 · UDP 发现 · " : "仅本机 · ") + HotUpdateLocalServer.Url + "（已服务 " + HotUpdateLocalServer.ServedCount + " 个请求）"
                     : "未启动（点 10c 或面板按钮启动）");
 
             string phase = HotUpdatePipeline.CurrentPhase;
@@ -360,7 +370,8 @@ namespace FTProject.EditorTools
             {
                 Reveal(File.Exists(HotUpdateLog.FilePath) ? HotUpdateLog.FilePath : HotUpdatePaths.StateDir);
             }
-            if (GUILayout.Button(HotUpdateLocalServer.IsRunning ? "停止本地服务" : "启动本地服务",
+            if (!HotUpdateLocalServer.IsLan && GUILayout.Button("局域网联调", GUILayout.Height(22f))) ToggleLanServer();
+            if (GUILayout.Button(HotUpdateLocalServer.IsRunning ? "停止服务" : "启动本地服务",
                     GUILayout.Height(22f)))
             {
                 ToggleServer();

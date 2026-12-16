@@ -20,15 +20,7 @@ namespace FTProject.EditorTools
     ///   ② 它在 Mono/Unity 里的行为随平台差异较大，出错信息也很难懂。
     ///   直接 TcpListener 手写最小 HTTP 反而稳定、零依赖、错误信息可控。
     ///
-    /// 【为什么不用现成的 hotupdate_server.py】
-    ///   那个脚本要另外开终端（派生进程在 Windows 上无法常驻），而且它顺带做 UDP 广播，
-    ///   在编辑器里跑验证只需要 HTTP。本类只服务"验证"这一个场景；
-    ///   真机联调仍然用 python 脚本（它负责 UDP 自动发现，本类不替代它）。
-    ///
-    /// 【只绑 127.0.0.1】
-    ///   验证是编辑器自己发请求，绑回环即可（也避开防火墙弹窗）。
-    ///   模拟器访问宿主机走 10.0.2.2 → 映射到宿主机回环，同样可用。
-    ///   真机（局域网 IP）请用 python 脚本，它绑 0.0.0.0。
+    /// 默认只监听本机。手动选择局域网联调后，使用客户端现有的 UDP 发现协议。
     ///
     /// 【验证用的请求不走系统代理】
     ///   本机 Clash/TUN 会把 127.0.0.1 的请求劫持到代理并返回 502，
@@ -45,6 +37,8 @@ namespace FTProject.EditorTools
         private static int _port;
         private static long _served;
         private static string _lastError;
+        private static Timer _broadcast;
+        public static bool IsLan => _running && _broadcast != null;
 
         /// <summary>是否正在服务。</summary>
         public static bool IsRunning { get { return _running; } }
@@ -89,6 +83,16 @@ namespace FTProject.EditorTools
         /// </summary>
         public static bool Start(string root, int port, out bool startedNow, out string error)
         {
+            return StartCore(root, port, false, out startedNow, out error);
+        }
+
+        internal static bool StartLan(out string error)
+        {
+            return StartCore(HotUpdatePaths.CdnRoot, HotUpdateSettings.VerifyPort, true, out _, out error);
+        }
+
+        private static bool StartCore(string root, int port, bool lan, out bool startedNow, out string error)
+        {
             error = null;
             startedNow = false;
             if (string.IsNullOrEmpty(root) || !Directory.Exists(root))
@@ -97,7 +101,7 @@ namespace FTProject.EditorTools
                 return false;
             }
 
-            if (_running && _port == port
+            if (_running && (!lan || IsLan) && _port == port
                 && string.Equals(_root, Path.GetFullPath(root), StringComparison.OrdinalIgnoreCase))
             {
                 return true;
@@ -107,7 +111,7 @@ namespace FTProject.EditorTools
 
             try
             {
-                TcpListener listener = new TcpListener(IPAddress.Loopback, port);
+                TcpListener listener = new TcpListener(lan ? IPAddress.Any : IPAddress.Loopback, port);
                 listener.Start();
 
                 _listener = listener;
@@ -117,10 +121,28 @@ namespace FTProject.EditorTools
                 _lastError = null;
                 _running = true;
 
-                _thread = new Thread(AcceptLoop);
+                string servedRoot = _root;
+                _thread = new Thread(() => AcceptLoop(listener, servedRoot, lan));
                 _thread.IsBackground = true;
                 _thread.Name = "FT-HotUpdateHttp";
                 _thread.Start();
+                if (lan)
+                {
+                    byte[] packet = Encoding.ASCII.GetBytes("FTHOTUPD1|port=" + port);
+                    _broadcast = new Timer(_ =>
+                    {
+                        if (!_running || listener != _listener) return;
+                        try
+                        {
+                            using (var udp = new UdpClient(AddressFamily.InterNetwork))
+                            {
+                                udp.EnableBroadcast = true;
+                                udp.Send(packet, packet.Length, new IPEndPoint(IPAddress.Broadcast, FTProject.AOT.BootServerSelection.UdpListenPort));
+                            }
+                        }
+                        catch (Exception ex) { _lastError = "局域网广播失败 " + ex.Message; }
+                    }, null, 0, 1000);
+                }
 
                 Debug.Log("[HotUpdate] 本地热更服务器已启动：" + Url + " → " + _root);
                 startedNow = true;
@@ -128,8 +150,7 @@ namespace FTProject.EditorTools
             }
             catch (Exception e)
             {
-                _running = false;
-                _listener = null;
+                Stop();
                 _lastError = e.Message;
                 error = e.Message;
                 startedNow = false;
@@ -141,6 +162,8 @@ namespace FTProject.EditorTools
         public static void Stop()
         {
             _running = false;
+            _broadcast?.Dispose();
+            _broadcast = null;
             try
             {
                 if (_listener != null)
@@ -159,14 +182,14 @@ namespace FTProject.EditorTools
         // 受理循环
         // ------------------------------------------------------------------
 
-        private static void AcceptLoop()
+        private static void AcceptLoop(TcpListener listener, string root, bool lan)
         {
-            while (_running)
+            while (_running && _listener == listener)
             {
                 TcpClient client = null;
                 try
                 {
-                    client = _listener.AcceptTcpClient();
+                    client = listener.AcceptTcpClient();
                 }
                 catch (Exception)
                 {
@@ -176,7 +199,7 @@ namespace FTProject.EditorTools
 
                 try
                 {
-                    HandleClient(client);
+                    HandleClient(client, root, lan);
                 }
                 catch (Exception e)
                 {
@@ -190,7 +213,7 @@ namespace FTProject.EditorTools
             }
         }
 
-        private static void HandleClient(TcpClient client)
+        private static void HandleClient(TcpClient client, string root, bool lan)
         {
             client.ReceiveTimeout = 5000;
             NetworkStream stream = client.GetStream();
@@ -233,22 +256,32 @@ namespace FTProject.EditorTools
                 decoded = rawPath;
             }
 
-            string relative = decoded.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
-            string full = Path.GetFullPath(Path.Combine(_root, relative));
-
-            // 目录穿越防护：解析后的绝对路径必须仍在根目录内
-            string guard = _root.EndsWith(Path.DirectorySeparatorChar.ToString())
-                ? _root
-                : _root + Path.DirectorySeparatorChar;
-            if (!full.StartsWith(guard, StringComparison.OrdinalIgnoreCase)
-                && !string.Equals(full, _root, StringComparison.OrdinalIgnoreCase))
+            string relative = decoded.TrimStart('/');
+            if (relative.Contains("\\") || relative.Contains(":") || relative.IndexOf('\0') >= 0 ||
+                Array.Exists(relative.Split('/'), segment => segment.StartsWith(".", StringComparison.Ordinal)))
             {
-                WriteText(stream, 403, "Forbidden", "越界路径");
+                WriteText(stream, 403, "Forbidden", "非法路径");
                 return;
+            }
+            string full = root;
+            foreach (var part in relative.Split('/'))
+            {
+                if (part.Length == 0) continue;
+                full = Path.Combine(full, part);
+                if ((Directory.Exists(full) || File.Exists(full)) && (File.GetAttributes(full) & FileAttributes.ReparsePoint) != 0)
+                {
+                    WriteText(stream, 403, "Forbidden", "不提供链接文件");
+                    return;
+                }
             }
 
             if (Directory.Exists(full))
             {
+                if (lan && method != "HEAD")
+                {
+                    WriteText(stream, 403, "Forbidden", "局域网模式不提供目录列表");
+                    return;
+                }
                 if (method == "HEAD")
                 {
                     WriteHeader(stream, 200, "OK", "text/html; charset=utf-8", 0);

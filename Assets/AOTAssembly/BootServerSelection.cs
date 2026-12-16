@@ -20,7 +20,7 @@ namespace FTProject.AOT
     ///   （探测超时 → 跳过热更 → 玩本地旧版本，不报错）。
     ///
     /// 【自动发现怎么工作】
-    ///   电脑上跑 `.workbuddy/tools/hotupdate_server.py`（HTTP 8000 + UDP 广播），
+    ///   编辑器中开启菜单 10d 局域网联调（HTTP 8000 + UDP 广播），
     ///   每秒向局域网广播 "FTHOTUPD1|port=8000"；本类 <see cref="StartDiscovery"/>
     ///   在 Boot 阶段开后台线程监听 UDP 28000，收到广播后取**来源 IP** 拼
     ///   http 地址作为候选 —— 电脑 IP 怎么变都能自动拿到。
@@ -54,18 +54,18 @@ namespace FTProject.AOT
             "http://10.0.2.2:8000",
         };
 
-        // ---------------- UDP 自动发现（与 hotupdate_server.py 配对） ----------------
+        // ---------------- UDP 自动发现（与 HotUpdateLocalServer 配对） ----------------
 
-        /// <summary>UDP 监听端口。**必须与 hotupdate_server.py --udp-port 一致**。</summary>
+        /// <summary>UDP 监听端口。**必须与 编辑器广播端口 一致**。</summary>
         public const int UdpListenPort = 28000;
 
-        /// <summary>广播包魔数前缀。**必须与 hotupdate_server.py 的 MAGIC 一致**。</summary>
+        /// <summary>广播包魔数前缀。**必须与 HotUpdateLocalServer 的 MAGIC 一致**。</summary>
         private const string UdpMagic = "FTHOTUPD1|";
 
         /// <summary>
         /// 未收到任何广播时的监听窗口（秒）。期间常量候选探测在并行跑，不白等。
         ///
-        /// 【2026-10-15 起 1.5s（原 2.5s）】取值依据：hotupdate_server.py 默认
+        /// 【2026-10-15 起 1.5s（原 2.5s）】取值依据：HotUpdateLocalServer 默认
         /// --interval 1.0s，即广播间隔 ≈1s —— 任何长度 ≥1s 的窗口都**必然**收到
         /// 至少一轮广播（间隔 1s + 网络抖动余量）。窗口缩短的直接收益：
         /// "服务器不在场"时最多只多等 1.5s 就回退本地资源（与 1s 探测并存）。

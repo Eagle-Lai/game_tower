@@ -20,9 +20,9 @@ namespace FTProject.EditorTools
     /// 也不占用 IL2CPP 打包的几十分钟。
     ///
     /// 【命令行】
-    ///   Unity.exe -batchmode -projectPath E:\MyTowerGame ^
-    ///     -executeMethod FTProject.EditorTools.ReporterHotfixBuild.Start ^
-    ///     -logFile E:\MyTowerGame\Logs\reporter_build.log
+    ///   &lt;Unity&gt; -batchmode -projectPath "&lt;工程根目录&gt;"
+    ///     -executeMethod FTProject.EditorTools.ReporterHotfixBuild.Start
+    ///     -logFile "&lt;工程根目录&gt;/Logs/reporter_build.log"
     ///   注意：**不加 -quit** —— 流水线由 update tick 驱动，完成/失败都会写状态文件
     ///   Library/FTReporterBuildStatus.txt（START / PHASE / DONE OK / DONE FAIL），
     ///   外部轮询到 DONE 后结束编辑器进程即可。

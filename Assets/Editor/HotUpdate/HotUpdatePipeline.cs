@@ -138,7 +138,7 @@ namespace FTProject.EditorTools
     ///
     /// 【与已有菜单的关系】
     ///   · 菜单 7（BuildApkFull）：DLL ▸ AB ▸ APK，**不出热更服务器的部署**；
-    ///   · 菜单 9（ReporterHotfixBuild）：DLL ▸ AB，部署要另开终端跑 python；
+    ///   · 菜单 9（ReporterHotfixBuild）：DLL ▸ AB，部署后可通过菜单 10d 开启真机联调；
     ///   · 本流水线：DLL ▸ AB ▸ 清单 ▸ 部署 ▸ 上传 ▸ 本地验证，全在编辑器内完成，
     ///     但**不构建 APK**（热更不改包体）。
     ///   三者共用同一批底层实现（PrebuildCommand / HybridCLRDllCopier /
@@ -886,7 +886,7 @@ namespace FTProject.EditorTools
                 }
                 else
                 {
-                    // 端口被占用：可能已经开着官方 python 服务器（或别的工程）。
+                    // 端口被占用：可能已经开着另一个本地服务（或别的工程）。
                     // 能读到版本号就复用它，读不到就只做文件级检查。
                     string existingUrl = "http://127.0.0.1:" + HotUpdateSettings.VerifyPort;
                     string existingVersion;
