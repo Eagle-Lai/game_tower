@@ -207,10 +207,9 @@ namespace FTProject.EditorTools
         //
         // 【手工美术保护】这三张塔图标已由美术提供正式资源（96×96 透明底 PNG）：
         //   UI_TowerIcon_Normal / UI_TowerIcon_Power / UI_TowerIcon_Retard
-        //   生成脚本：.workbuddy/tools/tower_icon_bg_remove.py（截图抠背景 → 裁边补方 → 统一 96）
         // 【为什么必须加这道闸】WriteSprite 是无条件覆盖的（幂等设计），
         //   不加判断的话重跑本菜单会把美术图默默打回程序化占位图 —— 静默视觉回退，最难查。
-        // ★换塔图标请改美术源后跑上面的抠图脚本，不要指望跑本菜单。
+        // 更换塔图标时更新对应的正式透明 PNG。
         private static readonly string[] ManualArtIconNames =
         {
             "UI_TowerIcon_Normal",

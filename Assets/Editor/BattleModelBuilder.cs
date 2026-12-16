@@ -150,6 +150,8 @@ namespace FTProject.EditorTools
             var path = ResTable.Get(key + "_Mesh").EditorPath;
             if (!addr.EditorPath.StartsWith(BattleModelCatalog.Prefabs, StringComparison.Ordinal))
                 throw new InvalidOperationException(key);
+            if (path.EndsWith(".asset", StringComparison.Ordinal))
+                throw new InvalidOperationException("Use Tools/塔防/3D/六塔模型与界面 for generated tower meshes.");
             var material = Palette();
             var importer = (ModelImporter)AssetImporter.GetAtPath(path);
             if (!importer) throw new FileNotFoundException(path);

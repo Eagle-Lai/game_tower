@@ -17,7 +17,7 @@ namespace FTProject.EditorTools
         const string Art = TacticalForgePrefabBuilder.Art;
         const string Revision = Art + "/Portraits/portrait-source-version.txt";
         const string Views = "Assets/Prefabs/UI/";
-        const string PortraitFormat = "battle-model-v004-towers-v005\n";
+        const string PortraitFormat = "battle-model-v004-towers-v010\n";
 
         static string Kind(int type) => TowerCodexItem.IconSuffix(type).ToLowerInvariant();
         public static string PortraitPath(int type, int grade) =>
@@ -61,7 +61,9 @@ namespace FTProject.EditorTools
         }
 
         [MenuItem("Tools/塔防/3D/同步图鉴与建造图标")]
-        public static void Sync()
+        public static void Sync() => Sync(false);
+        public static void SyncTowers() => Sync(true);
+        static void Sync(bool towersOnly)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling ||
                 BuildPipeline.isBuildingPlayer || PrefabStageUtility.GetCurrentPrefabStage() != null)
@@ -75,7 +77,7 @@ namespace FTProject.EditorTools
             var images = new Dictionary<string, byte[]>();
             using (var studio = new Studio())
             {
-                foreach (string key in enemies)
+                if (!towersOnly) foreach (string key in enemies)
                     images.Add(Art + "/Portraits/" + key + ".png", studio.Render(Source(key), 512));
                 for (int i = 0; i < towers.Length; i++)
                 {
@@ -131,7 +133,7 @@ namespace FTProject.EditorTools
                 importer.SetPlatformTextureSettings(android);
                 importer.SaveAndReimport();
             }
-            Bind(enemies);
+            Bind(enemies,towersOnly);
             if (!File.Exists(Revision) || File.ReadAllText(Revision) != PortraitFormat)
             {
                 File.WriteAllText(Revision, PortraitFormat);
@@ -169,7 +171,7 @@ namespace FTProject.EditorTools
             finally { PrefabUtility.UnloadPrefabContents(root); }
         }
 
-        static void Bind(string[] enemies)
+        static void Bind(string[] enemies,bool towersOnly)
         {
             var portraits = enemies.Select(key => new MonsterCodexPortrait {
                 resource = key, sprite = SpriteAt(Art + "/Portraits/" + key + ".png")
@@ -183,8 +185,8 @@ namespace FTProject.EditorTools
             var briefing = AssetDatabase.LoadAssetAtPath<GameObject>(Views + "TacticalBriefingEnemyItem.prefab");
             if (!briefing) throw new InvalidDataException("Missing briefing item");
             var towers = TowerSprites();
-            Update("MonsterCodexView", root => root.GetComponent<MonsterCodexView>().ConfigurePortraits(portraits));
-            Update("LevelDetailView", root => root.GetComponent<LevelDetailView>().ConfigureEnemyPortraits(briefing, portraits));
+            if (!towersOnly) Update("MonsterCodexView", root => root.GetComponent<MonsterCodexView>().ConfigurePortraits(portraits));
+            if (!towersOnly) Update("LevelDetailView", root => root.GetComponent<LevelDetailView>().ConfigureEnemyPortraits(briefing, portraits));
             Update("TowerCodexItem", root =>
             {
                 var card = root.GetComponent<TowerCodexItem>();
@@ -195,6 +197,7 @@ namespace FTProject.EditorTools
             Update("SellConfirmView", root => root.GetComponent<SellConfirmView>().ConfigurePortraits(towers));
             Update("HudView", root =>
             {
+                SixTowerBaker.ExpandHud(root);
                 for (int type = 1; type <= TowerPresentation.KindCount; type++)
                 {
                     string kind = TowerCodexItem.IconSuffix(type);
@@ -231,16 +234,25 @@ namespace FTProject.EditorTools
                 {
                     var model = instance.GetComponent<BattleModel>();
                     bool tower = model.YawPivot;
-                    bool normal = prefab.name.Contains("Normal");
+                    float yaw = prefab.name.Contains("Normal") ? -39 :
+                        prefab.name.Contains("Power") ? 54 : prefab.name.Contains("Retard") ? 24 :
+                        prefab.name.Contains("Flame") ? 29 : prefab.name.Contains("Mortar") ? 48 : 32;
+                    if (tower && !prefab.name.EndsWith("0"))
+                    {
+                        // Open the viewing angle between paired mouths and wings.
+                        yaw = prefab.name.Contains("Normal") ? -24 :
+                            prefab.name.Contains("Power") ? 31 : prefab.name.Contains("Mortar") ? 29 :
+                            prefab.name.Contains("Retard") ? 18 : 14;
+                    }
                     instance.transform.rotation = Quaternion.Euler(0, tower ? 180 : model.LeftWing && !model.LeftLeg ? 147 : !model.Head && model.Segments.Length == 0 ? 151 : 126, 0);
-                    if (tower) model.YawPivot.localRotation = Quaternion.Euler(0, normal ? -32 : 22, 0);
-                    camera.transform.rotation = Quaternion.Euler(tower ? (build ? 38 : 33) : 15, 0, 0);
+                    if (tower) model.YawPivot.localRotation = Quaternion.Euler(0, yaw, 0);
+                    camera.transform.rotation = Quaternion.Euler(tower ? (build ? 29 : 26) : 15, 0, 0);
                     var bounds = model.Parts[0].bounds;
                     foreach (var part in model.Parts) bounds.Encapsulate(part.bounds);
                     camera.transform.position = bounds.center - camera.transform.forward * 10;
                     camera.orthographicSize = bounds.extents.magnitude * 1.04f;
                     float coverage = build ? .94f : !tower ? .91f :
-                        prefab.name.EndsWith("0") ? .63f : prefab.name.EndsWith("1") ? .81f : .94f;
+                        prefab.name.EndsWith("0") ? .78f : prefab.name.EndsWith("1") ? .87f : .94f;
                     Frame(prefab.name, coverage, tower && !build);
                     var result = Read(size);
                     try { return result.EncodeToPNG(); }
