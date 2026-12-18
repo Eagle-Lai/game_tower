@@ -14,8 +14,7 @@ namespace FTProject
     /// 【为什么用环形缓冲而不是 List】每帧 Add 会持续分配；
     /// 固定数组 + 覆盖写是零分配的，也不会有"跑久了内存越来越大"的问题。
     ///
-    /// 【为什么用 unscaledDeltaTime】暂停时 timeScale=0，用 scaled 时间会得到一堆 0 帧，
-    /// 把统计彻底污染（而那恰好是玩家最可能按 F3 的时刻之一）。
+    /// 按真实帧耗时统计，独立于战斗暂停和倍速。
     ///
     /// 快捷键：F3 打印报告（由 GameFlowManager 绑定）
     /// </summary>

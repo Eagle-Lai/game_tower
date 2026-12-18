@@ -20,8 +20,7 @@ namespace FTProject
     /// 【帧数据】来自 ResTable 登记的散帧（Tower_Muzzle_* / Tower_Blast_*），
     ///   懒加载一次后缓存到静态字段，所有塔共享，退关或重试时统一清空。
     ///
-    /// 【节拍】帧率固定 MuzzleFps/BlastFps，用 Time.deltaTime 推进：
-    ///   暂停时 timeScale=0，序列自然冻结，与攻击节奏保持一致。
+    /// 【节拍】按战斗时钟播放序列帧，跟随攻击倍速与暂停。
     /// </summary>
     public class TowerFireFx : MonoBehaviour
     {
@@ -244,7 +243,7 @@ namespace FTProject
             {
                 return;
             }
-            _timer += Time.deltaTime;
+            _timer += GameClock.DeltaTime;
             while (_timer >= _frameSec)
             {
                 _timer -= _frameSec;

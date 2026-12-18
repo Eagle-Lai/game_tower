@@ -20,8 +20,7 @@ namespace FTProject
     /// 【为什么必须是"延迟一帧"的用法】同步链路里 show 完立刻 hide，本帧根本不会渲染遮罩。
     ///   调用方必须先 `Show`，`yield return null` 一帧，再做重活，最后 `Hide`（见 GameFlowManager）。
     ///
-    /// 【时间基准】一律 `unscaledDeltaTime`：切关时 `timeScale` 可能是 0（从暂停界面重开），
-    ///   用缩放时间会让遮罩永远淡不出去。
+    /// 切关淡入淡出使用真实时间，独立于战斗时钟。
     /// </summary>
     public class LevelLoadingMask : MonoBehaviour
     {

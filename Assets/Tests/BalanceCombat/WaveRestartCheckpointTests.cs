@@ -84,6 +84,73 @@ namespace FTProject.Tests
         }
 
         [Test]
+        public void SpeedAndSuspensionAffectOnlyTheBattleClock()
+        {
+            float engineScale = UnityEngine.Time.timeScale;
+            float speed = GameClock.Speed;
+            bool paused = GameClock.IsPaused;
+            bool running = GameClock.IsLevelTimerRunning;
+            double combat = GameClock.CombatElapsedSeconds, level = GameClock.LevelElapsedSeconds;
+            try
+            {
+                GameClock.SetPaused(false);
+                GameClock.RestoreTimers(0, 0, true);
+                GameClock.BeginWave();
+                GameClock.Speed = 1;
+                int frame = UnityEngine.Time.frameCount + 1;
+                GameClock.RefreshFrame(frame, .125f);
+                GameClock.Speed = GameClock.NextTier(GameClock.Speed);
+                GameClock.RefreshFrame(frame, .125f);
+                Assert.AreEqual(.125d, GameClock.LevelElapsedSeconds);
+                Assert.AreEqual(1, GameClock.AnimationSpeed);
+                GameClock.RefreshFrame(++frame, .125f);
+                Assert.AreEqual(.375d, GameClock.LevelElapsedSeconds);
+                Assert.AreEqual(2, GameClock.AnimationSpeed);
+
+                GameClock.Speed = GameClock.NextTier(GameClock.Speed);
+                using (GameClock.BeginManualSimulation())
+                {
+                    GameClock.SetCombatRunning(true);
+                    GameClock.StepManualFrame(.125);
+                    Assert.AreEqual(.375f, GameClock.DeltaTime);
+                    Assert.AreEqual(.125f, GameClock.RealDeltaTime);
+                    Assert.AreEqual(3, GameClock.AnimationSpeed);
+                    Assert.AreEqual(engineScale, UnityEngine.Time.timeScale);
+                    GameClock.SetPaused(true);
+                    GameClock.StepManualFrame(5);
+                    Assert.Zero(GameClock.DeltaTime);
+                    Assert.Zero(GameClock.AnimationSpeed);
+                    Assert.AreEqual(engineScale, UnityEngine.Time.timeScale);
+                    GameClock.SetBackground(true);
+                    GameClock.SetPaused(false);
+                    GameClock.StepManualFrame(5);
+                    Assert.Zero(GameClock.DeltaTime);
+                    GameClock.SetBackground(false);
+                    GameClock.StepManualFrame(.125);
+                    Assert.AreEqual(3, GameClock.Speed);
+                    Assert.AreEqual(.75d, GameClock.CombatElapsedSeconds);
+                    Assert.AreEqual(1.125d, GameClock.LevelElapsedSeconds);
+                    GameClock.SetCombatRunning(false);
+                    GameClock.StepManualFrame(.125);
+                    Assert.AreEqual(3, GameClock.Speed);
+                    Assert.AreEqual(1, GameClock.ActiveSpeed);
+                    Assert.AreEqual(.125f, GameClock.DeltaTime);
+                    Assert.AreEqual(.125f, GameClock.RealDeltaTime);
+                    Assert.AreEqual(1.25d, GameClock.LevelElapsedSeconds);
+                    Assert.AreEqual(.75d, GameClock.CombatElapsedSeconds);
+                    Assert.AreEqual(engineScale, UnityEngine.Time.timeScale);
+                }
+            }
+            finally
+            {
+                GameClock.SetBackground(false);
+                GameClock.SetPaused(paused);
+                GameClock.Speed = speed;
+                GameClock.RestoreTimers(combat, level, running);
+            }
+        }
+
+        [Test]
         public void PauseAndResumeCannotRechargeTheCurrentFrame()
         {
             bool paused = GameClock.IsPaused;

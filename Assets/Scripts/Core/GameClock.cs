@@ -3,31 +3,9 @@ using UnityEngine;
 namespace FTProject
 {
     /// <summary>
-    /// 全局模拟时钟（P2b 新增）——**全工程唯一的速度源**。
-    ///
-    /// 【为什么要一个独立的速度参数，而不是直接用 Time.timeScale】
-    ///   `Time.timeScale` 在本工程里语义已经被**收窄为"暂停开关"**（只允许 0 / 1）。
-    ///   若拿它做倍速，会连带影响所有 unscaled 之外的系统：UI 动画、相机震动、
-    ///   对象池回收倒计时…… 全都会一起变快，而它们本该是"实时"的。
-    ///   所以倍速走独立的 <see cref="Speed"/> 参数，只有真正参与"模拟推进"的系统
-    ///   才消费 <see cref="DeltaTime"/>（消费清单见策划案 §7.3.1）。
-    ///
-    /// 【同帧同值：DeltaTime 必须只有一份】
-    ///   如果各系统各自写 `Time.deltaTime * GameClock.Speed`，同一帧里不同系统读到的
-    ///   Speed 可能不同（改档恰好发生在两帧之间），表现为"怪物走一步、塔的 CD 少两格"。
-    ///   因此 DeltaTime 按**帧号**缓存：同帧内无论谁先取、谁取几次，拿到的都是同一个值。
-    ///
-    /// 【为什么用帧号惰性缓存，而不是只靠 Tick() 主动刷新】
-    ///   Unity 不保证 `Launcher.Update`（驱动 CombatSystem）与 `GameFlowManager.Update`
-    ///   的先后顺序。若只靠 GameFlowManager.Update 里调 Tick()，一旦它的 Update 排在后面，
-    ///   本帧的模拟就会用到上一帧的缓存值（首帧甚至可能是 0）。
-    ///   用帧号做键后，"谁先取谁负责算"，执行顺序就完全无关紧要了 —— Tick() 仍然保留，
-    ///   当作一个"提前算好"的显式入口（也满足程序案里对 Tick() 的要求）。
-    ///
-    /// 【暂停怎么走】暂停仍然靠 `Time.timeScale = 0`：此时 `Time.deltaTime` 为 0，
-    ///   于是 DeltaTime 也为 0，全部模拟自然停摆 —— 倍速与暂停是两条互不写入的通道。
-    ///   2026-10-18 起，暂停的**唯一写入口**是 <see cref="SetPaused"/>（由 GameFlowManager 调），
-    ///   UI 不再各自写 timeScale（旧 PauseView 在 OnEnable/OnDisable 里写，已移除）。
+    /// 经典战役的模拟时钟。每个渲染帧只采样一次档位和未缩放时间，
+    /// 战斗、波次和战斗表现共用这一帧的步长。UI 和输入仍按真实时间运行。
+    /// 暂停、切后台只阻止本时钟推进，保留玩家选定的档位。
     /// </summary>
     public static class GameClock
     {
@@ -40,6 +18,11 @@ namespace FTProject
 
         private static float _speed = 1f;
 
+        private static bool _paused;
+        private static bool _waveRunning;
+        private static float _realDelta;
+        private static double _realElapsed;
+        private static float _frameSpeed = 1f;
         private static float _cachedDelta;
         private static int _cachedFrame = -1;
 
@@ -53,12 +36,12 @@ namespace FTProject
         public static bool IsManualSimulation { get { return _manualSimulation; } }
         private sealed class ManualSimulationScope : System.IDisposable
         {
-            public void Dispose() { _manualSimulation = false; _cachedFrame = -1; _cachedDelta = 0f; }
+            public void Dispose() { _manualSimulation = false; DiscardFrame(); }
         }
         public static System.IDisposable BeginManualSimulation()
         {
             if (_manualSimulation) throw new System.InvalidOperationException("Manual simulation is already active");
-            _manualSimulation = true; _cachedDelta = 0f;
+            _manualSimulation = true; DiscardFrame();
             return new ManualSimulationScope();
         }
         public static void StepManualFrame(double unscaledDelta)
@@ -66,66 +49,65 @@ namespace FTProject
             if (!_manualSimulation) throw new System.InvalidOperationException("BeginManualSimulation must be called first");
             // Preserve the requested fixed simulation step when replay divides it
             // by 3x speed; round once, at the same float DeltaTime boundary as play.
-            _cachedDelta = _background || Time.timeScale <= 0f ? 0f : (float)(System.Math.Max(0d, unscaledDelta) * _speed);
-            if (_levelTimerRunning) _levelElapsed += _cachedDelta;
-            if (_combatTimerRunning) _combatElapsed += _cachedDelta;
+            Advance(unscaledDelta);
         }
 #endif
         private static bool _levelTimerRunning;
 
         /// <summary>
-        /// 当前模拟速度倍率（默认 1）。
+        /// 玩家选择的战斗档位。准备期间可预选，开波后生效。
         /// 设 0 或负数会静默回落到 1 —— 0 会让整个世界无声冻结，是极难排查的状态，
         /// 宁可忽略这次非法写入。
         /// </summary>
         public static float Speed
         {
             get { return _speed; }
-            set { _speed = value > 0f ? value : 1f; }
+            set { _speed = value > 0f && !float.IsInfinity(value) ? value : 1f; }
         }
 
-        /// <summary>
-        /// 当前是否处于暂停态（只认 `Time.timeScale &lt;= 0` 这一种口径）。
-        /// 【为什么把暂停也收到这里】timeScale 在本工程语义收窄为"暂停开关"，
-        ///   而它是全局唯一的一份状态；散在 UI / 流程层各写一次必然出现
-        ///   "界面关了但还停着"或"点了继续其实没恢复"这类互相打架的状态。
-        ///   所以暂停的**写入口**只有 <see cref="SetPaused"/> 一个（GameFlowManager 调用）。
-        /// </summary>
-        public static bool IsPaused
-        {
-            get { return Time.timeScale <= 0f; }
-        }
+        public static bool IsPaused => _paused;
+        public static bool IsStopped => _paused || _background;
 
-        /// <summary>
-        /// 暂停 / 继续的唯一写入口。
-        /// 切换当帧清零步长并保留帧号，避免暂停后消费旧 delta 或重复累计计时。
-        /// </summary>
+        // 战斗从开波开始，战绩计时从第一名敌人生成开始。波间保留选档。
+        public static float ActiveSpeed => _waveRunning ? _speed : 1f;
+        public static void BeginWave() { _waveRunning = true; }
+
+        // 同一帧的真实步长独立于换档，暂停和切后台时冻结。
+        public static float RealDeltaTime { get { Tick(); return _realDelta; } }
+        public static double RealElapsedSeconds => _realElapsed;
+        public static float AnimationSpeed => IsStopped ? 0f : !_waveRunning ? 1f :
+            _levelTimerRunning ? _frameSpeed : _speed;
+
         public static void SetPaused(bool paused)
         {
-            if (IsPaused == paused) return;
-            Time.timeScale = paused ? 0f : 1f;
-            // timeScale does not change Time.deltaTime until the next Unity frame.
-            // Discard the remainder of this frame rather than charging it a second time.
-            _cachedFrame = Time.frameCount;
-            _cachedDelta = 0f;
+            if (_paused == paused) return;
+            _paused = paused;
+            DiscardFrame();
         }
 
-        /// <summary>
-        /// 本帧的模拟步长 = `Time.deltaTime × Speed`。同帧内恒为同一个值。
-        /// 所有"参与模拟推进"的系统都从这里取时间，而不是自己乘 Speed。
-        /// </summary>
+        public static void SetBackground(bool background)
+        {
+            if (_background == background) return;
+            _background = background;
+            DiscardFrame();
+        }
+
+        // 暂停、恢复和回退时都不能重复消费已经计过的这一帧。
+        private static void DiscardFrame()
+        {
+            _cachedFrame = Time.frameCount;
+            _cachedDelta = _realDelta = 0f;
+            _frameSpeed = 0f;
+        }
+
         public static float DeltaTime
         {
-            get
-            {
-                RefreshFrame(Time.frameCount, Time.deltaTime);
-                return _cachedDelta;
-            }
+            get { Tick(); return _cachedDelta; }
         }
 
         /// <summary>
         /// 本关已进行的**游戏内时间**（秒）。进关时归零，见 <see cref="ResetLevelTimer"/>。
-        /// 【语义】不是墙钟时间：×3 倍速下 1 秒墙钟 = 3 秒计时。
+        /// 战斗按模拟时间记录，波间准备按真实秒数记录。
         /// </summary>
         public static float LevelElapsedSec
         {
@@ -140,44 +122,56 @@ namespace FTProject
         /// <summary>开始/重开一关：归零并启动计时（GameFlowManager.InitLevel 调用）。</summary>
         public static void ResetLevelTimer()
         {
+            _realElapsed = 0d;
             _levelElapsed = 0d;
             _combatElapsed = 0d;
             _levelTimerRunning = false;
-            _combatTimerRunning = false;
+            _combatTimerRunning = _waveRunning = false;
             _background = false;
         }
-        public static void StartLevelTimer() { RefreshFrame(Time.frameCount, Time.deltaTime); _levelTimerRunning = true; }
-        public static void SetCombatRunning(bool running) { RefreshFrame(Time.frameCount, Time.deltaTime); _combatTimerRunning = running; }
-        public static void SetBackground(bool background) { _background = background; }
+        public static void StartLevelTimer() { Tick(); _levelTimerRunning = true; }
+        public static void SetCombatRunning(bool running)
+        {
+            Tick();
+            _combatTimerRunning = _waveRunning = running;
+        }
         public static void RestoreTimers(double combatSeconds, double levelSeconds, bool levelStarted)
         {
             _combatElapsed = combatSeconds; _levelElapsed = levelSeconds;
-            _combatTimerRunning = false; _levelTimerRunning = levelStarted;
-            _cachedFrame = Time.frameCount;
-            _cachedDelta = 0f;
+            _combatTimerRunning = _waveRunning = false; _levelTimerRunning = levelStarted;
+            DiscardFrame();
         }
 
         /// <summary>停止计时（结算/退出对局时调用；停止后 LevelElapsedSec 保留最后值供结算读取）。</summary>
         public static void StopLevelTimer()
         {
             _levelTimerRunning = false;
-            _combatTimerRunning = false;
+            _combatTimerRunning = _waveRunning = false;
         }
 
         /// <summary>显式刷新本帧缓存值（调用时机不敏感，见类注释）。</summary>
         public static void Tick()
         {
-            RefreshFrame(Time.frameCount, Time.deltaTime);
+            RefreshFrame(Time.frameCount, Mathf.Min(Time.unscaledDeltaTime, Time.maximumDeltaTime));
         }
         // Public deterministic frame seam also lets EditMode tests verify ordering and speed.
-        public static void RefreshFrame(int frame, float scaledDeltaSeconds)
+        public static void RefreshFrame(int frame, float unscaledDeltaSeconds)
         {
 #if UNITY_EDITOR
             if (_manualSimulation) return;
 #endif
             if (_cachedFrame == frame) return;
             _cachedFrame = frame;
-            _cachedDelta = _background || IsPaused ? 0f : Mathf.Max(0f, scaledDeltaSeconds) * _speed;
+            Advance(unscaledDeltaSeconds);
+        }
+
+        private static void Advance(double unscaledSeconds)
+        {
+            unscaledSeconds = BattleClock.RealSeconds(unscaledSeconds, IsStopped);
+            _realDelta = (float)unscaledSeconds;
+            _realElapsed += unscaledSeconds;
+            _frameSpeed = IsStopped ? 0f : ActiveSpeed;
+            _cachedDelta = (float)(unscaledSeconds * _frameSpeed);
             if (_levelTimerRunning) _levelElapsed += _cachedDelta;
             if (_combatTimerRunning) _combatElapsed += _cachedDelta;
         }
@@ -186,7 +180,8 @@ namespace FTProject
         public static void Reset()
         {
             _speed = 1f;
-            _cachedFrame = -1;   // 强制下一次取值重算，避免残留上一帧缓存
+            _waveRunning = false;
+            DiscardFrame();
         }
 
         /// <summary>是否是一个合法档位（用于校验来自 UI 的请求，防止越界值）。</summary>

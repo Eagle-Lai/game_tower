@@ -64,7 +64,7 @@ namespace FTProject
             // 节流：写在怪身上，避免用"怪 → 时间"的字典（对象池复用时字典键会失效并泄漏）
             if (owner != null)
             {
-                float now = GameClock.LevelElapsedSec;
+                float now = (float)GameClock.RealElapsedSeconds;
                 if (!killing && now < owner.NextDamageTextTime)
                 {
                     return;
@@ -297,7 +297,7 @@ namespace FTProject
 #if UNITY_EDITOR
             if (GameClock.IsManualSimulation) return;
 #endif
-            Advance(GameClock.DeltaTime);
+            Advance(GameClock.RealDeltaTime);
         }
 
 #if UNITY_EDITOR

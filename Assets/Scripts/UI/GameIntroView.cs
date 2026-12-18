@@ -17,10 +17,7 @@ namespace FTProject
     ///   由 GameFlowManager.QuitToSelect 统一拆卸关卡（TeardownLevel）并打开选关。
     ///   本界面不自己拆关卡 —— "UI 只发事件，流程层决定干什么"是本工程的铁律。
     ///
-    /// 【为什么不碰 timeScale】本弹窗是"查阅型"界面，打开期间战斗照常进行
-    ///   （想暂停请用旁边的暂停按钮）。若在这里也压 timeScale，就要处理
-    ///   "暂停界面 → 介绍弹窗"的嵌套恢复顺序，复杂度换不来收益。
-    ///   副作用是关闭必须显式：CloseBtn 直接 UIManager.Close 自己（见下）。
+    /// 查阅介绍期间保留战斗时钟原有的暂停状态。
     ///
     /// 【正文四行是动态文本】Info1..Info4 在 LocalizationPrefabBinder.DynamicNames
     ///   里被排除（运行时代码赋值的节点不挂 TextLocalizer），所以这里在 Awake
@@ -119,8 +116,7 @@ namespace FTProject
             // 【真机诊断埋点】"点回到选关没反应"排查链第一环；
             // 后续链路：QuitToSelectRequestEvent → GameFlowManager.QuitToSelect → TeardownLevel。
             Debug.Log("[Intro] 点击回到选关");
-            // 【2026-10-18】不再在这里写 Time.timeScale：暂停的唯一写入口是
-            //   GameClock.SetPaused(false)，而退出对局走 TeardownLevel 时已经统一解除暂停。
+            // 退出战斗时由 TeardownLevel 统一解除暂停。
             //   UI 再写一次会与流程层状态脱钩（例如把别处设好的暂停态冲掉）。
             EventDispatcher.TriggerEvent(EventName.QuitToSelectRequestEvent);
         }

@@ -10,8 +10,7 @@ namespace FTProject
     /// 为此引入一条补间链、还要保证 DOTween 已初始化，收益为负。
     /// 十来行的协程更可控，也少一处运行时依赖。
     ///
-    /// 【为什么用 unscaledDeltaTime】暂停界面（PauseView）是在 timeScale = 0 下打开的，
-    /// 用 scaled 时间的话它永远不会淡入，直接卡在全透明。
+    /// 使用真实时间，确保暂停和切换倍速时界面淡入时长不变。
     /// </summary>
     public class UIFader : MonoBehaviour
     {

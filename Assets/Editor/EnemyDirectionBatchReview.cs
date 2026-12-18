@@ -131,7 +131,7 @@ namespace FTProject.EditorTools
             _request=JsonUtility.FromJson<Request>(SessionState.GetString(RequestKey,""));
             EnemyDirectionSpec outputSpec;
             _out=(EnemyDirectionRemainingCatalog.TryGetSpec(_request.name,out outputSpec)?"Docs/EnemyDirectionReview/Remaining_20261024":Root)+"/"+_request.name+"/"+_request.revision;
-            Checks.Clear();GameClock.Reset();GameClock.Speed=1;GameClock.SetPaused(false);
+            Checks.Clear();GameClock.Reset();GameClock.SetPaused(false);GameClock.BeginWave();
             var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemy/Enemy_"+_request.name+".prefab");
             _enemy=Object.Instantiate(prefab).GetComponent<BaseEnemy>();
             _enemy.transform.position=Vector3.zero;
@@ -376,7 +376,7 @@ namespace FTProject.EditorTools
         { foreach(string name in new[]{"Idle","Ready","Walk","Run","Attack","Death"})if(info.IsName(name))return name;return info.fullPathHash.ToString(); }
         private static void Finish()
         {
-            GameClock.SetPaused(false);GameClock.Speed=1;
+            GameClock.SetPaused(false);GameClock.Reset();
             File.WriteAllText(_out+"/actual_runtime_checks.txt","Final installed assets; real Unity Play frames; no manual Animator.Update media. Unity "+Application.unityVersion+"\n"+string.Join("\n",Checks));
             Debug.Log("[EnemyDirectionBatchReview] "+_request.name+" checks="+Checks.Count+", failures="+Checks.Count(c=>c.StartsWith("FAIL",StringComparison.Ordinal))+"; "+_out);
             CloseFiles();EditorApplication.isPlaying=false;
@@ -384,7 +384,7 @@ namespace FTProject.EditorTools
         private static void Fail(Exception error)
         {
             if(!string.IsNullOrEmpty(_out))File.WriteAllText(_out+"/exception.txt",error.ToString());
-            Debug.LogException(error);GameClock.SetPaused(false);GameClock.Speed=1;CloseFiles();EditorApplication.isPlaying=false;
+            Debug.LogException(error);GameClock.SetPaused(false);GameClock.Reset();CloseFiles();EditorApplication.isPlaying=false;
         }
         private static void CloseFiles()
         {

@@ -174,7 +174,7 @@ namespace FTProject
             return go;
         }
 
-        /// <summary>界面淡入时长（秒，走 unscaled 时间 —— 暂停界面是在 timeScale=0 下打开的）</summary>
+        /// <summary>界面淡入时长（真实秒数）</summary>
         private const float FadeInSec = 0.12f;
 
         /// <summary>引导期界面的 Resources 相对目录（见 Open 里关于"先有鸡还是先有蛋"的说明）。</summary>

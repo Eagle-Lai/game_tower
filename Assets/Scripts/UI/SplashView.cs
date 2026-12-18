@@ -15,7 +15,7 @@ namespace FTProject
     ///
     /// 【为什么不用 DOTween】本工程虽然装了 DOTween，但**全工程零处使用**。
     /// 为一个 1.5 秒的开屏动画引入新运行时依赖不划算，这里用 Update 里按 unscaled 时间插值，
-    /// 行为完全确定、也能在 timeScale=0 时正常播放。
+    /// 播放时长与战斗时钟无关。
     /// </summary>
     public class SplashView : MonoBehaviour
     {

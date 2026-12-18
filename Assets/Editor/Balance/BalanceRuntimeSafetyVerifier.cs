@@ -33,7 +33,7 @@ namespace FTProject.EditorTools
             root["resourceLoader"] = ResLoader.ImplName;
             root["scope"] = "Safety fault fixtures only. Constructed terminal metrics do not certify gameplay, calibration, or reachability.";
             root["results"] = results; root["injectedFailureLogs"] = _logs;
-            float priorScale = Time.timeScale;
+            bool wasPaused = GameClock.IsPaused;
             Application.logMessageReceived += CaptureLog;
             try
             {
@@ -49,7 +49,7 @@ namespace FTProject.EditorTools
             {
                 Application.logMessageReceived -= CaptureLog;
                 GameFlowManager.Instance.TeardownLevel(); GameClock.StopLevelTimer(); GameClock.Reset();
-                Time.timeScale = priorScale; _scenario = null; _scenarioResult = null; _resourceFaultLocation = null;
+                GameClock.SetPaused(wasPaused); _scenario = null; _scenarioResult = null; _resourceFaultLocation = null;
             }
             bool passed = true; foreach (var item in results) if (!item.Value["passed"].AsBool) passed = false;
             root["passed"] = passed; root["finishedUtc"] = DateTime.UtcNow.ToString("o");
@@ -71,7 +71,7 @@ namespace FTProject.EditorTools
             {
                 try
                 {
-                    Time.timeScale = 1f;
+                    GameClock.SetPaused(false);
                     flow.InitLevel(1);
                     Check(flow.State == GameFlowState.Preparing, "Level 1 must initialize");
                     // Synchronous fixtures share no rendered frame between scenarios. Rebuild the
@@ -130,19 +130,22 @@ namespace FTProject.EditorTools
         {
             var flow = GameFlowManager.Instance;
             StartWave(); Step(FirstSpawnTime() + .0625f);
+            float unityScale = Time.timeScale;
             foreach (float speed in GameClock.Tiers)
             {
-                GameClock.Speed = speed;
+                EventDispatcher.TriggerEvent<float>(EventName.GameSpeedChangeRequestEvent, speed);
+                Check(GameClock.Speed == speed && Time.timeScale == unityScale, "speed only affects simulation");
                 double combat = GameClock.CombatElapsedSeconds, level = GameClock.LevelElapsedSeconds;
                 int gold = PlayerDataManager.Instance.Gold, count = flow.RunMetrics.successfulSpawned;
                 EventDispatcher.TriggerEvent(EventName.PauseToggleRequestEvent);
-                Check(GameClock.IsPaused && Time.timeScale == 0f, "real pause event freezes timeScale");
+                Check(GameClock.IsPaused && Time.timeScale == unityScale, "pause only freezes simulation");
                 for (int i = 0; i < 4; i++) { Step(.0625f); EventDispatcher.TriggerEvent(EventName.UpdateEvent); }
                 Check(GameClock.CombatElapsedSeconds == combat && GameClock.LevelElapsedSeconds == level &&
                     PlayerDataManager.Instance.Gold == gold && flow.RunMetrics.successfulSpawned == count,
                     "pause freezes both clocks, spawning and money at each speed");
                 EventDispatcher.TriggerEvent(EventName.ResumeRequestEvent);
                 Step(.0625f);
+                Check(GameClock.Speed == speed && Time.timeScale == unityScale, "resume preserves both rates");
                 Check(GameClock.CombatElapsedSeconds == combat + .0625d * speed &&
                     GameClock.LevelElapsedSeconds == level + .0625d * speed, "resume adds exactly the next step without catch-up");
             }

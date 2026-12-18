@@ -52,7 +52,7 @@ namespace FTProject.EditorTools
                 _camera = MakeCamera(SceneManager.GetActiveScene(), false);
                 _camera.orthographicSize = 3.1f;
                 _camera.transform.position = new Vector3(0,1,-10);
-                GameClock.Reset(); GameClock.SetPaused(false);
+                GameClock.Reset(); GameClock.SetPaused(false); GameClock.BeginWave();
                 _demo = Spawn(Vector2.up);
                 _demo.name = "AdvancedHen - real BaseEnemy.Tick direction demo";
                 _demo.transform.position = Corners[0];
@@ -66,6 +66,7 @@ namespace FTProject.EditorTools
                 string previous = SessionState.GetString("AdvancedHenDirectionReview.PreviousScene", "");
                 if (!string.IsNullOrEmpty(previous))
                 {
+                    GameClock.Reset(); GameClock.SetPaused(false);
                     SessionState.EraseString("AdvancedHenDirectionReview.PreviousScene");
                     EditorSceneManager.OpenScene(previous);
                 }
