@@ -1,0 +1,159 @@
+{
+  "name": "B3D_Enemy_Porky",
+  "folder": "Enemies",
+  "source": "../v004/B3D_Enemy_Porky.ma",
+  "source_sha256": "dc85ce1df72cee4f551f54048b5205d141e54435c315fc7f81304d6f469b4e09",
+  "files": {
+    "B3D_Enemy_Porky.ma": {
+      "bytes": 746097,
+      "sha256": "363166d67c3a9dae1428f4791d2e381b675dbd0146aeb6988d2415e20eea3244"
+    },
+    "B3D_Enemy_Porky.fbx": {
+      "bytes": 376592,
+      "sha256": "8d08cf6a36abfc27201c8b5543e1566403ad1bb1d5cc15572777d3be9e9358c1"
+    }
+  },
+  "maya": "2025",
+  "unit": "cm",
+  "axis": "Y",
+  "fps": 24,
+  "selection": [
+    "|B3D_Enemy_Porky"
+  ],
+  "animation": "四蹄短步交替，卷尾和耳尖颤动。受击后前蹄先折，后身侧倒。",
+  "clips_inclusive": {
+    "Death": [
+      0,
+      18
+    ],
+    "Run": [
+      20,
+      39
+    ]
+  },
+  "loop": [
+    "Run"
+  ],
+  "rig": {
+    "root": "Visual/J_Root",
+    "joints": 20,
+    "skinClusters": 5,
+    "vertices": 1582,
+    "triangles": 3000,
+    "maxInfluences": 2,
+    "animationCurves": 69,
+    "legs": [
+      [
+        "R_Hind_Upper",
+        "R_Hind_Knee",
+        "R_Hind_Foot"
+      ],
+      [
+        "L_Fore_Upper",
+        "L_Fore_Knee",
+        "L_Fore_Foot"
+      ],
+      [
+        "L_Hind_Upper",
+        "L_Hind_Knee",
+        "L_Hind_Foot"
+      ],
+      [
+        "R_Fore_Upper",
+        "R_Fore_Knee",
+        "R_Fore_Foot"
+      ]
+    ],
+    "influences": {
+      "Body": [
+        "Chest",
+        "Core"
+      ],
+      "Head": [
+        "L_Ear",
+        "R_Ear",
+        "Skull"
+      ],
+      "Tail": [
+        "TailBase",
+        "TailTip"
+      ],
+      "LeftLeg": [
+        "Chest",
+        "Core",
+        "L_Fore_Foot",
+        "L_Fore_Knee",
+        "L_Fore_Upper",
+        "R_Hind_Foot",
+        "R_Hind_Knee",
+        "R_Hind_Upper"
+      ],
+      "RightLeg": [
+        "Chest",
+        "Core",
+        "L_Hind_Foot",
+        "L_Hind_Knee",
+        "L_Hind_Upper",
+        "R_Fore_Foot",
+        "R_Fore_Knee",
+        "R_Fore_Upper"
+      ]
+    },
+    "editing": "J_Root 下的关节使用本地曲线。移动与朝向由战斗逻辑控制。"
+  },
+  "fbx": "2020.3.6",
+  "fbxmaya_sha256": "c3f3a83cda2bc839b5f3e05821d6d392a997ec6732490b7f714fc733c5244a08",
+  "export": {
+    "selected_only": true,
+    "bake_animation": true,
+    "start_frame": 0,
+    "end_frame": 39,
+    "step": 1,
+    "up_axis": "y",
+    "embed_media": false,
+    "fbx_version": "FBX202000",
+    "ascii": false,
+    "cameras": false,
+    "lights": false,
+    "constraints": false,
+    "smoothing_groups": true,
+    "triangulate": true
+  },
+  "unity": {
+    "version": "2022.3.62f2",
+    "rig": "Generic",
+    "material": "Assets/Art/Battle3D/Materials/BattlePalette.mat",
+    "model": "Assets/Art/Battle3D/Models/Enemies/B3D_Enemy_Porky.fbx",
+    "prefab": "Assets/Prefabs/Battle3D/Enemies/B3D_Enemy_Porky.prefab",
+    "preview_controller": "Assets/Art/Battle3D/Animations/B3D_Enemy_Porky_Preview.controller",
+    "rebuild": "选中 FBX 后执行 Tools/塔防/3D/Build selected FBX",
+    "runtime": "BattleMotion 按战斗位移或消散进度采样，图鉴使用真实时间。",
+    "review_scene": "Assets/Scenes/model_review.unity",
+    "hitHeight": 0.253,
+    "hpHeight": 0.676
+  },
+  "production": {
+    "date": "2026-12-17",
+    "tools": [
+      "Maya 2025 standalone",
+      "MFnSkinCluster.setWeights",
+      "setKeyframe",
+      "fbxmaya"
+    ],
+    "reuse": "使用工程原始 v004 网格、UV、顶点色与材质。按网格连通分块绑定。保留原资产，未引入外部模型、动作或插件。",
+    "discovery": [
+      "2026-12-17. Maya MCP get_session_info (Maya 2025, modified scene). Local maya-rigging and maya-animation, DCC-MCP marketplace Maya rigging, Autodesk App Store Maya 2025 multi leg creature autorig, Autodesk MFnSkinCluster. No verified transferable template for these custom meshes. Isolated Maya standalone with native skin and FBX export, same project only."
+    ]
+  },
+  "gait": {
+    "Run": {
+      "stride_m": 0.41,
+      "framesPerCycle": 19,
+      "style": "heavy",
+      "lift_cm": 5.1
+    },
+    "Death": {
+      "roll_deg": 89
+    }
+  }
+}
