@@ -43,14 +43,17 @@ namespace FTProject
     /// </summary>
     public static class BoardGeometry
     {
+        public static Vector2 Origin(int rows, int cols, float cellSize) =>
+            new Vector2(-cols * cellSize * .5f, rows * cellSize * .5f);
+
         /// <summary>格子中心的局部坐标（相对棋盘原点）</summary>
-        public static Vector2 CellCenterLocal(int row, int col, float cellSize)
+        public static Vector2 CellCenterLocal(float row, float col, float cellSize)
         {
             return new Vector2((col + 0.5f) * cellSize, -(row + 0.5f) * cellSize);
         }
 
         /// <summary>格子中心的世界坐标</summary>
-        public static Vector2 CellCenter(int row, int col, float cellSize, Vector2 origin)
+        public static Vector2 CellCenter(float row, float col, float cellSize, Vector2 origin)
         {
             return origin + CellCenterLocal(row, col, cellSize);
         }
@@ -60,6 +63,15 @@ namespace FTProject
         {
             Vector2 v = CellCenter(row, col, cellSize, origin);
             return new Vector3(v.x, v.y, 0f);
+        }
+
+        public static bool ScreenToCell(Vector2 screen, float cellSize, Vector2 origin,
+            int rows, int cols, out int row, out int col)
+        {
+            row = col = -1;
+            var camera = Camera.main;
+            return camera && BattleProjection.Pick(camera, screen, BattleStage.Active, out var hit)
+                && WorldToCell(hit, cellSize, origin, rows, cols, out row, out col);
         }
 
         /// <summary>世界坐标 → 格子索引（纯数学除法，不依赖物理）</summary>

@@ -53,14 +53,35 @@ namespace FTProject
             if (!previewTarget && (!shot.enemy || !shot.enemy.IsAlive || shot.spawn != shot.enemy.SpawnId)) return;
             V target = previewTarget ? previewTarget.HitAnchor.position : HitPosition(shot.enemy);
             Vector2 destination = previewTarget ? BattleProjection.ToLogic(previewTarget.transform.position) : shot.enemy.Position;
-            int level = t.Config.Level;
-            var ink = new ShotColors(level, Orange, Hot);
-            float gone = Vector2.Distance(t.Position,shot.position);
-            float left = Vector2.Distance(destination,shot.position);
+            DrawHoming(view, BattleProjection.ToWorld(t.Position), BattleProjection.ToWorld(shot.position),
+                BattleProjection.ToWorld(destination), target, t.Config.Level, dt, true);
+        }
+
+        public void Missile(AOT.IBattleActor tower, V start, V position, V hit, int grade, bool effects)
+        {
+            DrawHoming(tower as BattleModel, start, position, new V(hit.x,0,hit.z), hit, grade, _frameDelta, effects);
+        }
+
+        void DrawHoming(BattleModel view, V start, V position, V destination, V target, int level, float dt, bool effects)
+        {
+            float gone = V.Distance(start,position);
+            float left = V.Distance(destination,position);
             float progress = gone/Max(.001f,gone+left);
-            V socket = view.LaunchPosition - BattleProjection.ToWorld(t.Position);
-            V point = BattleProjection.ToWorld(shot.position) + socket*(1-progress);
+            V socket = view ? view.LaunchPosition - start : V.up * (.81f*Cell);
+            V point = position + socket*(1-progress);
             point += V.up*(target.y*progress+1.22f*Cell*progress*(1-progress));
+            V heading = (target-point).normalized;
+            if (view)
+            {
+                if (effects) AdvanceTrail(view, point, dt, new ShotColors(level, Orange, Hot));
+                else view.LastFlight = point;
+                if (effects) heading = view.FlightHeading;
+            }
+            DrawMissile(point,heading,target,progress,level,effects);
+        }
+
+        void AdvanceTrail(BattleModel view, V point, float dt, ShotColors ink)
+        {
             V step = point - view.LastFlight;
             if (step.sqrMagnitude > .000001f && dt > 0)
             {
@@ -85,10 +106,15 @@ namespace FTProject
                     view.LastFlight += view.FlightHeading*(stride*count);
                 }
             }
-            V heading = view.FlightHeading;
+        }
+
+        void DrawMissile(V point, V heading, V target, float progress, int level, bool effects)
+        {
+            var ink = new ShotColors(level, Orange, Hot);
             V side = Across(heading);
             float scale = level == 3 ? 1.51f : level == 2 ? 1.36f : 1.16f;
             Solid(_rocket,point,heading,scale);
+            if (!effects) return;
             V nose = point+heading*(.219f*Cell*(scale/1.16f))+_eye*(.092f*Cell);
             Stamp(nose,.094f,Hot,.84f,Glint);
             V motor = point-heading*(.256f*Cell*(scale/1.16f));
@@ -273,15 +299,26 @@ namespace FTProject
         void ShellFlight(in TowerVisualState t, BattleModel view)
         {
             var shot = t.Flight;
-            int level = t.Config.Level;
-            var ink = new ShotColors(level, Amber, Hot);
             float u = Clamp01(1-shot.remaining/Max(.001f,t.Config.FlightSeconds));
-            V ground = BattleProjection.ToWorld(shot.point,.052f*Cell);
-            V origin = view.LaunchPosition;
+            Shell(view.LaunchPosition, BattleProjection.ToWorld(shot.point,.052f*Cell), u,
+                t.Config.Level, shot.bullet.AoeRadius, true);
+        }
+
+        // A zero radius delegates the warning outline to a mode with a non-circular blast.
+        public void Shell(V origin, V ground, float progress, int grade, float radius, bool effects)
+        {
+            int level = grade;
+            float u = Clamp01(progress);
+            var ink = new ShotColors(level, Amber, Hot);
             V Arc(float s) => V.Lerp(origin,ground,s) + V.up*(5.6f*Cell*s*(1-s));
             V p = Arc(u);
             V dir = (ground-origin+V.up*(5.6f*Cell*(1-2*u))).normalized;
             Solid(_shell,p,dir,1.08f+.125f*(level-1));
+            if (!effects)
+            {
+                if (radius > 0) _fx.Ring(ground,radius*Cell,.024f*Cell,Orange,2,true);
+                return;
+            }
             // Sample the actual parabola. Its trail rounds the apex with the shell.
             V last = p-dir*(.14f*Cell);
             V side = Across(dir);
@@ -319,7 +356,7 @@ namespace FTProject
 
             // This is the only ground target. The fixed dashed line is always
             // the real damage radius, while the inner light counts down to impact.
-            float radius = shot.bullet.AoeRadius;
+            if (radius <= 0) return;
             GroundLight(ground,radius*.97f,Orange,.09f+.46f*u*u*u);
             _fx.Ring(ground,radius*Cell,.024f*Cell,Orange,2,true);
             GroundWave(ground,radius*Max(.094f,1-u)*1.16f,Hot,.91f);

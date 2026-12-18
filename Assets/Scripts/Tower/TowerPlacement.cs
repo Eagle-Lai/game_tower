@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.Rendering;
 
 namespace FTProject
@@ -79,8 +78,8 @@ namespace FTProject
         private bool _tapPending;
         /// <summary>按下那一刻指针是否在 UI 上（抬起时 UI 可能已被自己隐藏，必须留快照）</summary>
         private bool _pressOverUi;
-        /// <summary>点按允许的最大起落点位移（像素）。超过即认为是拖动而不是点选。</summary>
-        private const float TapSlopPx = 12f;
+        /// <summary>只有可建造的地面焦点才打开建造菜单。</summary>
+        internal CellData BuildCell => HasBuildMenuFocus ? _groundFocus : null;
 
         public bool IsPlacing { get { return _active; } }
 
@@ -94,7 +93,6 @@ namespace FTProject
         private void OnEnable()
         {
             EventDispatcher.AddEventListener<int, int>(EventName.BuildTowerRequestEvent, OnBuildRequest);
-            EventDispatcher.AddEventListener(EventName.CancelBuildRequestEvent, OnCancelRequest);
             // 拖拽建造（2026-10-14）：HudView 长按塔按钮触发
             EventDispatcher.AddEventListener<int, int>(EventName.TowerDragBeginEvent, OnDragBegin);
             EventDispatcher.AddEventListener<BaseTower>(EventName.DestroyTower, OnSelectedTowerDestroyed);
@@ -103,7 +101,6 @@ namespace FTProject
         private void OnDisable()
         {
             EventDispatcher.RemoveEventListener<int, int>(EventName.BuildTowerRequestEvent, OnBuildRequest);
-            EventDispatcher.RemoveEventListener(EventName.CancelBuildRequestEvent, OnCancelRequest);
             EventDispatcher.RemoveEventListener<int, int>(EventName.TowerDragBeginEvent, OnDragBegin);
             EventDispatcher.RemoveEventListener<BaseTower>(EventName.DestroyTower, OnSelectedTowerDestroyed);
             Deselect();
@@ -154,11 +151,10 @@ namespace FTProject
                 ExitPlacement(false);
             }
             EnterPlacement(type, level, true);
-        }
-
-        private void OnCancelRequest()
-        {
-            ExitPlacement(false);
+            // 第一次超过拖动阈值的帧也可能正好是松手帧，兼容 EventSystem 晚于 Update 执行。
+            var contact = BattlePointer.Contact;
+            if (_active && contact.up)
+                UpdatePlacement(contact.position, false, true, BattlePointer.OverUI(contact.position));
         }
 
         /// <summary>经典放置态入口（快速点塔按钮）：保留原交互 —— ghost 跟鼠标、点击落子。</summary>
@@ -213,7 +209,6 @@ namespace FTProject
                 Vector3 w = ScreenToWorld(BattlePointer.Position);
                 _ghost.transform.position = BattleProjection.Anchor(w);
             }
-            EventDispatcher.TriggerEvent(EventName.BuildingTower);
             if (_dragMode)
             {
                 Tips(Localization.Get("{0}: drag onto a buildable tile and release to place", cfg.DisplayName)
@@ -253,7 +248,6 @@ namespace FTProject
             ShowGrid(false);
             HideRange();
             DestroyGhost();
-            EventDispatcher.TriggerEvent(EventName.CancelBuildRequestEvent);
         }
 
         private void CreateGhost(TowerConfig cfg)
@@ -362,7 +356,7 @@ namespace FTProject
                 _groundFocus = cell;
                 ShowGrid(true);
                 board.SetHighlight(row,col,CellHighlight.Buildable);
-                EventDispatcher.TriggerEvent<int,int>(EventName.BuildCellChosenEvent,row,col);
+                GameAudio.Play(SoundCue.UiClick);
                 return;
             }
             Select(hit);
@@ -427,7 +421,6 @@ namespace FTProject
                 board.ResetHighlight(cell.Row,cell.Col);
             ClearPreview();
             ShowGrid(false);
-            EventDispatcher.TriggerEvent(EventName.BuildCellDismissedEvent);
         }
 
         public void Select(BaseTower tower)
@@ -451,10 +444,9 @@ namespace FTProject
             ApplySelectionHighlight(_selected);
             // 【真机诊断埋点】选中切换成功（重复点同一座塔会在上方相等判断处静默返回）
             Debug.Log("[Place] Select: " + tower.name);
-            EventDispatcher.TriggerEvent<BaseTower>(EventName.TowerSelectedEvent, _selected);
         }
 
-        /// <summary>取消选中：广播事件（UI 据此关闭面板）。</summary>
+        /// <summary>取消选中并清除场景高亮，HUD 在刷新时同步收起面板。</summary>
         public void Deselect()
         {
             ClearGroundFocus();
@@ -465,7 +457,6 @@ namespace FTProject
             }
             ClearSelectionHighlight(_selected);
             _selected = null;
-            EventDispatcher.TriggerEvent(EventName.TowerDeselectedEvent);
         }
 
         private void OnSelectedTowerDestroyed(BaseTower tower)
@@ -476,7 +467,7 @@ namespace FTProject
         /// <summary>
         /// 升级（换实例）后把选中态从旧塔迁到新塔。
         /// 若升级的正是当前选中的塔，则静默改指向（不发 Deselect，避免面板闪烁关闭）。
-        /// 面板随后通过 TowerUpgradeSuccess 事件重新读 SelectedTower 刷新。
+        /// 界面在下一次刷新时直接读取 SelectedTower。
         /// </summary>
         public void ReselectAfterSwap(BaseTower old, BaseTower newer)
         {
@@ -629,15 +620,14 @@ namespace FTProject
         {
             if (_blockedUntil > 0 && Time.unscaledTime >= _blockedUntil)
                 ClearGroundFocus();
-            bool down = Input.GetMouseButtonDown(0);
-            bool up = Input.GetMouseButtonUp(0);
-            bool cancel = !BattlePointer.Valid || Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.Escape);
-            if (!_active && !down && !up && !cancel) return;
+            var input = BattlePointer.Contact;
+            bool cancel = !input.valid || Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.Escape);
+            if (!_active && !input.down && !input.up && !cancel) return;
             bool consumed = CameraController.Instance && CameraController.Instance.IsTouchViewGestureConsumed;
-            ProcessPointer(BattlePointer.Position, down, up, (down || up) && IsPointerOverUI(), cancel, consumed);
+            ProcessPointer(input.position, input.down, input.up,
+                (input.down || input.up) && BattlePointer.OverUI(input.position), cancel, consumed);
         }
 
-        // Sample once. A release always uses its own screen position, even after a drag or pinch.
         private void ProcessPointer(Vector2 pointer, bool down, bool up, bool overUi, bool cancel, bool consumed)
         {
             if (cancel)
@@ -661,7 +651,7 @@ namespace FTProject
             }
             if (!up) return;
             bool tap = _tapPending && !_pressOverUi && !overUi && !consumed
-                && (pointer - _pressPos).sqrMagnitude <= TapSlopPx * TapSlopPx;
+                && AOT.BattleContact.IsTap(pointer, _pressPos);
             _tapPending = false;
             _pressOverUi = false;
             // 快速点按可能在同一帧按下、抬起并先由 UI 关闭菜单。
@@ -858,7 +848,7 @@ namespace FTProject
                 return;
             }
 
-            // 建成功后退出放置模式（HudView 收到 BuildTowerSuccess 会复位按钮）
+            // 建造成功后退出放置模式，HUD 从 IsPlacing 读取按钮状态。
             ExitPlacement(true);
         }
 
@@ -889,34 +879,6 @@ namespace FTProject
                 return Vector3.zero;
             }
             return BattleProjection.Pick(cam, screenPos, BattleStage.Active, out var p) ? (Vector3)p : Vector3.zero;
-        }
-
-        /// <summary>
-        /// 指针是否悬在 UI 上。
-        /// 【2026-10-14 升级：触摸感知】原版只查 IsPointerOverGameObject()（无参 = 鼠标指针 -1），
-        /// 真机触摸的 pointerId ≥ 0，会恒返回 false —— 经典模式下"点 HUD 按钮顺手落塔"、
-        /// 拖拽模式下"松手误判成棋盘内"都可能出现。现在：有任何活动触摸时逐一查
-        /// IsPointerOverGameObject(fingerId)，两者任一命中即算 overUi。
-        /// 编辑器（鼠标）行为不变。
-        /// </summary>
-        private static bool IsPointerOverUI()
-        {
-            EventSystem es = EventSystem.current;
-            if (es == null)
-            {
-                return false;
-            }
-            if (Input.touchCount > 0)
-            {
-                for (int i = 0; i < Input.touchCount; i++)
-                {
-                    if (es.IsPointerOverGameObject(Input.GetTouch(i).fingerId))
-                    {
-                        return true;
-                    }
-                }
-            }
-            return es.IsPointerOverGameObject();
         }
 
         private static void Tips(string msg)

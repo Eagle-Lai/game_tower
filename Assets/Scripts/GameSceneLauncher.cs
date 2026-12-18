@@ -13,9 +13,11 @@ namespace FTProject
     /// 该脚本与全部引用由「Tools ? 塔防 ? 搭建 main 场景」自动生成并连线，
     /// 一般情况下不需要手动改。
     /// </summary>
+    [DefaultExecutionOrder(-10000)]
     public class GameSceneLauncher : MonoBehaviour
     {
         [Header("流程")]
+        public Launcher campaignLauncher;
         public GameFlowManager flowManager;
 
         [Header("视图")]
@@ -28,6 +30,9 @@ namespace FTProject
         public Transform towerRoot;
         public Transform enemyRoot;
 
+        private GameObject _modePrefab;
+        private SharedBattleControls _controls;
+
         private void Awake()
         {
             if (!Validate())
@@ -36,7 +41,24 @@ namespace FTProject
                 return;
             }
 
+            _controls = new SharedBattleControls(boardRoot.parent);
+            _modePrefab = ModeCoordinator.PendingMode;
+            if (_modePrefab)
+            {
+                // Keep the scene camera, EventSystem, canvas and BattleRoot. Do not boot
+                // the campaign save, tower placement or flow listeners for another ruleset.
+                campaignLauncher.gameObject.SetActive(false);
+                flowManager.gameObject.SetActive(false);
+                towerRoot.gameObject.SetActive(false);
+                boardRoot.gameObject.SetActive(false);
+                pathRoot.gameObject.SetActive(false);
+                var background = boardRoot.parent.Find("Background");
+                if (background) background.gameObject.SetActive(false);
+                return;
+            }
+
             // 注入流程管理器
+            flowManager.Controls = _controls;
             flowManager.boardView = boardView;
             flowManager.pathArrowView = pathArrowView;
             flowManager.boardRoot = boardRoot;
@@ -45,6 +67,23 @@ namespace FTProject
             flowManager.enemyRoot = enemyRoot;
 
             StartCoroutine(EnsureReporterWhenResourcesReady());
+        }
+
+        private void Start()
+        {
+            if (!_modePrefab) return;
+            CameraController.Instance.ManualView = true;
+            _controls.Audio = AudioRuntime.ForScene(transform);
+            AOT.ModePort.CreateBattleControls = () => _controls;
+            Instantiate(_modePrefab, transform, false);
+        }
+
+        private void OnDestroy()
+        {
+            if (!_modePrefab || _controls == null) return;
+            AOT.ModePort.CreateBattleControls = null;
+            _controls.Close();
+            ResLoader.Instance.Release(_modePrefab.name);
         }
 
         private System.Collections.IEnumerator EnsureReporterWhenResourcesReady()
@@ -130,6 +169,7 @@ namespace FTProject
         private bool Validate()
         {
             bool ok = true;
+            ok &= Check(campaignLauncher, "campaignLauncher");
             ok &= Check(flowManager, "flowManager");
             ok &= Check(boardView, "boardView");
             ok &= Check(pathArrowView, "pathArrowView");

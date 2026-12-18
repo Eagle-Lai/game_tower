@@ -43,15 +43,6 @@ namespace FTProject
         // 建造 / 拆除
         // ------------------------------------------------------------------
 
-        /// <summary>进入建造态（塔跟随鼠标）</summary>
-        public const string BuildingTower = "BuildingTower";
-
-        /// <summary>建造成功，参数：BaseTower</summary>
-        public const string BuildTowerSuccess = "BuildTowerSuccess";
-
-        /// <summary>建造失败（参数：string 原因，供 UI 直接展示）</summary>
-        public const string BuildTowerFail = "BuildTowerFail";
-
         /// <summary>塔被销毁，参数：BaseTower</summary>
         public const string DestroyTower = "DestroyTower";
 
@@ -68,21 +59,8 @@ namespace FTProject
         /// </summary>
         public const string TowerSoldEvent = "TowerSoldEvent";
 
-        /// <summary>选中一座已建造的塔（用于打开塔信息面板），参数：BaseTower</summary>
-        public const string TowerSelectedEvent = "TowerSelectedEvent";
-
-        /// <summary>取消选中塔</summary>
-        public const string TowerDeselectedEvent = "TowerDeselectedEvent";
-
         /// <summary>请求升级选中的塔，参数：BaseTower</summary>
         public const string TowerUpgradeRequestEvent = "TowerUpgradeRequestEvent";
-
-        /// <summary>升级成功，参数：BaseTower（升级后的**新实例**）。
-        /// 【为什么必须带参】升级采用"换实例"，旧的 BaseTower 已被销毁并归还对象池。
-        /// UI 必须拿新实例刷新，任何缓存的旧引用都是失效对象。
-        /// 【不要用 BuildTowerSuccess 代替】那个事件的语义是"新建了一座塔"，
-        /// HudView 收到会退出放置态并复位按钮，升级时发它会把 HUD 状态搅乱。</summary>
-        public const string TowerUpgradeSuccess = "TowerUpgradeSuccess";
 
         /// <summary>请求出售选中的塔，参数：BaseTower</summary>
         public const string TowerSellRequestEvent = "TowerSellRequestEvent";
@@ -116,22 +94,17 @@ namespace FTProject
         /// <summary>请求关闭关卡选择界面（回到当前对局 / 退出）</summary>
         public const string CloseSelectRequestEvent = "CloseSelectRequestEvent";
 
-        /// <summary>
-        /// 请求打开暂停菜单弹窗（PauseView：继续 / 重开 / 设置 / 退出选关）。
-        /// 【2026-10-18 语义收窄】改成**纯菜单入口**，不再暂停游戏：
-        ///   暂停/继续由 <see cref="PauseToggleRequestEvent"/> 负责（HUD 的 Btn_Pause）。
-        ///   发送方：HudView 的 Btn_Intro（原「游戏介绍」按钮，弹窗能力由 Btn_Pause 迁移过来）。
-        /// </summary>
+        /// <summary>经典战役暂停并打开菜单，暂停按钮单独切换战斗时钟。</summary>
         public const string PauseRequestEvent = "PauseRequestEvent";
 
         /// <summary>
         /// 请求暂停 / 继续（同一个开关，取反）。无 UI、不弹任何窗。
-        /// 发送方：HudView 的 Btn_Pause、键盘热键 P。接收方：GameFlowManager 统一改 timeScale。
+        /// 发送方：HudView 的 Btn_Pause、键盘热键 P。接收方：GameFlowManager 统一调用 GameClock.SetPaused。
         /// </summary>
         public const string PauseToggleRequestEvent = "PauseToggleRequestEvent";
 
         /// <summary>
-        /// 暂停状态**已变化**（参数：bool 是否暂停）。由 GameFlowManager 在 timeScale 真正变化后派发。
+        /// 暂停状态**已变化**（参数：bool 是否暂停）。由 GameFlowManager 在 GameClock.IsPaused 变化后派发。
         /// 【为什么要这条】暂停菜单可以在"未暂停"时打开（Btn_Intro），它的标题要能在
         ///   "菜单 / 已暂停"之间实时切换 —— 只靠打开时算一次，热键 P 在菜单开着时改状态就会留下旧标题。
         /// </summary>
@@ -168,9 +141,6 @@ namespace FTProject
         /// <summary>玩家点击塔按钮，请求进入放置模式。参数：(int type, int level)</summary>
         public const string BuildTowerRequestEvent = "BuildTowerRequestEvent";
 
-        /// <summary>退出放置模式（右键 / ESC）</summary>
-        public const string CancelBuildRequestEvent = "CancelBuildRequestEvent";
-
         /// <summary>
         /// 长按/拖动塔按钮触发"拖拽建造"（Fieldrunners 式），参数：(int type, int level)。
         /// 【与 BuildTowerRequestEvent 的区别】后者 = 快速点按（经典放置态：ghost 跟鼠标、点击落子）；
@@ -179,17 +149,6 @@ namespace FTProject
         /// TowerPlacement 消费本事件进入拖拽放置态（松手校验，不通过则取消并提示）。
         /// </summary>
         public const string TowerDragBeginEvent = "TowerDragBeginEvent";
-
-        /// <summary>
-        /// 玩家点击了"可建造的空格"，请求在该格弹出建造圆盘（2026-11-01），参数：(int row, int col)。
-        /// 【与 BuildTowerRequestEvent 的区别】后者 = 点 HUD 塔按钮**先选塔型再选格子**（ghost 放置态）；
-        /// 本事件 = **先选格子再选塔型**（圆盘径向菜单，对标 Kingdom Rush）。
-        /// TowerBuildMenu 消费本事件：打开/平移圆盘，同一格再点一次 = 收起。
-        /// 【发送点】TowerPlacement.HandleSelectClick 命中"空且可建、且不会堵死路径"的格子时发出；
-        /// 不可建/已占用的格子不发，A* 未就绪时降级放行（落地仍有 TryBuild 全套校验兜底）。
-        /// </summary>
-        public const string BuildCellChosenEvent = "BuildCellChosenEvent";
-        public const string BuildCellDismissedEvent = "BuildCellDismissedEvent";
 
         // ------------------------------------------------------------------
         // 波次与流程
@@ -245,9 +204,6 @@ namespace FTProject
         /// </summary>
         public const string GameSpeedChangeRequestEvent = "GameSpeedChangeRequestEvent";
 
-        /// <summary>倍速已变更，参数：float 新的倍率（订阅方：HudView 同步按钮文案、BaseEnemy 同步 Animator）。</summary>
-        public const string GameSpeedChangedEvent = "GameSpeedChangedEvent";
-
         // ------------------------------------------------------------------
         // 多语言
         // ------------------------------------------------------------------
@@ -257,7 +213,7 @@ namespace FTProject
         /// 订阅方：所有 TextLocalizer / ImageLocalizer —— 收到后刷新自己的文本/字体/图片。
         /// 由 LanguageManager.SetLanguage 广播。
         /// 【为什么用 int 而不是 Language 枚举】工程 EventDispatcher 的泛型重载按 Action&lt;T&gt; 匹配，
-        /// 传枚举会走装箱/泛型约束更复杂的路径；int 与现有 GameSpeedChangedEvent（float）等模式一致、最稳。
+        /// 传枚举会走装箱/泛型约束更复杂的路径；使用 int 与事件分发器的现有参数类型一致。
         /// </summary>
         public const string LanguageChangedEvent = "LanguageChangedEvent";
 

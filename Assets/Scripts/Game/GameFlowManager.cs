@@ -59,10 +59,11 @@ namespace FTProject
 
         /// <summary>自动开下一回合的剩余秒数；&lt;=0 表示不在倒计时</summary>
         private float _autoNextTimer;
-        /// <summary>倒计时提示的节流（每秒提示一次，避免每帧刷 Tips）</summary>
-        private float _autoNextTipAcc;
+        // 秒数变化时更新同一条倒计时，不让旧秒数进入提示队列。
+        private int _lastCountdownSecond;
         /// <summary>HUD 引用（倒计时需要更新按钮文字）</summary>
-        private HudView _hud;
+        internal SharedBattleControls Controls;
+        private CampaignBattleHud _campaign;
         private TipsView _tips;
 
         /// <summary>
@@ -226,8 +227,10 @@ namespace FTProject
         {
             if (Instance == this)
             {
+                GameClock.StopLevelTimer();
+                GameClock.Reset();
                 GameAudio.EndLevel();
-                BattleStage.Close();
+                Controls?.Close();
                 ReleaseLevelResources();
                 Instance = null;
             }
@@ -284,26 +287,11 @@ namespace FTProject
             OpenSelectOrFirstLevel();
         }
 
-        /// <summary>
-        /// 主菜单点图鉴。参数 true = 塔图鉴，false = 怪物图鉴。
-        /// 【为什么先关主菜单】两个图鉴都是**整页**界面，整页界面叠在主菜单上会让
-        /// "返回"到底回到哪一层变得含糊；先关再开，"返回"永远回主菜单。
-        /// </summary>
+        /// <summary>从经典战役打开时，关闭图鉴回到经典主菜单。</summary>
         private void OnOpenCodexRequest(bool isTower)
         {
-            UIManager.Instance.Close("MainMenuView");
-            if (!isTower)
-            {
-                if (UIManager.Instance.Open<MonsterCodexView>(MonsterCodexView.LogicalName, UILayout.NormalPanel) == null)
-                    UIManager.Instance.Open<MainMenuView>("MainMenuView", UILayout.NormalPanel);
-                return;
-            }
-            TowerCodexView view = UIManager.Instance.Open<TowerCodexView>("TowerCodexView", UILayout.NormalPanel);
-            if (view == null)
-            {
-                Debug.LogWarning("[Flow] TowerCodexView 打开失败（prefab 可能还没生成），回主菜单");
-                UIManager.Instance.Open<MainMenuView>("MainMenuView", UILayout.NormalPanel);
-            }
+            if (CodexView.Open(isTower, () => UIManager.Instance.Open<MainMenuView>(MainMenuView.LogicalName, UILayout.NormalPanel)))
+                UIManager.Instance.Close(MainMenuView.LogicalName);
         }
 
         // ==================================================================
@@ -349,17 +337,29 @@ namespace FTProject
 
             float cellSize = Configs.Global.CellSize;
             // 棋盘左上角原点：让棋盘几何中心正好落在世界原点
-            Vector2 origin = new Vector2(-Map.Cols * cellSize * 0.5f, Map.Rows * cellSize * 0.5f);
-            Vector2 center = BoardGeometry.BoardCenter(Map.Rows, Map.Cols, cellSize, origin);
-
-            // Resolve all model keys before the camera, board and saved tower layout consume the view.
-            BattleStage.Open(Level, boardRoot, cellSize);
-            SetupCamera(Map, cellSize, center);
+            Vector2 origin = BoardGeometry.Origin(Map.Rows, Map.Cols, cellSize);
+            try
+            {
+                _campaign = new CampaignBattleHud(this);
+                Controls.OpenCampaign(_campaign.Hud, Level, Map, cellSize, origin);
+            }
+            catch (System.Exception error)
+            {
+                _campaign = null;
+                Debug.LogError("[Battle3D] L" + levelId + " " + error);
+                State = GameFlowState.None;
+                GameAudio.EndLevel();
+                OpenSelect();
+                Tips(LanguageManager.Current == Language.English ? "Unable to load the 3D battlefield." :
+                    LanguageManager.Current == Language.ChineseTraditional ? "3D 戰場載入失敗" : "3D 战场加载失败");
+                return;
+            }
 
             // ① 视图层：生成格子
             if (boardView == null)
             {
-                BattleStage.Close();
+                Controls?.Close();
+                _campaign = null;
                 Debug.LogError("[Flow] boardView 未连线，请执行「Tools ▸ 塔防 ▸ 搭建 main 场景」重新生成场景");
                 State = GameFlowState.None;
                 GameAudio.EndLevel();
@@ -387,12 +387,6 @@ namespace FTProject
             }
 
             // ⑥ 打开 UI
-            HudView hud = UIManager.Instance.Open<HudView>(HudView.LogicalName, UILayout.NormalPanel);
-            if (hud == null)
-            {
-                Debug.LogWarning("[Flow] HUD 未能打开，玩法仍可运行（无法用鼠标操作，请检查 ui_hud 包）");
-            }
-            _hud = hud;   // 自动回合倒计时需要更新按钮文字
             _tips = UIManager.Instance.Open<TipsView>("TipsView", UILayout.TipsPanel);
             if (_tips) _tips.SetBattleLayout(BattleStage.Active);
 
@@ -429,7 +423,7 @@ namespace FTProject
             // the player stops before pressing Start for the first time.
             if (!restoreSavedState)
                 SaveWaveBoundary(LevelLayoutStore.CaptureCurrentLevel(Level.Id, _roundCursor, _run));
-            if (hud != null) hud.RefreshAll();
+            RefreshBattleUI();
             if (_roundIds.Count == 0)
             {
                 // 配置异常（一关没有任何波次）时的兜底，与旧逻辑保持等价。
@@ -457,7 +451,7 @@ namespace FTProject
             if (firstDelay > 0f)
             {
                 _autoNextTimer = firstDelay;
-                _autoNextTipAcc = 0f;
+                _lastCountdownSecond = 0;
                 Debug.Log(string.Format("[Flow] {0:F0} 秒后自动开始第一回合", firstDelay));
             }
         }
@@ -555,21 +549,11 @@ namespace FTProject
                 _run.combatElapsedSeconds, _run.levelElapsedSeconds));
         }
 
-        private void SetupCamera(LevelMapConfig map, float cellSize, Vector2 center)
+        private void RefreshBattleUI()
         {
-            Camera cam = Camera.main;
-            if (cam == null)
-            {
-                Debug.LogError("[Flow] 场景中没有 Tag=MainCamera 的相机，棋盘无法取景");
-                return;
-            }
-            CameraController ctrl = cam.GetComponent<CameraController>();
-            if (ctrl == null)
-            {
-                ctrl = cam.gameObject.AddComponent<CameraController>();
-            }
-            ctrl.topMarginCells = Mathf.Max(ctrl.topMarginCells, 1.6f);
-            ctrl.FitBoard(map.Rows, map.Cols, cellSize, center);
+            if (_campaign == null) return;
+            _campaign.Refresh(_autoNextTimer > 0 ? _lastCountdownSecond : 0);
+            Controls.Refresh();
         }
 
         private readonly HashSet<string> _legacyBundles = new HashSet<string>();
@@ -586,40 +570,7 @@ namespace FTProject
             // 3D already holds its own typed, level-scoped handles. The HUD is open, other
             // UI panels retain their normal on-demand loading and persistent bundle policy.
             if (BattleStage.Active) return;
-            List<string> keys = new List<string>(32);
-            // 【为什么逐级登记】Normal / Power / Retard 各有 3 个分等级 prefab，升级时要换实例。
-            // 这里一次全预载：塔就那么几座，省掉升级瞬间的加载卡顿比省内存更划算。
-            // 新增塔型/等级时此处必须同步 —— 漏了会在升级时报"资源加载失败"。
-            foreach (var tower in Configs.GetBaseTowers())
-                for (var grade = tower; grade != null; grade = Configs.GetNextLevel(grade))
-                    keys.Add(grade.ResName);
-            if (Level.RoundIds != null)
-            {
-                for (int i = 0; i < Level.RoundIds.Count; i++)
-                {
-                    RoundConfig rc = Configs.GetRound(Level.RoundIds[i]);
-                    if (rc == null || rc.WaveIds == null)
-                    {
-                        continue;
-                    }
-                    for (int w = 0; w < rc.WaveIds.Count; w++)
-                    {
-                        WaveGroupConfig wg = Configs.GetWaveGroup(rc.WaveIds[w]);
-                        if (wg == null || wg.EnemyIds == null)
-                        {
-                            continue;
-                        }
-                        for (int e = 0; e < wg.EnemyIds.Count; e++)
-                        {
-                            EnemyConfig ec = Configs.GetEnemy(wg.EnemyIds[e]);
-                            if (ec != null && !string.IsNullOrEmpty(ec.ResName) && !keys.Contains(ec.ResName))
-                            {
-                                keys.Add(ec.ResName);
-                            }
-                        }
-                    }
-                }
-            }
+            var keys = new List<string>(BattleModelCatalog.LevelKeys(Level, spatial: false));
 
             // Finish typed loads before any saved layout or spawn can request the same key.
             // Preload then only takes one ref per bundle from cache, without late callbacks.
@@ -651,6 +602,7 @@ namespace FTProject
             if (_restartWaveConfirmOpen || _restoringWave) return;
             // 玩家手动推进 → 取消自动倒计时（避免"点了按钮又自动开一回合"）
             _autoNextTimer = 0f;
+            if (_tips) _tips.SetCountdown(null);
 
             if (State == GameFlowState.RoundRunning)
             {
@@ -727,12 +679,9 @@ namespace FTProject
             _run.waves.Add(new WaveRunMetrics { ordinal = _roundCursor + 1, expected = expected, combatStartSeconds = GameClock.CombatElapsedSeconds });
             _wave.BeginRound(round, IsHardWave(round));
             State = GameFlowState.RoundRunning;
-            if (_tips) _tips.ClearPending();
+            GameClock.BeginWave();
+            if (_tips && _roundCursor == 0) _tips.ClearPending();
             EventDispatcher.TriggerEvent<int>(EventName.RoundStartEvent, _roundCursor + 1);
-            // The HUD already has a persistent wave counter in the roof plaque.
-            if (!_hud || !_hud.isActiveAndEnabled)
-                Tips(Localization.Get("Wave {0}/{1}", _roundCursor + 1, _roundIds.Count)
-                    ?? string.Format("第 {0}/{1} 波", _roundCursor + 1, _roundIds.Count));
         }
 
         /// <summary>
@@ -748,8 +697,8 @@ namespace FTProject
             {
                 return;
             }
-            // 暂停期间（timeScale=0）不改档：恢复时要按暂停前的原档位立即生效
-            if (Time.timeScale <= 0f)
+            // 暂停和切后台期间保留当前档位。
+            if (GameClock.IsStopped)
             {
                 return;
             }
@@ -767,22 +716,18 @@ namespace FTProject
 
             GameClock.Speed = requested;
             GameAudio.Play(SoundCue.SpeedChange);
-            EventDispatcher.TriggerEvent<float>(EventName.GameSpeedChangedEvent, GameClock.Speed);
         }
 
         /// <summary>
         /// 把倍速复位为 ×1（GameOver / 重开 / 回选关 / 进 Loading 时调用）。
-        /// 【为什么要派事件】HudView 的按钮文案靠 GameSpeedChangedEvent 同步；
-        ///   只改 GameClock 而不派事件，下一局的按钮会停在上一局的档位文案上。
         /// </summary>
         private void ResetGameSpeed()
         {
             if (Mathf.Approximately(GameClock.Speed, 1f))
             {
-                return;   // 本来就是 ×1，不必派多余事件
+                return;
             }
             GameClock.Reset();
-            EventDispatcher.TriggerEvent<float>(EventName.GameSpeedChangedEvent, GameClock.Speed);
         }
 
         /// <summary>
@@ -795,29 +740,32 @@ namespace FTProject
             if (GameClock.IsManualSimulation) return;
 #endif
             TickFlowSimulation();
+            RefreshBattleUI();
         }
 #if UNITY_EDITOR
         public void StepManualSimulation()
         {
             TickFlowSimulation();
             float dt = GameClock.DeltaTime;
-            if (_tips) _tips.Advance(dt / GameClock.Speed);
-            FloatingTextManager.StepManual(dt);
+            RefreshBattleUI();
+            if (_tips) _tips.Advance(GameClock.RealDeltaTime);
+            FloatingTextManager.StepManual(GameClock.RealDeltaTime);
             if (BattleStage.Active) BattleStage.Current.Sync(dt);
         }
 #endif
         private void TickFlowSimulation()
         {
             if (_restartWaveConfirmOpen || _restoringWave) return;
-            // 自动回合倒计时（不受 State 限制，见 TickAutoNextRound 的说明）
-            TickAutoNextRound(GameClock.DeltaTime);
-
-            if (State != GameFlowState.RoundRunning)
+            if (State == GameFlowState.Preparing)
             {
+                // 这一帧属于波间，即使倒计时到零也不能把同一段时间再交给出怪逻辑。
+                TickAutoNextRound(GameClock.RealDeltaTime);
                 return;
             }
-
-            _wave.Tick(GameClock.DeltaTime);
+            if (State != GameFlowState.RoundRunning) return;
+            float dt = GameClock.DeltaTime;
+            if (dt <= 0f) return;
+            _wave.Tick(dt);
 
             // The wave may have spawned its final enemy after CombatSystem cached its
             // count this frame. The outcome ledger includes that spawn immediately.
@@ -897,7 +845,7 @@ namespace FTProject
 
             // Save the next-wave wait in the same coherent boundary as tower phases.
             float delay = _roundCursor < _roundIds.Count && Configs.Global != null ? Configs.Global.AutoNextRoundDelaySec : 0f;
-            _autoNextTimer = Mathf.Max(0f, delay); _autoNextTipAcc = 0f;
+            _autoNextTimer = Mathf.Max(0f, delay); _lastCountdownSecond = 0;
 
             if (_roundCursor >= _roundIds.Count)
             {
@@ -923,23 +871,15 @@ namespace FTProject
             }
             // Publish after committing the cursor, metrics, save and state. Listeners
             // must never observe a completed reward with the previous wave's cursor.
+            _campaign?.WaveCleared();
             EventDispatcher.TriggerEvent<int>(EventName.RoundClearEvent, finishedIndex);
         }
 
-        /// <summary>
-        /// 自动开下一回合的倒计时。
-        /// 【为什么放在 LateUpdate 的最前面、且不受 State 限制】
-        /// 上一回合结束时 State 已经回到 Preparing，如果跟着 `State == RoundRunning`
-        /// 的早退一起被打断，倒计时就永远不会推进。
-        /// </summary>
-        private void TickAutoNextRound(float dt)
+        /// <summary>准备和波间倒计时使用真实秒数。暂停和切后台时保留剩余时间。</summary>
+        private void TickAutoNextRound(float realDelta)
         {
-            if (_autoNextTimer <= 0f)
-            {
-                return;
-            }
-            _autoNextTimer -= dt;
-
+            if (_autoNextTimer <= 0f || realDelta <= 0f) return;
+            _autoNextTimer -= realDelta;
             if (_autoNextTimer <= 0f)
             {
                 _autoNextTimer = 0f;
@@ -948,25 +888,20 @@ namespace FTProject
                 return;
             }
 
-            // 每秒提示一次倒计时
-            _autoNextTipAcc -= dt;
-            if (_autoNextTipAcc <= 0f)
-            {
-                _autoNextTipAcc = 1f;
-                int sec = Mathf.CeilToInt(_autoNextTimer);
-                if (_hud != null)
-                {
-                    _hud.SetStartButtonLabel(Localization.Get("Next Wave ({0})", sec)
-                        ?? string.Format("下一波({0})", sec));
-                }
-                Tips(Localization.Get("Wave complete, next wave starts in {0}s", sec)
+            int sec = Mathf.CeilToInt(_autoNextTimer);
+            if (sec == _lastCountdownSecond) return;
+            _lastCountdownSecond = sec;
+            if (_tips && _roundCursor > 0)
+                _tips.SetCountdown(Localization.Get("Wave complete, next wave starts in {0}s", sec)
                     ?? string.Format("本波完成，{0} 秒后自动开始下一波", sec));
-            }
         }
 
         private void OnGameOver(bool victory)
         {
+            _campaign?.Finish(victory);
             GameClock.StopLevelTimer();
+            _autoNextTimer = 0f;
+            if (_tips) _tips.SetCountdown(null);
             if (_run != null && victory && !_settled) _run.debugOverride = true;
             _wave.Stop();
             State = GameFlowState.GameOver;
@@ -1044,6 +979,9 @@ namespace FTProject
         public void InvalidateRun(string reason)
         {
             GameClock.StopLevelTimer(); _wave.Stop();
+            _autoNextTimer = 0f;
+            if (_tips) _tips.SetCountdown(null);
+            ResetGameSpeed();
             Debug.LogError("[Flow] Run invalidated: " + reason);
             State = GameFlowState.GameOver;
             ShowClearPopup(false);
@@ -1228,12 +1166,13 @@ namespace FTProject
             _waveRestartRevision++;
             GameAudio.EndLevel();
             _autoNextTimer = 0f;
-            // 离开对局必须解除暂停：走统一写入口（原先是裸写 Time.timeScale = 1f）
+            // 离开对局时解除战斗暂停。
             SetPausedState(false);
 
             // 关卡计时停止（UI 补全 B4）。放在这里而不是各出口分别调：
             // TeardownLevel 是唯一的拆卸入口，所有离开对局的路径都会经过它。
             GameClock.StopLevelTimer();
+            ResetGameSpeed();
 
             // ① 玩家操作态
             if (TowerPlacement.Instance != null)
@@ -1257,7 +1196,7 @@ namespace FTProject
             if (boardView != null) boardView.Clear();
             if (pathArrowView != null) pathArrowView.Clear();
             if (EnemyManager.Instance != null) EnemyManager.Instance.ReleaseLevelPool();
-            BattleStage.Close();
+            Controls?.Close();
             ReleaseLevelResources();
             // 飘字是"一次性表现"，寿命很短、自己也会消失，但它同样是
             // "上一关的画面"。一起收掉，让 TeardownLevel 成为一个完整的闭环 ——
@@ -1265,21 +1204,14 @@ namespace FTProject
             FloatingTextManager.ClearAll();
 
             // ④ 界面
-            UIManager.Instance.Close(TowerInfoView.LogicalName);
-            UIManager.Instance.Close(PauseView.LogicalName);
             UIManager.Instance.Close(SettingView.LogicalName);
-            UIManager.Instance.Close(ConfirmView.LogicalName);
             // 游戏介绍弹窗（2026-10-14）也归这里关：点弹窗里的「回到选关」同样走
             // TeardownLevel，不在这里关的话弹窗会跟着进到新关卡里盖住画面。
             UIManager.Instance.Close(GameIntroView.LogicalName);
             // 结算弹窗也归这里关：点「下一关 / 重玩 / 返回选关」都会走到 StartLevel/QuitToSelect，
             // 两者第一步都是 TeardownLevel —— 不在这里关，弹窗会跟着进到新关卡里盖住画面。
             UIManager.Instance.Close(LevelClearView.LogicalName);
-            // ★ HUD 也必须关。它是**被复用**的界面（UIManager.Open 对已存在的实例直接返回），
-            //   不销毁就等于把上一局的按钮状态（"已通关"且不可点）原样带进新关卡 ——
-            //   玩家进新关后会发现「开始」按钮点不动，第一回合永远开不了。
-            UIManager.Instance.Close(HudView.LogicalName);
-            _hud = null;
+            _campaign = null;
             if (_tips) _tips.SetBattleLayout(false);
             _tips = null;
             State = GameFlowState.None;
@@ -1405,13 +1337,7 @@ namespace FTProject
             InitLevel(Level != null ? Level.Id : Configs.GetFirstLevelId());
         }
 
-        /// <summary>
-        /// 打开暂停**菜单**弹窗（2026-10-18 起由 HUD 的 Btn_Intro 发送）。
-        /// 【为什么不在这里暂停】暂停已与"弹窗"解耦：
-        ///   · 暂停/继续 = Btn_Pause → <see cref="OnPauseToggleRequest"/> → <see cref="TogglePause"/>；
-        ///   · 本方法只负责"把菜单摆出来"，**不动 timeScale**（弹窗想开就开，战斗照常）。
-        ///   这样两个按钮的职责互不覆盖，也不会出现"关菜单顺手把暂停丢了"。
-        /// </summary>
+        /// <summary>菜单暂停战斗并打开共用暂停面板。单独切换暂停不打开面板。</summary>
         private void OnPauseRequest()
         {
             if (State == GameFlowState.GameOver)
@@ -1419,18 +1345,14 @@ namespace FTProject
                 return;   // 已结算就别再开菜单了（结算界面在那儿）
             }
             SetPausedState(true);
-            PauseView view = UIManager.Instance.Open<PauseView>(PauseView.LogicalName, UILayout.NormalPanel);
-            if (view == null)
-            {
-                Debug.LogWarning("[Flow] PauseView 打开失败（prefab 可能还没生成）");
-            }
+            if (_campaign != null) _campaign.Hud.showMenu = true;
         }
 
         /// <summary>
         /// 暂停 / 继续（HUD 的 Btn_Pause、键盘 P）。
         /// 【为什么暂停也要过流程层】HUD 持有不了"是否局中/是否已结算"这些状态；
         ///   而且暂停唯一的合法写入口必须只有一处（GameClock.SetPaused），否则
-        ///   多个界面各写一次 timeScale 就会出现互相覆盖的僵死状态。
+        ///   多个界面各写一次暂停标记 就会出现互相覆盖的僵死状态。
         /// </summary>
         private void OnPauseToggleRequest()
         {
@@ -1450,15 +1372,10 @@ namespace FTProject
             }
             bool paused = !GameClock.IsPaused;
             SetPausedState(paused);
-            // 【真机诊断埋点】"点暂停没反应"排查链第二环：开关是否真的落到 timeScale 上
-            Debug.Log(string.Format("[Flow] {0}（timeScale={1}）", paused ? "暂停" : "继续", Time.timeScale));
+            Debug.Log(string.Format("[Flow] {0}（战斗档位 ×{1}）", GameClock.IsPaused ? "暂停" : "继续", GameClock.Speed));
         }
 
-        /// <summary>
-        /// 暂停状态的**唯一**写入口：改 timeScale + 广播变化（真的变了才广播）。
-        /// 【为什么集中在一处】UI（PauseView 标题）与流程层都要看这个状态；
-        ///   若各处分别写 timeScale、再各自派事件，就会出现"界面已切文案但时间没停"这类错位。
-        /// </summary>
+        /// <summary>更新战斗时钟，只在暂停状态变化时通知界面和音频。</summary>
         private void SetPausedState(bool paused)
         {
             bool changed = GameClock.IsPaused != paused;
@@ -1481,9 +1398,8 @@ namespace FTProject
         private void OnResumeRequest()
         {
             if (_restartWaveConfirmOpen || _restoringWave) return;
-            UIManager.Instance.Close(PauseView.LogicalName);
+            if (_campaign != null) _campaign.Hud.showMenu = false;
             UIManager.Instance.Close(SettingView.LogicalName);
-            // 走统一写入口（原先是直接写 Time.timeScale，与流程层的暂停状态容易脱钩）
             SetPausedState(false);
         }
 
@@ -1745,7 +1661,7 @@ namespace FTProject
         private bool ApplyWaveCheckpoint(WaveRestartCheckpoint checkpoint, bool debugOverride)
         {
             _autoNextTimer = 0f;
-            _autoNextTipAcc = 0f;
+            _lastCountdownSecond = 0;
             _wave.Stop();
             GameClock.SetCombatRunning(false);
             if (TowerPlacement.Instance != null)
@@ -1753,12 +1669,10 @@ namespace FTProject
                 TowerPlacement.Instance.CancelPlacement();
                 TowerPlacement.Instance.Deselect();
             }
-            UIManager.Instance.Close(TowerInfoView.LogicalName);
-            UIManager.Instance.Close(SellConfirmView.LogicalName);
+            Controls?.ResetWave();
             EnemyManager.Instance.ClearAll();
             TowerManager.Instance.ClearAll();
             FloatingTextManager.ClearAll();
-            if (BattleStage.Active) BattleStage.Current.ClearTransient();
             if (_tips) _tips.ClearPending();
             CombatSystem.Instance.ResetStats();
             _unresolvedEnemies.Clear();
@@ -1799,7 +1713,8 @@ namespace FTProject
             boundary.runMetrics.levelElapsedSeconds = checkpoint.levelSeconds;
             if (!SaveWaveBoundary(boundary))
                 Tips(Localization.Get("Wave restored, but saving failed.") ?? "波次已恢复，但存档失败。");
-            if (_hud != null) _hud.RefreshAfterWaveRestart();
+            _campaign?.WaveRestored();
+            RefreshBattleUI();
             SetPausedState(false);
             Debug.Log(string.Format("[Flow] 第 {0} 关第 {1} 波已恢复开波局面，等待开始", Level.Id, _roundCursor + 1));
             return true;
@@ -1837,13 +1752,6 @@ namespace FTProject
             UIManager.Instance.Close(SettingView.LogicalName);
         }
 
-        /// <summary>
-        /// 暂停热键。
-        /// 【为什么用 P 而不是 ESC】ESC 已经被 TowerPlacement 用作"取消放置 / 取消选中"，
-        /// 两个系统同帧抢同一个键必然出现"按一下既取消选中又暂停"。P 无歧义。
-        /// 【为什么用 unscaledDeltaTime】暂停时 timeScale=0，用 deltaTime 的话热键轮询会停摆，
-        /// 一旦暂停就再也按不回来了。
-        /// </summary>
         // ------------------------------------------------------------------
         // 塔选中 / 升级 / 出售（M2）
         // ------------------------------------------------------------------
@@ -1862,7 +1770,7 @@ namespace FTProject
         {
             // UI 补全 C1：这里**不再直接卖**，改为弹确认窗。
             // 真正执行在 OnTowerSellConfirm（只由 SellConfirmView 的"确认出售"触发）。
-            SellConfirmView.Show(tower);
+            _campaign?.Sell(tower);
         }
 
         /// <summary>玩家在出售确认窗里点了"确认出售"——这才是真正执行出售的唯一入口。</summary>
@@ -1932,19 +1840,10 @@ namespace FTProject
 
         private void Update()
         {
-            // P2b：每帧刷新 GameClock 的本帧缓存值（Time.deltaTime × Speed）。
-            // 【放首行的原因】它必须在任何消费点之前跑过一次，本帧全工程才会取到同一个 dt。
-            //   GameClock.DeltaTime 本身是惰性按帧缓存的（谁先取谁算），这里只是显式提前算好，
-            //   因此即便本 Update 的执行顺序排在 CombatSystem 之后也不影响正确性。
+            // 与 CombatSystem 共用帧缓存，先读取的一方负责采样。
             GameClock.Tick();
 
-            // ---- M3：暂停热键（2026-10-18 改为与 Btn_Pause 同一语义：只暂停/继续，不弹窗）----
-            // 【为什么是 P 而不是 ESC】ESC 已被 TowerPlacement 用作"取消放置 / 取消选中"，
-            // 两个系统同帧抢同一个键，必然出现"按一下既取消选中又暂停"。
-            //
-            // 【为什么这里不用 deltaTime】暂停时 Time.timeScale = 0，
-            // 任何依赖 scaled time 的轮询都会停摆 —— 一旦暂停就再也按不回来。
-            // GetKeyDown 不受 timeScale 影响，所以这个热键在暂停中依然有效。
+            // 热键独立于模拟步长，暂停时也能接收继续请求。
             if (Input.GetKeyDown(KeyCode.P))
             {
                 // 原先：菜单开着 → 继续；否则开菜单。现在暂停与菜单彻底分开：

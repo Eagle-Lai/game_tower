@@ -296,15 +296,8 @@ namespace FTProject
         }
 
         /// <summary>消耗完整周期并保留余量，避免每帧舍入把表中攻速变慢。</summary>
-        internal static int ConsumeCadence(ref float timer, float dt, float interval)
-        {
-            if (dt <= 0f) return 0;
-            double elapsed = (double)timer + dt;
-            // 秒级的小容差只吸收浮点误差，避免恰好到点时多等一帧。
-            int count = (int)System.Math.Floor((elapsed + 0.000001d) / interval);
-            timer = (float)System.Math.Max(0d, elapsed - count * (double)interval);
-            return count;
-        }
+        internal static int ConsumeCadence(ref float timer, float dt, float interval) =>
+            CombatRules.ConsumeCadence(ref timer, dt, interval);
 
         // Effects use the same simulation clock as combat.
         public void TickVisual(float dt)
@@ -369,7 +362,7 @@ namespace FTProject
         {
             float r = Config.RadiusWorld;
             float d = (e.Position - Position).sqrMagnitude;
-            return d <= r * r && d >= Config.MinRadiusWorld * Config.MinRadiusWorld;
+            return AttackArea.InRadius(d, r * r, Config.MinRadiusWorld * Config.MinRadiusWorld);
         }
 
         /// <summary>本怪是否飞行（Config 缺失时按地面处理，与原对空过滤口径一致）</summary>
@@ -441,56 +434,21 @@ namespace FTProject
                 return null;
             }
 
-            BaseEnemy bestAir = null;
-            BaseEnemy bestGround = null;
-            float bestAirScore = float.MinValue;
-            float bestGroundScore = float.MinValue;
-
+            BaseEnemy best = null;
+            var scan = new TargetScan();
             for (int i = 0; i < candidates.Count; i++)
             {
-                BaseEnemy e = candidates[i];
-                if (e == null || !e.IsAlive)
-                {
-                    continue;
-                }
-                bool flying = IsFlying(e);
-                // 对空过滤：本塔打不到飞行单位时**直接跳过**，
-                // 而不是"锁一个打不到的目标然后空放"——那会让无目标开火的自检计数器爆掉。
-                if (flying && !canAttackAir)
-                {
-                    continue;
-                }
-                if (flyingOnly && !flying)
-                {
-                    continue;
-                }
-                float d2 = (e.Position - self).sqrMagnitude;
-                if (d2 > radiusSqr || d2 < minimum * minimum)
-                {
-                    continue;   // 网格查询会带出范围外元素，这里精确过滤
-                }
-
-                float score = ScoreCandidate(e, d2, targetMode);
-                if (flying && preferAir)
-                {
-                    if (score > bestAirScore)
-                    {
-                        bestAirScore = score;
-                        bestAir = e;
-                    }
-                }
-                else if (score > bestGroundScore)
-                {
-                    bestGroundScore = score;
-                    bestGround = e;
-                }
+                BaseEnemy enemy = candidates[i];
+                if (!enemy || !enemy.IsAlive) continue;
+                bool flying = IsFlying(enemy);
+                if (flying ? !canAttackAir : flyingOnly) continue;
+                float d2 = (enemy.Position - self).sqrMagnitude;
+                if (!AttackArea.InRadius(d2, radiusSqr, minimum * minimum)) continue;
+                if (scan.Consider(flying && preferAir, ScoreCandidate(enemy, d2, targetMode))) best = enemy;
             }
-
-            // ★ 对空优先：有能打的飞行单位就不选地面
-            return bestAir != null ? bestAir : bestGround;
+            return best;
         }
 
-        /// <summary>按塔表 targetMode 打分（口径与改造前完全一致，只是不再跨层比较）</summary>
         private static float ScoreCandidate(BaseEnemy e, float d2, TargetMode mode)
         {
             switch (mode)
@@ -562,21 +520,24 @@ namespace FTProject
                     Flight = default;
                     return;
                 }
-                Flight.position = Vector2.MoveTowards(Flight.position, enemy.Position, Flight.bullet.Speed * dt);
-                if (Flight.position != enemy.Position) return;
+                double x = Flight.position.x, y = Flight.position.y;
+                var target = enemy.Position;
+                bool arrived = CombatRules.Chase(ref x, ref y, target.x, target.y, Flight.bullet.Speed * dt);
+                Flight.position = new Vector2((float)x, (float)y);
+                if (!arrived) return;
                 if (BattleStage.Active) BattleStage.Current.MissileContact(enemy, Config.Level);
                 HurtEnemy(enemy, Flight.damage, Flight.bullet);
-                GameAudio.Play(SoundCue.NormalHit);
+                GameAudio.Play(BattleSounds.Impact(AttackMode.Missile));
             }
             else
             {
                 Flight.remaining -= dt;
                 if (Flight.remaining > 0) return;
                 float radius = Flight.bullet.AoeRadius * Configs.Global.CellSize;
-                DetonateAt(Flight.point, radius, Flight.damage, Flight.bullet);
+                HitArea(Flight.point, radius, new AttackArea(radius), Flight.damage, Flight.bullet);
                 if (BattleStage.Active) BattleStage.Current.ShellImpact(Flight.point, radius, Config.Level);
                 else if (Application.isPlaying) TowerFireFx.PlayBlastAt(Flight.point);
-                GameAudio.Play(SoundCue.BlastHit);
+                GameAudio.Play(BattleSounds.Impact(AttackMode.Mortar));
             }
             Flight = default;
         }
@@ -608,23 +569,13 @@ namespace FTProject
                     FlameTime = Config.CooldownSec;
                     var radius = Config.RadiusWorld;
                     var limit = Mathf.Cos(Config.Raw.ConeDegrees * .5f * Mathf.Deg2Rad);
-                    _candidates.Clear();
-                    CombatSystem.Instance.Grid.QueryCircle(Position, radius, _candidates);
-                    foreach (var e in _candidates)
-                    {
-                        if (!e || !e.IsAlive || (!Config.CanAttackAir && IsFlying(e))) continue;
-                        var delta = e.Position - Position;
-                        if (delta.sqrMagnitude <= radius * radius && Vector2.Dot(delta, Aim) >= limit * delta.magnitude)
-                            HurtEnemy(e, Config.Power, bullet);
-                    }
+                    HitArea(Position, radius, new AttackArea(radius, Aim.x, Aim.y, limit, 1, 1), Config.Power, bullet);
                     break;
                 default:
                     HurtEnemy(target, Config.Power, bullet);
                     break;
             }
-            GameAudio.Play(mode == AttackMode.Mortar ? SoundCue.BlastFire :
-                mode == AttackMode.Glue ? SoundCue.NormalHit :
-                mode == AttackMode.Tesla ? SoundCue.BlastHit : SoundCue.NormalFire);
+            GameAudio.Play(BattleSounds.Fire(mode));
             if (_muzzleFx && !Config.IsGlue)
                 _muzzleFx.PlayMuzzle(TowerFireFx.GetMuzzleFrames(mode == AttackMode.Flame));
             FireCount++;
@@ -646,9 +597,6 @@ namespace FTProject
                 damage *= Config.AirDamageScale;
             }
 #if UNITY_EDITOR
-            float effective = damage * (1f - e.Config.Armor);
-            EvidenceDamage += Mathf.Min(e.CurrentHp, effective);
-            EvidenceOverkill += Mathf.Max(0, effective - e.CurrentHp);
             EvidenceHits++;
             RecordEvidenceEffect(e);
             if (e.Config.IsFlying)
@@ -657,54 +605,33 @@ namespace FTProject
                 e.NoteAirHit(Config.CanAttackAir);   // 临时诊断：统计命中飞行怪的塔是否本来就能对空
             }
 #endif
-            e.Hurt(damage);
-            // 【2026-10-31 修双计】命中数只在 BaseEnemy.Hurt 里加一次 ——
-            // 那里是所有扣血的唯一终点（塔的即时命中、DOT 每帧伤害、将来任何来源都经过它）。
-            // 原先这里也加了一次，PerfProbe 的「命中」常年是真实值的两倍。
+            var hit = e.ApplyDamage(damage);
+#if UNITY_EDITOR
+            EvidenceDamage += (float)hit.Applied;
+            EvidenceOverkill += (float)hit.Excess;
+#endif
+            // 统一由 BaseEnemy.ApplyDamage 计数。
             ApplyHitEffect(e, bulletCfg.Effect,
                 Config.EffectValue > 0f ? Config.EffectValue : bulletCfg.EffectValue);
         }
 
         /// <summary>
-        /// 在落点引爆：对半径内可攻击的存活敌人造成伤害并施加效果。
-        /// 范围从落点算，与落点上是否站怪无关。
+        /// 使用空间网格粗筛，圆形爆炸与扇形火焰共用同一条命中流程。
         /// </summary>
-        private void DetonateAt(Vector2 center, float radius, float damage, BulletConfig bulletCfg)
+        private void HitArea(Vector2 center, float radius, AttackArea area, float damage, BulletConfig bullet)
         {
-            if (radius <= 0f)
-            {
-                return;
-            }
-            CombatSystem cs = CombatSystem.Instance;
-            if (cs == null || cs.Grid == null)
-            {
-                return;
-            }
+            var grid = CombatSystem.Instance?.Grid;
+            if (radius <= 0 || grid == null) return;
             _candidates.Clear();
-            cs.Grid.QueryCircle(center, radius, _candidates);
-            float r2 = radius * radius;
-            for (int i = 0; i < _candidates.Count; i++)
+            grid.QueryCircle(center, radius, _candidates);
+            foreach (var enemy in _candidates)
             {
-                BaseEnemy e = _candidates[i];
-                if (e == null || !e.IsAlive)
-                {
-                    continue;
-                }
-                // 命中集合与索敌使用同一对空规则，避免地面爆炸误伤贴近的飞行怪。
-                if (e.Config == null || (e.Config.IsFlying && !Config.CanAttackAir))
-                {
-                    continue;
-                }
-                // 网格查询会带出范围外元素，精确过滤成圆形落点范围（与原实现一致）
-                if ((e.Position - center).sqrMagnitude > r2)
-                {
-                    continue;
-                }
-                HurtEnemy(e, damage, bulletCfg);
+                if (!enemy || !enemy.IsAlive || !Config.CanAttackAir && IsFlying(enemy)) continue;
+                var delta = enemy.Position - center;
+                if (area.Contains(delta.x, delta.y)) HurtEnemy(enemy, damage, bullet);
             }
         }
 
-        /// <summary>命中效果。时长取本类常量（SlowDurationSec / DotDurationSec）。</summary>
         private void ApplyHitEffect(BaseEnemy e, EffectType effect, float effectValue)
         {
             switch (effect)
@@ -776,10 +703,6 @@ namespace FTProject
 
     /// <summary>
     /// 防御塔管理器：建塔（含路径校验与扣费）、出售、按格查询。
-    /// v1.0 的 `GetTower&lt;T&gt;() where T : new()` 对 MonoBehaviour 是反模式，已废弃。
-    ///
-    /// 【注意】本类不是 MonoBehaviour（继承 BaseManager），可以与本文件共存；
-    /// 而 NormalTower 是 MonoBehaviour，Unity 要求它与文件名一致，故放在 NormalTower.cs。
     /// </summary>
     public class TowerManager : BaseManager<TowerManager>
     {
@@ -901,8 +824,8 @@ namespace FTProject
             }
 
             // ③ 实例化
-            GameObject go = BattleStage.CreateTower(cfg, TowerParent);
-            if (go == null)
+            BaseTower tower = BattleStage.CreateTower(cfg, TowerParent);
+            if (tower == null)
             {
                 if (point != null)
                 {
@@ -917,11 +840,6 @@ namespace FTProject
                 return null;
             }
 
-            BaseTower tower = go.GetComponent<BaseTower>();
-            if (tower == null)
-            {
-                tower = go.AddComponent<NormalTower>();
-            }
             tower.Init(cfg, cell);
             tower.SnapToCell(cell);
 
@@ -937,9 +855,7 @@ namespace FTProject
 
             CombatSystem.Instance.RegisterTower(tower);
 
-            // 【批量还原期间静默】一次进关可能要还原几十座塔：
-            //   逐座发 BuildTowerSuccess 会让 HUD 反复退出放置态、逐座重算路径则把 A* 打满。
-            //   批量结束由 EndRestoreBatch 统一补一次 RequestRefresh。
+            // 批量还原完成后由 EndRestoreBatch 统一刷新寻路。
             if (_restoreBatchDepth > 0)
             {
                 return tower;
@@ -947,7 +863,6 @@ namespace FTProject
 
             if (charge && BattleStage.Active) BattleStage.Current.RaiseTower(tower, false);
             if (charge) GameAudio.Play(SoundCue.TowerBuild);
-            EventDispatcher.TriggerEvent<BaseTower>(EventName.BuildTowerSuccess, tower);
             astar.RequestRefresh();      // 节流重算，敌人改道
 
             // 【怪物脚下建塔的收尾】建好的瞬间，正站在这一格上的怪就被墙包住了。
@@ -1023,13 +938,7 @@ namespace FTProject
         /// <summary>
         /// 升级一座已建造的塔（M2「换实例」方案）。
         ///
-        /// 【为什么是"换实例"而不是"就地改数值"】
-        ///   1. 塔的等级差异不止数值，还有外观（炮座/炮管贴图、后续可能加特效），
-        ///      就地改数值无法换皮，"换实例"一步到位。
-        ///   2. 不同塔型会挂不同子类组件（NormalTower / PowerTower / RetardTower），
-        ///      AddComponent 覆盖旧组件会留下脏数据；换实例最干净。
-        ///   3. 升级后等级/射程/伤害/攻速全部由新行的 TBTowerInfo 驱动，
-        ///      不用在代码里维护任何"等级 → 数值"映射表。
+        /// 升级时按新等级配置更换模型，保留原塔已发射的子弹和累计投入。
         ///
         /// 【顺序很重要，且顺序本身就是正确性的一部分】
         ///   读旧状态 → 校验升级链 → 扣费（失败即返回，无副作用）
@@ -1108,8 +1017,8 @@ namespace FTProject
 
             // ② **先实例化新塔**。此处失败必须做到"零损失"：
             //    金币退还、旧塔保持 IsBuilt、仍在 _towers、仍在 CombatSystem 注册、格子占用不变。
-            GameObject go = BattleStage.CreateTower(nextCfg, TowerParent);
-            if (go == null)
+            BaseTower tower = BattleStage.CreateTower(nextCfg, TowerParent);
+            if (tower == null)
             {
                 PlayerDataManager.Instance.AddGold(nextCfg.Prices);   // 退还
                 Tips(Localization.Get("Upgrade failed: tower asset missing, gold refunded") ?? "升级失败：防御塔资源加载失败，已退还金币");
@@ -1117,11 +1026,6 @@ namespace FTProject
                 return null;
             }
 
-            BaseTower tower = go.GetComponent<BaseTower>();
-            if (tower == null)
-            {
-                tower = go.AddComponent<NormalTower>();
-            }
 
             string oldResName = old.Config.ResName;
 
@@ -1158,11 +1062,8 @@ namespace FTProject
                 TowerPlacement.Instance.ReselectAfterSwap(old, tower);
             }
 
-            // 【为什么不用 BuildTowerSuccess】它的语义是"新建了一座塔"，
-            // HudView 收到会退出放置态并复位按钮 —— 升级时发它会把 HUD 状态搅乱。
             if (BattleStage.Active) BattleStage.Current.RaiseTower(tower, true);
             GameAudio.Play(SoundCue.TowerUpgrade);
-            EventDispatcher.TriggerEvent<BaseTower>(EventName.TowerUpgradeSuccess, tower);
             Tips(Localization.Get("Upgraded to {0} Lv.{1}", nextCfg.DisplayName, nextCfg.Level)
                 ?? string.Format("已升级为 {0} Lv.{1}", nextCfg.DisplayName, nextCfg.Level));
 

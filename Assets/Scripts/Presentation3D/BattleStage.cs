@@ -5,16 +5,16 @@ namespace FTProject
 {
     /// <summary>Level lifetime, strictly below GameFlowManager. Only reads the XY simulation.</summary>
     [DefaultExecutionOrder(600)]
-    public sealed partial class BattleStage : MonoBehaviour
+    public sealed partial class BattleStage : MonoBehaviour, AOT.IBattleSurface
     {
         public static BattleStage Current { get; private set; }
         public static bool Active => Current != null;
-        public static bool Requested { get; set; } = true;
         public float Cell { get; private set; }
 
         readonly Dictionary<string, BattleModel> _models = new Dictionary<string, BattleModel>();
-        readonly Dictionary<BaseEnemy, BattleModel> _enemies = new Dictionary<BaseEnemy, BattleModel>();
-        readonly Dictionary<BaseTower, BattleModel> _towers = new Dictionary<BaseTower, BattleModel>();
+        readonly Dictionary<BaseEnemy, AOT.BattleActor> _enemies = new Dictionary<BaseEnemy, AOT.BattleActor>();
+        readonly Dictionary<BaseTower, AOT.BattleActor> _towers = new Dictionary<BaseTower, AOT.BattleActor>();
+        internal readonly AOT.BattleActorPool Actors = new AOT.BattleActorPool();
         Transform _board, _units, _defenses;
         GameObject _background;
         Camera _camera;
@@ -33,19 +33,15 @@ namespace FTProject
             return child;
         }
 
-        public static void Open(LevelConfig level, Transform boardRoot, float cell)
+        internal static BattleStage OpenStage(Transform parent, float cell, IEnumerable<string> keys)
         {
             Close();
-            if (!Requested || !boardRoot || !Camera.main) return;
-            // A development player can opt out per level without writing to its campaign.
-            if (!Application.isEditor && Debug.isDebugBuild &&
-                System.IO.File.Exists(System.IO.Path.Combine(Application.persistentDataPath, "battle-2d.flag"))) return;
-            var parent = boardRoot.parent;
+            if (!parent || !Camera.main) throw new System.InvalidOperationException("Incomplete Main scene");
             var stage = Child(parent, "Presentation3D").gameObject.AddComponent<BattleStage>();
             stage.Cell = cell;
             try
             {
-                stage.Prepare(level);
+                stage.Prepare(keys);
                 var bg = parent ? parent.Find("Background") : null;
                 if (bg)
                 {
@@ -59,20 +55,21 @@ namespace FTProject
                 stage._camera.clearFlags = CameraClearFlags.SolidColor;
                 stage._camera.backgroundColor = new Color32(72, 103, 58, 255);
                 Current = stage;
+                return stage;
             }
-            catch (System.Exception error)
+            catch
             {
-                Debug.LogError("[Battle3D] L" + level.Id + " failed, using original view. " + error);
                 stage.DisposeStage();
                 Destroy(stage.gameObject);
+                throw;
             }
         }
 
-        void Prepare(LevelConfig level)
+        void Prepare(IEnumerable<string> keys)
         {
             // Typed synchronous requests made once, before restoration. The view owns no
             // asynchronous callbacks or Preload bundle refs. DisposeStage releases exactly these keys.
-            foreach (string key in BattleModelCatalog.LevelKeys(level))
+            foreach (string key in keys)
             {
                 var go = ResLoader.Instance.Load<GameObject>(key);
                 var model = go ? go.GetComponent<BattleModel>() : null;
@@ -136,6 +133,7 @@ namespace FTProject
             DisposeEffects();
             _fx?.Dispose();
             _bars?.Dispose();
+            _marks?.Dispose();
             if (_flat) Destroy(_flat);
             _enemies.Clear();
             _towers.Clear();
@@ -150,28 +148,34 @@ namespace FTProject
         }
 
         // Preserve the original local snapshot chain and pivots. No sprites or animator required.
-        internal static GameObject CreateTower(TowerConfig config, Transform parent)
+        internal static BaseTower CreateTower(TowerConfig config, Transform parent)
         {
-            if (!Active) return ResLoader.Instance.Instantiate(config.ResName, parent);
+            if (!Active)
+            {
+                var instance = ResLoader.Instance.Instantiate(config.ResName, parent);
+                if (!instance) return null;
+                return instance.TryGetComponent<BaseTower>(out var tower) ? tower : instance.AddComponent<BaseTower>();
+            }
             if (!Current._models.ContainsKey(BattleModelCatalog.Key(config.ResName))) return null;
             var root = Child(parent, config.ResName);
             root.localScale = new Vector3(.8f, .8f, 1);
             var pivot = Child(Child(root, "barbette"), "Img_gun");
             Child(pivot, "BarrelPoint").localPosition = new Vector3(.001f, .627f, 0);
-            root.gameObject.AddComponent<BaseTower>();
-            return root.gameObject;
+            return root.gameObject.AddComponent<BaseTower>();
         }
 
-        BattleModel Spawn(string logical, Transform parent)
+        internal AOT.BattleActor RentTower(TowerConfig config)
         {
-            var model = Instantiate(_models[BattleModelCatalog.Key(logical)], parent, false);
-            model.transform.localScale = Vector3.one * Cell;
-            return model;
+            var prefab = _models[BattleModelCatalog.Key(config.ResName)];
+            var instance = Actors.Rent(prefab.gameObject, _defenses);
+            ((BattleModel)instance.View).PrepareTower(config);
+            return instance;
         }
 
         public GameObject Ghost(TowerConfig config)
         {
-            var ghost = Spawn(config.ResName, _defenses);
+            var ghost = Instantiate(_models[BattleModelCatalog.Key(config.ResName)], _defenses, false);
+            ghost.transform.localScale = Vector3.one * Cell;
             ghost.YawPivot.localRotation = BattleModel.RestFacing;
             ghost.Paint(new Color(.62f, .94f, 1, .55f), .15f);
             return ghost.gameObject;
@@ -180,42 +184,37 @@ namespace FTProject
         internal void Bind(BaseTower tower)
         {
             if (!gameObject.activeSelf) return;
-            var view = Spawn(tower.Config.ResName, _defenses);
-            view.transform.position = BattleProjection.ToWorld(tower.Cell.Center);
-            _towers.Add(tower, view);
-            view.Aim(tower, 1);
+            var instance = RentTower(tower.Config);
+            instance.Place(BattleProjection.ToWorld(tower.Cell.Center), Cell);
+            _towers.Add(tower, instance);
+            ((BattleModel)instance.View).Aim(tower, 1);
         }
 
         internal void Unbind(BaseTower tower)
         {
-            if (!_towers.TryGetValue(tower, out var view)) return;
+            if (!_towers.TryGetValue(tower, out var instance)) return;
             _towers.Remove(tower);
-            view.gameObject.SetActive(false);
-            Destroy(view.gameObject);
+            instance.Release();
         }
 
         internal void Bind(BaseEnemy enemy)
         {
             if (!gameObject.activeSelf) return;
-            if (!_enemies.TryGetValue(enemy, out var view))
+            if (!_enemies.TryGetValue(enemy, out var instance))
             {
-                view = Spawn(enemy.Config.ResName, _units);
-                _enemies.Add(enemy, view);
+                var prefab = _models[BattleModelCatalog.Key(enemy.Config.ResName)];
+                instance = Actors.Rent(prefab.gameObject, _units);
+                _enemies.Add(enemy, instance);
             }
-            view.Spawn(enemy, Cell);
+            ((BattleModel)instance.View).Spawn(enemy, Cell);
             Pulse(enemy.Position, .24f * Cell, Cyan);
         }
 
         internal void Recycle(BaseEnemy enemy)
         {
-            if (_enemies.TryGetValue(enemy, out var view)) view.gameObject.SetActive(false);
-        }
-
-        internal void Discard(BaseEnemy enemy)
-        {
-            if (!_enemies.TryGetValue(enemy, out var view)) return;
+            if (!_enemies.TryGetValue(enemy, out var instance)) return;
             _enemies.Remove(enemy);
-            Destroy(view.gameObject);
+            instance.Release();
         }
     }
 }

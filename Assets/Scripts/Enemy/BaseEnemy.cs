@@ -199,7 +199,7 @@ namespace FTProject
             else _glue[source] = Mathf.Clamp01(strength);
             GlueStrength = 0;
             foreach (float value in _glue.Values) GlueStrength = Mathf.Max(GlueStrength, value);
-            SetSpeedScale(1 - Mathf.Max(_slowRatio, GlueStrength));
+            RefreshSlow();
         }
 
         public void Init(EnemyConfig cfg, List<Point> path)
@@ -427,12 +427,9 @@ namespace FTProject
 
         public void Tick(float dt)
         {
-            // P2b：动画机速度跟随倍速。
-            // 【为什么放在每帧比对，而不是只订阅 GameSpeedChangedEvent】
-            //   敌人是**池化**的：订阅/退订必须严格配对，漏一次就会在回收后仍被事件引用；
-            //   而且从池里复用出来的实例，收不到"它出生之前"已经派发过的换档事件。
-            //   每帧比对一次（只在不相等时才写）永远正确，代价只是一次浮点比较。
+            // 池中复用的敌人也按当前战斗时钟更新动画速度。
             SyncAnimSpeed();
+            if (dt <= 0f) return;
 
             // 死亡动画播完 → 真正回收
             if (_pendingRecycle)
@@ -458,7 +455,7 @@ namespace FTProject
                 return;
             }
 
-            if (_path == null || _path.Count == 0 || dt <= 0f)
+            if (_path == null || _path.Count == 0)
             {
                 return;
             }
@@ -515,13 +512,7 @@ namespace FTProject
                 return;
             }
 
-            Vector2 step = dir / dist * (_speed * dt);
-            if (step.magnitude > dist)
-            {
-                step = dir;
-            }
-            transform.position = new Vector3(pos.x + step.x, pos.y + step.y, 0f);
-            FaceMovement(Position - pos);
+            Vector2 step = MoveTowards(pos, dir, dist, dt);
             _flyProgress = Mathf.Clamp01(1f - (dist - step.magnitude) / _flyTotal);
         }
 
@@ -546,14 +537,15 @@ namespace FTProject
             Vector2 pos = Position;
             float dist = dir.magnitude;
 
-            Vector2 step = dir / dist * (_speed * dt);
-            // 防止单帧冲过目标点（低帧率时步长可能大于剩余距离）
-            if (step.magnitude > dist)
-            {
-                step = dir;
-            }
-            transform.position = new Vector3(pos.x + step.x, pos.y + step.y, 0f);
-            FaceMovement(Position - pos);
+            MoveTowards(pos, dir, dist, dt);
+        }
+
+        private Vector2 MoveTowards(Vector2 position, Vector2 delta, float distance, float dt)
+        {
+            var step = delta * (float)CombatRules.TravelFraction(distance, _speed * dt);
+            transform.position = new Vector3(position.x + step.x, position.y + step.y, 0);
+            FaceMovement(Position - position);
+            return step;
         }
 
         private Vector2 _lastDir = Vector2.right;
@@ -812,15 +804,14 @@ namespace FTProject
         // ------------------------------------------------------------------
 
         /// <summary>受到伤害。伤害已由塔的 power 经子弹传入。</summary>
-        public void Hurt(float damage)
-        {
-            if (!IsAlive)
-            {
-                return;
-            }
+        public void Hurt(float damage) => ApplyDamage(damage);
 
+        internal DamageResult ApplyDamage(float damage)
+        {
+            if (!IsAlive) return default;
             float real = damage * (1f - Config.Armor);
-            CurrentHp -= real;
+            var hit = new DamageResult(CurrentHp, real);
+            CurrentHp = (float)hit.Remaining;
 #if UNITY_EDITOR
             _diagTaken += real;
 #endif
@@ -840,7 +831,7 @@ namespace FTProject
                 CombatSystem.Instance.AddHitCount(1);
             }
 
-            bool killing = CurrentHp <= 0f;
+            bool killing = hit.Killed;
             // 【为什么飘字在这里而不是子弹侧】real 是**扣过护甲**的最终伤害，
             // 只有在这里才知道玩家真正打出了多少。放到子弹侧算会漏掉护甲这一层。
             if (real >= 1f)
@@ -854,6 +845,7 @@ namespace FTProject
             {
                 Die();
             }
+            return hit;
         }
 
         private void Die()
@@ -964,17 +956,13 @@ namespace FTProject
             _anim.SetInteger(ANIM_STATE, (int)state);
         }
 
-        /// <summary>
-        /// P2b：让 Animator 的播放速度跟随 <see cref="GameClock.Speed"/>。
-        /// 【暂停为什么不在这里处理】暂停靠 `Time.timeScale = 0`，Animator 默认 Normal
-        ///   更新模式下会自己冻结，不需要也不能在这里把 speed 设成 0
-        ///   （否则恢复时要额外记得改回来，反而多一个状态）。
-        /// </summary>
+        /// <summary>池化敌人每帧同步逻辑档位，暂停时连同死亡动画一起冻结。</summary>
         private void SyncAnimSpeed()
         {
-            if (_anim != null && !Mathf.Approximately(_anim.speed, GameClock.Speed))
+            float speed = GameClock.AnimationSpeed;
+            if (_anim != null && !Mathf.Approximately(_anim.speed, speed))
             {
-                _anim.speed = GameClock.Speed;
+                _anim.speed = speed;
             }
         }
 
@@ -1141,7 +1129,7 @@ namespace FTProject
             }
             _slowTimer = ratio > _slowRatio ? durationSec : Mathf.Max(_slowTimer, durationSec);
             _slowRatio = ratio;
-            SetSpeedScale(1f - Mathf.Max(GlueStrength, ratio));
+            RefreshSlow();
         }
 
         /// <summary>施加持续伤害（每秒 dps 点，持续 durationSec 秒）。重复施加取更强的一层并刷新时长。</summary>
@@ -1159,6 +1147,9 @@ namespace FTProject
         }
 
         /// <summary>推进状态效果计时器。由 Tick 在最前面调用。</summary>
+        private void RefreshSlow() =>
+            SetSpeedScale((float)CombatRules.SlowMultiplier(Mathf.Max(_slowRatio, GlueStrength)));
+
         private void TickEffects(float dt)
         {
             if (_slowTimer > 0f)
@@ -1168,7 +1159,7 @@ namespace FTProject
                 {
                     _slowTimer = 0f;
                     _slowRatio = 0f;
-                    SetSpeedScale(1 - GlueStrength);
+                    RefreshSlow();
                 }
             }
 

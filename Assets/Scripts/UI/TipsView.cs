@@ -33,6 +33,7 @@ namespace FTProject
         private float _alpha;
         private float _fadeTarget;
         private bool _showing;
+        private string _countdown;
         private RectTransform _bar;
         private Vector2 _defaultPosition, _defaultSize;
         private bool _battleLayout;
@@ -99,8 +100,20 @@ namespace FTProject
             _bar.sizeDelta = new Vector2(Mathf.Max(1, width), bottom - top);
         }
 
+        // 倒计时只在普通消息空闲时显示，始终使用最新秒数。
+        internal void SetCountdown(string message)
+        {
+            _countdown = message;
+            if (!_showing && string.IsNullOrEmpty(message))
+            {
+                _alpha = _fadeTarget = 0f;
+                if (_group) _group.alpha = 0f;
+            }
+        }
+
         internal void ClearPending()
         {
+            _countdown = null;
             _queue.Clear();
             _showing = false;
             _holdRemain = _alpha = _fadeTarget = 0f;
@@ -153,32 +166,33 @@ namespace FTProject
             Advance(Time.unscaledDeltaTime);
         }
 
+        private void SetMessage(string message, Color color)
+        {
+            if (!_text) return;
+            _text.text = message;
+            _text.color = color;
+            LanguageManager.ApplyFont(_text);
+            if (_battleLayout && _bar) FitBattleBar();
+        }
+
         internal void Advance(float dt)
         {
-            // 当前没有在显示的，就从队列取一条
             if (!_showing)
             {
                 if (_queue.Count == 0)
                 {
+                    if (string.IsNullOrEmpty(_countdown)) return;
+                    if (_text && _text.text != _countdown)
+                        SetMessage(_countdown, new Color(1,.95f,.8f));
+                    _alpha = Mathf.MoveTowards(_alpha, 1f, dt / FadeSec);
+                    if (_group) _group.alpha = _alpha;
                     return;
                 }
                 Tip next = _queue.Dequeue();
-                if (_text != null)
-                {
-                    _text.text = next.Message;
-                    _text.color = next.Color;
-                    LanguageManager.ApplyFont(_text);
-                    if (_battleLayout && _bar) FitBattleBar();
-                }
+                SetMessage(next.Message, next.Color);
                 _showing = true;
                 _fadeTarget = 1f;
-                // 显示时长与淡出时长都计入 Remain，整体节奏更紧凑
                 _holdRemain = next.Remain;
-            }
-
-            if (!_showing)
-            {
-                return;
             }
 
             // 淡入保持 → 计时结束后淡出

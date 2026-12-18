@@ -126,12 +126,11 @@ namespace FTProject
             {
                 return pool;
             }
-            int prewarm = Configs.Global != null ? Mathf.Max(8, Configs.Global.EnemyPoolSize / 4) : 16;
             string captured = resName;
             pool = new ObjectPool<BaseEnemy>(
                 create: () => CreateEnemy(captured),
                 reset: e => e.OnRecycle(),
-                maxSize: 512,
+                maxSize: AOT.BattleActorPool.MaxIdle,
                 prewarm: 0);
             _pools[resName] = pool;
             return pool;
@@ -175,11 +174,10 @@ namespace FTProject
             }
             string resName = e.Config != null ? e.Config.ResName : "Enemy_Rat";
             ObjectPool<BaseEnemy> pool = GetPool(resName);
-            bool full = pool.IdleCount >= 512;
+            bool full = pool.IdleCount >= AOT.BattleActorPool.MaxIdle;
             pool.Release(e);
             if (full)
             {
-                if (BattleStage.Active) BattleStage.Current.Discard(e);
                 _all.Remove(e);
                 ResLoader.Instance.ReleaseInstance(resName, e.gameObject);
             }

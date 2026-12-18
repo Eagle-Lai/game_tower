@@ -62,15 +62,14 @@ namespace FTProject.EditorTools
                     LanguageManager.SetLanguage(language);
                     instance.SetActive(true);
                     if (name == "TowerInfoView") instance.GetComponent<TowerInfoView>().Show(tower);
-                    if (name == "SellConfirmView") Invoke(instance.GetComponent<SellConfirmView>(),"Setup",tower);
+                    if (name == "SellConfirmView") instance.GetComponent<SellConfirmView>().Preview(tower);
                     if (name == "HudView")
                     {
-                        Invoke(instance.GetComponent<HudView>(),"OnGoldChanged",99999,0);
+                        instance.GetComponent<HudView>().PreviewGold(99999);
                         // This canvas is outside a running level: use display fixtures without looking up level id 0.
                         instance.transform.Find("Bg_Hp/HpText").GetComponent<TMP_Text>().text="20/20";
                         TMP_Text round=instance.transform.Find("Bg_Round/RoundText").GetComponent<TMP_Text>();
                         round.text=Localization.Get("Wave {0}/{1}",20,20); LanguageManager.ApplyFont(round);
-                        instance.GetComponent<HudView>().SetTowerButtonInteractable(true);
                     }
                     if (name == "LevelDetailView") Invoke(instance.GetComponent<LevelDetailView>(),"Fill",20);
                     if (name == "LevelClearView")
@@ -133,14 +132,11 @@ namespace FTProject.EditorTools
             Canvas.ForceUpdateCanvases();
             foreach (var layout in root.GetComponentsInChildren<TacticalForgeLayout>())
                 if (layout.enabled) layout.Refresh();
-            foreach (var page in root.GetComponentsInChildren<UIResponsivePage>())
-                if (page.enabled) page.Refresh();
             foreach (var fit in root.GetComponentsInChildren<UIFitInParent>())
                 if (fit.enabled) fit.Refresh();
             var boot = root.GetComponent<HotUpdateView>();
             if (boot) boot.FitPanel();
             foreach(UIFullScreenBackground bg in root.GetComponentsInChildren<UIFullScreenBackground>(true)) bg.Refresh();
-            HudView hud=root.GetComponent<HudView>(); if(hud!=null) Invoke(hud,"RefreshBottomLayout");
             SelectView select=root.GetComponent<SelectView>(); if(select!=null) Invoke(select,"LateUpdate");
             foreach(TMP_Text text in root.GetComponentsInChildren<TMP_Text>(false)) text.ForceMeshUpdate(true,true);
             SetLayer(root.transform); // Pool-created cards keep the source prefab's layer until explicitly assigned.

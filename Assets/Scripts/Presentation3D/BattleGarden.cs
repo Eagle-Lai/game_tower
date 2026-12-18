@@ -159,17 +159,22 @@ namespace FTProject
         }
 
         public void Build(LevelMapConfig map, float size, Vector2 center, float viewPitch)
+            => Build(map.Rows, map.Cols, map.GetCell, map.HasAirSpawn ? map.AirSpawnRow * map.Cols + map.AirSpawnCol : -1,
+                size, center, viewPitch);
+
+        public void Build(int rows, int cols, Func<int,int,char> tile, int air, float size, Vector2 center, float viewPitch,
+            bool guard = false)
         {
-            halfWidth = map.Cols * .5f;
-            halfDepth = map.Rows * .5f;
+            halfWidth = cols * .5f;
+            halfDepth = rows * .5f;
             root.position = BattleProjection.ToWorld(center);
             root.localScale = Vector3.one * size;
-            for (int r = 0; r < map.Rows; r++)
-            for (int c = 0; c < map.Cols; c++)
+            for (int r = 0; r < rows; r++)
+            for (int c = 0; c < cols; c++)
             {
                 float x = c + .5f - halfWidth;
                 float z = halfDepth - r - .5f;
-                switch (BoardGeometry.ParseCell(map.GetCell(r, c)))
+                switch (BoardGeometry.ParseCell(tile(r, c)))
                 {
                     case CellType.Spawn: entrance = Portal(r, c); break;
                     case CellType.End: exit = Portal(r, c); break;
@@ -185,7 +190,7 @@ namespace FTProject
                         Put("Pebbles", x, z, .88f);
                         break;
                 }
-                if (map.HasAirSpawn && r == map.AirSpawnRow && c == map.AirSpawnCol)
+                if (r * cols + c == air)
                     AirMark(x, z);
             }
 

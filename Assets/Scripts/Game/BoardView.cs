@@ -217,15 +217,7 @@ namespace FTProject
         /// </summary>
         public bool ScreenToCell(Vector2 screenPos, out int row, out int col)
         {
-            row = -1;
-            col = -1;
-            Camera cam = Camera.main;
-            if (cam == null)
-            {
-                return false;
-            }
-            return BattleProjection.Pick(cam, screenPos, BattleStage.Active, out var hit)
-                && WorldToCell(hit, out row, out col);
+            return BoardGeometry.ScreenToCell(screenPos, _cellSize, _origin, _rows, _cols, out row, out col);
         }
 
         /// <summary>棋盘几何中心（相机对准用）</summary>

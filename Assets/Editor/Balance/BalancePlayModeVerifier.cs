@@ -17,17 +17,15 @@ namespace FTProject.EditorTools
     [InitializeOnLoad]
     public static class BalancePlayModeVerifier
     {
-        // Optional comparison of the two renderers with a fresh test-only database per run.
+        // Optional 3D presentation probe with a fresh test-only database per run.
         // A boundary is taken after real purchases, at the start of the automatic wave wait.
         private static PresentationProbe _probe;
         private sealed class PresentationProbe : IDisposable
         {
-            private readonly bool _requested = BattleStage.Requested;
             private readonly UnityEngine.Random.State _random = UnityEngine.Random.state;
             private readonly HashSet<int> _shots = new HashSet<int>();
             private readonly JSONNode _summary = new JSONObject();
             private readonly int _level;
-            private readonly bool _three;
             private IDisposable _storage, _rules;
             private int _lastFrame = -1;
             private int _wave, _peak;
@@ -37,8 +35,7 @@ namespace FTProject.EditorTools
                 if (!SaveManager.IsTestStorage || !GameClock.IsManualSimulation || run["resumeSaved"].AsBool)
                     throw new InvalidOperationException("Renderer comparison requires a new isolated manual replay.");
                 _level = run["levelId"].AsInt;
-                _three = run["view"].Value == "3D";
-                if (!_three && run["view"].Value != "2D") throw new InvalidDataException("Unknown replay view");
+                if (run["view"].Value != "3D") throw new InvalidDataException("Battles require the 3D view");
                 _summary["view"] = run["view"].Value;
                 _summary["seed"] = 731;
                 _summary["waves"] = new JSONArray();
@@ -53,12 +50,11 @@ namespace FTProject.EditorTools
                 _rules = SaveManager.Instance.UseProductionUnlockRulesForTest();
                 _summary["before"] = Progress();
                 UnityEngine.Random.InitState(731);
-                BattleStage.Requested = _three;
             }
 
             public void Check()
             {
-                if (!SaveManager.IsTestStorage || BattleStage.Active != _three)
+                if (!SaveManager.IsTestStorage || !BattleStage.Active)
                     throw new InvalidOperationException("Actual battle view or storage differs from request.");
                 _summary["active3D"] = BattleStage.Active;
                 _summary["isolated"] = SaveManager.IsTestStorage;
@@ -94,7 +90,7 @@ namespace FTProject.EditorTools
                     }
                 }
                 if (!_shots.Remove(StepCosts.Count)) return false;
-                if (!Camera.main || BattleStage.Active != _three) throw new InvalidOperationException("No requested view");
+                if (!Camera.main || !BattleStage.Active) throw new InvalidOperationException("No requested view");
                 var shot = new JSONObject();
                 string file = "run" + _runIndex + "-L" + _level + "-W" + _wave + "-step" + StepCosts.Count + ".png";
                 shot["name"] = file; shot["step"] = StepCosts.Count;
@@ -141,7 +137,6 @@ namespace FTProject.EditorTools
 
             public void Dispose()
             {
-                BattleStage.Requested = _requested;
                 UnityEngine.Random.state = _random;
                 _rules?.Dispose();
                 _storage?.Dispose();
@@ -452,7 +447,7 @@ namespace FTProject.EditorTools
                         EventDispatcher.TriggerEvent<float>(EventName.GameSpeedChangeRequestEvent, speed);
                         if (!Mathf.Approximately(GameClock.Speed, speed)) throw new InvalidOperationException("Requested replay speed was rejected.");
                     }
-                    Time.timeScale = 1; GameClock.SetBackground(false);
+                    GameClock.SetPaused(false); GameClock.SetBackground(false);
                     _shopWave = -1; _lastPlanShopMs = -1;
                     Operations.Clear(); Boundaries.Clear(); StepCosts.Clear();
                     BalanceRenderSampler.Reset();
@@ -579,8 +574,8 @@ namespace FTProject.EditorTools
                     // Fixed game-time step permits meaningful 1x/2x/3x comparisons.
                     double stepStart = EditorApplication.timeSinceStartup;
                     GameClock.SetBackground(false);
-                    GameClock.StepManualFrame(step / (double)GameClock.Speed);
-                    TimerManager.Instance.Update(step);
+                    GameClock.StepManualFrame(step / (double)GameClock.ActiveSpeed);
+                    TimerManager.Instance.Update(GameClock.RealDeltaTime);
                     EventDispatcher.TriggerEvent(EventName.UpdateEvent);
                     _flowLate();
                     StepCosts.Add((EditorApplication.timeSinceStartup - stepStart) * 1000);

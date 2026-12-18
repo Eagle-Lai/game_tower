@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.EventSystems;
 
 namespace FTProject
 {
@@ -70,11 +69,15 @@ namespace FTProject
         private float _near, _far;
         private Vector2 _middleStart;
         private bool _spatial;
+        // 需要保存取景或固定布局的玩法由其控制器决定何时读取手势。
+        internal bool ManualView { get; set; }
 
         public void EndBattleView()
         {
             if (!_spatial) return;
             _hasFit = _spatial = false;
+            ResetTouchGesture();
+            _touchConsumed = false;
             _shakeOffset = Vector3.zero;
             _shakeTimer = 0;
             transform.SetPositionAndRotation(new Vector3(0, 0, DefaultZ), Quaternion.identity);
@@ -185,12 +188,14 @@ namespace FTProject
 
         private void LateUpdate()
         {
+            if (ManualView) return;
+            if (GameClock.IsStopped) return;
             // 先把上一帧的偏移减掉，还原出"真实位置"
             Vector3 basePos = transform.position - _shakeOffset;
 
             if (_shakeTimer > 0f)
             {
-                _shakeTimer -= Time.deltaTime;
+                _shakeTimer -= GameClock.RealDeltaTime;
                 if (_shakeTimer <= 0f)
                 {
                     _shakeTimer = 0f;
@@ -357,6 +362,7 @@ namespace FTProject
 
         private void Update()
         {
+            if (ManualView) return;
             if (_spatial && _hasFit && !Mathf.Approximately(_fittedPitch, BattlePitch))
             {
                 // Old damage labels have screen bounds in the previous view plane.
@@ -366,9 +372,8 @@ namespace FTProject
             RefitOnScreenChange();
             // 触屏手势放在最前：真机上滚轮恒 0、中键不存在，下面两条鼠标路径自动空转，
             // 两套输入不会叠加；编辑器里 touchCount 恒 0，也不会被触屏逻辑干扰。
-            HandleTouchGestures();
-            HandleZoom();
-            HandlePan();
+            var placement = TowerPlacement.Instance;
+            Navigate(placement && placement.IsPlacing, false, false);
         }
 
         /// <summary>
@@ -401,14 +406,14 @@ namespace FTProject
         /// 【为什么速度要乘 orthographicSize】放大之后，同样的像素拖拽对应的世界距离更小。
         /// 按视口高度折算，才能做到"不管缩放多少，推起来手感一致"。
         /// </summary>
-        private void HandlePan()
+        private void HandlePan(bool allowEdge)
         {
-            if (_cam == null || Time.timeScale <= 0f)
+            if (_cam == null)
             {
                 return;   // 暂停时不平移
             }
 
-            float dt = Time.deltaTime;
+            float dt = !ManualView ? GameClock.RealDeltaTime : Time.unscaledDeltaTime;
             float speed = _cam.orthographicSize * panKeySpeed;
             Vector3 delta = Vector3.zero;
 
@@ -437,7 +442,7 @@ namespace FTProject
             // 【2026-11-06】真机上 Input.mousePosition = 第一根手指的位置：
             // 手持时拇指本来就贴在屏幕边缘，边缘滚屏会一直偷偷推镜头，还会和长按拖动抢控制权。
             // 边缘滚屏是鼠标语义，触屏有手指拖动就够了 —— 有手指按着时整条关掉。
-            if (enableEdgeScroll && Input.touchCount == 0 && !IsInteractingWithTower())
+            if (allowEdge && enableEdgeScroll && Input.touchCount == 0 && !IsInteractingWithTower())
             {
                 Vector3 m = Input.mousePosition;
                 if (m.x >= 0f && m.x <= Screen.width && m.y >= 0f && m.y <= Screen.height)
@@ -477,169 +482,80 @@ namespace FTProject
         /// 没有这个标记的话，长按的第一帧就会顺手选中塔并弹出圆盘，然后镜头一拖菜单挂在原地。
         /// 只有**真的动过镜头**才算占用 —— 按久了不动再抬起，仍然算一次正常点按。
         /// </remarks>
-        public bool IsTouchViewGestureConsumed
+        public bool IsTouchViewGestureConsumed => _touchConsumed;
+
+        // 可存档玩法保存地面位移和倍率，取景、投影和手势仍由主相机处理。
+        internal void SetView(Vector3 center, float zoom)
         {
-            get { return _touchConsumed; }
+            if (!_hasFit) return;
+            if (_fittedPitch != BattlePitch || _lastPixW != _cam.pixelWidth ||
+                _lastPixH != _cam.pixelHeight || _lastSafeArea != Screen.safeArea) ApplyBoardFit();
+            _cam.orthographicSize = _fitSize / Mathf.Clamp(zoom, .75f, 2.35f);
+            transform.position = ClampToBoard(_homePos + center);
         }
 
-        /// <summary>
-        /// 触屏手势主循环：双指捏合 = 滚轮缩放，单指长按后拖动 = 中键平移。
-        ///
-        /// 【为什么要单独一套】旧实现只有 `Input.GetAxis("Mouse ScrollWheel")` 和
-        /// `Input.GetMouseButton(2)`：真机上滚轮恒为 0、中键根本不存在，等于完全没有视角操作。
-        /// 桌面端两条老路径原样保留，本方法在编辑器里因 `touchCount == 0` 直接退出。
-        ///
-        /// 【互斥规则 —— 需求"两个操作不能相互影响"落在下面 4 条上】
-        ///   ① 第二根手指落下 → 缩放独占：立刻放弃单指的长按/拖动，并把本次序列标记为已占用。
-        ///      双指松开一根后，**剩下那根不接管**，必须等所有手指抬起才允许下一轮手势，
-        ///      否则捏合结束时手指先后抬起的那一下会变成平移，镜头会窜一段。
-        ///   ② 手指从 UI 上起手、或正处在放塔/拖塔状态 → 完全不接管（交给 UI 与建造逻辑），
-        ///      避免"点 HUD 按钮顺手把镜头拖走"和"拖塔时镜头跟着跑"。
-        ///   ③ 长按成立前手指已经移动超过 longPressPanSlopPx → 判定为普通点按/拖动，本序列锁死不接管。
-        ///   ④ 单指长按成立后，手指位移按"屏幕像素 → 世界单位"折算后平移；速度随缩放变化，
-        ///      放大后同样一段手指距离推得更少，手感与中键拖拽一致。
-        /// </summary>
-        private void HandleTouchGestures()
+        internal bool NavigateView(ref Vector3 center, ref float zoom, bool overUI, bool placing, bool dragging)
         {
-            if (!enableTouchGestures)
-            {
-                // 运行中被关掉时不能留残留标记，否则 TowerPlacement 的点选会被一直吞掉
-                _touchConsumed = false;
-                return;
-            }
-            if (_cam == null)
-            {
-                return;
-            }
+            if (!_hasFit) return false;
+            SetView(center, zoom);
+            Navigate(placing, dragging, overUI);
+            zoom = _fitSize / _cam.orthographicSize;
+            center = transform.position - _homePos;
+            return _touchConsumed || Input.GetMouseButton(2);
+        }
 
-            int count = Input.touchCount;
-            if (count <= 0)
+        private void Navigate(bool placing, bool dragging, bool overUI)
+        {
+            if (!_hasFit || (!ManualView && GameClock.IsStopped)) return;
+            var contact = BattlePointer.Contact;
+            if (contact.down || contact.count == 0 && !contact.held && !contact.up)
             {
                 ResetTouchGesture();
-                return;
+                _touchConsumed = false;
             }
-
-            // ---- 双指：独占缩放 ----
-            if (count >= 2 && Time.timeScale > 0)
+            if (contact.count >= 2 && enableTouchGestures)
             {
                 HandlePinchZoom();
                 return;
             }
-
-            if (Time.timeScale <= 0f)
+            if (dragging) return;
+            if (contact.count == 1 && enableTouchGestures || ManualView && contact.count == 0)
             {
-                return;   // 暂停（结算/设置弹窗）不接管单指，免得在面板上误长按把镜头拖走
-            }
-
-            Touch touch = Input.GetTouch(0);
-            switch (_touchPhase)
-            {
-                case TouchGesturePhase.Pinching:
-                case TouchGesturePhase.Locked:
-                    // 双指松掉一根 / 本序列已交给别的交互：等全部抬起再重置
-                    return;
-
-                case TouchGesturePhase.Pressing:
+                if (contact.down)
                 {
-                    if (!TryGetTouch(_touchFingerId, out touch))
-                    {
-                        _touchPhase = TouchGesturePhase.Locked;   // 跟踪的那根手指已抬起
-                        return;
-                    }
-                    Vector2 moved = touch.position - _touchStartPos;
-                    if (moved.sqrMagnitude > longPressPanSlopPx * longPressPanSlopPx)
-                    {
-                        // 长按没成立就先划走了 → 这是一次拖动/滑动，不抢
-                        _touchPhase = TouchGesturePhase.Locked;
-                        return;
-                    }
-                    if (Time.unscaledTime - _touchPressTime < longPressPanDelay)
-                    {
-                        return;
-                    }
-                    // 【为什么长按成立时还要再查一次 UI / 放塔态】
-                    //   ① EventSystem 处理这次触摸可能晚于本脚本：按下那一帧 IsPointerOverGameObject
-                    //      还可能返回 false，等到 0.25s 后就已经可靠了；
-                    //   ② HUD 塔按钮同样是 0.25s 长按进入拖拽建造，同帧竞态下 IsPlacing 可能刚被置真。
-                    //   这两条任一命中都必须放弃，否则会出现"一边拖塔一边拖镜头"。
-                    if (IsTouchOverUI(_touchFingerId) || IsPlacingTower())
-                    {
-                        _touchPhase = TouchGesturePhase.Locked;
-                        return;
-                    }
-                    // 长按成立：以当前位置为拖动基准，避免把前面那点抖动一次性补成一段位移
-                    _touchPhase = TouchGesturePhase.Panning;
-                    _touchLastPos = touch.position;
-                    _touchPanMovedPx = 0f;
-                    return;
-                }
-
-                case TouchGesturePhase.Panning:
-                {
-                    if (!TryGetTouch(_touchFingerId, out touch))
-                    {
-                        _touchPhase = TouchGesturePhase.Locked;
-                        return;
-                    }
-                    // 拖动途中若进入了放置态（HUD 长按抢先生效），立刻让出控制权，避免塔和镜头一起动
-                    if (IsPlacingTower())
-                    {
-                        _touchPhase = TouchGesturePhase.Locked;
-                        return;
-                    }
-                    Vector2 deltaPx = touch.position - _touchLastPos;
-                    _touchLastPos = touch.position;
-                    if (deltaPx.sqrMagnitude <= 0f)
-                    {
-                        return;
-                    }
-                    _touchPanMovedPx += deltaPx.magnitude;
-                    if (!_touchConsumed && _touchPanMovedPx >= TouchPanConsumePx)
-                    {
-                        _touchConsumed = true;   // 确实动过镜头 → 松手不再当点按处理
-                    }
-                    // 像素 → 世界：视口高度（2×ortho）对应 pixelHeight 像素。
-                    // 取负号 = 画面跟着手指走（手指往右上推，镜头往左下移），与中键拖拽同向。
-                    if (_spatial)
-                    {
-                        DragBoard(touch.position - deltaPx, touch.position);
-                        return;
-                    }
-                    float worldPerPx = 2f * _cam.orthographicSize / Mathf.Max(1f, _cam.pixelHeight);
-                    Vector3 worldDelta = new Vector3(-deltaPx.x, -deltaPx.y, 0f) * worldPerPx;
-                    // 减去震动偏移：LateUpdate 会把它重新叠回去，否则震动期间拖动会丢一截
-                    transform.position = ClampToBoard(transform.position - _shakeOffset + worldDelta);
-                    return;
-                }
-
-                default:
-                {
-                    // 只从"这一帧刚按下"起手接管。手指已经在屏上才被我们看到（例如从 UI 划出来）
-                    // 时不接管 —— 那种手势的起点属于 UI。
-                    if (touch.phase != UnityEngine.TouchPhase.Began)
-                    {
-                        return;
-                    }
-                    if (IsTouchOverUI(touch.fingerId) || IsPlacingTower())
-                    {
-                        _touchPhase = TouchGesturePhase.Locked;
-                        return;
-                    }
-                    _touchConsumed = false;   // 新一轮触摸从"未被占用"开始
-                    _touchPhase = TouchGesturePhase.Pressing;
-                    _touchFingerId = touch.fingerId;
-                    _touchStartPos = touch.position;
+                    _touchPhase = placing || overUI || BattlePointer.OverUI(contact.position)
+                        ? TouchGesturePhase.Locked : TouchGesturePhase.Pressing;
+                    _touchFingerId = contact.finger;
+                    _touchStartPos = contact.position;
                     _touchPressTime = Time.unscaledTime;
-                    return;
                 }
+                if (!contact.valid || placing || contact.finger != _touchFingerId)
+                    _touchPhase = TouchGesturePhase.Locked;
+                if (_touchPhase == TouchGesturePhase.Pressing)
+                {
+                    if ((contact.position - _touchStartPos).sqrMagnitude > longPressPanSlopPx * longPressPanSlopPx)
+                        _touchPhase = TouchGesturePhase.Locked;
+                    else if (Time.unscaledTime - _touchPressTime >= longPressPanDelay)
+                    {
+                        _touchPhase = TouchGesturePhase.Panning;
+                        _touchLastPos = contact.position;
+                    }
+                }
+                if (_touchPhase == TouchGesturePhase.Panning)
+                {
+                    Vector2 delta = contact.position - _touchLastPos;
+                    _touchPanMovedPx += delta.magnitude;
+                    if (_touchPanMovedPx >= TouchPanConsumePx) _touchConsumed = true;
+                    if (_touchConsumed && delta.sqrMagnitude > 0) DragBoard(_touchLastPos, contact.position);
+                    _touchLastPos = contact.position;
+                }
+                if (contact.up) ResetTouchGesture();
             }
+            else ResetTouchGesture();
+            HandleZoom(overUI);
+            HandlePan(!ManualView);
         }
 
-        /// <summary>
-        /// 双指捏合缩放（等价于滚轮）。手指张开 = 放大，与滚轮向前同向。
-        /// 【为什么不做"以捏合中点为锚"】滚轮缩放同样以屏幕中心为锚，两者保持一致；
-        /// 且以中点为锚会和平移夹取框互相拉扯（缩放后位置要重新夹，画面会漂）。
-        /// </summary>
         private void HandlePinchZoom()
         {
             Touch a = Input.GetTouch(0);
@@ -671,10 +587,8 @@ namespace FTProject
                 return;
             }
 
-            float min = _fitSize / Mathf.Max(1.01f, maxZoomOutFactor);
-            float max = _fitSize * Mathf.Max(1.01f, maxZoomInFactor);
             float next = Mathf.Clamp(
-                _cam.orthographicSize / Mathf.Pow(ratio, Mathf.Max(0.05f, pinchZoomSpeed)), min, max);
+                _cam.orthographicSize / Mathf.Pow(ratio, Mathf.Max(0.05f, pinchZoomSpeed)), MinSize, MaxSize);
             if (Mathf.Approximately(next, _cam.orthographicSize))
             {
                 return;
@@ -692,44 +606,9 @@ namespace FTProject
             // 顺序上谁先 Update 不确定；改到下一次按下（TouchGesturePhase.None）时重置。
         }
 
-        /// <summary>按 fingerId 取当前触摸（多指时下标会重排，不能直接信 GetTouch 的序号）。</summary>
-        private static bool TryGetTouch(int fingerId, out Touch touch)
-        {
-            for (int i = 0; i < Input.touchCount; i++)
-            {
-                Touch t = Input.GetTouch(i);
-                if (t.fingerId == fingerId)
-                {
-                    touch = t;
-                    return true;
-                }
-            }
-            touch = default(Touch);
-            return false;
-        }
+        private float MinSize => !ManualView ? _fitSize / Mathf.Max(1.01f, maxZoomOutFactor) : _fitSize / 2.35f;
+        private float MaxSize => !ManualView ? _fitSize * Mathf.Max(1.01f, maxZoomInFactor) : _fitSize / .75f;
 
-        private static bool IsTouchOverUI(int fingerId)
-        {
-            EventSystem es = EventSystem.current;
-            return es != null && es.IsPointerOverGameObject(fingerId);
-        }
-
-        /// <summary>放塔/拖塔期间禁止触屏平移（与边缘滚屏的禁用口径一致）。</summary>
-        private static bool IsPlacingTower()
-        {
-            TowerPlacement tp = TowerPlacement.Instance;
-            return tp != null && tp.IsPlacing;
-        }
-
-        /// <summary>
-        /// 把相机位置夹在"棋盘 + 留白"的取景框内（框由 FitBoard/ApplyBoardFit 预算）。
-        ///
-        /// 【为什么不是简单夹到棋盘矩形】正交相机看到的是一个矩形视口：
-        /// 当视野比取景框还大（缩到最远）时，"把中心夹进框内"反而会导致画面抖动。
-        /// 正确做法是夹取半径 = 框半尺寸 − 视野半尺寸；差值为负时直接锁死在框中心
-        /// （Mathf.Clamp 在 min &gt; max 时行为未定义，必须显式处理）。
-        /// 2026-10-16：框取代了原来的"棋盘矩形"——含 HUD 避让与安全区留白。
-        /// </summary>
         private void ZoomAt(float next, Vector2 screen)
         {
             bool hit = BattleProjection.Pick(_cam, screen, _spatial, out Vector2 before);
@@ -754,6 +633,13 @@ namespace FTProject
             {
                 return pos;
             }
+            if (_spatial && ManualView)
+            {
+                float travel = Mathf.Max(0, 1 - _cam.orthographicSize / _fitSize) * _boardCellSize * .5f;
+                float dx = (_boardCols + 2) * travel, dz = (_boardRows + 2) * travel;
+                var d = pos - _homePos;
+                return _homePos + new Vector3(Mathf.Clamp(d.x, -dx, dx), 0, Mathf.Clamp(d.z, -dz, dz));
+            }
             if (_spatial)
             {
                 float margin = Mathf.Max(0f, _fitSize - _cam.orthographicSize);
@@ -774,9 +660,8 @@ namespace FTProject
             return new Vector3(cx, cy, DefaultZ);
         }
 
-        private void HandleZoom()
+        private void HandleZoom(bool overUI)
         {
-            if (Time.timeScale <= 0f) return;
             float scroll = Input.GetAxis("Mouse ScrollWheel");
             if (Mathf.Abs(scroll) < 0.0001f)
             {
@@ -790,9 +675,8 @@ namespace FTProject
                 return;
             }
 
-            float min = _fitSize / Mathf.Max(1.01f, maxZoomOutFactor);
-            float max = _fitSize * Mathf.Max(1.01f, maxZoomInFactor);
-            float next = Mathf.Clamp(_cam.orthographicSize - scroll * zoomSpeed, min, max);
+            if (overUI || BattlePointer.OverUI(Input.mousePosition)) return;
+            float next = Mathf.Clamp(_cam.orthographicSize - scroll * zoomSpeed, MinSize, MaxSize);
             ZoomAt(next, Input.mousePosition);
         }
 

@@ -43,21 +43,42 @@ namespace FTProject
         }
 #endif
 
+        internal void BuildMode(int rows, int cols, string[] tiles, int entry, int exit, int air)
+        {
+            // 远征和守城由各自战斗时钟驱动同一套场景绘制。
+            _modeCols = cols;
+            _modeOrigin = BoardGeometry.Origin(rows, cols, Cell);
+            enabled = false;
+            char Tile(int r, int c)
+            {
+                int index = r * cols + c;
+                return index == entry ? 'S' : index == exit ? 'E' : tiles != null && tiles[r][c] == '#' ? '#' : '.';
+            }
+            _garden.Build(rows, cols, Tile, air, Cell, Vector2.zero, BattleProjection.Pitch, tiles == null);
+        }
+
+        internal void SetBoardView(bool placing) => _garden.SetView(BattleProjection.Pitch, placing);
+
         private bool _gridVisible;
 
         // One mesh for the board. Build only on entry, never on pointer movement.
         internal void ShowBuildGrid(bool visible)
         {
             var board = BoardView.Instance;
-            visible = visible && board && board.IsBuilt;
+            if (!board || !board.IsBuilt) return;
+            ShowBuildGrid(visible, board.Rows, board.Cols, board.Origin, board);
+        }
+
+        internal void ShowBuildGrid(bool visible, int rows, int cols, Vector2 corner, BoardView board = null)
+        {
             if (_gridVisible == visible || _disposed) return;
             _gridVisible = visible;
             _grid.Clear();
             if (visible)
             {
-                var origin = BattleProjection.ToWorld(board.Origin, .022f * Cell);
-                var across = Vector3.right * (board.Cols * Cell);
-                var down = Vector3.back * (board.Rows * Cell);
+                var origin = BattleProjection.ToWorld(corner, .022f * Cell);
+                var across = Vector3.right * (cols * Cell);
+                var down = Vector3.back * (rows * Cell);
                 var ink = new Color32(15,58,59,155);
                 var light = new Color32(239,255,224,190);
                 void Edge(Vector3 a, Vector3 b)
@@ -65,18 +86,18 @@ namespace FTProject
                     _grid.Stripe(a,b,.038f*Cell,ink);
                     _grid.Stripe(a,b,.016f*Cell,light);
                 }
-                for (int row = 0; row <= board.Rows; row++)
+                for (int row = 0; row <= rows; row++)
                 {
                     var a = origin + Vector3.back * (row * Cell);
                     Edge(a, a + across);
                 }
-                for (int col = 0; col <= board.Cols; col++)
+                for (int col = 0; col <= cols; col++)
                 {
                     var a = origin + Vector3.right * (col * Cell);
                     Edge(a, a + down);
                 }
-                for (int row = 0; row < board.Rows; row++)
-                for (int col = 0; col < board.Cols; col++)
+                for (int row = 0; board && row < rows; row++)
+                for (int col = 0; col < cols; col++)
                 {
                     var cell = board.GetCell(row,col);
                     if (cell.IsBuildable && !cell.HasTower) continue;
@@ -85,15 +106,17 @@ namespace FTProject
                 }
             }
             _grid.Flush();
-            Route(AStarManager.Instance?.CurrentPathWorld, false);
+            if (board) Route(AStarManager.Instance?.CurrentPathWorld, false);
         }
 
-        public int Route(Vector3[] path, bool preview)
+        public int Route(Vector3[] path, bool preview) => DrawRoute(path, preview);
+
+        int DrawRoute(System.Collections.Generic.IReadOnlyList<Vector3> path, bool preview)
         {
             BattleMesh mesh = preview ? _preview : _path;
             mesh.Clear();
             int count = 0;
-            for (int i = 1; path != null && i < path.Length; ++i)
+            for (int i = 1; path != null && i < path.Count; ++i)
             {
                 Vector2 a = path[i-1], b = path[i];
                 var forward = BattleProjection.ToWorld((b - a).normalized) * Cell;

@@ -51,15 +51,23 @@ namespace FTProject
         {
             if (!enemy) return Vector3.zero;
             Vector3 local = Vector3.up * (Cell * .25f);
-            if (_enemies.TryGetValue(enemy, out var view))
-                local = view.HitAnchor.position - view.transform.position;
+            if (_enemies.TryGetValue(enemy, out var instance))
+                local = instance.View.Hit.position - instance.Root.position;
             return BattleProjection.ToWorld(enemy.Position, enemy.Config.IsFlying ? .86f * Cell : 0) + local;
         }
 
         internal void Fire(BaseTower tower, BaseEnemy target, AttackMode mode)
         {
-            if (!_towers.TryGetValue(tower, out var view)) return;
-            EmitShot(view, new TowerVisualState(tower), mode, HitPosition(target), target);
+            if (!_towers.TryGetValue(tower, out var instance)) return;
+            EmitShot((BattleModel)instance.View, new TowerVisualState(tower), mode, HitPosition(target), target);
+        }
+
+        public void Fire(AOT.IBattleActor tower, Vector2 aim, int shot, Vector3 hit, bool effects)
+        {
+            var view = (BattleModel)tower;
+            var pose = view.FiringPose(aim, shot);
+            if (effects) EmitShot(view, pose, pose.Config.Attack, hit);
+            else view.Launch(pose);
         }
 
         void EmitShot(BattleModel view, in TowerVisualState tower, AttackMode mode,
@@ -95,20 +103,20 @@ namespace FTProject
 
         internal void MissileContact(BaseEnemy enemy, int grade) => MissileContact(HitPosition(enemy), grade);
 
-        void MissileContact(Vector3 hit, int grade)
-        {
-            Enqueue(new Feedback
-            {
-                mode = AttackMode.Missile, grade = grade, origin = hit, radius = .43f * Cell
-            }, grade == 3 ? .535f : grade == 2 ? .424f : .335f);
-        }
+        void MissileContact(Vector3 hit, int grade) => Impact(AttackMode.Missile, hit, grade, 0);
 
-        internal void ShellImpact(Vector2 point, float radius, int grade)
+        internal void ShellImpact(Vector2 point, float radius, int grade) =>
+            Impact(AttackMode.Mortar, BattleProjection.ToWorld(point, .084f * Cell), grade, radius);
+
+        public void Impact(AttackMode mode, Vector3 hit, int grade, float radius)
         {
+            bool mortar = mode == AttackMode.Mortar;
+            float duration = mortar ? (grade == 3 ? .92f : grade == 2 ? .76f : .58f) :
+                (grade == 3 ? .535f : grade == 2 ? .424f : .335f);
             Enqueue(new Feedback
             {
-                mode = AttackMode.Mortar, grade = grade, origin = BattleProjection.ToWorld(point, .084f * Cell), radius = radius
-            }, grade == 3 ? .92f : grade == 2 ? .76f : .58f);
+                mode = mode, grade = grade, origin = hit, radius = mortar ? radius : .43f * Cell
+            }, duration);
         }
 
         void Enqueue(Feedback item, float duration)
@@ -121,7 +129,7 @@ namespace FTProject
         internal void Hit(BaseEnemy enemy)
         {
             if (!_enemies.TryGetValue(enemy, out var model)) return;
-            model.Impact();
+            ((BattleModel)model.View).Impact();
             if (enemy.CurrentHp <= 0) Pulse(enemy.Position, .29f * Cell, Gold);
         }
 
@@ -134,14 +142,29 @@ namespace FTProject
             }, .22f);
         }
 
-        internal void ClearTransient()
+        public void ClearAttacks()
         {
             System.Array.Clear(_events, 0, _events.Length);
             _next = 0;
             ClearEffects();
+        }
+
+        internal void ClearTransient()
+        {
+            ClearAttacks();
             _highlight = null;
             _state = CellHighlight.None;
-            _radius = 0;
+            _radius = _inner = 0;
+            if (_routePoints.Count > 0)
+            {
+                _path.Clear();
+                _path.Flush();
+                _routePoints.Clear();
+            }
+            _marks?.Clear();
+            _marks?.Flush();
+            _garden.ActorShadows.Clear();
+            _garden.ActorShadows.Flush();
             _fx.Clear(); _fx.Flush();
             _health.Clear();
             _bars.Clear(); _bars.Flush();
@@ -161,21 +184,18 @@ namespace FTProject
         internal void Sync(float dt)
         {
             if (!_camera || _disposed || !gameObject.activeSelf) return;
-            _garden.SetView(BattleProjection.Pitch, TowerPlacement.Instance && TowerPlacement.Instance.IsPlacing);
-            var shadows = _garden.ActorShadows;
-            shadows.Clear();
-            _bars.Clear();
-            _fx.Clear();
-            BeginEffects(dt);
+            SetBoardView(TowerPlacement.Instance && TowerPlacement.Instance.IsPlacing);
+            BeginFrame(dt);
             foreach (var pair in _towers)
             {
                 var t = pair.Key;
                 if (!t || !t.IsBuilt) continue;
                 var state = new TowerVisualState(t);
-                pair.Value.Aim(state, dt);
-                shadows.Shadow(BattleProjection.ToWorld(t.Position, .008f * Cell) +
+                var model = (BattleModel)pair.Value.View;
+                model.Aim(state, dt);
+                Shadow(BattleProjection.ToWorld(t.Position, .008f * Cell) +
                     new Vector3(.088f, 0, .045f) * Cell, .54f * Cell, .49f * Cell, .63f);
-                DrawTowerEffects(state, pair.Value, dt);
+                DrawTowerEffects(state, model, dt);
             }
             var up = _camera.transform.up;
             var front = -_camera.transform.forward;
@@ -187,12 +207,12 @@ namespace FTProject
             {
                 var e = pair.Key;
                 if (!e || e.IsFullyRecycled) continue;
-                BattleModel view = pair.Value;
+                var view = (BattleModel)pair.Value.View;
                 // A paused or already manually stepped frame must retain the last footfall and impact tint.
                 if (dt > 0) view.Pose(e, dt, Cell);
                 var floor = BattleProjection.ToWorld(e.Position, .013f * Cell);
                 float r = (e.Config.IsFlying ? .25f : .30f) * Cell * e.DeathScale;
-                shadows.Shadow(floor + new Vector3(.058f, 0, -.036f)*Cell, r, r*.8f, e.Config.IsFlying ? .31f : .54f);
+                Shadow(floor + new Vector3(.058f, 0, -.036f)*Cell, r, r*.8f, e.Config.IsFlying ? .31f : .54f);
                 if (!e.IsAlive) continue;
                 if (e.Slowed) Slime(view.HitAnchor.position);
                 if (e.CurrentHp >= e.TotalHp || e.TotalHp <= 0) continue;
@@ -206,22 +226,12 @@ namespace FTProject
                     color = fill < .27f ? Danger : e.Slowed ? new Color(.78f,1,.3f) : Green
                 });
             }
-            shadows.Flush();
             foreach (var bar in _health)
             {
                 FloatingTextManager.ClearOverlapping(bar.area);
-                var left = bar.anchor - Vector3.right * (width * .5f);
-                var right = left + Vector3.right * width;
-                var h = up * height;
-                _bars.Quad(left, left + h, right + h, right, Inset);
-                left += front * (.012f * Cell);
-                right = left + Vector3.right * (width * bar.fill);
-                _bars.Quad(left, left + h, right + h, right, bar.color);
+                Bar(bar.anchor, width, height, bar.fill, bar.color);
             }
-            DrawFeedback(dt);
-            _bars.Flush();
-            _fx.Flush();
-            _particles?.Flush();
+            EndFrame();
         }
 
         void DrawFeedback(float dt, Showcase[] previews = null)

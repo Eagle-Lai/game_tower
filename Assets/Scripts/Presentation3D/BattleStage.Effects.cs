@@ -218,7 +218,7 @@ namespace FTProject
         // Run only on a paid build or an upgrade. Loading a formation stays quiet.
         internal void RaiseTower(BaseTower tower, bool upgrade)
         {
-            if (_towers.TryGetValue(tower, out var view)) view.Arrive(upgrade);
+            if (_towers.TryGetValue(tower, out var instance)) instance.View.Arrive(upgrade);
         }
 
         static Color Accent(AttackMode mode)
@@ -321,16 +321,15 @@ namespace FTProject
             }
         }
 
-        void DragonBreath(in TowerVisualState t, BattleModel view, V dir, float offset)
+        void DragonBreath(in TowerVisualState t, BattleModel view, V dir, float offset,
+            float radius, float halfAngle, float interval)
         {
             if (_particles == null) return;
             int level = t.Config.Level;
             var ink = new ShotColors(level,Amber,Hot);
             float time = _seconds + offset;
-            float radius = t.Config.RadiusWorld;
-            float halfAngle = t.Config.Raw.ConeDegrees*.5f;
             float spread = Sin(halfAngle*Deg2Rad)*radius/Cell;
-            float beat = 1-Clamp01(t.FlameTime/Max(.001f,t.Config.CooldownSec));
+            float beat = 1-Clamp01(t.FlameTime/Max(.001f,interval));
             V root = BattleProjection.ToWorld(t.Position);
             V mouth = view.FxOrigin.position;
             if (view.OutletCount == 2) mouth = (mouth+view.Outlet(1))*.5f;
@@ -526,18 +525,29 @@ namespace FTProject
             }
         }
 
+        public void DrawTower(AOT.IBattleActor tower, float range, float halfAngle, float interval)
+        {
+            var view = (BattleModel)tower;
+            DrawTowerBody(view.PoseState, view, range, halfAngle, interval);
+        }
+
+        void DrawTowerBody(in TowerVisualState t, BattleModel view, float range, float halfAngle, float interval)
+        {
+            var offset = Fraction(t.Position.x*.731f+t.Position.y*.217f)*7;
+            if (t.Config.Attack == AttackMode.Flame && t.FlameTime > 0)
+                DragonBreath(t,view,view.YawPivot.forward,offset,range,halfAngle,interval);
+            Ornament(t,view,view.FxOrigin.position,_seconds+offset);
+        }
+
         void DrawTowerEffects(in TowerVisualState t, BattleModel view, float dt, BattleModel previewTarget = null)
         {
-            var muzzle = view.FxOrigin.position;
-            var offset = Fraction(t.Position.x*.731f+t.Position.y*.217f)*7;
-            if (t.FlameTime > 0) DragonBreath(t,view,view.YawPivot.forward,offset);
-            Ornament(t,view,muzzle,_seconds+offset);
+            DrawTowerBody(t,view,t.Config.RadiusWorld,t.Config.Raw.ConeDegrees*.5f,t.Config.CooldownSec);
             if (!t.Flight.Active) return;
             if (t.Config.Attack == AttackMode.Mortar) ShellFlight(t,view);
             else SkyArrowFlight(t,view,dt,previewTarget);
         }
 
-        void Slime(V point)
+        public void Slime(V point)
         {
             for (int i = 0; i < 3; ++i)
             {

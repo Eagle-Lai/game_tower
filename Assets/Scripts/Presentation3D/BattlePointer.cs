@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using UnityEngine.EventSystems;
+using FTProject.AOT;
 using UnityEngine;
 
 namespace FTProject
@@ -29,25 +32,64 @@ namespace FTProject
     {
         static BattleTouchSequence _sequence;
         static int _frame = -1;
-        static bool _valid;
+        static BattleContact _contact;
+        static readonly List<RaycastResult> Hits = new List<RaycastResult>();
+        static EventSystem _events;
+        static PointerEventData _pointer;
 
-        public static bool Valid
+        internal static void Reset()
+        {
+            _sequence = default;
+            _frame = -1;
+            _events = null;
+            _pointer = null;
+            Hits.Clear();
+        }
+
+        // 所有战场和按钮读取同一帧的输入，触摸时忽略系统模拟的鼠标事件。
+        internal static BattleContact Contact
         {
             get
             {
-                if (_frame != Time.frameCount)
+                if (_frame == Time.frameCount) return _contact;
+                _frame = Time.frameCount;
+                int count = Input.touchCount;
+                var touch = count > 0 ? Input.GetTouch(0) : default;
+                _contact = new BattleContact
                 {
-                    _frame = Time.frameCount;
-                    int count = Input.touchCount;
-                    var touch = count > 0 ? Input.GetTouch(0) : default;
-                    _valid = _sequence.Accept(count, touch.fingerId, touch.phase);
-                }
-                return _valid;
+                    count = count,
+                    finger = count > 0 ? touch.fingerId : -1,
+                    valid = _sequence.Accept(count, touch.fingerId, touch.phase),
+                    position = count > 0 ? touch.position : (Vector2)Input.mousePosition,
+                    down = count > 0 ? touch.phase == TouchPhase.Began : Input.GetMouseButtonDown(0),
+                    up = count > 0 ? touch.phase == TouchPhase.Ended : Input.GetMouseButtonUp(0),
+                    held = count > 0 ? touch.phase != TouchPhase.Ended && touch.phase != TouchPhase.Canceled : Input.GetMouseButton(0)
+                };
+                return _contact;
             }
         }
 
+        internal static bool OverUI(Vector2 pixel)
+        {
+            if (!Screen.safeArea.Contains(pixel) || SharedBattleControls.HasModal) return true;
+            var current = EventSystem.current;
+            if (!current) return false;
+            if (current != _events)
+            {
+                _events = current;
+                _pointer = new PointerEventData(current);
+            }
+            _pointer.Reset();
+            _pointer.position = pixel;
+            current.RaycastAll(_pointer, Hits);
+            bool hit = Hits.Count != 0;
+            Hits.Clear();
+            return hit;
+        }
+
+        public static bool Valid => Contact.valid;
         public static bool Owns(int pointerId) => Valid &&
-            (pointerId < 0 ? Input.touchCount == 0 : Input.touchCount == 1 && Input.GetTouch(0).fingerId == pointerId);
-        public static Vector2 Position => Input.touchCount == 1 ? Input.GetTouch(0).position : (Vector2)Input.mousePosition;
+            (pointerId < 0 ? Contact.count == 0 : Contact.count == 1 && Contact.finger == pointerId);
+        public static Vector2 Position => Contact.position;
     }
 }

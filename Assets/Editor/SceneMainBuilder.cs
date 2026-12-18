@@ -144,14 +144,14 @@ namespace FTProject.EditorTools
             // ③ 逐步搭建
             CameraController camera = BuildCamera(report);
             BuildEventSystem(report);
-            BuildLauncher(report);
+            Launcher campaignLauncher = BuildLauncher(report);
             BuildUiCanvas(report);
             Transform battleRoot = BuildBattleRoot(report, out BoardView boardView,
                 out PathArrowView arrowView, out TowerPlacement placement);
             GameFlowManager flow = BuildGameFlow(report);
 
             // ④ 组合根接线
-            BuildSceneLauncher(report, flow, boardView, arrowView, placement, battleRoot);
+            BuildSceneLauncher(report, campaignLauncher, flow, boardView, arrowView, placement, battleRoot);
 
             EditorSceneManager.MarkSceneDirty(scene);
             bool saved = EditorSceneManager.SaveScene(scene, MainScenePath);
@@ -218,11 +218,12 @@ namespace FTProject.EditorTools
                       "EventSystem.IsPointerOverGameObject() 避免点 UI 时误放塔）");
         }
 
-        private static void BuildLauncher(EditorUtil.Report report)
+        private static Launcher BuildLauncher(EditorUtil.Report report)
         {
             GameObject go = new GameObject("Launcher");
-            go.AddComponent<Launcher>();
+            Launcher launcher = go.AddComponent<Launcher>();
             report.Ok("Launcher（注册各管理器 → 初始化资源加载 → 加载 8 张配置表）");
+            return launcher;
         }
 
         // ------------------------------------------------------------------
@@ -336,13 +337,14 @@ namespace FTProject.EditorTools
         // 组合根
         // ------------------------------------------------------------------
 
-        private static void BuildSceneLauncher(EditorUtil.Report report,
+        private static void BuildSceneLauncher(EditorUtil.Report report, Launcher campaignLauncher,
             GameFlowManager flow, BoardView boardView, PathArrowView arrowView,
             TowerPlacement placement, Transform battleRoot)
         {
             GameObject go = new GameObject("GameSceneLauncher");
             GameSceneLauncher launcher = go.AddComponent<GameSceneLauncher>();
 
+            launcher.campaignLauncher = campaignLauncher;
             launcher.flowManager = flow;
             launcher.boardView = boardView;
             launcher.pathArrowView = arrowView;
