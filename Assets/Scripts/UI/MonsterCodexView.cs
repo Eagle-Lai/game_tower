@@ -14,7 +14,7 @@ namespace FTProject
         public float bottomMargin;
     }
     /// <summary>Read-only catalogue. The preview uses only the presentation model.</summary>
-    public sealed class MonsterCodexView : MonoBehaviour
+    public sealed class MonsterCodexView : CodexView
     {
         public const string LogicalName = "MonsterCodexView";
         [SerializeField] private GameObject itemPrefab;
@@ -41,55 +41,31 @@ namespace FTProject
         private ScrollRect _scroll;
         private GridLayoutGroup _grid;
         private MonsterModelPreview _preview;
-        private int _selected, _requestVersion;
+        private int _selected;
         private Func<string,string> _translate;
         private float RowHeight => _grid.cellSize.y + _grid.spacing.y;
 
         public void Configure(GameObject item) => itemPrefab = item;
         public void ConfigurePortraits(List<MonsterCodexPortrait> values) => portraits = values;
 
-        private Button Btn(string path) => transform.Find("Panel/"+path).GetComponent<Button>();
         private string Tr(string key) => _translate(key) ?? key;
         private void Label(string path,string value)
         {
-            var text=transform.Find("Panel/"+path).GetComponent<TMP_Text>();
+            var text=TextAt(path);
             text.text=value;
             if (Application.isPlaying) LanguageManager.ApplyFont(text);
         }
 
-        private void Awake()
+        protected override void Awake()
         {
-            Btn("RetryBtn").onClick.AddListener(Retry);
-            Btn("CloseBtn").onClick.AddListener(Close);
+            base.Awake();
             _scroll=transform.Find("Panel/Grid").GetComponent<ScrollRect>();
             _scroll.onValueChanged.AddListener(_=>RefreshCards());
         }
 
-        private void OnEnable()
-        {
-            EventDispatcher.AddEventListener<int>(EventName.LanguageChangedEvent,LanguageChanged);
-            Build(Configs.EnemyTable?.DataList,Localization.Get);
-        }
+        protected override void Refresh() => Build(Configs.EnemyTable?.DataList,Localization.Get);
 
-        private void OnDisable()
-        {
-            _requestVersion++;
-            EventDispatcher.RemoveEventListener<int>(EventName.LanguageChangedEvent,LanguageChanged);
-        }
-
-        private void Retry()
-        {
-            int version=++_requestVersion;
-            Btn("RetryBtn").interactable=false;
-            Label("Empty",Tr("Loading config..."));
-            Configs.LoadAsync(ok=>
-            {
-                if(this && version==_requestVersion && isActiveAndEnabled)
-                    Build(Configs.EnemyTable?.DataList,Localization.Get);
-            });
-        }
-
-        private void LanguageChanged(int language)
+        protected override void OnLanguageChanged(int language)
         {
             Label("Title",Tr("Monster Codex"));
             Label("Empty",Tr("Config load failed, see Console"));
@@ -252,12 +228,6 @@ namespace FTProject
             foreach(var value in values){float n=read(value);min=Mathf.Min(min,n);max=Mathf.Max(max,n);}
             string low=min.ToString(format),high=max.ToString(format);
             return low==high ? low : low+"–"+high;
-        }
-
-        private void Close()
-        {
-
-            UIManager.Instance.Close(LogicalName);UIManager.Instance.Open<MainMenuView>(MainMenuView.LogicalName,UILayout.NormalPanel);
         }
     }
 }

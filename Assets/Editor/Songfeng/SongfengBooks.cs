@@ -18,7 +18,6 @@ namespace FTProject.EditorTools
         {
             ((RectTransform)root).sizeDelta=new Vector2(473,570);
             Fill(Node("Body"));
-            Hide("Body/TopBar","Body/Role","Body/DescText","Body/Divider","Body/DetailsBacking");
             Plate("Body/CardBg","tile",0,15,473,548,false,true).transform.SetAsFirstSibling();
             Plate("Body/Grade","meter",98,0,277,75);
             TextAt("Body/TypeName",113,-2,247,72,37,Cream).transform.SetAsLastSibling();
@@ -44,7 +43,6 @@ namespace FTProject.EditorTools
         void TowerBook()
         {
             Frame("CodexTitle",1640);
-            Hide("Panel/List");
             const float stripWidth = 1470;
             Box("Panel/Tabs",85,111,stripWidth,98);
             float slot = stripWidth / TowerPresentation.KindCount;
@@ -71,7 +69,7 @@ namespace FTProject.EditorTools
             ((RectTransform)root).sizeDelta=new Vector2(288,293);
             Click(Plate("Body","tile",0,0,288,293,true,true));
             Plate("Body/Selected","selected",0,0,288,293).transform.SetAsFirstSibling();
-            Hide("Body/Details","Body/Selected");
+            Hide("Body/Selected");
             var icon=Art("Body/Portrait",null,18,12,252,199);
             Shadow(icon,2);
             Plate("Body/NameBand","cream",26,208,236,66);
@@ -81,7 +79,6 @@ namespace FTProject.EditorTools
         void MonsterBook()
         {
             Frame("Title");
-            Hide("Panel/Stats","Panel/PageBand","Panel/PageText","Panel/LeftBtn","Panel/RightBtn");
             var scroll=Box("Panel/Grid",94,126,906,748).GetComponent<ScrollRect>();
             Grid("Panel/Grid",3,288,293,12,16);
             scroll.vertical=scroll.inertia=true;

@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace FTProject
 {
     /// <summary>Browsing the codex never changes the active battle level or unlock state.</summary>
-    public sealed class TowerCodexView : MonoBehaviour
+    public sealed class TowerCodexView : CodexView
     {
         public const string LogicalName = "TowerCodexView";
         [SerializeField] private GameObject cardPrefab;
@@ -18,11 +18,8 @@ namespace FTProject
         private Vector2 _savedScroll;
         private bool _restoreScroll;
         private bool Previewing => _previewType > 0;
-        private int _requestVersion, _type = 1, _grade = 1;
+        private int _type = 1, _grade = 1;
         public void Configure(GameObject prefab) => cardPrefab = prefab;
-
-        Button Btn(string name) => transform.Find("Panel/"+name).GetComponent<Button>();
-        TMP_Text TextAt(string name) => transform.Find("Panel/"+name).GetComponent<TMP_Text>();
 
         private void EnsureTabs()
         {
@@ -60,10 +57,10 @@ namespace FTProject
             return label;
         }
 
-        private void Awake()
+        protected override void Awake()
         {
+            base.Awake();
             EnsureTabs();
-            Btn("RetryBtn").onClick.AddListener(Retry);
             for (int i=0;i<TowerPresentation.KindCount;i++)
             {
                 int choice=i+1;
@@ -75,7 +72,6 @@ namespace FTProject
                     Refresh();
                 });
             }
-            Btn("CloseBtn").onClick.AddListener(Close);
             Btn("CompareBtn").onClick.AddListener(() =>
             {
                 if (Previewing) { BackToCards(); return; }
@@ -112,43 +108,18 @@ namespace FTProject
             Refresh();
         }
 
-        private void Update()
+        protected override void OnDisable()
         {
-            if (Previewing && Input.GetKeyDown(KeyCode.Escape)) BackToCards();
-        }
-
-        private void OnEnable()
-        {
-            EventDispatcher.AddEventListener<int>(EventName.LanguageChangedEvent, OnLanguageChanged);
-            Refresh();
-        }
-
-        private void OnDisable()
-        {
-            _requestVersion++;
+            base.OnDisable();
             _previewType = 0;
             _restoreScroll = false;
             if (_preview) _preview.gameObject.SetActive(false);
-            EventDispatcher.RemoveEventListener<int>(EventName.LanguageChangedEvent, OnLanguageChanged);
         }
 
-        private void OnLanguageChanged(int language) => Refresh();
-
-        private void Retry()
-        {
-            int version=++_requestVersion;
-            Btn("RetryBtn").interactable=false;
-            TextAt("Empty").text=Localization.Get("Loading config...") ?? "Loading config...";
-            Configs.LoadAsync(ok =>
-            {
-                if (this && version==_requestVersion && isActiveAndEnabled) Refresh();
-            });
-        }
-
-        private void Refresh() => Render(Configs.TowerTable?.DataList,Localization.Get);
+        protected override void Refresh() => Render(Configs.TowerTable?.DataList,Localization.Get);
 
 #if UNITY_EDITOR
-        public void Preview(List<cfg.TowerInfo> rows,List<cfg.SceneInfo> levels,Func<string,string> translate,int type,bool compare)
+        public void Preview(List<cfg.TowerInfo> rows,Func<string,string> translate,int type,bool compare)
         {
             _type=type;
             _comparison=compare;
@@ -276,11 +247,10 @@ namespace FTProject
                 : TowerPresentation.Description(shown[0],Tr);
         }
 
-        private void Close()
+        protected override void Close()
         {
             if (Previewing) { BackToCards(); return; }
-            UIManager.Instance.Close(LogicalName);
-            UIManager.Instance.Open<MainMenuView>(MainMenuView.LogicalName,UILayout.NormalPanel);
+            base.Close();
         }
     }
 }

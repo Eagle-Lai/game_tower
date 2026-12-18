@@ -160,7 +160,6 @@ namespace FTProject.EditorTools
             if(name=="PauseView")textAt("Panel/Title",tr(state.Contains("paused")?"Game Paused":"Menu"));
             if(name=="MainMenuView")
             {
-                root.transform.Find("Panel/ContinueBtn").gameObject.SetActive(false);
                 textAt("Panel/StatBg/ClearText",string.Format(tr("Cleared {0}/{1}"),0,levels.Count));
                 textAt("Panel/StatBg/StarText","0/"+(levels.Count*SaveManager.MaxStars));
             }
@@ -327,7 +326,7 @@ namespace FTProject.EditorTools
             {
                 var rows=new cfg.TBTowerInfo(SimpleJSON.JSONNode.Parse(File.ReadAllText(EditorUtil.ProjectPath("Assets/ConfigJson/tbtowerinfo.json")))).DataList;
                 int type=state.Contains("blast")?2:state.Contains("slow")?3:1;
-                root.GetComponent<TowerCodexView>().Preview(rows,levels,tr,type,state.Contains("compare"));
+                root.GetComponent<TowerCodexView>().Preview(rows,tr,type,state.Contains("compare"));
             }
             if(name=="MonsterCodexView")
             {

@@ -136,7 +136,11 @@ namespace FTProject.Tests
                 Assert.IsFalse(page.GetComponentsInChildren<Transform>(true).Any(t =>
                     GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(t.gameObject) != 0), name);
             }
-            Assert.IsFalse(Page("MainMenuView").transform.Find("Panel/ContinueBtn").gameObject.activeSelf);
+            var menu = Page("MainMenuView").transform;
+            Assert.IsNull(menu.Find("Panel/ContinueBtn"));
+            Assert.IsNull(menu.Find("MenuShade"));
+            Assert.IsNotNull(menu.Find("Panel/CodexBtn"));
+            Assert.IsNotNull(menu.Find("Panel/MonsterCodexBtn"));
             Assert.AreEqual(6, SelectView.PageSize);
         }
 
