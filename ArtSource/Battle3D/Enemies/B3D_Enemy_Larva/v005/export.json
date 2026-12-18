@@ -1,0 +1,96 @@
+{
+  "name": "B3D_Enemy_Larva",
+  "folder": "Enemies",
+  "source": "../v004/B3D_Enemy_Larva.ma",
+  "source_sha256": "1455b114dda584ad4ffa814977db4d68401c7162027b466b2fcaf664cc97bd7a",
+  "files": {
+    "B3D_Enemy_Larva.fbx": {
+      "bytes": 481728,
+      "sha256": "77571dae04a59b17b7b06df7994529e1083d9be61bcde126339d11fd51e4a39b"
+    },
+    "B3D_Enemy_Larva.ma": {
+      "bytes": 685204,
+      "sha256": "bd797a18d06353a29712556ac4330dcf74f0d901db30ff2d23f128b560693c25"
+    }
+  },
+  "maya": "2025",
+  "unit": "cm",
+  "axis": "Y",
+  "fps": 24,
+  "selection": [
+    "|B3D_Enemy_Larva"
+  ],
+  "animation": "移动距离与朝向由战斗逻辑控制。五节甲壳依次起伏，十只尖足错相落地，触角分两段摆动。死亡时前身抬起、收足，身体向侧面逐节倒下。",
+  "clips_inclusive": {
+    "Death": [
+      0,
+      18
+    ],
+    "Run": [
+      20,
+      36
+    ]
+  },
+  "loop": [
+    "Run"
+  ],
+  "rig": {
+    "root": "Visual/J_Root",
+    "joints": 32,
+    "skinClusters": 5,
+    "vertices": 1210,
+    "maxInfluences": 4,
+    "triangles": 2224,
+    "animationCurves": 106,
+    "editing": "以 J_Core 为中心，前接 J_Collar 与 J_Head，后接 J_Haunch 与 J_Tail。Leg 和 Shin 控制每对足。Segment1–4 内属于头部的触角、口器网格统一跟随头部对应关节。"
+  },
+  "fbx": "2020.3.6",
+  "fbxmaya_sha256": "c3f3a83cda2bc839b5f3e05821d6d392a997ec6732490b7f714fc733c5244a08",
+  "export": {
+    "selected_only": true,
+    "bake_animation": true,
+    "start_frame": 0,
+    "end_frame": 36,
+    "step": 1,
+    "up_axis": "y",
+    "embed_media": false,
+    "fbx_version": "FBX202000",
+    "ascii": false,
+    "cameras": false,
+    "lights": false,
+    "constraints": false,
+    "smoothing_groups": true,
+    "triangulate": true
+  },
+  "unity": {
+    "version": "2022.3.62f2",
+    "rig": "Generic",
+    "material": "Assets/Art/Battle3D/Materials/BattlePalette.mat",
+    "model": "Assets/Art/Battle3D/Models/Enemies/B3D_Enemy_Larva.fbx",
+    "prefab": "Assets/Prefabs/Battle3D/Enemies/B3D_Enemy_Larva.prefab",
+    "preview_controller": "Assets/Art/Battle3D/Animations/B3D_Enemy_Larva_Preview.controller",
+    "rebuild": "Tools/塔防/3D/重建幼虫的骨骼与动作",
+    "runtime": "使用 BattleMotion 手动控制时间。Run 按移动距离推进，Death 跟随死亡消散进度，根运动关闭。图鉴默认循环 Run，点击播放 Death，拖动旋转。"
+  },
+  "production": {
+    "date": "2026-12-17",
+    "tools": [
+      "Maya MCP create_joint",
+      "skin_cluster_bind",
+      "set_skin_weights",
+      "set_keyframes",
+      "export_fbx"
+    ],
+    "reuse": "沿用本工程 v004 的五个网格、顶点色和 UV。为幼虫制作骨架、蒙皮和两段动作。",
+    "discovery": [
+      "2026-12-17 | Maya 2025 + maya-rigging, maya-animation, maya-geometry, fbxmaya 2020.3.6. Reuse existing project Larva v004 source and materials for same project. DCC-MCP marketplace maya-rigging skin_cluster_bind, Autodesk App Store Maya 2025 insect worm procedural rig walk cycle animation: no confirmed rig matching 5 segments and redistribution needs. Autodesk Maya 2025 Bind Skin Options, Game Exporter. Existing local native tools and project assets only."
+    ]
+  },
+  "gait": {
+    "Run": {
+      "stride_m": 0.28,
+      "framesPerCycle": 16,
+      "oppositeFootOffsetFrames": 8
+    }
+  }
+}
