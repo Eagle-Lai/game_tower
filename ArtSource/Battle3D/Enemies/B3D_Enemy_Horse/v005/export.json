@@ -1,0 +1,162 @@
+{
+  "name": "B3D_Enemy_Horse",
+  "folder": "Enemies",
+  "source": "../v004/B3D_Enemy_Horse.ma",
+  "source_sha256": "3e68c93b4cc7ea941fe224e5242ed7bc97ba3fd12c1d2b417449f6343b4a5fff",
+  "files": {
+    "B3D_Enemy_Horse.ma": {
+      "bytes": 646575,
+      "sha256": "9014edf3f9981b2581d3255db84508997225129087bfa3f645b71990d0ee0121"
+    },
+    "B3D_Enemy_Horse.fbx": {
+      "bytes": 369184,
+      "sha256": "d6f31bdc7789acfd9651295acde3a791b12d7210feaf0fd710e0396681ceb0ba"
+    }
+  },
+  "maya": "2025",
+  "unit": "cm",
+  "axis": "Y",
+  "fps": 24,
+  "selection": [
+    "|B3D_Enemy_Horse"
+  ],
+  "animation": "前后蹄交替伸展，颈部与鬃尾跟随步态。前蹄折下，后身随之侧落。",
+  "clips_inclusive": {
+    "Death": [
+      0,
+      18
+    ],
+    "Run": [
+      20,
+      36
+    ]
+  },
+  "loop": [
+    "Run"
+  ],
+  "rig": {
+    "root": "Visual/J_Root",
+    "joints": 22,
+    "skinClusters": 5,
+    "vertices": 1326,
+    "triangles": 2512,
+    "maxInfluences": 2,
+    "animationCurves": 84,
+    "legs": [
+      [
+        "R_Hind_Upper",
+        "R_Hind_Knee",
+        "R_Hind_Foot"
+      ],
+      [
+        "L_Fore_Upper",
+        "L_Fore_Knee",
+        "L_Fore_Foot"
+      ],
+      [
+        "L_Hind_Upper",
+        "L_Hind_Knee",
+        "L_Hind_Foot"
+      ],
+      [
+        "R_Fore_Upper",
+        "R_Fore_Knee",
+        "R_Fore_Foot"
+      ]
+    ],
+    "influences": {
+      "Body": [
+        "Chest",
+        "Core",
+        "Neck",
+        "Skull"
+      ],
+      "Head": [
+        "L_Ear",
+        "R_Ear",
+        "Skull"
+      ],
+      "Tail": [
+        "TailBase",
+        "TailMid",
+        "TailTip"
+      ],
+      "LeftLeg": [
+        "Chest",
+        "Core",
+        "L_Fore_Foot",
+        "L_Fore_Knee",
+        "L_Fore_Upper",
+        "R_Hind_Foot",
+        "R_Hind_Knee",
+        "R_Hind_Upper"
+      ],
+      "RightLeg": [
+        "Chest",
+        "Core",
+        "L_Hind_Foot",
+        "L_Hind_Knee",
+        "L_Hind_Upper",
+        "R_Fore_Foot",
+        "R_Fore_Knee",
+        "R_Fore_Upper"
+      ]
+    },
+    "editing": "J_Root 下的关节使用本地曲线。移动与朝向由战斗逻辑控制。"
+  },
+  "fbx": "2020.3.6",
+  "fbxmaya_sha256": "c3f3a83cda2bc839b5f3e05821d6d392a997ec6732490b7f714fc733c5244a08",
+  "export": {
+    "selected_only": true,
+    "bake_animation": true,
+    "start_frame": 0,
+    "end_frame": 36,
+    "step": 1,
+    "up_axis": "y",
+    "embed_media": false,
+    "fbx_version": "FBX202000",
+    "ascii": false,
+    "cameras": false,
+    "lights": false,
+    "constraints": false,
+    "smoothing_groups": true,
+    "triangulate": true
+  },
+  "unity": {
+    "version": "2022.3.62f2",
+    "rig": "Generic",
+    "material": "Assets/Art/Battle3D/Materials/BattlePalette.mat",
+    "model": "Assets/Art/Battle3D/Models/Enemies/B3D_Enemy_Horse.fbx",
+    "prefab": "Assets/Prefabs/Battle3D/Enemies/B3D_Enemy_Horse.prefab",
+    "preview_controller": "Assets/Art/Battle3D/Animations/B3D_Enemy_Horse_Preview.controller",
+    "rebuild": "选中 FBX 后执行 Tools/塔防/3D/Build selected FBX",
+    "runtime": "BattleMotion 按战斗位移或消散进度采样，图鉴使用真实时间。",
+    "review_scene": "Assets/Scenes/model_review.unity",
+    "hitHeight": 0.360866,
+    "hpHeight": 0.89173204
+  },
+  "production": {
+    "date": "2026-12-17",
+    "tools": [
+      "Maya 2025 standalone",
+      "MFnSkinCluster.setWeights",
+      "setKeyframe",
+      "fbxmaya"
+    ],
+    "reuse": "使用工程原始 v004 网格、UV、顶点色与材质。按网格连通分块绑定。保留原资产，未引入外部模型、动作或插件。",
+    "discovery": [
+      "2026-12-17. Maya MCP get_session_info (Maya 2025, modified scene). Local maya-rigging and maya-animation, DCC-MCP marketplace Maya rigging, Autodesk App Store Maya 2025 multi leg creature autorig, Autodesk MFnSkinCluster. No verified transferable template for these custom meshes. Isolated Maya standalone with native skin and FBX export, same project only."
+    ]
+  },
+  "gait": {
+    "Run": {
+      "stride_m": 0.82,
+      "framesPerCycle": 16,
+      "style": "canter",
+      "lift_cm": 11.0
+    },
+    "Death": {
+      "roll_deg": 103
+    }
+  }
+}
