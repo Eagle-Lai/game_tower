@@ -29,7 +29,7 @@ namespace FTProject.EditorTools
             if (path == Portraits + "portrait-source-version.txt") return false;
             // Other prefab dependencies follow the standard YooAsset rules.
             return !path.StartsWith("Assets/Art/Logo/app_icon_", StringComparison.OrdinalIgnoreCase)
-                && path != OldBackground + "keyart.png" && path != OldBackground + "command-backdrop.png";
+                && !path.StartsWith(OldBackground, StringComparison.OrdinalIgnoreCase);
         }
     }
 }
