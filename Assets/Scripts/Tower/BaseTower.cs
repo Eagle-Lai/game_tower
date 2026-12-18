@@ -4,9 +4,6 @@ using UnityEngine;
 
 namespace FTProject
 {
-    public enum TowerType { None, Gatling, Missile, Glue, Tesla, Flame, Mortar }
-    public enum AttackMode { None, Gatling, Missile, Glue, Tesla, Flame, Mortar }
-
     public class BaseTower : MonoBehaviour
     {
         public TowerConfig Config { get; private set; }
