@@ -27,6 +27,16 @@ namespace FTProject.AOT
                 return;
             }
 #endif
+            // The two-mode shell can boot without opening either campaign storage backend.
+            if (ModePort.AtModeBoot)
+            {
+                string remembered = Application.isEditor ? "" : PlayerPrefs.GetString(Preference, "");
+                bool known = remembered == "en" || remembered == "zh-Hans" || remembered == "zh-Hant";
+                var fallback = known ? LanguageUtil.FromCode(remembered) : LanguageUtil.FirstLaunch(Application.systemLanguage);
+                HasSelection = known || PlayerPrefs.HasKey(ModePort.Key+"lang");
+                Current = (Language)PlayerPrefs.GetInt(ModePort.Key+"lang",(int)fallback);
+                return;
+            }
             // Read the existing SQLite selection without creating/migrating/writing its database.
             string code = ReadSqlite();
             if (string.IsNullOrEmpty(code))

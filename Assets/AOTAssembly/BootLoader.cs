@@ -16,6 +16,7 @@ namespace FTProject.AOT
             if (_instance != null && _instance != this) { Destroy(gameObject); return; }
             _instance = this;
             FrameRatePolicy.Apply();
+            ModePort.AtModeBoot = ModePort.Enabled;
             BootLocalization.Initialize();
             BootUiSymbolKeeper.Ensure();
             StartCoroutine(BootRoutine());
