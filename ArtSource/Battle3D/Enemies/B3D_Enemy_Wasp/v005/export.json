@@ -1,0 +1,124 @@
+{
+  "name": "B3D_Enemy_Wasp",
+  "folder": "Enemies",
+  "source": "../v004/B3D_Enemy_Wasp.ma",
+  "source_sha256": "e1ae0e804092ace62cef70bf388c5b25d58d322352492ba605594230f0a286e2",
+  "files": {
+    "B3D_Enemy_Wasp.ma": {
+      "bytes": 368960,
+      "sha256": "278125b62c245cce93ae33a2e471f3c8067d00bf60f255351f8991a97c683f2f"
+    },
+    "B3D_Enemy_Wasp.fbx": {
+      "bytes": 200576,
+      "sha256": "cfbc00ea415776af4b16ebbd6e5e6f7dace01c78bb1a176e2cfa209fdf8cbddd"
+    }
+  },
+  "maya": "2025",
+  "unit": "cm",
+  "axis": "Y",
+  "fps": 24,
+  "selection": [
+    "|B3D_Enemy_Wasp"
+  ],
+  "animation": "翼根主动拍击，翼尖滞后，躯干随升力起伏。失速偏转，翅膀内折。",
+  "clips_inclusive": {
+    "Death": [
+      0,
+      18
+    ],
+    "Run": [
+      20,
+      28
+    ]
+  },
+  "loop": [
+    "Run"
+  ],
+  "rig": {
+    "root": "Visual/J_Root",
+    "joints": 12,
+    "skinClusters": 4,
+    "vertices": 792,
+    "triangles": 1492,
+    "maxInfluences": 2,
+    "animationCurves": 35,
+    "legs": [],
+    "influences": {
+      "Head": [
+        "L_Ear",
+        "R_Ear",
+        "Skull"
+      ],
+      "Body": [
+        "Abdomen",
+        "Core"
+      ],
+      "LeftWing": [
+        "L_HindWing",
+        "L_Wing",
+        "L_WingTip"
+      ],
+      "RightWing": [
+        "R_HindWing",
+        "R_Wing",
+        "R_WingTip"
+      ]
+    },
+    "editing": "J_Root 下的关节使用本地曲线。移动与朝向由战斗逻辑控制。"
+  },
+  "fbx": "2020.3.6",
+  "fbxmaya_sha256": "c3f3a83cda2bc839b5f3e05821d6d392a997ec6732490b7f714fc733c5244a08",
+  "export": {
+    "selected_only": true,
+    "bake_animation": true,
+    "start_frame": 0,
+    "end_frame": 28,
+    "step": 1,
+    "up_axis": "y",
+    "embed_media": false,
+    "fbx_version": "FBX202000",
+    "ascii": false,
+    "cameras": false,
+    "lights": false,
+    "constraints": false,
+    "smoothing_groups": true,
+    "triangulate": true
+  },
+  "unity": {
+    "version": "2022.3.62f2",
+    "rig": "Generic",
+    "material": "Assets/Art/Battle3D/Materials/BattlePalette.mat",
+    "model": "Assets/Art/Battle3D/Models/Enemies/B3D_Enemy_Wasp.fbx",
+    "prefab": "Assets/Prefabs/Battle3D/Enemies/B3D_Enemy_Wasp.prefab",
+    "preview_controller": "Assets/Art/Battle3D/Animations/B3D_Enemy_Wasp_Preview.controller",
+    "rebuild": "选中 FBX 后执行 Tools/塔防/3D/Build selected FBX",
+    "runtime": "BattleMotion 按战斗位移或消散进度采样，图鉴使用真实时间。",
+    "review_scene": "Assets/Scenes/model_review.unity",
+    "hitHeight": 0.169,
+    "hpHeight": 0.508
+  },
+  "production": {
+    "date": "2026-12-17",
+    "tools": [
+      "Maya 2025 standalone",
+      "MFnSkinCluster.setWeights",
+      "setKeyframe",
+      "fbxmaya"
+    ],
+    "reuse": "使用工程原始 v004 网格、UV、顶点色与材质。按网格连通分块绑定。保留原资产，未引入外部模型、动作或插件。",
+    "discovery": [
+      "2026-12-17. Maya MCP get_session_info (Maya 2025, modified scene). Local maya-rigging and maya-animation, DCC-MCP marketplace Maya rigging, Autodesk App Store Maya 2025 multi leg creature autorig, Autodesk MFnSkinCluster. No verified transferable template for these custom meshes. Isolated Maya standalone with native skin and FBX export, same project only."
+    ]
+  },
+  "gait": {
+    "Run": {
+      "stride_m": 0.44,
+      "framesPerCycle": 8,
+      "style": "wasp",
+      "lift_cm": 1.6
+    },
+    "Death": {
+      "roll_deg": 158
+    }
+  }
+}

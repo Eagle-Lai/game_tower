@@ -1,0 +1,122 @@
+{
+  "name": "B3D_Enemy_MohawkBat",
+  "folder": "Enemies",
+  "source": "../v004/B3D_Enemy_MohawkBat.ma",
+  "source_sha256": "a368ebaa4c0ea5dfb464ba482909d8566eafcdbeb7c368e467a56d85552b8c74",
+  "files": {
+    "B3D_Enemy_MohawkBat.ma": {
+      "bytes": 508855,
+      "sha256": "30d39f3e7b1b39761fbfa68887aa70304935121e61c9739ddee488cfdf22a95a"
+    },
+    "B3D_Enemy_MohawkBat.fbx": {
+      "bytes": 218448,
+      "sha256": "b3d3d221dda440df0e072e0c969277a40ea37f1568d33582b13d7d6bbe05fb40"
+    }
+  },
+  "maya": "2025",
+  "unit": "cm",
+  "axis": "Y",
+  "fps": 24,
+  "selection": [
+    "|B3D_Enemy_MohawkBat"
+  ],
+  "animation": "翼根主动拍击，翼尖滞后，躯干随升力起伏。失速偏转，翅膀内折。",
+  "clips_inclusive": {
+    "Death": [
+      0,
+      18
+    ],
+    "Run": [
+      20,
+      32
+    ]
+  },
+  "loop": [
+    "Run"
+  ],
+  "rig": {
+    "root": "Visual/J_Root",
+    "joints": 10,
+    "skinClusters": 4,
+    "vertices": 1137,
+    "triangles": 2102,
+    "maxInfluences": 2,
+    "animationCurves": 29,
+    "legs": [],
+    "influences": {
+      "Head": [
+        "L_Ear",
+        "R_Ear",
+        "Skull"
+      ],
+      "Body": [
+        "Abdomen",
+        "Core"
+      ],
+      "LeftWing": [
+        "L_Wing",
+        "L_WingTip"
+      ],
+      "RightWing": [
+        "R_Wing",
+        "R_WingTip"
+      ]
+    },
+    "editing": "J_Root 下的关节使用本地曲线。移动与朝向由战斗逻辑控制。"
+  },
+  "fbx": "2020.3.6",
+  "fbxmaya_sha256": "c3f3a83cda2bc839b5f3e05821d6d392a997ec6732490b7f714fc733c5244a08",
+  "export": {
+    "selected_only": true,
+    "bake_animation": true,
+    "start_frame": 0,
+    "end_frame": 32,
+    "step": 1,
+    "up_axis": "y",
+    "embed_media": false,
+    "fbx_version": "FBX202000",
+    "ascii": false,
+    "cameras": false,
+    "lights": false,
+    "constraints": false,
+    "smoothing_groups": true,
+    "triangulate": true
+  },
+  "unity": {
+    "version": "2022.3.62f2",
+    "rig": "Generic",
+    "material": "Assets/Art/Battle3D/Materials/BattlePalette.mat",
+    "model": "Assets/Art/Battle3D/Models/Enemies/B3D_Enemy_MohawkBat.fbx",
+    "prefab": "Assets/Prefabs/Battle3D/Enemies/B3D_Enemy_MohawkBat.prefab",
+    "preview_controller": "Assets/Art/Battle3D/Animations/B3D_Enemy_MohawkBat_Preview.controller",
+    "rebuild": "选中 FBX 后执行 Tools/塔防/3D/Build selected FBX",
+    "runtime": "BattleMotion 按战斗位移或消散进度采样，图鉴使用真实时间。",
+    "review_scene": "Assets/Scenes/model_review.unity",
+    "hitHeight": 0.1765,
+    "hpHeight": 0.523
+  },
+  "production": {
+    "date": "2026-12-17",
+    "tools": [
+      "Maya 2025 standalone",
+      "MFnSkinCluster.setWeights",
+      "setKeyframe",
+      "fbxmaya"
+    ],
+    "reuse": "使用工程原始 v004 网格、UV、顶点色与材质。按网格连通分块绑定。保留原资产，未引入外部模型、动作或插件。",
+    "discovery": [
+      "2026-12-17. Maya MCP get_session_info (Maya 2025, modified scene). Local maya-rigging and maya-animation, DCC-MCP marketplace Maya rigging, Autodesk App Store Maya 2025 multi leg creature autorig, Autodesk MFnSkinCluster. No verified transferable template for these custom meshes. Isolated Maya standalone with native skin and FBX export, same project only."
+    ]
+  },
+  "gait": {
+    "Run": {
+      "stride_m": 0.64,
+      "framesPerCycle": 12,
+      "style": "bat",
+      "lift_cm": 4.5
+    },
+    "Death": {
+      "roll_deg": -108
+    }
+  }
+}
