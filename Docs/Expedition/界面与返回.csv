@@ -1,0 +1,40 @@
+﻿界面,编号,入口,主要内容,边界与恢复,返回规则,页面控制器,数据绑定,资源与语言,关联用例,实施状态,验收状态
+双模式首页,01,打开游戏,远征作为首位主入口，经典战役常驻。两个进度各自显示，无存档时不显示继续。,经典仅交接到原流程，任何远征异常都不得锁住经典入口。,退出确认。取消保留首页，确认调用 Application.Quit。,ModeHub / ModeCoordinator,ModePort / summary.txt,场景字体与背景，ModePort.Locale / Words,V01/02/16/18,已编写，共用页面按状态切换,编辑器已留图，真机待验
+远征大厅,02,首页选择松风远征,有存档优先继续，显示章、图、波与上次待办。新远征、图鉴、研习、战绩分开。,新局替换已有远征前二次确认，先结算再创建。返回首页不清档。,回到双模式首页，保留已有进度,Preparation.StartUI,profile / active,场景字体与背景，ModePort.Locale / Words,V13/15/16/17,已编写，共用页面按状态切换,编辑器已留图，真机待验
+远征准备地图,03,大厅开始新局,左右拖动山水长卷，点选难度与天赋。右上角可回到已选地标。,拖动只移动视野。带锁地点可查看条件，不替换已选组合。选好天赋后进入备塔。,返回远征大厅，不消耗精华,Preparation.StartUI,points / unlocked / offset,场景字体与背景，ModePort.Locale / Words,V12/13/14,已编写，共用页面按状态切换,编辑器已留图，真机待验
+选择初始塔,04,确定难度与天赋,加特林固定。点其余五种中的两种，查看价格、作用和推荐组合。,不足三种时不允许继续，满额后须先取消一项，避免误换。,定位到 03 已选天赋，保留难度、天赋与已选塔种。选塔数量不足三种也可返回,Preparation.StartUI,choices / loadout,场景字体与背景，ModePort.Locale / Words,V12/13/14,已编写，共用页面按状态切换,编辑器已留图，真机待验
+章节选路,05,备塔结束或进入新章,并列预览两张地图。看空地入口、预算、首领、精英、险路的额外精英，选中后确认。,进入后本章地图锁定。返回看情报不得改变候选。,第一章确认进图前回到 04。第二、三章打开暂停，保留当前候选路线,Preparation.StartUI,routes / first / second,场景字体与背景，ModePort.Locale / Words,V12/13/14,已编写，共用页面按状态切换,编辑器已留图，真机待验
+第 1 波布阵,06,平路或险路确认,起手不预选。可先点空格再选塔，或点塔栏再点格，也可从塔栏拖到格上松手。,格旁显示本局可建塔与实价。非法点放保留预览，非法拖放取消，拖回界面不扣款。,先收起最上层的确认框、详情、塔操作、建造菜单、放置预览或波情。战场无临时操作时打开 24 暂停。,BattleInput.BattleUI / Courtyard,run / path / towers,场景字体与背景，ModePort.Locale / Words,V06/07/13/14,已编写，共用页面按状态切换,编辑器已留图，真机待验
+塔操作与详情,07,点击已有塔,先显示射程和「升级、出售、更多」。升级后保持选中。点「更多」查看实付、等级与修正后射程。,满级或余额不足不能升级。点击快捷菜单之外只收起菜单。,详情回到该塔快捷菜单，再返回取消选中。已完成的升级保留。,BattleInput / FieldPanels / ModeCoordinator,selected / Range / Interval,场景字体与背景，ModePort.Locale / Words,V06/07/13/14,已编写，共用页面按状态切换,编辑器已留图，真机待验
+出售确认,08,快捷菜单或塔详情点出售,核对塔名、等级、实际返还和余额变化。首波准备、波间及战斗中都可出售。,确认一次才移除原塔、返款并更新路径。,取消出售，回到发起操作的快捷菜单或详情，塔和余额不变。,BattleInput.BattleUI / Courtyard,Refund / paid,场景字体与背景，ModePort.Locale / Words,V06/07/13/14,已编写，共用页面按状态切换,编辑器已留图，真机待验
+战斗中,09,点击开始本波,战中仍可建造、升级、确认出售。地面怪经过可建格时可以落塔，不能完全封路。,预览不影响行进，提交后才改道。飞行线不变。演示清波仅供评审，正式版等待清场。,先收起最上层的确认框、详情、塔操作、建造菜单、放置预览或波情。战场无临时操作时打开 24 暂停。,BattleInput.BattleUI / Courtyard,tick / mobs / shots,场景字体与背景，ModePort.Locale / Words,V06/07/13/14,已编写，共用页面按状态切换,编辑器已留图，真机待验
+波间效果选择,10,第 1 至 9 波清场,展示一个敌方随机效果和三个不同的防御塔效果。三张塔卡均为增益或均为减益，注明名称、数值与时限。,限时 30 秒，超时从当前三张中等概率选一张并提示结果，随后回到布阵。手动开波时双方效果同时生效，仅持续该波。,查看波情继续计时，暂停时保留候选与剩余时间。,FieldPanels / ExpeditionView.UpdateWaveChoice / Journey.ChooseWaveEffect / Begin,draft.remainingSeconds / weather / wind / phase,场景字体与背景，ModePort.Locale / Words,V06/07/13/14,已编写，共用页面按状态切换,编辑器已留图，真机待验
+来袭情报,11,点预报或首领头像,展示原生数量、空中数量、精英词缀和首领阈值，保留状态摘要。,首领已计入总数。新召唤不提前算进基础波表。,关闭情报，返回打开它的战场状态,BattleInput.BattleUI / Courtyard,Row / Elite / air / ground,场景字体与背景，ModePort.Locale / Words,V06/07/13/14,已编写，共用页面按状态切换,编辑器已留图，真机待验
+第 10 波首领,21,第 9 波清场,展示首领地图、机制、护卫和第十波已选的防御塔效果和敌方效果。主操作为布阵或开战。,首领逃脱直接失败。清场后进章末，无第 11 波。,先收起最上层的确认框、详情、塔操作、建造菜单、放置预览或波情。战场无临时操作时打开 24 暂停。,BattleInput.BattleUI / Courtyard,mobs.phase / pending,场景字体与背景，ModePort.Locale / Words,V06/07/13/14,已编写，共用页面按状态切换,编辑器已留图，真机待验
+章节完成,22,前两章第 10 波守住,显示通关地图、剩余生命和下一章。点「选择下一关」直接选路。,新地图重置塔阵和建造金，原三种塔和生命延续。,暂停后返回当前结算页。,Choices.ChapterSummary / Journey.NextChapter,report / chapter,场景字体与背景，ModePort.Locale / Words,V10/13/15,已编写，共用页面按状态切换,编辑器已留图，真机待验
+暂停,24,布阵或战斗点暂停,显示章、波、种子，提供继续、设置、保存退出和放弃。,肉鸽无回退上一波和重试本波，返回经典不改变经典的原有功能。,回到进入暂停的现场,Archives.OtherUI,stack / phase / SavedAt,场景字体与背景，ModePort.Locale / Words,V13/15/16/17,已编写，共用页面按状态切换,编辑器已留图，真机待验
+继续远征,26,大厅点击继续,展示将恢复的关卡、波次、待办和状态，确认后进入原界面。,战斗现场暂停恢复。待选候选与已选效果保持不变。,回到大厅，不载入或覆盖存档,Archives.OtherUI,active / viewState,场景字体与背景，ModePort.Locale / Words,V13/15/16/17,已编写，共用页面按状态切换,编辑器已留图，真机待验
+确认放弃,27,暂停或新局覆盖,列出放弃内容、已完成进度的精华结算和经典进度不受影响的提示。,默认保留远征。一次性提交后结算，不清经典存档。,回到暂停，不结算或清档。大厅新建远征时的覆盖确认则返回大厅,Archives.OtherUI,report / settled,场景字体与背景，ModePort.Locale / Words,V13/15/16/17,已编写，共用页面按状态切换,编辑器已留图，真机待验
+存档异常,28,写入失败或读档损坏,保留现场并提供重试，明确哪些进度已保存。读取异常提供备份入口。,不使用经典槽位回退，写入失败不提前发奖或离场。,留在当前现场，不清档、不切换经典存档,Archives.OtherUI,Locked / Error / Warning,场景字体与背景，ModePort.Locale / Words,V13/15/16/17,已编写，共用页面按状态切换,模拟警告已留图，真机待验
+远征胜利,29,第三章最终首领清场,显示章数、完成波、精华来源、开局天赋，提供复盘与再来一局。,每局只结算一次。,回到远征大厅，不重复结算,Archives.OtherUI,Result / essence,场景字体与背景，ModePort.Locale / Words,V13/15/16/17,已编写，共用页面按状态切换,编辑器已留图，真机待验
+远征失败,30,生命归零或首领逃脱,突出最后失败原因与精华结算，可复盘、再来或返回。,首领逃脱与普通漏怪的失败说明分开。没有付费复活和回波。,回到远征大厅，不重复结算,Archives.OtherUI,Result / waves,场景字体与背景，ModePort.Locale / Words,V13/15/16/17,已编写，共用页面按状态切换,编辑器已留图，真机待验
+逐波复盘,31,胜负结算或历史战绩,按章选择波次，查看双方状态、改阵和漏怪。,完整局最多三章，未到达的波不生成虚构战绩。,回到原结算页或历史战绩,Archives.OtherUI,report.waves / starts,场景字体与背景，ModePort.Locale / Words,V13/15/16/17,已编写，共用页面按状态切换,编辑器已留图，真机待验
+永久研习,32,大厅入口,显示精华、等级、下一档花费、天赋解锁和重置。,进行中的远征使用开局快照。重置只退还数值研习，不回收天赋。,按实际入口回首页或远征大厅,Archives.OtherUI,paid / research / unlocked,场景字体与背景，ModePort.Locale / Words,V13/15/16/17,已编写，共用页面按状态切换,编辑器已留图，真机待验
+战术图鉴,33,大厅入口,按塔、波间状态、精英词缀、天赋、怪物浏览。点行查看详情。,全部条目可查，区分未见、见过与已获得。,按实际入口回首页或远征大厅,Archives.OtherUI,seen / owned / search,场景字体与背景，ModePort.Locale / Words,V13/15/16/17,已编写，共用页面按状态切换,编辑器已留图，真机待验
+历史战绩,34,大厅入口,展示最高进度、近期战绩、复盘入口，另有指定地图练习。,仅保存最近三十局远征。经典记录独立，不并入远征排名。,按实际入口回首页或远征大厅,Archives.OtherUI,history / best,场景字体与背景，ModePort.Locale / Words,V13/15/16/17,已编写，共用页面按状态切换,编辑器已留图，真机待验
+指定地图练习,35,通关后在战绩页打开,选章节和地图，预览地形、独立飞行线与首领。,练习使用独立临时状态，不获得精华，不覆盖远征。,回到历史战绩或进入练习的远征大厅,Archives.OtherUI,practiceOpen / practiceMap,场景字体与背景，ModePort.Locale / Words,V13/15/16/17,已编写，共用页面按状态切换,编辑器已留图，真机待验
+设置,36,首页或暂停,设置音乐、音效、语言和战斗特效。,音量、语言为通用设置。,从暂停进入就回到暂停，从其他界面进入就回到原界面,Archives.OtherUI,ModePort / fx,场景字体与背景，ModePort.Locale / Words,V13/15/16/17,已编写，共用页面按状态切换,编辑器已留图，真机待验
+经典模式交接,37,首页点击经典战役,仅演示如何回到原有模式。原选关、继续及战斗界面完整保留。,不在原型内重做经典游戏。运行时不向经典传入任何远征数据。,返回双模式首页。经典战役内部沿用原界面,ModeHub / ModeCoordinator,ModePort.Visit / MainMenuView,场景字体与背景，ModePort.Locale / Words,V01/02/16/18,已编写，共用页面按状态切换,编辑器已留图，真机待验
+退出确认,附加,,,,取消退出，留在首页,ExpeditionView.Back / ModeHub / Confirm,stack / selection,场景字体与背景，ModePort.Locale / Words,V13/15/16/17,已编写，共用页面按状态切换,待用户验证
+覆盖未完成远征,附加,,,,取消覆盖，返回大厅,ExpeditionView.Back / ModeHub / Confirm,stack / selection,场景字体与背景，ModePort.Locale / Words,V13/15/16/17,已编写，共用页面按状态切换,待用户验证
+状态详情,附加,,,,关闭并保留战场,ExpeditionView.Back / ModeHub / Confirm,stack / selection,场景字体与背景，ModePort.Locale / Words,V13/15/16/17,已编写，共用页面按状态切换,待用户验证
+重置研习确认,附加,,,,返回研习，不退款,ExpeditionView.Back / ModeHub / Confirm,stack / selection,场景字体与背景，ModePort.Locale / Words,V13/15/16/17,已编写，共用页面按状态切换,待用户验证
+未布输出塔确认,附加,,,,返回布阵,ExpeditionView.Back / ModeHub / Confirm,stack / selection,场景字体与背景，ModePort.Locale / Words,V13/15/16/17,已编写，共用页面按状态切换,待用户验证
+图鉴详情,附加,,,,回到原条目,ExpeditionView.Back / ModeHub / Confirm,stack / selection,场景字体与背景，ModePort.Locale / Words,V13/15/16/17,已编写，共用页面按状态切换,待用户验证
+无输出,42,开波,二次确认,确认前不扣费,战场,Choices / Archives / BattleInput,ViewState / stack,Words / L,V13/15/16,已编写,待用户验证
+重置研习,43,研习,实付退款预览,确认前不扣费,研习,Choices / Archives / BattleInput,ViewState / stack,Words / L,V13/15/16,已编写,待用户验证
+详情,45,图鉴,词条效果与收集状态,确认前不扣费,检索结果,Choices / Archives / BattleInput,ViewState / stack,Words / L,V13/15/16,已编写,待用户验证
+放弃未落盘变更,49,写入异常,返回首页前确认,确认前不扣费,异常页,Choices / Archives / BattleInput,ViewState / stack,Words / L,V13/15/16,已编写,待用户验证
+保存并返回首页,50,暂停,确认存档后回首页,失败转存档异常,暂停,Archives,Capture / SavedAt,L,V13/16,已编写,待用户验证
+波次详情,51,逐波复盘,防御塔与敌方效果和敌群,只读,当前复盘波次,Archives,Log,L / Words,V06/15,已编写,待用户验证
+波情侧栏,55,战场点波情,双方效果与路径开关,相机为侧栏让出空间，详情按来源返回,收起回原战场,FieldPanels / Courtyard,Row / draft / ground / air,ModeSkin / Words,V06/13/14,已编写,编辑器已留图，真机待验

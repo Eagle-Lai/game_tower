@@ -312,7 +312,9 @@ Luban/Config/Datas/Levels/**/*.xlsx.new
 #     新仓库（github.com/Eagle-Lai/game_tower）只保留运行必需内容 + 配置表
 #     + 音频/品牌素材；以下目录仅留在本机，不随新仓库分发。
 # ---------------------------------------------------------------------------
-/Docs/
+/Docs/*
+!/Docs/Expedition/
+!/Docs/Expedition/**
 /Artifacts/
 /.workbuddy/
 /Tools/
