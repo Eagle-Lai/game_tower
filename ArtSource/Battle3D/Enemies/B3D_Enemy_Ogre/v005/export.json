@@ -1,0 +1,147 @@
+{
+  "name": "B3D_Enemy_Ogre",
+  "folder": "Enemies",
+  "source": "../v004/B3D_Enemy_Ogre.ma",
+  "source_sha256": "4c701c31f95e46f55d96a7aee8673f1142d47e6bd07b18e9ead89d35bdbf3ba1",
+  "files": {
+    "B3D_Enemy_Ogre.ma": {
+      "bytes": 632997,
+      "sha256": "68206c21998dabafaf41acb7b1a37208ab498bfb11842952ae16369d0023687e"
+    },
+    "B3D_Enemy_Ogre.fbx": {
+      "bytes": 322928,
+      "sha256": "4960ae7d1eb2ab8418b649bd62d75d0076f2390e45baaee20131571d655452e9"
+    }
+  },
+  "maya": "2025",
+  "unit": "cm",
+  "axis": "Y",
+  "fps": 24,
+  "selection": [
+    "|B3D_Enemy_Ogre"
+  ],
+  "animation": "髋膝踝交替承重，肩肘反向摆臂，胸腰扭转。膝部先松脱，双臂随躯干倒下。",
+  "clips_inclusive": {
+    "Death": [
+      0,
+      18
+    ],
+    "Run": [
+      20,
+      38
+    ]
+  },
+  "loop": [
+    "Run"
+  ],
+  "rig": {
+    "root": "Visual/J_Root",
+    "joints": 16,
+    "skinClusters": 6,
+    "vertices": 1440,
+    "triangles": 2660,
+    "maxInfluences": 2,
+    "animationCurves": 55,
+    "legs": [
+      [
+        "L_Biped_Upper",
+        "L_Biped_Knee",
+        "L_Biped_Foot"
+      ],
+      [
+        "R_Biped_Upper",
+        "R_Biped_Knee",
+        "R_Biped_Foot"
+      ]
+    ],
+    "influences": {
+      "Body": [
+        "Chest",
+        "Core"
+      ],
+      "Head": [
+        "Skull"
+      ],
+      "LeftLeg": [
+        "Core",
+        "L_Biped_Foot",
+        "L_Biped_Knee",
+        "L_Biped_Upper"
+      ],
+      "RightLeg": [
+        "Core",
+        "R_Biped_Foot",
+        "R_Biped_Knee",
+        "R_Biped_Upper"
+      ],
+      "LeftWing": [
+        "Chest",
+        "L_Elbow",
+        "L_Shoulder",
+        "L_Wrist"
+      ],
+      "RightWing": [
+        "Chest",
+        "R_Elbow",
+        "R_Shoulder",
+        "R_Wrist"
+      ]
+    },
+    "editing": "J_Root 下的关节使用本地曲线。移动与朝向由战斗逻辑控制。"
+  },
+  "fbx": "2020.3.6",
+  "fbxmaya_sha256": "c3f3a83cda2bc839b5f3e05821d6d392a997ec6732490b7f714fc733c5244a08",
+  "export": {
+    "selected_only": true,
+    "bake_animation": true,
+    "start_frame": 0,
+    "end_frame": 38,
+    "step": 1,
+    "up_axis": "y",
+    "embed_media": false,
+    "fbx_version": "FBX202000",
+    "ascii": false,
+    "cameras": false,
+    "lights": false,
+    "constraints": false,
+    "smoothing_groups": true,
+    "triangulate": true
+  },
+  "unity": {
+    "version": "2022.3.62f2",
+    "rig": "Generic",
+    "material": "Assets/Art/Battle3D/Materials/BattlePalette.mat",
+    "model": "Assets/Art/Battle3D/Models/Enemies/B3D_Enemy_Ogre.fbx",
+    "prefab": "Assets/Prefabs/Battle3D/Enemies/B3D_Enemy_Ogre.prefab",
+    "preview_controller": "Assets/Art/Battle3D/Animations/B3D_Enemy_Ogre_Preview.controller",
+    "rebuild": "选中 FBX 后执行 Tools/塔防/3D/Build selected FBX",
+    "runtime": "BattleMotion 按战斗位移或消散进度采样，图鉴使用真实时间。",
+    "review_scene": "Assets/Scenes/model_review.unity",
+    "hitHeight": 0.38349998,
+    "hpHeight": 0.937
+  },
+  "production": {
+    "date": "2026-12-17",
+    "tools": [
+      "Maya 2025 standalone",
+      "MFnSkinCluster.setWeights",
+      "setKeyframe",
+      "fbxmaya"
+    ],
+    "reuse": "使用工程原始 v004 网格、UV、顶点色与材质。按网格连通分块绑定。保留原资产，未引入外部模型、动作或插件。",
+    "discovery": [
+      "2026-12-17. Maya MCP get_session_info (Maya 2025, modified scene). Local maya-rigging and maya-animation, DCC-MCP marketplace Maya rigging, Autodesk App Store Maya 2025 multi leg creature autorig, Autodesk MFnSkinCluster. No verified transferable template for these custom meshes. Isolated Maya standalone with native skin and FBX export, same project only."
+    ]
+  },
+  "gait": {
+    "Run": {
+      "stride_m": 0.51,
+      "framesPerCycle": 18,
+      "style": "stomp",
+      "lift_cm": 7.2
+    },
+    "Death": {
+      "roll_deg": 89
+    }
+  }
+}
