@@ -1,0 +1,145 @@
+{
+  "name": "B3D_Enemy_AdvancedHen",
+  "folder": "Enemies",
+  "source": "../v004/B3D_Enemy_AdvancedHen.ma",
+  "source_sha256": "e89bcde77690087f8b33ca43de670382cc9d3abc9e7e95c2e53c5917db090447",
+  "files": {
+    "B3D_Enemy_AdvancedHen.ma": {
+      "bytes": 1096866,
+      "sha256": "c006d6905dfa1358c8965dc73ff8585fae14e26ee5fe9aebc1c4773d5aea0f76"
+    },
+    "B3D_Enemy_AdvancedHen.fbx": {
+      "bytes": 383808,
+      "sha256": "4480346f07bdbbadeb394d552b895dd64c1aa3460e12bf71dd8fd7bebd04914b"
+    }
+  },
+  "maya": "2025",
+  "unit": "cm",
+  "axis": "Y",
+  "fps": 24,
+  "selection": [
+    "|B3D_Enemy_AdvancedHen"
+  ],
+  "animation": "交替落爪，颈部前探，双翼与尾羽回摆。失衡后展翅，屈腿侧落。",
+  "clips_inclusive": {
+    "Death": [
+      0,
+      18
+    ],
+    "Run": [
+      20,
+      36
+    ]
+  },
+  "loop": [
+    "Run"
+  ],
+  "rig": {
+    "root": "Visual/J_Root",
+    "joints": 15,
+    "skinClusters": 6,
+    "vertices": 2491,
+    "triangles": 4722,
+    "maxInfluences": 2,
+    "animationCurves": 49,
+    "legs": [
+      [
+        "L_Upper",
+        "L_Knee",
+        "L_Foot"
+      ],
+      [
+        "R_Upper",
+        "R_Knee",
+        "R_Foot"
+      ]
+    ],
+    "influences": {
+      "Head": [
+        "Core",
+        "Neck",
+        "Skull"
+      ],
+      "Body": [
+        "Core",
+        "Fan"
+      ],
+      "LeftWing": [
+        "L_Primaries",
+        "L_Wing"
+      ],
+      "RightWing": [
+        "R_Primaries",
+        "R_Wing"
+      ],
+      "LeftLeg": [
+        "Core",
+        "L_Foot",
+        "L_Knee",
+        "L_Upper"
+      ],
+      "RightLeg": [
+        "Core",
+        "R_Foot",
+        "R_Knee",
+        "R_Upper"
+      ]
+    },
+    "editing": "J_Root 下的关节使用本地曲线。移动与朝向由战斗逻辑控制。"
+  },
+  "fbx": "2020.3.6",
+  "fbxmaya_sha256": "c3f3a83cda2bc839b5f3e05821d6d392a997ec6732490b7f714fc733c5244a08",
+  "export": {
+    "selected_only": true,
+    "bake_animation": true,
+    "start_frame": 0,
+    "end_frame": 36,
+    "step": 1,
+    "up_axis": "y",
+    "embed_media": false,
+    "fbx_version": "FBX202000",
+    "ascii": false,
+    "cameras": false,
+    "lights": false,
+    "constraints": false,
+    "smoothing_groups": true,
+    "triangulate": true
+  },
+  "unity": {
+    "version": "2022.3.62f2",
+    "rig": "Generic",
+    "material": "Assets/Art/Battle3D/Materials/BattlePalette.mat",
+    "model": "Assets/Art/Battle3D/Models/Enemies/B3D_Enemy_AdvancedHen.fbx",
+    "prefab": "Assets/Prefabs/Battle3D/Enemies/B3D_Enemy_AdvancedHen.prefab",
+    "preview_controller": "Assets/Art/Battle3D/Animations/B3D_Enemy_AdvancedHen_Preview.controller",
+    "rebuild": "选中 FBX 后执行 Tools/塔防/3D/Build selected FBX",
+    "runtime": "BattleMotion 按战斗位移或消散进度采样，图鉴使用真实时间。",
+    "review_scene": "Assets/Scenes/model_review.unity",
+    "hitHeight": 0.329,
+    "hpHeight": 0.828
+  },
+  "production": {
+    "date": "2026-12-17",
+    "tools": [
+      "Maya 2025 standalone",
+      "MFnSkinCluster.setWeights",
+      "setKeyframe",
+      "fbxmaya"
+    ],
+    "reuse": "使用工程原始 v004 网格、UV、顶点色与材质。按网格连通分块绑定。保留原资产，未引入外部模型、动作或插件。",
+    "discovery": [
+      "2026-12-17. Maya MCP get_session_info (Maya 2025, modified scene). Local maya-rigging and maya-animation, DCC-MCP marketplace Maya rigging, Autodesk App Store Maya 2025 multi leg creature autorig, Autodesk MFnSkinCluster. No verified transferable template for these custom meshes. Isolated Maya standalone with native skin and FBX export, same project only."
+    ]
+  },
+  "gait": {
+    "Run": {
+      "stride_m": 0.39,
+      "framesPerCycle": 16,
+      "style": "strut",
+      "lift_cm": 5.6
+    },
+    "Death": {
+      "roll_deg": 91
+    }
+  }
+}
