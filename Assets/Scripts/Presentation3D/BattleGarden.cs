@@ -7,7 +7,7 @@ using Object = UnityEngine.Object;
 namespace FTProject
 {
     /// <summary>A level's Maya mesh instances in cell space. The logic board remains flat XY.</summary>
-    internal sealed class BattleGarden : IDisposable
+    internal sealed partial class BattleGarden : IDisposable
     {
         readonly Dictionary<string, Mesh> parts = new Dictionary<string, Mesh>();
         readonly List<string> handles = new List<string>();
@@ -198,7 +198,8 @@ namespace FTProject
             meadow.SetVector("_StartGate", entrance);
             meadow.SetVector("_EndGate", exit);
             Put("Lawn", 0, 0, length: Span, width: Span);
-            Gates();
+            if (guard) BuildGuardWall();
+            else Gates();
             NorthernWall();
             Grove();
             EastWall();
