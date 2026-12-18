@@ -59,14 +59,6 @@ namespace FTProject
             // ------------------------------------------------------------------
             // 防御塔
             // ------------------------------------------------------------------
-            // 【M-3 分等级模型】普通塔也是 3 个**独立 prefab**，每级一套美术：
-            //   Tower_Normal0|1|2 → Assets/Prefabs/Tower/Normal/ （贴图 turret[_mkii|_mkiii]_base|barrel_128）
-            // 0 级沿用原 Tower_Normal 的美术（turret_base/barrel_128），1/2 级为 mkii/mkiii。
-            // ⚠️ 逐级登记而不是靠目录扫描：ResTable 是唯一寻址源，漏登记运行时报"找不到资源地址"。
-            { "Tower_Normal0", new ResAddress(ResBundle.TowerNormal, "Tower_Normal0", "Assets/Prefabs/Tower/Normal/Tower_Normal0.prefab") },
-            { "Tower_Normal1", new ResAddress(ResBundle.TowerNormal, "Tower_Normal1", "Assets/Prefabs/Tower/Normal/Tower_Normal1.prefab") },
-            { "Tower_Normal2", new ResAddress(ResBundle.TowerNormal, "Tower_Normal2", "Assets/Prefabs/Tower/Normal/Tower_Normal2.prefab") },
-
             // 塔身贴图显式登记：否则 AB 构建时它们会作为"隐式依赖"被复制进每个引用到的包
             { "Tower_Base_Sprite",        new ResAddress(ResBundle.TowerNormal, "turret_base_128",        "Assets/_UIAssets/Tower/Normal/turret_base_128.png") },
             { "Tower_Barrel_Sprite",      new ResAddress(ResBundle.TowerNormal, "turret_barrel_128",      "Assets/_UIAssets/Tower/Normal/turret_barrel_128.png") },
@@ -93,19 +85,6 @@ namespace FTProject
             { "Tower_Blast_3", new ResAddress(ResBundle.TowerPower, "Tower_Blast_3", "Assets/_UIAssets/Tower/FireFx/Tower_Blast_3.png") },
             { "Tower_Blast_4", new ResAddress(ResBundle.TowerPower, "Tower_Blast_4", "Assets/_UIAssets/Tower/FireFx/Tower_Blast_4.png") },
             { "Tower_Blast_5", new ResAddress(ResBundle.TowerPower, "Tower_Blast_5", "Assets/_UIAssets/Tower/FireFx/Tower_Blast_5.png") },
-
-            // 【M-3 分等级模型】强力塔 / 减速塔各有 3 个**独立 prefab**，每级一套美术：
-            //   Tower_Power0|1|2  → Assets/Prefabs/Tower/Power/  （贴图 tower_base[_lv2|_lv3]）
-            //   Tower_Retard0|1|2 → Assets/Prefabs/Tower/Retard/ （贴图 slowtower_base[_lv2|_lv3]）
-            // tbtowerinfo.json 的 resName 逐级指向它们，升级时 BaseTower 会换实例。
-            // ⚠️ 逐级登记而不是靠目录扫描：ResTable 是唯一寻址源，漏登记运行时报"找不到资源地址"。
-            { "Tower_Power0", new ResAddress(ResBundle.TowerPower, "Tower_Power0", "Assets/Prefabs/Tower/Power/Tower_Power0.prefab") },
-            { "Tower_Power1", new ResAddress(ResBundle.TowerPower, "Tower_Power1", "Assets/Prefabs/Tower/Power/Tower_Power1.prefab") },
-            { "Tower_Power2", new ResAddress(ResBundle.TowerPower, "Tower_Power2", "Assets/Prefabs/Tower/Power/Tower_Power2.prefab") },
-
-            { "Tower_Retard0", new ResAddress(ResBundle.TowerRetard, "Tower_Retard0", "Assets/Prefabs/Tower/Retard/Tower_Retard0.prefab") },
-            { "Tower_Retard1", new ResAddress(ResBundle.TowerRetard, "Tower_Retard1", "Assets/Prefabs/Tower/Retard/Tower_Retard1.prefab") },
-            { "Tower_Retard2", new ResAddress(ResBundle.TowerRetard, "Tower_Retard2", "Assets/Prefabs/Tower/Retard/Tower_Retard2.prefab") },
 
             // ------------------------------------------------------------------
             // 怪物
@@ -161,11 +140,6 @@ namespace FTProject
 
             // The one-frame transition reuses the loading painting without instantiating the boot UI.
             { "UI_SongfengLoading", new ResAddress(ResBundle.UiHud, "loading", "Assets/_UIAssets/UI/Songfeng/loading.png") },
-
-            // The HUD and legacy fallback use these small icons. Graded portraits are serialized by the UI prefabs.
-            { "UI_TowerIcon_Normal", new ResAddress(ResBundle.UiHud, "UI_TowerIcon_Normal", "Assets/_UIAssets/UI/UI_TowerIcon_Normal.png") },
-            { "UI_TowerIcon_Power",  new ResAddress(ResBundle.UiHud, "UI_TowerIcon_Power",  "Assets/_UIAssets/UI/UI_TowerIcon_Power.png") },
-            { "UI_TowerIcon_Retard", new ResAddress(ResBundle.UiHud, "UI_TowerIcon_Retard", "Assets/_UIAssets/UI/UI_TowerIcon_Retard.png") },
 
             // 保留旧的资源键供已有包和自检使用。松风主题的启动和菜单使用独立题字。
             { "UI_AppLogo", new ResAddress(ResBundle.UiHud, "app_icon_512x512", "Assets/Art/Logo/app_icon_512x512.png") },
@@ -228,15 +202,18 @@ namespace FTProject
 
         static ResTable()
         {
-            for (int type = 4; type <= TowerPresentation.KindCount; type++)
+            // 沿用原有包名与路径。只有前三种塔的预制体放在各自的子目录。
+            for (int type = 1; type <= TowerRoster.Count; type++)
             {
-                var suffix = TowerCodexItem.IconSuffix(type);
-                var icon = "UI_TowerIcon_" + suffix;
+                var icon = TowerRoster.Icon(type);
                 _map.Add(icon, new ResAddress(ResBundle.UiHud, icon, "Assets/_UIAssets/UI/" + icon + ".png"));
-                for (int i = 0; i < 3; i++)
+                var bundle = type == (int)AttackMode.Missile ? ResBundle.TowerPower :
+                    type == (int)AttackMode.Glue ? ResBundle.TowerRetard : ResBundle.TowerNormal;
+                var directory = "Assets/Prefabs/Tower/" + (type <= (int)AttackMode.Glue ? TowerRoster.Suffix(type) + "/" : "");
+                for (int grade = 1; grade <= TowerRoster.MaxGrade; grade++)
                 {
-                    var key = "Tower_" + suffix + i;
-                    _map.Add(key, new ResAddress(ResBundle.TowerNormal, key, "Assets/Prefabs/Tower/" + key + ".prefab"));
+                    var key = TowerRoster.Resource(type, grade);
+                    _map.Add(key, new ResAddress(bundle, key, directory + key + ".prefab"));
                 }
             }
             RegisterMonsters();

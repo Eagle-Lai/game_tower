@@ -98,8 +98,6 @@ namespace FTProject.EditorTools
             public string BaseSprite;      // 炮座贴图文件名
             public string BarrelSprite;    // 炮管贴图文件名
             public string RootName;        // 根节点名（= ResName）
-            /// <summary>根组件类型（NormalTower / PowerTower / RetardTower）</summary>
-            public System.Type Behaviour;
         }
 
         private static TowerSpec[] Specs()
@@ -111,57 +109,57 @@ namespace FTProject.EditorTools
                 {
                     ResName = "Tower_Normal0", ArtDir = "Normal",
                     BaseSprite = "turret_base_128.png", BarrelSprite = "turret_barrel_128.png",
-                    RootName = "Tower_Normal0", Behaviour = typeof(NormalTower),
+                    RootName = "Tower_Normal0",
                 },
                 new TowerSpec
                 {
                     ResName = "Tower_Normal1", ArtDir = "Normal",
                     BaseSprite = "turret_mkii_base_128.png", BarrelSprite = "turret_mkii_barrel_128.png",
-                    RootName = "Tower_Normal1", Behaviour = typeof(NormalTower),
+                    RootName = "Tower_Normal1",
                 },
                 new TowerSpec
                 {
                     ResName = "Tower_Normal2", ArtDir = "Normal",
                     BaseSprite = "turret_mkiii_base_128.png", BarrelSprite = "turret_mkiii_barrel_128.png",
-                    RootName = "Tower_Normal2", Behaviour = typeof(NormalTower),
+                    RootName = "Tower_Normal2",
                 },
                 // ---- 强力塔：3 个等级各有独立 prefab 与美术 ----
                 new TowerSpec
                 {
                     ResName = "Tower_Power0", ArtDir = "Power",
                     BaseSprite = "tower_base.png", BarrelSprite = "tower_barrel.png",
-                    RootName = "Tower_Power0", Behaviour = typeof(PowerTower),
+                    RootName = "Tower_Power0",
                 },
                 new TowerSpec
                 {
                     ResName = "Tower_Power1", ArtDir = "Power",
                     BaseSprite = "tower_base_lv2.png", BarrelSprite = "tower_barrel_lv2.png",
-                    RootName = "Tower_Power1", Behaviour = typeof(PowerTower),
+                    RootName = "Tower_Power1",
                 },
                 new TowerSpec
                 {
                     ResName = "Tower_Power2", ArtDir = "Power",
                     BaseSprite = "tower_base_lv3.png", BarrelSprite = "tower_barrel_lv3.png",
-                    RootName = "Tower_Power2", Behaviour = typeof(PowerTower),
+                    RootName = "Tower_Power2",
                 },
                 // ---- 减速塔：同上 ----
                 new TowerSpec
                 {
                     ResName = "Tower_Retard0", ArtDir = "retard",
                     BaseSprite = "slowtower_base.png", BarrelSprite = "slowtower_crystal.png",
-                    RootName = "Tower_Retard0", Behaviour = typeof(RetardTower),
+                    RootName = "Tower_Retard0",
                 },
                 new TowerSpec
                 {
                     ResName = "Tower_Retard1", ArtDir = "retard",
                     BaseSprite = "slowtower_base_lv2.png", BarrelSprite = "slowtower_crystal_lv2.png",
-                    RootName = "Tower_Retard1", Behaviour = typeof(RetardTower),
+                    RootName = "Tower_Retard1",
                 },
                 new TowerSpec
                 {
                     ResName = "Tower_Retard2", ArtDir = "retard",
                     BaseSprite = "slowtower_base_lv3.png", BarrelSprite = "slowtower_crystal_lv3.png",
-                    RootName = "Tower_Retard2", Behaviour = typeof(RetardTower),
+                    RootName = "Tower_Retard2",
                 },
             };
         }
@@ -218,10 +216,6 @@ namespace FTProject.EditorTools
         /// 判定某塔 prefab 是否已经是"世界空间 SpriteRenderer 版"。
         /// 依据：根下存在 barbette，且 barbette 上挂着 SpriteRenderer。
         /// 满足即认为已经转换过 —— 不重复重建（保住手工改动）。
-        ///
-        /// 【为什么不再校验根组件的子类】实测 Tower_Power0/1/2、Tower_Retard0/1/2 挂的都是 NormalTower，
-        /// 但三个子类都是 BaseTower 的空派生，功能上完全等价（差异全在配置表驱动）。
-        /// 为这点"类名一致性"去重建 prefab，反而会抹掉美术/手工微调 —— 不划算，改为只提示。
         /// </summary>
         private static bool IsAlreadyConverted(string prefabPath)
         {
@@ -292,10 +286,7 @@ namespace FTProject.EditorTools
             muzzle.transform.SetParent(gun.transform, false);
             muzzle.transform.localPosition = new Vector3(0f, MuzzleOffset, 0f);
 
-            if (spec.Behaviour != null)
-            {
-                root.AddComponent(spec.Behaviour);
-            }
+            root.AddComponent<BaseTower>();
 
             GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, targetPath);
             Object.DestroyImmediate(root);

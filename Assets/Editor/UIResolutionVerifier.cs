@@ -53,7 +53,7 @@ namespace FTProject.EditorTools
                 GameObject instance = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath), safe, false);
                 Stretch((RectTransform)instance.transform);
                 GameObject towerObject = new GameObject("UI fixture tower"); towerObject.transform.SetParent(stage.transform, false);
-                NormalTower tower = towerObject.AddComponent<NormalTower>(); tower.enabled = false;
+                BaseTower tower = towerObject.AddComponent<BaseTower>(); tower.enabled = false;
                 tower.Init(Configs.GetTowerByTypeAndLevelSilent(1, 1), null);
                 SetLayer(stage.transform);
                 foreach (Language language in new[] { Language.English, Language.ChineseSimplified, Language.ChineseTraditional })

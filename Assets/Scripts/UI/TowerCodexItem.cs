@@ -36,18 +36,7 @@ namespace FTProject
         public bool ApplyPortrait(int type, int grade = 1) =>
             TowerPresentation.ShowPortrait(transform.Find("Body/Icon").GetComponent<Image>(), portraits, type, grade);
 
-        public static string IconSuffix(int type)
-        {
-            switch(type)
-            {
-                case 4: return "Tesla";
-                case 5: return "Flame";
-                case 6: return "Mortar";
-                case 2: return "Power";
-                case 3: return "Retard";
-                default: return "Normal";
-            }
-        }
+        public static string IconSuffix(int type) => TowerRoster.Suffix(type);
 
         public void Show(TowerConfig tower, bool compare, Func<string,string> translate)
         {

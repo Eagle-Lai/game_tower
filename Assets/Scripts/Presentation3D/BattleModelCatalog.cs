@@ -40,11 +40,11 @@ namespace FTProject
                 addresses.Add(name, new ResAddress(Common, name, garden + name + ".shader"));
             Model(addresses, Tile, "Board", Common);
             Model(addresses, "B3D_Meter", "Board", Common);
-            for (int kind = 1; kind <= TowerPresentation.KindCount; kind++)
-                for (int rank = 0; rank < 3; rank++)
+            for (int kind = 1; kind <= TowerRoster.Count; kind++)
+                for (int grade = 1; grade <= TowerRoster.MaxGrade; grade++)
                 {
-                    string type = TowerCodexItem.IconSuffix(kind);
-                    string key = Key("Tower_" + type + rank);
+                    string type = TowerRoster.Suffix(kind);
+                    string key = Key(TowerRoster.Resource(kind, grade));
                     string bundle = "battle3d_" + type.ToLowerInvariant();
                     addresses.Add(key + "_Mesh", new ResAddress(bundle, key, Art + "Models/Towers/" + key + ".asset"));
                     addresses.Add(key, new ResAddress(bundle, key, Prefabs + "Towers/" + key + ".prefab"));
@@ -69,17 +69,36 @@ namespace FTProject
             addresses.Add(key + "_Mesh", new ResAddress(bundle, key, Art + "Models/" + folder + "/" + key + ".fbx"));
         }
 
-        public static HashSet<string> LevelKeys(LevelConfig level)
+        internal static HashSet<string> TowerKeys(bool spatial = true)
         {
             var keys = new HashSet<string>();
             foreach (var tower in Configs.GetBaseTowers())
                 for (var grade = tower; grade != null; grade = Configs.GetNextLevel(grade))
-                    keys.Add(Key(grade.ResName));
+                    keys.Add(spatial ? Key(grade.ResName) : grade.ResName);
+            return keys;
+        }
+
+        public static HashSet<string> LevelKeys(LevelConfig level, bool spatial = true)
+        {
+            var keys = TowerKeys(spatial);
             var visited = new HashSet<int>();
-            foreach (var roundId in level.RoundIds)
-                foreach (int groupId in Configs.GetRound(roundId).WaveIds)
-                    foreach (int id in Configs.GetWaveGroup(groupId).EnemyIds)
-                        if (visited.Add(id)) keys.Add(Key(Configs.GetEnemy(id).ResName));
+            if (level.RoundIds == null) return keys;
+            foreach (int roundId in level.RoundIds)
+            {
+                var groups = Configs.GetRound(roundId)?.WaveIds;
+                if (groups == null) continue;
+                foreach (int groupId in groups)
+                {
+                    var ids = Configs.GetWaveGroup(groupId)?.EnemyIds;
+                    if (ids == null) continue;
+                    foreach (int id in ids)
+                    {
+                        if (!visited.Add(id)) continue;
+                        var name = Configs.GetEnemy(id)?.ResName;
+                        if (!string.IsNullOrEmpty(name)) keys.Add(spatial ? Key(name) : name);
+                    }
+                }
+            }
             return keys;
         }
     }

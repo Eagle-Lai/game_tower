@@ -9,8 +9,8 @@ namespace FTProject
     {
         // The first three slots keep the original Normal / Power / Retard order.
         // Each additional grade adds another row, independent of the active level's IDs.
-        public const int KindCount = 6;
-        public const int GradeCount = 3;
+        public const int KindCount = TowerRoster.Count;
+        public const int GradeCount = TowerRoster.MaxGrade;
 
         // In the small build wheel the shared noun would crowd out the kind and price.
         public static string BuildLabel(string translated)
@@ -33,7 +33,7 @@ namespace FTProject
             if (!image) return false;
             var sprite = Portrait(art, type, grade);
             if (!sprite && ResLoader.Instance.IsReady)
-                sprite = ResLoader.Instance.Load<Sprite>("UI_TowerIcon_" + TowerCodexItem.IconSuffix(type));
+                sprite = ResLoader.Instance.Load<Sprite>(TowerRoster.Icon(type));
             image.sprite = sprite;
             image.enabled = sprite != null;
             image.color = Color.white;
