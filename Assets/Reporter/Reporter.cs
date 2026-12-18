@@ -745,6 +745,17 @@ public class Reporter : MonoBehaviour
 		graphScrollerSkin.horizontalScrollbar.fixedHeight = size.x * 2f;
 		graphScrollerSkin.verticalScrollbarThumb.fixedWidth = 0f;
 		graphScrollerSkin.horizontalScrollbarThumb.fixedHeight = size.x * 2f;
+
+		// 运行时日志和搜索框沿用各自的常态字色，仅对本面板的样式实例生效。
+		foreach (var style in new[] {
+			nonStyle, lowerLeftFontStyle, barStyle, buttonActiveStyle, backStyle,
+			evenLogStyle, oddLogStyle, logButtonStyle, selectedLogStyle, selectedLogFontStyle,
+			stackLabelStyle, searchStyle, toolbarScrollerSkin.label, logScrollerSkin.label, graphScrollerSkin.label
+		})
+		{
+			style.hover.textColor = style.normal.textColor;
+			style.onHover.textColor = style.onNormal.textColor;
+		}
 		//inGameLogsScrollerSkin.verticalScrollbarThumb.fixedWidth = size.x * 2;
 		//inGameLogsScrollerSkin.verticalScrollbar.fixedWidth = size.x * 2;
 	}
