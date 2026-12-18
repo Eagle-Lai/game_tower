@@ -227,15 +227,36 @@ namespace FTProject.Tests
                 var model = AssetDatabase.LoadAssetAtPath<GameObject>(kv.Value.EditorPath);
                 Assert.IsNotNull(model,kv.Key);
                 Assert.IsNull(model.GetComponentInChildren<SpriteRenderer>());
-                Assert.IsNull(model.GetComponentInChildren<Animator>());
                 var view = model.GetComponent<BattleModel>();
                 Assert.IsNotNull(view,kv.Key);
+                var importer = AssetImporter.GetAtPath(ResTable.Get(kv.Key + "_Mesh").EditorPath) as ModelImporter;
+                if (kv.Key == "B3D_Enemy_Chicken" || kv.Key == "B3D_Enemy_Larva" ||
+                    (importer && importer.importAnimation && importer.clipAnimations.Length > 0))
+                {
+                    Assert.IsNotNull(view.Motion, kv.Key);
+                    Assert.Greater(view.Motion.RunStride, 0f, kv.Key);
+                    if (kv.Key == "B3D_Enemy_Chicken") Assert.AreEqual(.48f, view.Motion.RunStride);
+                    if (kv.Key == "B3D_Enemy_Larva") Assert.AreEqual(.28f, view.Motion.RunStride);
+                    var animator = model.GetComponent<Animator>();
+                    Assert.IsNotNull(animator);
+                    Assert.IsFalse(animator.applyRootMotion);
+                    Assert.IsNotNull(animator.runtimeAnimatorController);
+                    CollectionAssert.AreEquivalent(view.Motion.Clips, AnimationUtility.GetAnimationClips(model));
+                    var expected = new[] { "Run", "Death" };
+                    CollectionAssert.AreEqual(expected, System.Enum.GetNames(typeof(BattleMotion.Action)));
+                    CollectionAssert.AreEqual(expected, view.Motion.Clips.Select(c => c.name).ToArray());
+                    Assert.IsTrue(view.Motion.Clips[(int)BattleMotion.Action.Run].isLooping);
+                    Assert.IsFalse(view.Motion.Clips[(int)BattleMotion.Action.Death].isLooping);
+                    Assert.IsTrue(view.Parts.All(p => p is SkinnedMeshRenderer skin && skin.bones.Length > 0));
+                }
+                else Assert.IsNull(model.GetComponentInChildren<Animator>());
                 Assert.IsNotEmpty(view.Parts);
                 foreach (var part in view.Parts)
                 {
                     Assert.IsTrue(part.sharedMaterial.shader.isSupported,kv.Key);
                     Assert.AreEqual(ResTable.Get(kv.Key+"_Mesh").EditorPath,
-                        AssetDatabase.GetAssetPath(part.GetComponent<MeshFilter>().sharedMesh));
+                        AssetDatabase.GetAssetPath(part is SkinnedMeshRenderer skinned
+                            ? skinned.sharedMesh : part.GetComponent<MeshFilter>().sharedMesh));
                 }
                 ++count;
             }
