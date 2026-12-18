@@ -1,0 +1,113 @@
+{
+  "name": "B3D_Enemy_Chicken",
+  "folder": "Enemies",
+  "source": "../v004/B3D_Enemy_Chicken.ma",
+  "source_sha256": "2dc9fadba47deb52f5513f598f6ee71d3409461e538deeb5b6d5a95d68e7348e",
+  "files": {
+    "B3D_Enemy_Chicken.fbx": {
+      "bytes": 431504,
+      "sha256": "c9c25e471642c3672ca1fadcbbeb0c74ab7514bec8a9b00186c3ab0b1ff29f75"
+    },
+    "B3D_Enemy_Chicken.ma": {
+      "bytes": 1117417,
+      "sha256": "f5ed7baa810c90c5ab02f244b57721d185a18f53870685a2e514f894bf407a1e"
+    }
+  },
+  "maya": "2025",
+  "unit": "cm",
+  "axis": "Y",
+  "fps": 24,
+  "selection": [
+    "|B3D_Enemy_Chicken"
+  ],
+  "animation": "原地动作，角色位移和朝向由战斗逻辑控制。左右转身按 Unity 世界方向命名。",
+  "clips_inclusive": {
+    "Idle": [
+      0,
+      48
+    ],
+    "Walk": [
+      50,
+      66
+    ],
+    "TurnLeft": [
+      68,
+      80
+    ],
+    "TurnRight": [
+      82,
+      94
+    ],
+    "Attack": [
+      96,
+      112
+    ],
+    "Hit": [
+      114,
+      123
+    ],
+    "Death": [
+      125,
+      143
+    ],
+    "Run": [
+      145,
+      157
+    ]
+  },
+  "loop": [
+    "Idle",
+    "Walk",
+    "Run"
+  ],
+  "rig": {
+    "root": "Visual/J_Root",
+    "joints": 19,
+    "skinClusters": 6,
+    "vertices": 2274,
+    "maxInfluences": 4,
+    "triangles": 4316,
+    "animationCurves": 51,
+    "editing": "在 J_Hips 及其子关节的本地曲线上编辑。第 0 帧为中立姿势。"
+  },
+  "fbx": "2020.3.6",
+  "fbxmaya_sha256": "c3f3a83cda2bc839b5f3e05821d6d392a997ec6732490b7f714fc733c5244a08",
+  "export": {
+    "selected_only": true,
+    "bake_animation": true,
+    "start_frame": 0,
+    "end_frame": 157,
+    "step": 1,
+    "triangulate": true,
+    "smoothing_groups": true,
+    "cameras": false,
+    "lights": false,
+    "constraints": false,
+    "embed_media": false
+  },
+  "unity": {
+    "version": "2022.3.62f2",
+    "rig": "Generic",
+    "material": "Assets/Art/Battle3D/Materials/BattlePalette.mat",
+    "model": "Assets/Art/Battle3D/Models/Enemies/B3D_Enemy_Chicken.fbx",
+    "prefab": "Assets/Prefabs/Battle3D/Enemies/B3D_Enemy_Chicken.prefab",
+    "rebuild": "Tools/塔防/3D/重建鸡的骨骼与动作",
+    "runtime": "BattleMotion · 手动控制动画时间，关闭根运动。战斗内按距离控制步态，距终点约 8 帧时开始啄击。图鉴轻触切换动作，拖动旋转。"
+  },
+  "production": {
+    "date": "2026-12-17",
+    "tools": [
+      "Maya MCP create_joint",
+      "skin_cluster_bind",
+      "set_skin_weights",
+      "set_keyframes",
+      "export_fbx"
+    ],
+    "reuse": "复用本工程 v004 网格、顶点色和 UV。骨架、权重和动作按该鸡的六个网格制作。未引入第三方角色、动作或额外插件。",
+    "discovery": [
+      "Maya MCP maya-rigging / maya-animation / maya-geometry，Maya 2025 原生绑定与 FBX 插件可用。",
+      "DCC-MCP marketplace maya rigging animation skin / Autodesk App Store Maya chicken bird rig skin game export，未确认有匹配原模型并允许再分发的成套资产。",
+      "Autodesk Maya 2025 skinCluster / Unity 2022.3 ModelImporter clipAnimations Generic。"
+    ]
+  }
+}

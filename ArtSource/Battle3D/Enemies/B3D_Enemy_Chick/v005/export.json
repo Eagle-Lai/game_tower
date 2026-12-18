@@ -1,0 +1,96 @@
+{
+  "name": "B3D_Enemy_Chick",
+  "folder": "Enemies",
+  "source": "../v004/B3D_Enemy_Chick.ma",
+  "source_sha256": "fb5b025634b935bd1c229252c670e12c1a23883dbc73431aa6dcbc39f1b5e62e",
+  "files": {
+    "B3D_Enemy_Chick.fbx": {
+      "bytes": 385024,
+      "sha256": "239f1ebcbd285affd347fc718d925a9ea52a64a1a2c88b3328c9ca53932599b7"
+    },
+    "B3D_Enemy_Chick.ma": {
+      "bytes": 1075425,
+      "sha256": "c6b1a5344c6993b2f4091e0b88845d18db6d6a6bcefded0ee591f75f8f235e7d"
+    }
+  },
+  "maya": "2025",
+  "unit": "cm",
+  "axis": "Y",
+  "fps": 24,
+  "selection": [
+    "|B3D_Enemy_Chick"
+  ],
+  "animation": "短腿快步，头部前探，两翅向外张开平衡身体。倒下时翅尖扑动后收拢。",
+  "clips_inclusive": {
+    "Death": [
+      0,
+      18
+    ],
+    "Run": [
+      20,
+      32
+    ]
+  },
+  "loop": [
+    "Run"
+  ],
+  "rig": {
+    "root": "Visual/J_Root",
+    "joints": 19,
+    "skinClusters": 6,
+    "vertices": 2274,
+    "maxInfluences": 4,
+    "triangles": 4316,
+    "animationCurves": 55,
+    "editing": "在 Visual/J_Root 下编辑各关节本地曲线。角色位移和朝向由游戏逻辑控制。"
+  },
+  "fbx": "2020.3.6",
+  "fbxmaya_sha256": "c3f3a83cda2bc839b5f3e05821d6d392a997ec6732490b7f714fc733c5244a08",
+  "export": {
+    "selected_only": true,
+    "bake_animation": true,
+    "start_frame": 0,
+    "end_frame": 32,
+    "step": 1,
+    "up_axis": "y",
+    "embed_media": false,
+    "fbx_version": "FBX202000",
+    "ascii": false,
+    "cameras": false,
+    "lights": false,
+    "constraints": false,
+    "smoothing_groups": true,
+    "triangulate": true
+  },
+  "unity": {
+    "version": "2022.3.62f2",
+    "rig": "Generic",
+    "material": "Assets/Art/Battle3D/Materials/BattlePalette.mat",
+    "model": "Assets/Art/Battle3D/Models/Enemies/B3D_Enemy_Chick.fbx",
+    "prefab": "Assets/Prefabs/Battle3D/Enemies/B3D_Enemy_Chick.prefab",
+    "preview_controller": "Assets/Art/Battle3D/Animations/B3D_Enemy_Chick_Preview.controller",
+    "rebuild": "选中 FBX 后执行 Tools/塔防/3D/Build selected FBX",
+    "runtime": "使用 BattleMotion 手动控制时间。Run 按移动距离推进，Death 跟随死亡消散进度，根运动关闭。图鉴默认循环 Run，点击播放 Death，拖动旋转。",
+    "review_scene": "Assets/Scenes/model_review.unity"
+  },
+  "production": {
+    "date": "2026-12-17",
+    "tools": [
+      "Maya MCP create_joint",
+      "skin_cluster_bind",
+      "set_skin_weights",
+      "set_keyframes",
+      "export_fbx"
+    ],
+    "reuse": "复用工程 v004 网格、顶点色、UV 和材质，按该模型的拓扑与关节位置绑定，制作两段原地动作。",
+    "discovery": [
+      "2026-12-17. Local project v004 meshes, existing Larva and Chicken animation workflows, Maya 2025 maya-rigging, maya-animation and maya-geometry, fbxmaya 2020.3.6. DCC-MCP marketplace maya-rigging keyframes / Autodesk App Store Maya 2025 bat wing bird quadruped insect animation: no verified redistributable rig matching these meshes. Autodesk Maya 2025 Bind Skin Options and Game Exporter. Reuse authorized local assets in same project. No new external plugins or shared assets."
+    ]
+  },
+  "gait": {
+    "Run": {
+      "stride_m": 0.2976,
+      "framesPerCycle": 12
+    }
+  }
+}
