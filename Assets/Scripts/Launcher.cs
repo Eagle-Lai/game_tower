@@ -35,7 +35,13 @@ namespace FTProject
         {
             if (Instance != null && Instance != this)
             {
-                Debug.LogWarning("[Launcher] 场景中存在多个 Launcher，已销毁后出现的那个");
+                if (!Instance.gameObject.activeSelf)
+                {
+                    Instance.gameObject.SetActive(true);
+                    Instance.IsBootComplete = false;
+                    Instance._configLoadAttempts = 0;
+                    Instance.BootResAndConfig();
+                }
                 Destroy(gameObject);
                 return;
             }
@@ -152,6 +158,7 @@ namespace FTProject
                         Debug.Log("[BootDiagnostics] Config attempt=" + (_configLoadAttempts + 1) + " ok=" + ok + " " + diagnostics.Diagnostics());
                     if (!ok) { HandleConfigLoadFailed(); return; }
                     LanguageManager.Initialize(SaveManager.Instance);
+                    ModeCoordinator.ApplyPreferences();
                     CombatSystem.Instance.RebuildGridFromConfig();
                     try { if (BootReleaseStore.Selected != null) BootReleaseStore.Commit(); }
                     catch (System.Exception e) { ShowFailure(e.Message, () => BeginHotUpdate(true)); return; }
@@ -214,7 +221,7 @@ namespace FTProject
         }
         private void Update()
         {
-            TimerManager.Instance.Update(Time.deltaTime);
+            TimerManager.Instance.Update(GameClock.RealDeltaTime);
             // CombatSystem 是唯一的 UpdateEvent 订阅者（见 CombatSystem.OnInit）
             EventDispatcher.TriggerEvent(EventName.UpdateEvent);
         }

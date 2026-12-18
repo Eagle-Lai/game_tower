@@ -22,7 +22,6 @@ namespace FTProject.EditorTools
         {
             Backdrop("menu");
             CanvasPanel(1920,1080);
-            Hide("MenuShade","Panel/ContinueBtn");
             Brand(902,151,985);
             Plate("Panel/StatBg","meter",1082,477,630,88,false,true);
             Art("Panel/StatBg/Star","star",42,7,70,70);

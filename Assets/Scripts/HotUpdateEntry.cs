@@ -48,7 +48,14 @@ namespace FTProject
                 while (!gated) yield return null;
                 BootUpdateSession.Controls();
                 Debug.Log("[BootSequence] Main");
-                ResLoader.Instance.LoadSceneAsync("Assets/Scenes/Main.unity", onResult);
+                bool complete = false;
+                ModeCoordinator.Boot((ok, reason) =>
+                {
+                    if (complete) return;
+                    complete = true;
+                    onResult(ok, reason);
+                });
+                while (!complete) yield return null;
             }
             finally { _entering = false; }
         }

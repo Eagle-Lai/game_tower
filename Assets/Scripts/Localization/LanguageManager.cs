@@ -80,9 +80,13 @@ namespace FTProject
         public static void Initialize(SaveManager save)
         {
             EnsureSettings();
+            InitializeForLanguage(save != null && save.TryGetLanguage(out var saved) ? saved : StartupLanguage());
+        }
 
-            Current = save != null && save.TryGetLanguage(out var saved) ? saved : StartupLanguage();
-
+        /// <summary>按当前入口的语言读取已加载的词表，不修改玩家的语言偏好。</summary>
+        internal static void InitializeForLanguage(Language language)
+        {
+            Current = SafeLanguage(language);
             RefreshLookup();
             IsReady = true;
             EventDispatcher.TriggerEvent<int>(EventName.LanguageChangedEvent, (int)Current);

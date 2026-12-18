@@ -4,114 +4,39 @@ using UnityEngine.UI;
 
 namespace FTProject
 {
-    /// <summary>
-    /// 主菜单（UI 补全 B1 / 效果图 18_MainMenuView.svg）。
-    ///
-    /// 【它解决什么问题】改造前开机直接进关卡选择，没有"开始游戏 / 图鉴 / 设置 / 退出"的入口页，
-    /// 玩家第一次进来会莫名其妙地站在选关页上。
-    ///
-    /// 【为什么所有按钮都发事件、不直接操作】
-    ///   主菜单是"门面"，不该知道 SelectView 怎么开、设置界面挂在哪一层。
-    ///   统一由 GameFlowManager 收事件再决定，改跳转逻辑时不用动本类。
-    /// </summary>
+    /// <summary>经典战役主菜单。选关、图鉴与设置由 GameFlowManager 处理。</summary>
     public class MainMenuView : MonoBehaviour
     {
         public const string LogicalName = "MainMenuView";
-
-
-        private TMP_Text _title;
-        private TMP_Text _subtitle;
         private TMP_Text _starText;
         private TMP_Text _clearText;
-        private TMP_Text _version;
-        private Button _startBtn;
-        private Button _continueBtn;
-        private Button _codexBtn;
-        private Button _monsterCodexBtn;
-        private Button _settingBtn;
-        private Button _quitBtn;
 
         private void Awake()
         {
-            _title = FindText("Panel/GameTitle");
-            _subtitle = FindText("Panel/Subtitle");
             _starText = FindText("Panel/StatBg/StarText");
             _clearText = FindText("Panel/StatBg/ClearText");
-            _version = FindText("Panel/Version");
-            _startBtn = FindButton("Panel/StartBtn");
-            _continueBtn = FindButton("Panel/ContinueBtn");
-            _codexBtn = FindButton("Panel/CodexBtn");
-            _monsterCodexBtn = FindButton("Panel/MonsterCodexBtn");
-            _settingBtn = FindButton("Panel/SettingBtn");
-            _quitBtn = FindButton("Panel/QuitBtn");
-
-            if (_startBtn != null) _startBtn.onClick.AddListener(OnClickStart);
-            if (_continueBtn != null) _continueBtn.onClick.AddListener(OnClickContinue);
-            if (_codexBtn != null) _codexBtn.onClick.AddListener(OnClickCodex);
-            if (_monsterCodexBtn != null) _monsterCodexBtn.onClick.AddListener(OnClickMonsterCodex);
-            if (_settingBtn != null) _settingBtn.onClick.AddListener(OnClickSetting);
-            if (_quitBtn != null) _quitBtn.onClick.AddListener(OnClickQuit);
-
-            if (_version != null)
-            {
-                // 底部中间版本行（P：版本号显示与日志）：显示"应用版本 · 资源版本"。
-                // 资源版本来自 YooAsset 激活清单 —— 热更完成后进主菜单，这里自动变成新版本；
-                // 编辑器直读 / 纯 AB 模式下资源版本拿不到，只显示应用版本。
-                // 打开主菜单时资源系统必然已 Init（配置表都加载完了），此时取值即最终版本。
-                _version.text = VersionInfo.BuildDisplayVersion();
-            }
+            FindButton("Panel/StartBtn")?.onClick.AddListener(OnClickStart);
+            FindButton("Panel/CodexBtn")?.onClick.AddListener(OnClickCodex);
+            FindButton("Panel/MonsterCodexBtn")?.onClick.AddListener(OnClickMonsterCodex);
+            FindButton("Panel/SettingBtn")?.onClick.AddListener(OnClickSetting);
+            FindButton("Panel/QuitBtn")?.onClick.AddListener(OnClickQuit);
+            SetText(FindText("Panel/Version"), VersionInfo.BuildDisplayVersion());
         }
 
         private void OnEnable()
         {
-            RefreshStats();
-            Subscribe();
+            EventDispatcher.AddEventListener<int>(EventName.LanguageChangedEvent, OnLanguageChanged);
+            RefreshMenu();
         }
 
         private void OnDisable()
         {
-            Unsubscribe();
-        }
-
-        // ------------------------------------------------------------------
-        // 语言切换（2026-10-16）
-        // 【为什么主菜单要听这个】设置界面就从主菜单的「SettingsBtn」进 —— 打开设置时
-        //   主菜单在全屏遮罩背后；切完语言关闭设置，立刻会看到它。静态文案由 TextLocalizer
-        //   自动刷新，这里补的是"代码手动拼出来的动态文本"（通关进度行）。
-        // ------------------------------------------------------------------
-
-        private bool _subscribed;
-
-        private void Subscribe()
-        {
-            if (_subscribed)
-            {
-                return;
-            }
-            EventDispatcher.AddEventListener<int>(EventName.LanguageChangedEvent, OnLanguageChanged);
-            _subscribed = true;
-        }
-
-        private void Unsubscribe()
-        {
-            if (!_subscribed)
-            {
-                return;
-            }
             EventDispatcher.RemoveEventListener<int>(EventName.LanguageChangedEvent, OnLanguageChanged);
-            _subscribed = false;
         }
 
-        private void OnLanguageChanged(int lang)
-        {
-            RefreshStats();
-        }
+        private void OnLanguageChanged(int lang) => RefreshMenu();
 
-        /// <summary>
-        /// 刷新玩家总览。**全部实时读存档，绝不硬编码** ——
-        /// 硬编码的"12/24"在加了新关卡之后必然与实际不符，而且没人会想起来改。
-        /// </summary>
-        private void RefreshStats()
+        private void RefreshMenu()
         {
             SongfengLayout.Brand(transform, LanguageManager.Current);
             int totalLevels = Configs.LevelTable != null && Configs.LevelTable.DataList != null
@@ -134,34 +59,12 @@ namespace FTProject
             // 字体跟随语言（这两行是手动拼写的文本，不在 TextLocalizer 管辖内）
             LanguageManager.ApplyFont(_starText);
             LanguageManager.ApplyFont(_clearText);
-            RefreshContinueState();
+            ModeCoordinator.BindMenu(this);
         }
-
-        private void RefreshContinueState()
-        {
-            // 【2026-10-30】局内不再落盘，"继续游戏"没有可续的东西了：
-            //   主菜单只剩一条"开始"路径（进选关）。ContinueBtn 仍可能在已生成的
-            //   MainMenu.prefab 里，这里恒隐藏，不依赖重跑 UI 生成器。
-            if (_continueBtn != null && _continueBtn.gameObject.activeSelf)
-            {
-                _continueBtn.gameObject.SetActive(false);
-            }
-        }
-
-        // ------------------------------------------------------------------
-        // 操作 → 事件
-        // ------------------------------------------------------------------
 
         private void OnClickStart()
         {
             EventDispatcher.TriggerEvent(EventName.StartGameRequestEvent);
-        }
-
-        private void OnClickContinue()
-        {
-            // 【2026-10-30】"继续游戏"入口已下线（局内不再落盘），按钮恒隐藏；
-            // 这里保留回调只为兼容旧 prefab 的连线，点了等同于"开始"进选关。
-            OnClickStart();
         }
 
         private void OnClickCodex()

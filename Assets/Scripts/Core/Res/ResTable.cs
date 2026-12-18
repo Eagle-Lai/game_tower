@@ -106,6 +106,8 @@ namespace FTProject
             // ------------------------------------------------------------------
             // UI
             // ------------------------------------------------------------------
+            { "ExpeditionMode", new ResAddress(ResBundle.ExpeditionMode, "ExpeditionMode", "Assets/Prefabs/ExpeditionMode.prefab") },
+            { "CourtyardGuardMode", new ResAddress(ResBundle.GuardMode, "CourtyardGuardMode", "Assets/Prefabs/CourtyardGuardMode.prefab") },
             { "HudView",      new ResAddress(ResBundle.UiHud, "HudView",  "Assets/Prefabs/UI/HudView.prefab") },
             { "TipsView",     new ResAddress(ResBundle.UiHud, "TipsView", "Assets/Prefabs/UI/TipsView.prefab") },
             { "TowerInfoView", new ResAddress(ResBundle.UiHud, "TowerInfoView", "Assets/Prefabs/UI/TowerInfoView.prefab") },

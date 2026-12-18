@@ -19,6 +19,7 @@ namespace FTProject
     {
         /// <summary>配置表 JSON（TextAsset），常驻不卸载</summary>
         public const string Config = "config";
+        public const string ExpeditionMode = "mode_expedition", GuardMode = "mode_guard";
         public const string AudioRuntime = "audio_runtime";
         public const string AudioMusic = "audio_music";
         public const string AudioUI = "audio_ui";
@@ -73,7 +74,7 @@ namespace FTProject
         /// <summary>不随怪物清单变化的固定包</summary>
         public static readonly string[] Fixed =
         {
-            Config, CoreArt, Font, TowerNormal, TowerPower, TowerRetard, UiHud, BootUi, Reporter, AudioRuntime, AudioMusic, AudioUI, AudioCombat
+            ExpeditionMode, GuardMode, Config, CoreArt, Font, TowerNormal, TowerPower, TowerRetard, UiHud, BootUi, Reporter, AudioRuntime, AudioMusic, AudioUI, AudioCombat
         };
 
         /// <summary>常驻包：初始化后不参与卸载</summary>

@@ -52,7 +52,12 @@ namespace FTProject
     /// </summary>
     public sealed class LocalKeyProvider : IKeyProvider
     {
+#if UNITY_EDITOR
+        private static bool IsMenuPreview => SaveStorageFactory.ActiveTestContextId == "SongfengClassicPreview";
+        private static string PrefsKey => IsMenuPreview ? "FT.Expedition.Dev.ClassicShard.v1" : "FT.KeyShard.B.v1";
+#else
         private const string PrefsKey = "FT.KeyShard.B.v1";
+#endif
         private const string MasterLabel = "FT.Persistence/master/v1";
         private const string CheckLabel = "FT.Persistence/check/v1";
         private const string FileName = "ft_keystore.bin";
@@ -70,7 +75,13 @@ namespace FTProject
         /// <summary>密钥文件完整路径（排查问题时打印它最快）</summary>
         public static string KeyFilePath
         {
-            get { return Path.Combine(Application.persistentDataPath, FileName); }
+            get
+            {
+#if UNITY_EDITOR
+                if (IsMenuPreview) return Path.Combine(SaveStorageFactory.StorageDirectory, FileName);
+#endif
+                return Path.Combine(Application.persistentDataPath, FileName);
+            }
         }
 
         public bool TryGetMasterKey(out byte[] masterKey)
@@ -197,6 +208,9 @@ namespace FTProject
                 // 先写临时文件再原子替换：直接覆写时若中途崩溃，会留下半截文件，
                 // 下次启动就变成"密钥损坏"，玩家的存档会整批作废。
                 string path = KeyFilePath;
+#if UNITY_EDITOR
+                if (IsMenuPreview) Directory.CreateDirectory(SaveStorageFactory.StorageDirectory);
+#endif
                 string tmp = path + ".tmp";
                 File.WriteAllBytes(tmp, fileBytes);
                 if (File.Exists(path))

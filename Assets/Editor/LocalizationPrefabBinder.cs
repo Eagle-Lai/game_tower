@@ -143,8 +143,6 @@ namespace FTProject.EditorTools
                 string parentName = t.transform.parent != null ? t.transform.parent.name : string.Empty;
                 bool stateLabel = nm == "Label" && (
                     (page == "HudView" && t.transform.parent != null && t.transform.parent.parent != null && t.transform.parent.parent.name == "TowerActions")
-                    ||
-                    (page == "MainMenuView" && parentName == "ContinueBtn")
                     || (page == "LevelDetailView" && parentName == "PlayBtn")
                     || (page == "LevelClearView" && (parentName == "NextBtn" || parentName == "RetryBtn"))
                     || (page == "TowerInfoView" && (parentName == "UpgradeBtn" || parentName == "SellBtn" || parentName == "RangeBtn"))

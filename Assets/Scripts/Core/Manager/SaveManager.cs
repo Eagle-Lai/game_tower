@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -269,6 +269,11 @@ namespace FTProject
         }
 
         /// <summary>把缓冲区刷到磁盘（切后台 / 退出前调用）。</summary>
+        internal void FlushForModeChange()
+        {
+            if (_loaded) _storage?.Flush();
+        }
+
         public void Flush()
         {
             EnsureLoaded();
