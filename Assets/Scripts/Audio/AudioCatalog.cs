@@ -3,16 +3,6 @@ using UnityEngine;
 
 namespace FTProject
 {
-    public enum SoundCue
-    {
-        Menu, Prepare, Battle, Pressure, Victory, Defeat, Rating,
-        UiClick, UiConfirm, UiBack, UiInvalid, UiToggle,
-        TowerSelect, TowerBuild, TowerBuildFail, TowerUpgrade, TowerSell,
-        NormalFire, NormalHit, BlastFire, BlastHit, FrostActivate, FrostPulse, FrostLoop,
-        LightHit, LightDeath, WingHit, WingDeath, InsectHit, InsectDeath, HeavyHit, HeavyDeath,
-        RoundStart, RoundClear, EnemyLeak, LowHp, Pause, Resume, SpeedChange
-    }
-
     [Serializable]
     public sealed class AudioCueDefinition
     {
