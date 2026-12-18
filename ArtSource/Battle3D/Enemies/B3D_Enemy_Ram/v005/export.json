@@ -1,0 +1,162 @@
+{
+  "name": "B3D_Enemy_Ram",
+  "folder": "Enemies",
+  "source": "../v004/B3D_Enemy_Ram.ma",
+  "source_sha256": "6392ee4b77362f643f32b91630cf3e83b7d020dc5c4c2a0c378453d8c44cd9c7",
+  "files": {
+    "B3D_Enemy_Ram.ma": {
+      "bytes": 764831,
+      "sha256": "376ccff1d876037871abd5e036b7d79f19a83c72cb6a359565224ecc046da799"
+    },
+    "B3D_Enemy_Ram.fbx": {
+      "bytes": 372304,
+      "sha256": "3370fdfa804403cf82003a76b86cc4d112c6f550e833da43aa462398eb4bf66a"
+    }
+  },
+  "maya": "2025",
+  "unit": "cm",
+  "axis": "Y",
+  "fps": 24,
+  "selection": [
+    "|B3D_Enemy_Ram"
+  ],
+  "animation": "短促对角小跑，蹄尖后收，颈角随步点起落。低头折膝侧摔。",
+  "clips_inclusive": {
+    "Death": [
+      0,
+      18
+    ],
+    "Run": [
+      20,
+      35
+    ]
+  },
+  "loop": [
+    "Run"
+  ],
+  "rig": {
+    "root": "Visual/J_Root",
+    "joints": 22,
+    "skinClusters": 5,
+    "vertices": 1610,
+    "triangles": 3072,
+    "maxInfluences": 2,
+    "animationCurves": 74,
+    "legs": [
+      [
+        "R_Hind_Upper",
+        "R_Hind_Knee",
+        "R_Hind_Foot"
+      ],
+      [
+        "L_Fore_Upper",
+        "L_Fore_Knee",
+        "L_Fore_Foot"
+      ],
+      [
+        "L_Hind_Upper",
+        "L_Hind_Knee",
+        "L_Hind_Foot"
+      ],
+      [
+        "R_Fore_Upper",
+        "R_Fore_Knee",
+        "R_Fore_Foot"
+      ]
+    ],
+    "influences": {
+      "Body": [
+        "Chest",
+        "Core",
+        "Neck",
+        "Skull"
+      ],
+      "Head": [
+        "L_Ear",
+        "R_Ear",
+        "Skull"
+      ],
+      "Tail": [
+        "TailBase",
+        "TailMid",
+        "TailTip"
+      ],
+      "LeftLeg": [
+        "Chest",
+        "Core",
+        "L_Fore_Foot",
+        "L_Fore_Knee",
+        "L_Fore_Upper",
+        "R_Hind_Foot",
+        "R_Hind_Knee",
+        "R_Hind_Upper"
+      ],
+      "RightLeg": [
+        "Chest",
+        "Core",
+        "L_Hind_Foot",
+        "L_Hind_Knee",
+        "L_Hind_Upper",
+        "R_Fore_Foot",
+        "R_Fore_Knee",
+        "R_Fore_Upper"
+      ]
+    },
+    "editing": "J_Root 下的关节使用本地曲线。移动与朝向由战斗逻辑控制。"
+  },
+  "fbx": "2020.3.6",
+  "fbxmaya_sha256": "c3f3a83cda2bc839b5f3e05821d6d392a997ec6732490b7f714fc733c5244a08",
+  "export": {
+    "selected_only": true,
+    "bake_animation": true,
+    "start_frame": 0,
+    "end_frame": 35,
+    "step": 1,
+    "up_axis": "y",
+    "embed_media": false,
+    "fbx_version": "FBX202000",
+    "ascii": false,
+    "cameras": false,
+    "lights": false,
+    "constraints": false,
+    "smoothing_groups": true,
+    "triangulate": true
+  },
+  "unity": {
+    "version": "2022.3.62f2",
+    "rig": "Generic",
+    "material": "Assets/Art/Battle3D/Materials/BattlePalette.mat",
+    "model": "Assets/Art/Battle3D/Models/Enemies/B3D_Enemy_Ram.fbx",
+    "prefab": "Assets/Prefabs/Battle3D/Enemies/B3D_Enemy_Ram.prefab",
+    "preview_controller": "Assets/Art/Battle3D/Animations/B3D_Enemy_Ram_Preview.controller",
+    "rebuild": "选中 FBX 后执行 Tools/塔防/3D/Build selected FBX",
+    "runtime": "BattleMotion 按战斗位移或消散进度采样，图鉴使用真实时间。",
+    "review_scene": "Assets/Scenes/model_review.unity",
+    "hitHeight": 0.2795035,
+    "hpHeight": 0.729007
+  },
+  "production": {
+    "date": "2026-12-17",
+    "tools": [
+      "Maya 2025 standalone",
+      "MFnSkinCluster.setWeights",
+      "setKeyframe",
+      "fbxmaya"
+    ],
+    "reuse": "使用工程原始 v004 网格、UV、顶点色与材质。按网格连通分块绑定。保留原资产，未引入外部模型、动作或插件。",
+    "discovery": [
+      "2026-12-17. Maya MCP get_session_info (Maya 2025, modified scene). Local maya-rigging and maya-animation, DCC-MCP marketplace Maya rigging, Autodesk App Store Maya 2025 multi leg creature autorig, Autodesk MFnSkinCluster. No verified transferable template for these custom meshes. Isolated Maya standalone with native skin and FBX export, same project only."
+    ]
+  },
+  "gait": {
+    "Run": {
+      "stride_m": 0.49,
+      "framesPerCycle": 15,
+      "style": "charge",
+      "lift_cm": 6.8
+    },
+    "Death": {
+      "roll_deg": -104
+    }
+  }
+}
