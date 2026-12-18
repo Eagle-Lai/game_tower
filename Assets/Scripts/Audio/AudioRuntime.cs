@@ -7,9 +7,11 @@ using UnityEngine.Audio;
 namespace FTProject
 {
     /// <summary>One real-time driver, bounded voices, one owner of each cached resource handle.</summary>
-    public sealed class AudioRuntime : MonoBehaviour
+    public sealed class AudioRuntime : MonoBehaviour, AOT.IBattleAudio
     {
         public static AudioRuntime Current { get; private set; }
+        static AudioRuntime _scene;
+        internal static AudioRuntime Output => _scene ? _scene : Current;
         private sealed class Voice
         {
             public AudioSource source;
@@ -19,7 +21,7 @@ namespace FTProject
             public int priority;
             public bool gameplay, paused;
             public BaseTower owner;
-            public BaseEnemy enemy;
+            public object enemy;
         }
         private sealed class Aura
         {
@@ -36,7 +38,7 @@ namespace FTProject
         private readonly Dictionary<SoundCue, float> _next = new Dictionary<SoundCue, float>();
         private readonly Dictionary<SoundCue, int> _lastVariant = new Dictionary<SoundCue, int>();
         private readonly Dictionary<string, SoundCue> _enemyGroups = new Dictionary<string, SoundCue>();
-        private readonly Dictionary<BaseEnemy, float> _enemyNext = new Dictionary<BaseEnemy, float>();
+        private readonly Dictionary<object, float> _enemyNext = new Dictionary<object, float>();
         private readonly List<Aura> _auras = new List<Aura>();
         private readonly System.Random _random = new System.Random();
         private Voice[] _short = new Voice[0], _loops = new Voice[0];
@@ -62,10 +64,62 @@ namespace FTProject
         private float _pauseStarted;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() { Current = null; }
+        private static void ResetStatics() { Current = _scene = null; AudioAssets.Clear(); }
+
+        // Non-campaign modes own a scene-scoped mixer instance. Never access the
+        // campaign save, persistent singleton or event bus from this instance.
+        private bool _sceneMode, _localMute;
+        internal static AudioRuntime ForScene(Transform parent)
+        {
+            var root = new GameObject("BattleAudio");
+            root.SetActive(false);
+            root.transform.SetParent(parent, false);
+            var audio = root.AddComponent<AudioRuntime>();
+            _scene = audio;
+            audio._sceneMode = true;
+            audio._inLevel = true;
+            audio._settings = AudioPreferences.Defaults();
+            root.SetActive(true);
+            return audio;
+        }
+
+        void AOT.IBattleAudio.Play(SoundCue cue)
+        {
+            if (!_alive || _localMute) return;
+            if (cue == SoundCue.Victory || cue == SoundCue.Defeat)
+                OnGameOver(cue == SoundCue.Victory);
+            else Play(cue);
+        }
+
+        public void SetState(SoundCue? music, bool paused, bool muted = false)
+        {
+            if (!_alive) return;
+            _desired = music;
+            _localMute = muted;
+            SetGamePaused(paused, false);
+        }
+
+        public void StopEffects()
+        {
+            if (!_alive) return;
+            _epoch++;
+            _settled = _paused = false;
+            _pendingSettlement = null;
+            _enemyNext.Clear();
+            _next.Clear();
+            foreach (var voice in _short) ResetVoice(voice);
+            ResetVoice(_stinger);
+        }
 
         private void Awake()
         {
+            if (_sceneMode)
+            {
+                if (!Array.Exists(FindObjectsOfType<AudioListener>(), x => x.isActiveAndEnabled))
+                    _listener = gameObject.AddComponent<AudioListener>();
+                AudioSettings.OnAudioConfigurationChanged += OnAudioConfigurationChanged;
+                return;
+            }
             if (Current != null && Current != this) { _alive = false; Destroy(gameObject); return; }
             Current = this;
             var listeners = FindObjectsOfType<AudioListener>();
@@ -97,20 +151,30 @@ namespace FTProject
         private void Update()
         {
             if (!_alive) return;
-            if (!_starting && Launcher.Instance != null && Launcher.Instance.IsBootComplete && ResLoader.Instance.IsReady)
+            if (!_starting && (_sceneMode || Launcher.Instance != null && Launcher.Instance.IsBootComplete) && ResLoader.Instance.IsReady)
             {
                 _starting = true;
                 StartCoroutine(Initialize());
             }
             if (!_ready) return;
-            SyncState();
-            bool gamePaused = _inLevel && GameClock.IsPaused;
-            if (gamePaused != _paused) SetGamePaused(gamePaused, false);
+            if (_sceneMode)
+            {
+                _settings.master = AOT.ModePort.Output;
+                _settings.music = AOT.ModePort.Music;
+                _settings.sfx = AOT.ModePort.Sfx;
+                _settings.muted = _localMute;
+            }
+            else
+            {
+                SyncState();
+                bool gamePaused = _inLevel && GameClock.IsPaused;
+                if (gamePaused != _paused) SetGamePaused(gamePaused, false);
+            }
             if (_settingsDirty && Time.realtimeSinceStartup >= _saveAt) FlushSettings();
             if (!Suspended)
             {
                 UpdateMusic();
-                UpdateAuras();
+                if (!_sceneMode) UpdateAuras();
                 if (_ratingPending && !_stinger.paused && !_stinger.source.isPlaying)
                 {
                     if (_ratingAt < 0) _ratingAt = Time.realtimeSinceStartup + .2f;
@@ -139,9 +203,9 @@ namespace FTProject
         private IEnumerator Initialize()
         {
             bool done = false, expired = false;
-            ResLoader.Instance.LoadAsync<AudioCatalog>(AudioResourceMap.CatalogKey, value =>
+            AudioAssets.Acquire<AudioCatalog>(AudioResourceMap.CatalogKey, value =>
             {
-                if (!_alive || expired) { ResLoader.Instance.Release(AudioResourceMap.CatalogKey); return; }
+                if (!_alive || expired) { if (value) AudioAssets.Release(AudioResourceMap.CatalogKey); return; }
                 _catalog = value; done = true;
             });
             float until = Time.realtimeSinceStartup + 10;
@@ -150,9 +214,9 @@ namespace FTProject
             foreach (var def in _catalog.cues)
                 if (def != null && def.logicalNames != null && def.logicalNames.Length > 0) _definitions[def.cue] = def;
             done = false; expired = false;
-            ResLoader.Instance.LoadAsync<AudioMixer>(AudioResourceMap.MixerKey, value =>
+            AudioAssets.Acquire<AudioMixer>(AudioResourceMap.MixerKey, value =>
             {
-                if (!_alive || expired) { ResLoader.Instance.Release(AudioResourceMap.MixerKey); return; }
+                if (!_alive || expired) { if (value) AudioAssets.Release(AudioResourceMap.MixerKey); return; }
                 _mixer = value; done = true;
             });
             until = Time.realtimeSinceStartup + 10;
@@ -165,15 +229,16 @@ namespace FTProject
             }
             else Warn("mixer", "GameAudioMixer unavailable; source gain fallback is active.");
             _short = MakeVoices("SFX", Mathf.Clamp(_catalog.shortVoices, 4, 20), false);
-            _loops = MakeVoices("Aura", Mathf.Clamp(_catalog.loopVoices, 0, 4), false);
+            if (!_sceneMode) _loops = MakeVoices("Aura", Mathf.Clamp(_catalog.loopVoices, 0, 4), false);
             _music = MakeVoices("Music", 2, true);
             _stinger = MakeVoices("Stinger", 1, true)[0];
-            _settings = AudioPreferences.Normalize(SaveManager.Instance.Settings.audio);
+            if (!_sceneMode) _settings = AudioPreferences.Normalize(SaveManager.Instance.Settings.audio);
             BuildEnemyGroups();
             _ready = true;
             StartCoroutine(Warm(false, _epoch));
+            if (_sceneMode) StartCoroutine(Warm(true, _epoch));
             if (_pendingSettlement.HasValue) { bool victory = _pendingSettlement.Value; _pendingSettlement = null; OnGameOver(victory); }
-            Debug.Log("[Audio] Ready: 20 short / up to 4 aura / 2 music / 1 stinger; catalog=" + _definitions.Count);
+            Debug.Log($"[Audio] Ready: {_short.Length} short / {_loops.Length} aura / {_music.Length} music / 1 stinger, catalog={_definitions.Count}");
         }
 
         private Voice[] MakeVoices(string prefix, int count, bool music)
@@ -196,9 +261,11 @@ namespace FTProject
             foreach (var pair in _definitions)
             {
                 if (pair.Key <= SoundCue.Rating || pair.Value.gameplay != combat) continue;
+                if (_sceneMode && (pair.Key == SoundCue.FrostLoop || pair.Key == SoundCue.FrostActivate ||
+                    pair.Key == SoundCue.FrostPulse)) continue;
                 foreach (string key in pair.Value.logicalNames)
                 {
-                    if (!_alive || Time.realtimeSinceStartup >= warmDeadline || (combat && (epoch != _epoch || !_inLevel))) yield break;
+                    if (!_alive || Time.realtimeSinceStartup >= warmDeadline || (combat && ((!_sceneMode && epoch != _epoch) || !_inLevel))) yield break;
                     _wanted.Add(key); EnsureClip(key);
                     float until = Time.realtimeSinceStartup + 10;
                     while (_loading.Contains(key) && Time.realtimeSinceStartup < until) yield return null;
@@ -211,10 +278,10 @@ namespace FTProject
         {
             if (_clips.ContainsKey(key) || _loading.Contains(key) || _failed.Contains(key)) return;
             _loading.Add(key);
-            ResLoader.Instance.LoadAsync<AudioClip>(key, clip =>
+            AudioAssets.Acquire<AudioClip>(key, clip =>
             {
                 _loading.Remove(key);
-                if (!_alive || !_wanted.Contains(key)) { ResLoader.Instance.Release(key); return; }
+                if (!_alive || !_wanted.Contains(key)) { if (clip) AudioAssets.Release(key); return; }
                 if (clip == null)
                 {
                     _failed.Add(key);
@@ -226,9 +293,10 @@ namespace FTProject
             });
         }
 
-        public void Play(SoundCue cue, BaseEnemy enemyOwner = null)
+        public void Play(SoundCue cue, object enemyOwner = null)
         {
-            if (!_ready || Suspended) return;
+            // The hub can reuse classic UI while the campaign audio sources are inactive.
+            if (!_ready || _localMute || Suspended || !isActiveAndEnabled) return;
             AudioCueDefinition def;
             if (!_definitions.TryGetValue(cue, out def)) { Warn(cue.ToString(), "Missing cue: " + cue); return; }
             if (def.gameplay && (!_inLevel || _settled || _paused)) return;
@@ -347,7 +415,7 @@ namespace FTProject
             AudioCueDefinition desired;
             if (_desired.HasValue && _definitions.TryGetValue(_desired.Value, out desired) && desired.logicalNames[0] == key) return;
             _wanted.Remove(key);
-            if (_clips.Remove(key)) ResLoader.Instance.Release(key);
+            if (_clips.Remove(key)) AudioAssets.Release(key);
         }
 
         private void UpdateVoice(Voice voice)
@@ -371,7 +439,7 @@ namespace FTProject
 
         private static void ResetVoice(Voice voice)
         {
-            if (voice == null) return;
+            if (voice == null || !voice.source) return;
             voice.source.Stop(); voice.source.clip = null; voice.source.loop = false;
             voice.source.pitch = 1; voice.source.volume = 0; voice.source.mute = false;
             voice.source.outputAudioMixerGroup = voice.bus;
@@ -393,39 +461,57 @@ namespace FTProject
             foreach (var pair in _definitions)
                 if (pair.Value.gameplay || (pair.Key >= SoundCue.Victory && pair.Key <= SoundCue.Rating))
                     foreach (string key in pair.Value.logicalNames)
-                    { _wanted.Remove(key); if (_clips.Remove(key)) ResLoader.Instance.Release(key); }
+                    { _wanted.Remove(key); if (_clips.Remove(key)) AudioAssets.Release(key); }
         }
 
         public void EnemyHit(BaseEnemy enemy)
         {
-            if (!_ready || enemy == null) return;
-            float next;
-            if (_enemyNext.TryGetValue(enemy, out next) && next > Time.realtimeSinceStartup) return;
-            _enemyNext[enemy] = Time.realtimeSinceStartup + _catalog.enemyHitCooldown;
-            SoundCue cue; if (TryEnemyCue(enemy, out cue)) Play(cue, enemy);
+            if (enemy && enemy.Config != null) EnemySound(enemy, enemy.Config.ResName, false);
         }
 
         private void OnEnemyKilled(BaseEnemy enemy, float reward)
         {
-            if (!_ready || enemy == null) return;
-            foreach (var voice in _short) if (voice.enemy == enemy) ResetVoice(voice);
-            SoundCue cue; if (TryEnemyCue(enemy, out cue)) Play((SoundCue)((int)cue + 1));
-            _enemyNext.Remove(enemy);
+            if (enemy && enemy.Config != null) EnemySound(enemy, enemy.Config.ResName, true);
         }
-        private void OnEnemyReset(BaseEnemy enemy)
+
+        public void EnemySound(AOT.BattleActor actor, bool killed) =>
+            EnemySound(actor, actor.Prefab.name, killed);
+
+        private void EnemySound(object owner, string key, bool killed)
         {
-            if (enemy == null) return;
-            _enemyNext.Remove(enemy);
-            foreach (var voice in _short) if (voice.enemy == enemy) voice.enemy = null;
+            if (!_alive || !_ready || owner == null || string.IsNullOrEmpty(key)) return;
+            if (killed)
+            {
+                foreach (var voice in _short)
+                    if (ReferenceEquals(voice.enemy, owner)) ResetVoice(voice);
+                _enemyNext.Remove(owner);
+            }
+            else
+            {
+                float now = Time.realtimeSinceStartup;
+                if (_enemyNext.TryGetValue(owner, out float next) && next > now) return;
+                _enemyNext[owner] = now + _catalog.enemyHitCooldown;
+            }
+            if (!_enemyGroups.TryGetValue(key, out SoundCue cue))
+            {
+                Warn("enemy:" + key, "Unknown audio family for " + key + "; light fallback.");
+                _enemyGroups[key] = cue = SoundCue.LightHit;
+            }
+            if ((int)cue < 0) return;
+            if (killed) Play((SoundCue)((int)cue + 1));
+            else Play(cue, owner);
         }
-        private bool TryEnemyCue(BaseEnemy enemy, out SoundCue cue)
+
+        private void OnEnemyReset(BaseEnemy enemy) => ForgetOwner(enemy);
+        public void ForgetEnemy(AOT.BattleActor actor) => ForgetOwner(actor);
+
+        private void ForgetOwner(object owner)
         {
-            cue = SoundCue.LightHit;
-            if (enemy == null || enemy.Config == null) return false;
-            string key = enemy.Config.ResName ?? "";
-            if (_enemyGroups.TryGetValue(key, out cue)) return (int)cue >= 0;
-            Warn("enemy:" + key, "Unknown audio family for " + key + "; light fallback."); _enemyGroups[key] = cue; return true;
+            if (owner == null || !_enemyNext.Remove(owner)) return;
+            foreach (var voice in _short)
+                if (ReferenceEquals(voice.enemy, owner)) voice.enemy = null;
         }
+
         private void BuildEnemyGroups()
         {
             for (int i = 0; i < MonsterCatalog.Count; i++)
@@ -440,7 +526,8 @@ namespace FTProject
                     case "Apes": case "Bunnies": case "Rats": cue = SoundCue.LightHit; break;
                     default: cue = SoundCue.LightHit; Warn("family:" + family, "Unknown family " + family + "; light fallback."); break;
                 }
-                _enemyGroups[MonsterCatalog.LogicalName(i)] = cue;
+                string key = MonsterCatalog.LogicalName(i);
+                _enemyGroups[key] = _enemyGroups[BattleModelCatalog.Key(key)] = cue;
             }
         }
 
@@ -491,7 +578,7 @@ namespace FTProject
         private static bool IsAuraActive(Aura aura)
         {
             return aura.tower != null && aura.tower.Config != null &&
-                Time.realtimeSinceStartup - aura.lastActivity < Mathf.Max(1, 2 * aura.tower.Config.CooldownSec / Mathf.Max(1, GameClock.Speed));
+                Time.realtimeSinceStartup - aura.lastActivity < Mathf.Max(1, 2 * aura.tower.Config.CooldownSec / Mathf.Max(1, GameClock.ActiveSpeed));
         }
 
         private void OnRoundStart(int round) { Play(SoundCue.RoundStart); }
@@ -518,7 +605,7 @@ namespace FTProject
             _settled = true; _ratingPending = false; _ratingAt = -1;
             foreach (var voice in _short) if (voice.gameplay) ResetVoice(voice);
             foreach (var voice in _loops) ResetVoice(voice);
-            StartCoroutine(LoadStinger(victory ? SoundCue.Victory : SoundCue.Defeat, _epoch, victory));
+            StartCoroutine(LoadStinger(victory ? SoundCue.Victory : SoundCue.Defeat, _epoch, victory && !_sceneMode));
         }
         private IEnumerator LoadStinger(SoundCue cue, int epoch, bool rating)
         {
@@ -595,24 +682,29 @@ namespace FTProject
         public void Shutdown()
         {
             if (!_alive) return;
+            if (_scene == this) _scene = null;
             FlushSettings(); _alive = false; StopAllCoroutines();
             UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
             AudioSettings.OnAudioConfigurationChanged -= OnAudioConfigurationChanged;
-            EventDispatcher.RemoveEventListener<BaseEnemy, float>(EventName.EnemyKilledEvent, OnEnemyKilled);
-            EventDispatcher.RemoveEventListener<BaseEnemy, int>(EventName.EnemyReachedEndEvent, OnLeak);
-            EventDispatcher.RemoveEventListener<BaseEnemy>(EventName.EnemyResetEvent, OnEnemyReset);
-            EventDispatcher.RemoveEventListener<int, int>(EventName.PlayerHpChangeEvent, OnHp);
-            EventDispatcher.RemoveEventListener<int>(EventName.RoundStartEvent, OnRoundStart);
-            EventDispatcher.RemoveEventListener<int>(EventName.RoundClearEvent, OnRoundClear);
-            EventDispatcher.RemoveEventListener<bool>(EventName.GameOverEvent, OnGameOver);
-            EventDispatcher.RemoveEventListener<bool>(EventName.PauseStateChangedEvent, OnPause);
+            if (!_sceneMode)
+            {
+                EventDispatcher.RemoveEventListener<BaseEnemy, float>(EventName.EnemyKilledEvent, OnEnemyKilled);
+                EventDispatcher.RemoveEventListener<BaseEnemy, int>(EventName.EnemyReachedEndEvent, OnLeak);
+                EventDispatcher.RemoveEventListener<BaseEnemy>(EventName.EnemyResetEvent, OnEnemyReset);
+                EventDispatcher.RemoveEventListener<int, int>(EventName.PlayerHpChangeEvent, OnHp);
+                EventDispatcher.RemoveEventListener<int>(EventName.RoundStartEvent, OnRoundStart);
+                EventDispatcher.RemoveEventListener<int>(EventName.RoundClearEvent, OnRoundClear);
+                EventDispatcher.RemoveEventListener<bool>(EventName.GameOverEvent, OnGameOver);
+                EventDispatcher.RemoveEventListener<bool>(EventName.PauseStateChangedEvent, OnPause);
+            }
             foreach (var voice in _short) ResetVoice(voice);
             foreach (var voice in _loops) ResetVoice(voice);
             foreach (var voice in _music) ResetVoice(voice);
             ResetVoice(_stinger);
-            foreach (var key in _clips.Keys) ResLoader.Instance.Release(key);
+            foreach (var key in _clips.Keys) AudioAssets.Release(key);
             _clips.Clear(); _wanted.Clear(); _enemyNext.Clear(); _auras.Clear();
-            ResLoader.Instance.Release(AudioResourceMap.CatalogKey); ResLoader.Instance.Release(AudioResourceMap.MixerKey);
+            if (_catalog) AudioAssets.Release(AudioResourceMap.CatalogKey);
+            if (_mixer) AudioAssets.Release(AudioResourceMap.MixerKey);
         }
 
         private void Warn(string key, string message) { if (_warnings.Add(key)) Debug.LogWarning("[Audio] " + message); }
