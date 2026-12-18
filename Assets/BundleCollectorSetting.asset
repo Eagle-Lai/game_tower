@@ -99,6 +99,27 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: 
+    - GroupName: Expedition
+      GroupDesc: Songfeng
+      AssetTags:
+      ActiveRuleName: EnableGroup
+      Collectors:
+      - CollectPath: Assets/Scenes/ModeHub.unity
+        CollectorGUID: 73c1ce311e5c4bb1a6413141b9a82dee
+        CollectorType: 0
+        AddressRuleName: AddressByFileName
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData:
+      - CollectPath: Assets/Expedition/Content
+        CollectorGUID: 20eaa30e21a0041815b8c25517a13897
+        CollectorType: 0
+        AddressRuleName: AddressByFileName
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData:
     - GroupName: BootUI
       GroupDesc: "HybridCLR \u771F\u673A\uFF1A\u6302\u70ED\u66F4\u811A\u672C\u7684\u8D44\u6E90\u5FC5\u987B\u4ECE
         AB \u52A0\u8F7D"
