@@ -1,0 +1,223 @@
+{
+  "name": "B3D_Enemy_FancyParasite",
+  "folder": "Enemies",
+  "source": "../v004/B3D_Enemy_FancyParasite.ma",
+  "source_sha256": "81c0f7eef1133d2af5d9c6726580b5b04ca9382a33a4914e596928281c6d3b02",
+  "files": {
+    "B3D_Enemy_FancyParasite.ma": {
+      "bytes": 774479,
+      "sha256": "4842c6ca02ed067882593569cfe4be969af1373b34a869fec75837e666199d7b"
+    },
+    "B3D_Enemy_FancyParasite.fbx": {
+      "bytes": 629168,
+      "sha256": "cebd24a395ecca66f822e33bf08730848dc2dcc3b87b5463c5bd879f16821cd6"
+    }
+  },
+  "maya": "2025",
+  "unit": "cm",
+  "axis": "Y",
+  "fps": 24,
+  "selection": [
+    "|B3D_Enemy_FancyParasite"
+  ],
+  "animation": "五节传递波，十只附足分相摆动，触角和颚随头节。受击蜷身，足尖收拢。",
+  "clips_inclusive": {
+    "Death": [
+      0,
+      18
+    ],
+    "Run": [
+      20,
+      40
+    ]
+  },
+  "loop": [
+    "Run"
+  ],
+  "rig": {
+    "root": "Visual/J_Root",
+    "joints": 41,
+    "skinClusters": 5,
+    "vertices": 1327,
+    "triangles": 2430,
+    "maxInfluences": 2,
+    "animationCurves": 180,
+    "legs": [
+      [
+        "L_Proleg0_Upper",
+        "L_Proleg0_Knee",
+        "L_Proleg0_Foot"
+      ],
+      [
+        "R_Proleg0_Upper",
+        "R_Proleg0_Knee",
+        "R_Proleg0_Foot"
+      ],
+      [
+        "L_Proleg1_Upper",
+        "L_Proleg1_Knee",
+        "L_Proleg1_Foot"
+      ],
+      [
+        "R_Proleg1_Upper",
+        "R_Proleg1_Knee",
+        "R_Proleg1_Foot"
+      ],
+      [
+        "L_Proleg2_Upper",
+        "L_Proleg2_Knee",
+        "L_Proleg2_Foot"
+      ],
+      [
+        "R_Proleg2_Upper",
+        "R_Proleg2_Knee",
+        "R_Proleg2_Foot"
+      ],
+      [
+        "L_Proleg3_Upper",
+        "L_Proleg3_Knee",
+        "L_Proleg3_Foot"
+      ],
+      [
+        "R_Proleg3_Upper",
+        "R_Proleg3_Knee",
+        "R_Proleg3_Foot"
+      ],
+      [
+        "L_Proleg4_Upper",
+        "L_Proleg4_Knee",
+        "L_Proleg4_Foot"
+      ],
+      [
+        "R_Proleg4_Upper",
+        "R_Proleg4_Knee",
+        "R_Proleg4_Foot"
+      ]
+    ],
+    "influences": {
+      "Segment0": [
+        "L_Feeler",
+        "L_Proleg0_Foot",
+        "L_Proleg0_Knee",
+        "L_Proleg0_Upper",
+        "R_Feeler",
+        "R_Proleg0_Foot",
+        "R_Proleg0_Knee",
+        "R_Proleg0_Upper",
+        "Ring0"
+      ],
+      "Segment1": [
+        "L_Fang",
+        "L_Feeler",
+        "L_Proleg1_Foot",
+        "L_Proleg1_Knee",
+        "L_Proleg1_Upper",
+        "R_Fang",
+        "R_Feeler",
+        "R_Proleg1_Foot",
+        "R_Proleg1_Knee",
+        "R_Proleg1_Upper",
+        "Ring0",
+        "Ring1"
+      ],
+      "Segment2": [
+        "L_Fang",
+        "L_Feeler",
+        "L_Proleg2_Foot",
+        "L_Proleg2_Knee",
+        "L_Proleg2_Upper",
+        "R_Fang",
+        "R_Feeler",
+        "R_Proleg2_Foot",
+        "R_Proleg2_Knee",
+        "R_Proleg2_Upper",
+        "Ring0",
+        "Ring2"
+      ],
+      "Segment3": [
+        "L_Fang",
+        "L_Feeler",
+        "L_Proleg3_Foot",
+        "L_Proleg3_Knee",
+        "L_Proleg3_Upper",
+        "R_Fang",
+        "R_Feeler",
+        "R_Proleg3_Foot",
+        "R_Proleg3_Knee",
+        "R_Proleg3_Upper",
+        "Ring0",
+        "Ring3"
+      ],
+      "Segment4": [
+        "L_Fang",
+        "L_Feeler",
+        "L_Proleg4_Foot",
+        "L_Proleg4_Knee",
+        "L_Proleg4_Upper",
+        "R_Fang",
+        "R_Feeler",
+        "R_Proleg4_Foot",
+        "R_Proleg4_Knee",
+        "R_Proleg4_Upper",
+        "Ring0",
+        "Ring4"
+      ]
+    },
+    "editing": "J_Root 下的关节使用本地曲线。移动与朝向由战斗逻辑控制。"
+  },
+  "fbx": "2020.3.6",
+  "fbxmaya_sha256": "c3f3a83cda2bc839b5f3e05821d6d392a997ec6732490b7f714fc733c5244a08",
+  "export": {
+    "selected_only": true,
+    "bake_animation": true,
+    "start_frame": 0,
+    "end_frame": 40,
+    "step": 1,
+    "up_axis": "y",
+    "embed_media": false,
+    "fbx_version": "FBX202000",
+    "ascii": false,
+    "cameras": false,
+    "lights": false,
+    "constraints": false,
+    "smoothing_groups": true,
+    "triangulate": true
+  },
+  "unity": {
+    "version": "2022.3.62f2",
+    "rig": "Generic",
+    "material": "Assets/Art/Battle3D/Materials/BattlePalette.mat",
+    "model": "Assets/Art/Battle3D/Models/Enemies/B3D_Enemy_FancyParasite.fbx",
+    "prefab": "Assets/Prefabs/Battle3D/Enemies/B3D_Enemy_FancyParasite.prefab",
+    "preview_controller": "Assets/Art/Battle3D/Animations/B3D_Enemy_FancyParasite_Preview.controller",
+    "rebuild": "选中 FBX 后执行 Tools/塔防/3D/Build selected FBX",
+    "runtime": "BattleMotion 按战斗位移或消散进度采样，图鉴使用真实时间。",
+    "review_scene": "Assets/Scenes/model_review.unity",
+    "hitHeight": 0.210545,
+    "hpHeight": 0.59109
+  },
+  "production": {
+    "date": "2026-12-17",
+    "tools": [
+      "Maya 2025 standalone",
+      "MFnSkinCluster.setWeights",
+      "setKeyframe",
+      "fbxmaya"
+    ],
+    "reuse": "使用工程原始 v004 网格、UV、顶点色与材质。按网格连通分块绑定。保留原资产，未引入外部模型、动作或插件。",
+    "discovery": [
+      "2026-12-17. Maya MCP get_session_info (Maya 2025, modified scene). Local maya-rigging and maya-animation, DCC-MCP marketplace Maya rigging, Autodesk App Store Maya 2025 multi leg creature autorig, Autodesk MFnSkinCluster. No verified transferable template for these custom meshes. Isolated Maya standalone with native skin and FBX export, same project only."
+    ]
+  },
+  "gait": {
+    "Run": {
+      "stride_m": 0.22,
+      "framesPerCycle": 20,
+      "style": "arch",
+      "lift_cm": 3.1
+    },
+    "Death": {
+      "roll_deg": -128
+    }
+  }
+}
