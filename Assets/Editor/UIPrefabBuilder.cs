@@ -138,16 +138,8 @@ namespace FTProject.EditorTools
         // ---- 2026-10-14：游戏介绍弹窗（HUD 右上角按钮打开，内含「回到选关」）----
         public const string GameIntroPath = "Assets/Prefabs/UI/GameIntroView.prefab";
 
-        /// <summary>塔图鉴的卡片（独立 prefab，被 LoopListView2 池化克隆；**不登记 ResTable**，靠引用进包）。</summary>
+        /// <summary>图鉴直接引用卡片预制体，随图鉴一起打包。</summary>
         public const string TowerCodexItemPath = "Assets/Prefabs/UI/TowerCodexItem.prefab";
-
-        /// <summary>塔图鉴卡片尺寸与间距。条目宽 **必须 ≡ 视口宽**（见 SelectItemW 的硬约束说明）。</summary>
-        private const float CodexListW = 1300f;
-        private const float CodexListH = 640f;
-        private const float CodexItemW = 460f;
-        private const float CodexItemH = 640f;
-        private const float CodexItemGap = 70f;
-        private const int CodexArrowFontSize = 64;
 
         /// <summary>
         /// 关卡选择界面的**条目预制体**（一张关卡卡片）。
@@ -208,7 +200,6 @@ namespace FTProject.EditorTools
         ///   缓存到的就是"父级宽 0"推出来的**负宽**视口 → 插件横向列表整个失灵
         ///   （症状：只显示 1 张卡、完全不响应滑动/箭头 —— 实测踩过）。
         ///   固定宽视口不依赖父级尺寸，任何时候取 corners 都是对的。
-        ///   （TowerCodexView 一直用固定 460 宽视口 = 卡片 460，所以一直是好的。）
         /// </summary>
         private const float SelectViewportW = SelectItemW;
 
@@ -229,11 +220,6 @@ namespace FTProject.EditorTools
         private const float SelectArrowW = 132f;
         private const float SelectArrowH = 160f;
         private const float SelectArrowEdge = 60f;   // 箭头外缘距屏幕左/右边缘
-
-        /// <summary>
-        /// 塔图鉴翻页箭头的"距屏幕边缘"量（同上；16:9 换算：960−860−66 = 34）。
-        /// </summary>
-        private const float CodexArrowEdge = 34f;
 
         /// <summary>
         /// 选关/图鉴页关闭按钮：下缘距屏幕底边。
@@ -527,8 +513,8 @@ namespace FTProject.EditorTools
             Debug.Log("[M0] SelectView 单独重建结果：\n" + report.Text);
         }
 
-        /// <summary>**只重建 TowerCodexView**（多分辨率适配：翻页箭头/关闭钮改边缘锚）。⚠️ 同上层，需跑 308 + 菜单 4。</summary>
-        [MenuItem("Tools/塔防/高级（单步重建）/仅重建塔图鉴界面（TowerCodexView·箭头）", false, 312)]
+        /// <summary>更新防御塔图鉴。</summary>
+        [MenuItem("Tools/塔防/高级（单步重建）/仅重建塔图鉴界面（TowerCodexView）", false, 312)]
         public static void RebuildTowerCodexOnly()
         {
             EditorUtil.Report report = new EditorUtil.Report();
@@ -655,7 +641,6 @@ namespace FTProject.EditorTools
                 return;
             }
 
-            DeleteUiPrefab(HudPath);
             EditorUtil.EnsureFolderOfFile(HudPath);
 
             GameObject root = new GameObject("HudView", typeof(RectTransform));
@@ -838,7 +823,6 @@ namespace FTProject.EditorTools
             if (_layoutPreviewFolder == null && TacticalForgePrefabBuilder.UpdateExisting(TipsPath)) return;
             report.Head("生成提示层 → " + TipsPath);
 
-            DeleteUiPrefab(TipsPath);
             EditorUtil.EnsureFolderOfFile(TipsPath);
 
             GameObject root = new GameObject("TipsView", typeof(RectTransform));
@@ -903,7 +887,6 @@ namespace FTProject.EditorTools
                 return;
             }
 
-            DeleteUiPrefab(TowerInfoPath);
             EditorUtil.EnsureFolderOfFile(TowerInfoPath);
 
             GameObject root = new GameObject("TowerInfoView", typeof(RectTransform));
@@ -1051,7 +1034,6 @@ namespace FTProject.EditorTools
                 return;
             }
 
-            DeleteUiPrefab(SelectPath);
             EditorUtil.EnsureFolderOfFile(SelectPath);
 
             GameObject panel;
@@ -1180,7 +1162,6 @@ namespace FTProject.EditorTools
         /// </summary>
         private static GameObject BuildSelectItemPrefab(EditorUtil.Report report)
         {
-            DeleteUiPrefab(SelectItemPath);   // 幂等：先删后建
             EditorUtil.EnsureFolderOfFile(SelectItemPath);
 
             GameObject go = new GameObject("SelectLevelItem", typeof(RectTransform));
@@ -1272,12 +1253,6 @@ namespace FTProject.EditorTools
         /// </summary>
         private static void ConfigureLoopListView(LoopListView2 lv, GameObject itemPrefab)
         {
-            ConfigureLoopListView(lv, itemPrefab, SelectItemGap, 3);
-        }
-
-        /// <summary>带参版本：不同界面的条目宽度/间距/预创建数不同（关卡卡片 900+56，图鉴卡片 460+70）。</summary>
-        private static void ConfigureLoopListView(LoopListView2 lv, GameObject itemPrefab, float padding, int initCreateCount)
-        {
             SerializedObject so = new SerializedObject(lv);
 
             // 横向、从左到右
@@ -1294,8 +1269,8 @@ namespace FTProject.EditorTools
             arr.arraySize = 1;
             SerializedProperty e = arr.GetArrayElementAtIndex(0);
             e.FindPropertyRelative("mItemPrefab").objectReferenceValue = itemPrefab;
-            e.FindPropertyRelative("mPadding").floatValue = padding;
-            e.FindPropertyRelative("mInitCreateCount").intValue = initCreateCount;
+            e.FindPropertyRelative("mPadding").floatValue = SelectItemGap;
+            e.FindPropertyRelative("mInitCreateCount").intValue = 3;
             e.FindPropertyRelative("mStartPosOffset").floatValue = 0f;
 
             so.ApplyModifiedPropertiesWithoutUndo();
@@ -1312,7 +1287,6 @@ namespace FTProject.EditorTools
                 report.Error("PauseView.prefab 检测到生成器不识别的节点：" + extra + "　→ 已中止");
                 return;
             }
-            DeleteUiPrefab(PausePath);
             EditorUtil.EnsureFolderOfFile(PausePath);
 
             GameObject panel;
@@ -1367,7 +1341,6 @@ namespace FTProject.EditorTools
                 report.Error("GameIntroView.prefab 检测到生成器不识别的节点：" + extra + "　→ 已中止");
                 return;
             }
-            DeleteUiPrefab(GameIntroPath);
             EditorUtil.EnsureFolderOfFile(GameIntroPath);
 
             GameObject panel;
@@ -1520,7 +1493,6 @@ namespace FTProject.EditorTools
                 report.Error("SettingView.prefab 检测到生成器不识别的节点：" + extra + "　→ 已中止");
                 return;
             }
-            DeleteUiPrefab(SettingPath);
             EditorUtil.EnsureFolderOfFile(SettingPath);
 
             GameObject panel;
@@ -1570,7 +1542,6 @@ namespace FTProject.EditorTools
                 report.Error("LevelClearView.prefab 检测到生成器不识别的节点：" + extra + "　→ 已中止");
                 return;
             }
-            DeleteUiPrefab(LevelClearPath);
             EditorUtil.EnsureFolderOfFile(LevelClearPath);
 
             GameObject panel;
@@ -1882,7 +1853,6 @@ namespace FTProject.EditorTools
                 return;
             }
 
-            DeleteUiPrefab(SplashPath);
             EditorUtil.EnsureFolderOfFile(SplashPath);
 
             GameObject panel;
@@ -1955,7 +1925,6 @@ namespace FTProject.EditorTools
                 return;
             }
 
-            DeleteUiPrefab(LoadingPath);
             EditorUtil.EnsureFolderOfFile(LoadingPath);
 
             GameObject panel;
@@ -2063,7 +2032,6 @@ namespace FTProject.EditorTools
                 return;
             }
 
-            DeleteUiPrefab(HotUpdatePath);
             EditorUtil.EnsureFolderOfFile(HotUpdatePath);
 
             GameObject panel;
@@ -2285,7 +2253,6 @@ namespace FTProject.EditorTools
                 return;
             }
 
-            DeleteUiPrefab(MainMenuPath);
             EditorUtil.EnsureFolderOfFile(MainMenuPath);
 
             GameObject panel;
@@ -2363,7 +2330,6 @@ namespace FTProject.EditorTools
                 return;
             }
 
-            DeleteUiPrefab(LevelDetailPath);
             EditorUtil.EnsureFolderOfFile(LevelDetailPath);
 
             // 弹窗 900×900（手工版把宽度收到 900；高度不变）
@@ -2570,7 +2536,6 @@ namespace FTProject.EditorTools
                 return;
             }
 
-            DeleteUiPrefab(SellConfirmPath);
             EditorUtil.EnsureFolderOfFile(SellConfirmPath);
 
             GameObject panel;
@@ -2635,7 +2600,6 @@ namespace FTProject.EditorTools
                 return;
             }
 
-            DeleteUiPrefab(ConfirmPath);
             EditorUtil.EnsureFolderOfFile(ConfirmPath);
 
             GameObject panel;
@@ -2675,7 +2639,7 @@ namespace FTProject.EditorTools
         }
 
         // ==================================================================
-        // UI 补全 B2：防御塔图鉴（整页 + 横向画廊，与关卡选择同款几何）
+        // 防御塔图鉴与卡片的具体布局由 SongfengSkin 统一生成。
         // ==================================================================
 
         private static void BuildTowerCodex(EditorUtil.Report report)
@@ -2689,7 +2653,6 @@ namespace FTProject.EditorTools
                 return;
             }
 
-            // 卡片先建：下面的 LoopListView2 要引用这份 prefab 资产
             GameObject itemPrefab = BuildTowerCodexItemPrefab(report);
             if (itemPrefab == null)
             {
@@ -2697,7 +2660,6 @@ namespace FTProject.EditorTools
                 return;
             }
 
-            DeleteUiPrefab(TowerCodexPath);
             EditorUtil.EnsureFolderOfFile(TowerCodexPath);
 
             GameObject panel;
@@ -2710,66 +2672,6 @@ namespace FTProject.EditorTools
                 TextAnchor.MiddleCenter, 64);
             title.color = TextPrimary;
 
-            // ---- 列表（结构必须与 SelectView 完全同款，否则吸附居中会失效）----
-            GameObject list = new GameObject("List", typeof(RectTransform));
-            list.transform.SetParent(panel.transform, false);
-            RectTransform lrt = (RectTransform)list.transform;
-            lrt.anchorMin = new Vector2(0.5f, 0.5f);
-            lrt.anchorMax = new Vector2(0.5f, 0.5f);
-            lrt.pivot = new Vector2(0.5f, 0.5f);
-            lrt.anchoredPosition = new Vector2(0f, -10f);
-            lrt.sizeDelta = new Vector2(CodexListW, CodexListH);
-
-            Image trackImg = list.AddComponent<Image>();
-            trackImg.color = new Color(0.04f, 0.06f, 0.10f, 0.6f);
-            trackImg.raycastTarget = true;
-            list.AddComponent<RectMask2D>();
-
-            GameObject viewport = new GameObject("Viewport", typeof(RectTransform));
-            viewport.transform.SetParent(list.transform, false);
-            RectTransform vrt = (RectTransform)viewport.transform;
-            // ⚠️ pivot.x 必须预置 0（LoopListView2 的 AdjustPivot 会强改），矩形用 offsetMin/Max 描述
-            vrt.pivot = new Vector2(0f, 0.5f);
-            vrt.anchorMin = vrt.anchorMax = new Vector2(0.5f, 0.5f);
-            vrt.anchoredPosition = new Vector2(-CodexItemW * 0.5f, 0f);
-            vrt.sizeDelta = new Vector2(CodexItemW, CodexListH);
-
-            GameObject content = new GameObject("Content", typeof(RectTransform));
-            content.transform.SetParent(viewport.transform, false);
-            RectTransform crt = (RectTransform)content.transform;
-            crt.anchorMin = new Vector2(0f, 0.5f);
-            crt.anchorMax = new Vector2(0f, 0.5f);
-            crt.pivot = new Vector2(0f, 0.5f);
-            crt.anchoredPosition = Vector2.zero;
-            crt.sizeDelta = new Vector2(CodexItemW, CodexListH);
-
-            ScrollRect sr = list.AddComponent<ScrollRect>();
-            sr.content = crt;
-            sr.viewport = vrt;
-            sr.horizontal = true;
-            sr.vertical = false;
-            sr.movementType = ScrollRect.MovementType.Elastic;
-            sr.elasticity = 0.1f;
-            sr.inertia = true;
-            sr.decelerationRate = 0.135f;
-            sr.scrollSensitivity = 40f;
-
-            LoopListView2 lv = list.AddComponent<LoopListView2>();
-            ConfigureLoopListView(lv, itemPrefab, CodexItemGap, 2);
-
-            // 左右箭头（ASCII < >，与选关界面同一理由：中文 SDF 不保证有 ◀▶ 码位）
-            // 2026-10-16 多分辨率适配：改"贴屏幕左右边缘"锚定（见 CodexArrowEdge 注释）。
-            CreatePanelButton(panel.transform, "LeftBtn", "<",
-                new Vector2(CodexArrowEdge, -10f), SelectArrowW, false, SelectArrowH, CodexArrowFontSize,
-                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f));
-            CreatePanelButton(panel.transform, "RightBtn", ">",
-                new Vector2(-CodexArrowEdge, -10f), SelectArrowW, false, SelectArrowH, CodexArrowFontSize,
-                new Vector2(1f, 0.5f), new Vector2(1f, 0.5f));
-
-            CreateText(panel.transform, "PageText", "1 / 5",
-                new Vector2(0.5f, 0f), new Vector2(0f, 184f), new Vector2(600f, 44f),
-                TextAnchor.MiddleCenter, 28);
-
             // 关闭按钮改"贴屏幕底边"（原中心锚 -430 在 ≥21.3:9 高屏会被裁）
             CreatePanelButton(panel.transform, "CloseBtn", "Back", new Vector2(0f, PanelCloseBtnBottomY), 340f, true, 84f, 32,
                 new Vector2(0.5f, 0f), new Vector2(0.5f, 0f));
@@ -2781,68 +2683,13 @@ namespace FTProject.EditorTools
                 report.Error("保存失败：" + TowerCodexPath);
                 return;
             }
-            report.Ok("TowerCodexView.prefab（整页：Bg / Panel( CodexTitle / List(Viewport/Content) / LeftBtn / RightBtn / PageText / CloseBtn )）");
+            report.Ok("TowerCodexView.prefab（分类、等级对比和攻击预览）");
         }
 
-        /// <summary>塔图鉴卡片（460×640）：图标 + 塔名 + 定位 + 四项数值 + 描述。</summary>
         private static GameObject BuildTowerCodexItemPrefab(EditorUtil.Report report)
         {
-            DeleteUiPrefab(TowerCodexItemPath);   // 幂等：先删后建
-            EditorUtil.EnsureFolderOfFile(TowerCodexItemPath);
-
-            GameObject go = new GameObject("TowerCodexItem", typeof(RectTransform));
-            RectTransform rt = (RectTransform)go.transform;
-            // 横向列表统一口径：锚点/轴心 = 左侧中点（与 SelectLevelItem 同款）
-            rt.anchorMin = new Vector2(0f, 0.5f);
-            rt.anchorMax = new Vector2(0f, 0.5f);
-            rt.pivot = new Vector2(0f, 0.5f);
-            rt.anchoredPosition = Vector2.zero;
-            rt.sizeDelta = new Vector2(CodexItemW, CodexItemH);
-            go.AddComponent<LoopListViewItem2>();
-            go.AddComponent<TowerCodexItem>();
-
-            GameObject body = new GameObject("Body", typeof(RectTransform));
-            body.transform.SetParent(go.transform, false);
-            RectTransform brt = (RectTransform)body.transform;
-            brt.anchorMin = Vector2.zero;
-            brt.anchorMax = Vector2.one;
-            brt.pivot = new Vector2(0.5f, 0.5f);
-            brt.anchoredPosition = Vector2.zero;
-            brt.sizeDelta = Vector2.zero;
-            // 卡片淡化作用在 Body 上（见 TowerCodexView.UpdateItemVisuals），所以这里补一个 CanvasGroup
-            body.AddComponent<CanvasGroup>();
-            CreateImageAt(body.transform, "CardBg", new Vector2(0.5f, 0.5f), Vector2.zero,
-                new Vector2(CodexItemW, CodexItemH), "UI_Panel_Cyan", new Color(0.118f, 0.161f, 0.224f, 0.96f));
-            CreateImageAt(body.transform, "TopBar", new Vector2(0.5f, 1f), Vector2.zero,
-                new Vector2(CodexItemW, 4f), null, new Color(0.208f, 0.878f, 1f, 1f));
-            CreateImageAt(body.transform, "Icon", new Vector2(0.5f, 0.5f), new Vector2(0f, 180f),
-                new Vector2(240f, 240f), "UI_TowerIcon_Normal", new Color(0.18f, 0.29f, 0.4f, 1f), false);
-
-            CreateText(body.transform, "TypeName", "Tower", new Vector2(0.5f, 0.5f), new Vector2(0f, 10f),
-                new Vector2(400f, 52f), TextAnchor.MiddleCenter, 40);
-            CreateText(body.transform, "Role", string.Empty, new Vector2(0.5f, 0.5f), new Vector2(0f, -40f),
-                new Vector2(400f, 40f), TextAnchor.MiddleCenter, 26);
-            CreateImageAt(body.transform, "Divider", new Vector2(0.5f, 0.5f), new Vector2(0f, -70f),
-                new Vector2(360f, 1f), null, new Color(0.227f, 0.290f, 0.388f, 0.3f));
-
-            CreateText(body.transform, "DpsRow", string.Empty, new Vector2(0.5f, 0.5f), new Vector2(0f, -105f),
-                new Vector2(380f, 36f), TextAnchor.MiddleCenter, 26);
-            CreateText(body.transform, "RangeRow", string.Empty, new Vector2(0.5f, 0.5f), new Vector2(0f, -143f),
-                new Vector2(380f, 36f), TextAnchor.MiddleCenter, 26);
-            CreateText(body.transform, "SpeedRow", string.Empty, new Vector2(0.5f, 0.5f), new Vector2(0f, -181f),
-                new Vector2(380f, 36f), TextAnchor.MiddleCenter, 26);
-            CreateText(body.transform, "PriceRow", string.Empty, new Vector2(0.5f, 0.5f), new Vector2(0f, -219f),
-                new Vector2(380f, 36f), TextAnchor.MiddleCenter, 26);
-            CreateText(body.transform, "DescText", string.Empty, new Vector2(0.5f, 0.5f), new Vector2(0f, -272f),
-                new Vector2(380f, 80f), TextAnchor.MiddleCenter, 24);
-
-            // ★ 与 SelectLevelItem 同款：卡片根节点存为 **禁用状态**（磁盘事实为准，2026-10-15 全量重建时
-            //   发现生成器产 True ≠ 磁盘 False，补上）。LoopListView2 的 ItemPool 实例化后会
-            //   **无条件** SetActive(true)，所以根节点 active 值不影响运行结果；
-            //   保留 false 只为"生成器产出 == 磁盘事实"，避免下次重建把手工状态冲掉。
-            //   ⚠️ 若日后改用不强制激活的池化实现，卡片会整片不可见 —— 到那时删掉这一行。
+            var go = new GameObject("TowerCodexItem", typeof(RectTransform), typeof(TowerCodexItem));
             go.SetActive(false);
-
             GameObject saved = SaveUiPrefab(go, TowerCodexItemPath);
             Object.DestroyImmediate(go);
             if (saved == null)
@@ -2850,7 +2697,7 @@ namespace FTProject.EditorTools
                 report.Error("保存失败：" + TowerCodexItemPath);
                 return null;
             }
-            report.Ok("TowerCodexItem.prefab（Body: CardBg / TopBar / Icon / TypeName / Role / Divider / Dps|Range|Speed|Price / DescText）");
+            report.Ok("TowerCodexItem.prefab（塔像、等级和属性）");
             return saved;
         }
 
@@ -3149,11 +2996,6 @@ namespace FTProject.EditorTools
             return _layoutPreviewFolder == null ? path : _layoutPreviewFolder + "/" + System.IO.Path.GetFileName(path);
         }
 
-        private static bool DeleteUiPrefab(string path)
-        {
-            // SaveAsPrefabAsset updates the existing file while preserving its GUID.
-            return false;
-        }
         private static void Stretch(RectTransform rt)
         {
             rt.anchorMin = Vector2.zero;

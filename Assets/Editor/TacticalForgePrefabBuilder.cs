@@ -156,7 +156,7 @@ namespace FTProject.EditorTools
             // generator below when UIPrefabBuilder is constructing a fresh scaffold.
             if (root.GetComponent<TacticalForgeLayout>()?.UseSongfeng == true ||
                 name == "SelectLevelItem" || name == "TipsView" || name == "HotUpdateView" ||
-                (name == "TowerCodexItem" && root.transform.Find("Body/Plinth")))
+                name == "TowerCodexItem")
             {
                 SongfengSkin.Apply(root);
                 return;
@@ -192,8 +192,6 @@ namespace FTProject.EditorTools
                 ColorBlock colors=button.colors; colors.normalColor=Color.white; colors.highlightedColor=Hex("7DE8FF");
                 colors.pressedColor=Hex("35E0FF");colors.selectedColor=Color.white;colors.disabledColor=new Color(.4f,.45f,.5f,.5f);button.colors=colors;
             }
-            if(name=="TowerCodexItem") {StyleCodexItem(root); SongfengSkin.Apply(root); return;}
-            if(name=="SelectLevelItem") return;
             bool full = new[]{"MainMenuView","SelectView","LevelDetailView","LevelClearView","MonsterCodexView"}.Contains(name);
             if(!boot && !full && name!="TowerCodexView" && name!="TowerInfoView" && name!="HudView")
             {
@@ -203,7 +201,6 @@ namespace FTProject.EditorTools
             if(full)
             {
                 foreach(var old in root.GetComponentsInChildren<UIFitInParent>(true)) UnityEngine.Object.DestroyImmediate(old);
-                foreach(var old in root.GetComponents<UIResponsivePage>()) UnityEngine.Object.DestroyImmediate(old);
                 RectTransform panel=Node(root.transform,"Panel"); Stretch(panel);
                 Image pi=panel.GetComponent<Image>(); if(pi!=null) {pi.color=Color.clear;pi.raycastTarget=false;}
                 foreach(string decoration in new[]{"Panel/TopBar","Panel/Glow","Panel/BottomLine"})
@@ -211,12 +208,10 @@ namespace FTProject.EditorTools
             }
             if(name=="MainMenuView")
             {
-                Image bg=ImageAt(root.transform,"Bg");bg.sprite=AssetDatabase.LoadAssetAtPath<Sprite>(Art+"/Backgrounds/keyart.png");bg.color=Color.white;bg.raycastTarget=false;Stretch(bg.rectTransform);
-                Image shade=ImageAt(root.transform,"MenuShade");shade.sprite=AssetDatabase.LoadAssetAtPath<Sprite>(Art+"/Backgrounds/menu-shade.png");shade.color=Color.white;shade.raycastTarget=false;Stretch(shade.rectTransform);shade.transform.SetSiblingIndex(1);
                 Image logo=ImageAt(root.transform,"Panel/Logo");logo.sprite=AssetDatabase.LoadAssetAtPath<Sprite>(LogoPath);logo.color=Color.white;logo.preserveAspect=true;
                 var title=BrandText(root,"Panel/GameTitle",AOT.BootLocalization.BrandTitleKey,96);title.alignment=TextAlignmentOptions.TopLeft;title.color=Cyan;
                 var sub=BrandText(root,"Panel/Subtitle",AOT.BootLocalization.BrandSloganKey,40);sub.alignment=TextAlignmentOptions.Left;
-                ButtonAt(root.transform,"Panel/ContinueBtn","Continue",true);ButtonAt(root.transform,"Panel/MonsterCodexBtn","Monster Codex",false);
+                ButtonAt(root.transform,"Panel/MonsterCodexBtn","Monster Codex",false);
                 foreach(string p in new[]{"Panel/StatBg/StarText","Panel/StatBg/ClearText"}) root.transform.Find(p).GetComponent<TMP_Text>().alignment=TextAlignmentOptions.Left;
             }
             else if(name=="SelectView")
@@ -265,32 +260,21 @@ namespace FTProject.EditorTools
             }
             else if(name=="TowerCodexView")
             {
-                var old=root.GetComponent<UIResponsivePage>();if(old!=null)UnityEngine.Object.DestroyImmediate(old);
                 foreach(var fit in root.GetComponentsInChildren<UIFitInParent>(true))UnityEngine.Object.DestroyImmediate(fit);
                 Stretch(Node(root.transform,"Panel"));
                 var panelImage=root.transform.Find("Panel").GetComponent<Image>();if(panelImage!=null){panelImage.color=Color.clear;panelImage.raycastTarget=false;}
-                foreach(string p in new[]{"Panel/List","Panel/LeftBtn","Panel/RightBtn","Panel/PageText"})
-                {var tr=root.transform.Find(p);if(tr!=null)tr.gameObject.SetActive(false);}
                 Scroll(root.transform,"Panel/Cards",3);
-                Node(root.transform,"Panel/Cards/Viewport/Content").GetComponent<GridLayoutGroup>().spacing=new Vector2(24,24);
                 ButtonAt(root.transform,"Panel/CompareBtn","Compare",false);
-                for(int i=0;i<3;i++)ButtonAt(root.transform,"Panel/Tabs/Type"+i,new[]{"Normal Tower","Blast Tower","Frost Tower"}[i],i==0);
                 TextAt(root.transform,"Panel/Empty","",30);Place(root,"Panel/Empty",0,0,900,150);
                 ButtonAt(root.transform,"Panel/RetryBtn","Retry",true);Place(root,"Panel/RetryBtn",0,-160,360,90);
-                root.GetComponent<TowerCodexView>().Configure(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/TowerCodexItem.prefab"));
-                Ensure<TacticalForgeLayout>(root).Refresh();
             }
             else if(name=="MonsterCodexView")
             {
                 Image background=ImageAt(root.transform,"Bg");Stretch(background.rectTransform);background.color=Ink;background.raycastTarget=false;background.transform.SetAsFirstSibling();
                 TextAt(root.transform,"Panel/Title","Monster Codex",46);ButtonAt(root.transform,"Panel/CloseBtn","Back",false);
                 Scroll(root.transform,"Panel/Grid",3);
-                Node(root.transform,"Panel/Grid/Viewport/Content").GetComponent<GridLayoutGroup>().spacing=new Vector2(24,24);
-                TextAt(root.transform,"Panel/Name","",36);
-                Image portrait=ImageAt(root.transform,"Panel/Portrait");portrait.preserveAspect=true;portrait.raycastTarget=false;
-                TextAt(root.transform,"Panel/Stats","",28);TextAt(root.transform,"Panel/Empty","Config load failed, see Console",30);
+                TextAt(root.transform,"Panel/Empty","Config load failed, see Console",30);
                 ButtonAt(root.transform,"Panel/RetryBtn","Retry",true);Place(root,"Panel/RetryBtn",0,-100,360,90);
-                root.GetComponent<MonsterCodexView>().Configure(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/TacticalMonsterItem.prefab"));
             }
             else if(name=="LoadingView")
             {
@@ -330,14 +314,6 @@ namespace FTProject.EditorTools
             {
                 var layout=Ensure<TacticalForgeLayout>(root);layout.Refresh();
             }
-            if((full && name!="MainMenuView") || name=="TowerCodexView")
-            {
-                var bg=ImageAt(root.transform,"Bg");bg.sprite=AssetDatabase.LoadAssetAtPath<Sprite>(Art+"/Backgrounds/page-even.png");bg.color=Color.white;bg.raycastTarget=false;Stretch(bg.rectTransform);
-                var rule=ImageAt(root.transform,"Panel/ForgeHeaderLine");rule.color=Hex("252F40");rule.raycastTarget=false;
-                foreach(string titlePath in new[]{"Panel/Title","Panel/DetailTitle","Panel/CodexTitle"})
-                {var t=root.transform.Find(titlePath);if(t!=null)t.GetComponent<TMP_Text>().alignment=TextAlignmentOptions.Left;}
-                root.GetComponent<TacticalForgeLayout>().Refresh();
-            }
             // A newly created gallery has no legacy backdrop; it must precede the content.
             var backgroundNode=root.transform.Find("Bg");if(backgroundNode!=null)backgroundNode.SetAsFirstSibling();
             if(name=="PauseView")
@@ -347,7 +323,6 @@ namespace FTProject.EditorTools
             if(name=="PauseView" || name=="LevelClearView")
             {
                 var bg=ImageAt(root.transform,"Bg");
-                bg.sprite=AssetDatabase.LoadAssetAtPath<Sprite>(Art+"/Backgrounds/command-backdrop.png");
                 bg.type=Image.Type.Simple;bg.color=Color.white;bg.raycastTarget=true;Stretch(bg.rectTransform);
                 if(name=="PauseView")
                 {var panel=ImageAt(root.transform,"Panel");Skin(panel,"panel",new Color(.05f,.09f,.14f,.96f));Rim(panel,Hex("42617D"));}
@@ -361,8 +336,7 @@ namespace FTProject.EditorTools
             }
             foreach(string path in new[]{"Panel/PlayBtn","Panel/NextBtn","Panel/UpgradeBtn"})
             {var t=root.transform.Find(path);if(t!=null){Skin(t.GetComponent<Image>(),"button-primary",Cyan);var label=t.GetComponentInChildren<TMP_Text>(true);if(label!=null)label.color=Ink;}}
-            string[] dynamicLabels=name=="MainMenuView"?new[]{"Panel/ContinueBtn/Label"}
-                :name=="LevelDetailView"?new[]{"Panel/PlayBtn/Label"}
+            string[] dynamicLabels=name=="LevelDetailView"?new[]{"Panel/PlayBtn/Label"}
                 :name=="LevelClearView"?new[]{"Panel/NextBtn/Label","Panel/RetryBtn/Label"}
                 :name=="TowerInfoView"?new[]{"Panel/UpgradeBtn/Label","Panel/SellBtn/Label","Panel/RangeBtn/Label"}
                 :name=="TowerCodexView"?new[]{"Panel/CompareBtn/Label"}
@@ -393,8 +367,8 @@ namespace FTProject.EditorTools
             else if(name=="MainMenuView")
             {
                 FontSize(root,"Panel/StatBg/ClearText",24);FontSize(root,"Panel/StatBg/StarText",24);FontSize(root,"Panel/Version",18);
-                foreach(string button in new[]{"StartBtn","ContinueBtn","CodexBtn","MonsterCodexBtn","SettingBtn","QuitBtn"})
-                    FontSize(root,"Panel/"+button+"/Label",button=="StartBtn"||button=="ContinueBtn"?28:24);
+                foreach(string button in new[]{"StartBtn","CodexBtn","MonsterCodexBtn","SettingBtn","QuitBtn"})
+                    FontSize(root,"Panel/"+button+"/Label",button=="StartBtn"?28:24);
             }
         }
         private static void FontSize(GameObject root,string path,int size)
@@ -414,7 +388,7 @@ namespace FTProject.EditorTools
                     || (buildMenu!=null && button.transform.IsChildOf(buildMenu)))continue;
                 var image=button.GetComponent<Image>();if(image==null)continue;
                 bool primary=button.name=="ResumeBtn" || button.name=="PlayBtn" || button.name=="NextBtn" || button.name=="UpgradeBtn"
-                    || (name=="MainMenuView" && (button.name=="StartBtn" || button.name=="ContinueBtn"))
+                    || (name=="MainMenuView" && button.name=="StartBtn")
                     || (name=="SelectView" && button.name=="BriefingBtn");
                 Skin(image,primary?"button-primary":"button",primary?Cyan:Surface);
                 Rim(image,primary?Cyan:Hex("42617D"));
@@ -493,21 +467,6 @@ namespace FTProject.EditorTools
         }
         private static void Rim(Image image,Color color)
         {var outline=Ensure<Outline>(image.gameObject);outline.effectColor=color;outline.effectDistance=new Vector2(1,-1);outline.useGraphicAlpha=true;}
-        private static void BuildGridItem()
-        {
-            const string path="Assets/Prefabs/UI/TacticalLevelItem.prefab";
-            bool existing=File.Exists(path);
-            GameObject root=existing?PrefabUtility.LoadPrefabContents(path):new GameObject("TacticalLevelItem",typeof(RectTransform));
-            try
-            {
-                ((RectTransform)root.transform).sizeDelta=new Vector2(192,140);
-                var body=ImageAt(root.transform,"Body");Stretch(body.rectTransform);Skin(body,"panel",Panel);
-                Ensure<Button>(body.gameObject).targetGraphic=body;Ensure<Outline>(body.gameObject).effectDistance=new Vector2(1,-1);
-                var label=TextAt(root.transform,"Body/Label","",30);Stretch(label.rectTransform);label.margin=new Vector4(10,8,10,8);label.alignment=TextAlignmentOptions.Center;
-                PrefabUtility.SaveAsPrefabAsset(root,path);
-            }
-            finally {if(existing)PrefabUtility.UnloadPrefabContents(root);else UnityEngine.Object.DestroyImmediate(root);}
-        }
         private static void BuildTowerActions(GameObject root)
         {
             CreateTowerActionArt();
@@ -628,68 +587,12 @@ namespace FTProject.EditorTools
                 if(before!=EditorJsonUtility.ToJson(importer))importer.SaveAndReimport();
             }
         }
-        private static void StyleCodexItem(GameObject root)
-        {
-            root.GetComponent<TowerCodexItem>().ConfigurePortraits(BattlePortraitBaker.TowerSprites());
-            var details=ImageAt(root.transform,"Body/DetailsBacking");Skin(details,"panel",Surface);details.raycastTarget=false;details.transform.SetAsFirstSibling();Rim(details,Hex("30495F"));
-            Stretch(Node(root.transform,"Body/CardBg"));
-            var bar=Node(root.transform,"Body/TopBar");bar.anchorMin=new Vector2(0,1);bar.anchorMax=new Vector2(1,1);bar.sizeDelta=new Vector2(0,4);
-            foreach(string n in new[]{"TypeName","Role","DpsRow","RangeRow","SpeedRow","PriceRow","DescText"})
-            {
-                RectTransform r=Node(root.transform,"Body/"+n);r.anchorMin=new Vector2(0,1);r.anchorMax=new Vector2(1,1);r.pivot=new Vector2(.5f,1);
-                int i=Array.IndexOf(new[]{"TypeName","Role","DpsRow","RangeRow","SpeedRow","PriceRow","DescText"},n);
-                r.anchoredPosition=new Vector2(0,-new[]{275,340,405,445,485,525,565}[i]);r.sizeDelta=new Vector2(-48,i==0?60:i==1?56:i==6?65:36);
-            }
-            var icon=Node(root.transform,"Body/Icon");icon.anchorMin=icon.anchorMax=new Vector2(.5f,1);icon.pivot=new Vector2(.5f,1);icon.anchoredPosition=new Vector2(0,-25);icon.sizeDelta=new Vector2(220,220);
-            foreach(var t in root.GetComponentsInChildren<TMP_Text>(true))
-            {t.enableWordWrapping=true;t.margin=new Vector4(8,4,8,4);}
-        }
-        private static void BuildMonsterItem()
-        {
-            const string path="Assets/Prefabs/UI/TacticalMonsterItem.prefab";
-            bool existing=File.Exists(path);
-            var root=existing?PrefabUtility.LoadPrefabContents(path):UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/TacticalLevelItem.prefab"));
-            root.name="TacticalMonsterItem";
-            try
-            {
-                var portrait=ImageAt(root.transform,"Body/Portrait");portrait.preserveAspect=true;portrait.raycastTarget=false;
-                var r=portrait.rectTransform;r.anchorMin=new Vector2(.08f,.35f);r.anchorMax=new Vector2(.92f,.95f);r.offsetMin=r.offsetMax=Vector2.zero;
-                var label=Node(root.transform,"Body/Label");label.anchorMin=new Vector2(0,.18f);label.anchorMax=new Vector2(1,.30f);label.offsetMin=new Vector2(24,0);label.offsetMax=new Vector2(-24,0);
-                label.GetComponent<TMP_Text>().fontSizeMax=36;label.GetComponent<TMP_Text>().fontSizeMin=26;
-                var detail=ImageAt(root.transform,"Body/Details");Skin(detail,"button",Panel);detail.raycastTarget=false;
-                var dr=detail.rectTransform;dr.anchorMin=new Vector2(.06f,.04f);dr.anchorMax=new Vector2(.94f,.16f);dr.offsetMin=dr.offsetMax=Vector2.zero;
-                var dt=TextAt(root.transform,"Body/Details/Label","View Details",28);Stretch(dt.rectTransform);dt.alignment=TextAlignmentOptions.Center;
-                PrefabUtility.SaveAsPrefabAsset(root,path);
-            }
-            finally{if(existing)PrefabUtility.UnloadPrefabContents(root);else UnityEngine.Object.DestroyImmediate(root);}
-        }
-        private static void BuildBriefingEnemyItem()
-        {
-            const string path="Assets/Prefabs/UI/TacticalBriefingEnemyItem.prefab";bool existing=File.Exists(path);
-            var root=existing?PrefabUtility.LoadPrefabContents(path):new GameObject("TacticalBriefingEnemyItem",typeof(RectTransform));
-            try
-            {
-                ((RectTransform)root.transform).sizeDelta=new Vector2(156,140);
-                var backing=Ensure<Image>(root);Skin(backing,"panel",Panel);backing.raycastTarget=false;Rim(backing,Hex("30495F"));
-                var icon=ImageAt(root.transform,"Icon");icon.preserveAspect=true;icon.raycastTarget=false;
-                icon.rectTransform.anchorMin=new Vector2(.16f,.30f);icon.rectTransform.anchorMax=new Vector2(.84f,.96f);icon.rectTransform.offsetMin=icon.rectTransform.offsetMax=Vector2.zero;
-                var label=TextAt(root.transform,"Label","",22);label.alignment=TextAlignmentOptions.Center;
-                label.rectTransform.anchorMin=new Vector2(.04f,.02f);label.rectTransform.anchorMax=new Vector2(.96f,.28f);label.rectTransform.offsetMin=label.rectTransform.offsetMax=Vector2.zero;label.margin=new Vector4(4,0,4,0);label.fontSizeMin=16;
-                PrefabUtility.SaveAsPrefabAsset(root,path);
-            }
-            finally{if(existing)PrefabUtility.UnloadPrefabContents(root);else UnityEngine.Object.DestroyImmediate(root);}
-        }
         public static void GenerateArt()
         {
-            foreach(string folder in new[]{"Backgrounds","Panels","Buttons","Icons","Effects","Fonts"})Directory.CreateDirectory(Art+"/"+folder);
-            string source="Docs/UI_Redesign/2026-10-26/assets/tactical-forge-keyart.png";
-            if(!File.Exists(Art+"/Backgrounds/keyart.png"))File.Copy(source,Art+"/Backgrounds/keyart.png");
+            foreach(string folder in new[]{"Panels","Buttons","Icons","Effects","Fonts"})Directory.CreateDirectory(Art+"/"+folder);
             WriteTexture("Panels/panel.png",128,128,(x,y)=>
             {bool inside=x+y>16 && x+y<238;bool edge=x<2||y<2||x>125||y>125||x+y<19||x+y>235;return !inside?Color.clear:edge?Hex("53677F"):Color.white;});
             foreach(string n in new[]{"button","button-primary"})WriteTexture("Buttons/"+n+".png",128,128,(x,y)=>x+y<16||x+y>238?Color.clear:Color.white);
-            WriteTexture("Backgrounds/menu-shade.png",512,4,(x,y)=>new Color(.031f,.043f,.071f,Mathf.Clamp01(1.35f-x/440f)));
-            WriteTexture("Backgrounds/page.png",256,4,(x,y)=>x<133?Hex("080B12"):Hex("0D1824"));
-            WriteTexture("Backgrounds/page-even.png",256,4,(x,y)=>x<128?Hex("080B12"):Hex("0D1824"));
             var points=Enumerable.Range(0,10).Select(i=>new Vector2(64+Mathf.Cos((90-i*36)*Mathf.Deg2Rad)*(i%2==0?58:25),64+Mathf.Sin((90-i*36)*Mathf.Deg2Rad)*(i%2==0?58:25))).ToArray();
             WriteTexture("Icons/star.png",128,128,(x,y)=>InsidePolygon(points,x,y)?Color.white:Color.clear);
             WriteTexture("Icons/brand.png",256,256,(x,y)=>
@@ -704,7 +607,7 @@ namespace FTProject.EditorTools
                 if(importer.mipmapEnabled){importer.mipMapBias=-.65f;importer.filterMode=FilterMode.Trilinear;importer.npotScale=TextureImporterNPOTScale.None;}
                 importer.textureCompression=TextureImporterCompression.Uncompressed;
                 importer.maxTextureSize=path.Contains("/TowerPortraits/")?1024:path.Contains("/Portraits/") || path.Contains("/TowerBuildIcons/")?512:2048;
-                bool photographic=path.Contains("/Portraits/") || path.Contains("/TowerPortraits/") || path.Contains("/TowerBuildIcons/") || path.EndsWith("/keyart.png") || path.EndsWith("/command-backdrop.png");
+                bool photographic=path.Contains("/Portraits/") || path.Contains("/TowerPortraits/") || path.Contains("/TowerBuildIcons/");
                 var android=importer.GetPlatformTextureSettings("Android");android.name="Android";android.overridden=true;
                 bool actionArt=System.IO.Path.GetFileName(path).StartsWith("action-",StringComparison.Ordinal);
                 android.maxTextureSize=actionArt || path.Contains("/Portraits/") ? 256 : path.Contains("/TowerPortraits/") ? 512 : importer.maxTextureSize;android.format=photographic?TextureImporterFormat.ETC2_RGBA8:TextureImporterFormat.RGBA32;
