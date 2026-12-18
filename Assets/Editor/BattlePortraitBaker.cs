@@ -55,7 +55,8 @@ namespace FTProject.EditorTools
             var path = ResTable.Get(BattleModelCatalog.Key(key)).EditorPath;
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             if (!prefab || !prefab.TryGetComponent<BattleModel>(out var model) || model.Parts.Length == 0 ||
-                model.Parts.Any(r => !r || !r.sharedMaterial || !r.GetComponent<MeshFilter>().sharedMesh))
+                model.Parts.Any(r => !r || !r.sharedMaterial ||
+                    !(r is SkinnedMeshRenderer skin ? skin.sharedMesh : r.GetComponent<MeshFilter>().sharedMesh)))
                 throw new InvalidDataException("Incomplete portrait source " + path);
             return prefab;
         }

@@ -6,6 +6,21 @@
     表现为"升级特效/转圈圈等粒子效果不显示"。保留粒子模块即可。
   -->
   <assembly fullname="UnityEngine.ParticleSystemModule" preserve="all"/>
+  <!-- The rig and manual animation graph are referenced by hot-update code and bundled models. -->
+  <assembly fullname="UnityEngine.AnimationModule">
+    <type fullname="UnityEngine.AnimationClip" preserve="all"/>
+    <type fullname="UnityEngine.Animator" preserve="all"/>
+    <type fullname="UnityEngine.Avatar" preserve="all"/>
+    <type fullname="UnityEngine.Animations.AnimationClipPlayable" preserve="all"/>
+    <type fullname="UnityEngine.Animations.AnimationMixerPlayable" preserve="all"/>
+    <type fullname="UnityEngine.Animations.AnimationPlayableOutput" preserve="all"/>
+  </assembly>
+  <assembly fullname="UnityEngine.CoreModule">
+    <type fullname="UnityEngine.SkinnedMeshRenderer" preserve="all"/>
+    <type fullname="UnityEngine.Playables.PlayableGraph" preserve="all"/>
+    <type fullname="UnityEngine.Playables.PlayableExtensions" preserve="all"/>
+    <type fullname="UnityEngine.Playables.PlayableOutputExtensions" preserve="all"/>
+  </assembly>
   <assembly fullname="FTProject.AOT" preserve="all"/>
   <assembly fullname="FTProject.Combat" preserve="all"/>
   <assembly fullname="Unity.TextMeshPro" preserve="all"/>

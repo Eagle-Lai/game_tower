@@ -25,13 +25,14 @@ namespace FTProject
         }
     }
 
-    /// <summary>Pure view. The owner advances from combat time, no Animator or root motion.</summary>
-    public sealed class BattleModel : MonoBehaviour
+    /// <summary>The owner supplies time and world travel. Rigged models have no root motion.</summary>
+    public sealed class BattleModel : MonoBehaviour, AOT.IBattleActor
     {
         public Transform Visual, YawPivot, FxOrigin, UiAnchor, HitAnchor, HpAnchor, ShadowAnchor;
         public Transform Head, LeftWing, RightWing, LeftLeg, RightLeg, Tail;
         public Transform[] Segments;
-        public MeshRenderer[] Parts;
+        public Renderer[] Parts;
+        public BattleMotion Motion;
 
         static readonly int Tint = Shader.PropertyToID("_Tint");
         static readonly int Flash = Shader.PropertyToID("_Flash");
@@ -40,23 +41,70 @@ namespace FTProject
 
         Vector3[] _segmentOrigins;
         float _phase, _flash;
-        bool _lit, _slowed;
+        float _modelDistance;
+        Color _lastTint;
+        float _lastFlash = -1;
         Vector2 _previous;
         Quaternion _heading;
 
         public void Paint(Color tint, float flash)
         {
+            if (_lastTint == tint && _lastFlash == flash) return;
+            _lastTint = tint;
+            _lastFlash = flash;
             Properties.Clear();
             Properties.SetColor(Tint, tint);
             Properties.SetFloat(Flash, flash);
             for (int i = 0; i < Parts.Length; ++i) Parts[i].SetPropertyBlock(Properties);
         }
 
+        public Transform Hit => HitAnchor;
+        public Transform Health => HpAnchor;
+        public bool HasMotion => Motion && Motion.Ready;
+
+        public void Run(Quaternion heading, float distance, float delta, bool fresh, bool slowed, bool warning)
+        {
+            if (fresh)
+            {
+                Motion.ResetMotion();
+                _flash = 0;
+            }
+            PoseEnemy(heading, distance, delta, fresh, slowed, warning);
+        }
+
+        void PoseEnemy(Quaternion heading, float distance, float delta, bool fresh, bool slowed, bool warning,
+            float deathPhase = -1)
+        {
+            transform.rotation = fresh ? heading : Quaternion.RotateTowards(transform.rotation, heading, delta * 850);
+            if (Motion)
+            {
+                if (deathPhase >= 0) Motion.Sample(BattleMotion.Action.Death, deathPhase, delta);
+                else if (fresh || delta > 0) Motion.RunAtDistance(distance, delta);
+            }
+            Paint(slowed ? new Color(.65f, 1.15f, .63f) : Color.white, warning ? .8f : _flash > 0 ? .51f : 0);
+            _flash = Mathf.Max(0, _flash - delta);
+        }
+
+        public bool PlayDeath(float age, float delta, float size, float height)
+        {
+            Paint(Color.white, 0);
+            float scale = Motion.PlayDeath(age, delta);
+            if (scale <= 0) return false;
+            if (height > 0)
+            {
+                var position = transform.position;
+                position.y = height * (1 - Mathf.SmoothStep(0, 1, age / .58f));
+                transform.position = position;
+            }
+            transform.localScale = Vector3.one * (size * scale);
+            return true;
+        }
+
         public void Spawn(BaseEnemy source, float cell)
         {
             ResetActor(source.Position, source.Heading, cell);
-            Pose(source, 0, cell);
             gameObject.SetActive(true);
+            Pose(source, 0, cell);
         }
 
         internal void ResetActor(Vector2 position, Vector2 heading, float cell)
@@ -72,27 +120,45 @@ namespace FTProject
             // Mesh sizes are authored in cells. Leave the simulation scale and radius untouched.
             transform.localScale = Vector3.one * (cell * .77f);
             _phase = _flash = 0;
-            _lit = _slowed = false;
-            for (int i = 0; i < Parts.Length; ++i) Parts[i].SetPropertyBlock(null);
+            _modelDistance = 0;
+            _lastFlash = -1;
+            if (Motion) Motion.ResetMotion();
         }
 
         static Quaternion Facing(Vector2 dir) => dir.sqrMagnitude < .000001f
             ? Quaternion.identity : Quaternion.LookRotation(BattleProjection.ToWorld(dir));
 
-        public void Impact() => _flash = .095f;
+        public void Impact()
+        {
+            _flash = .095f;
+        }
 
         public void Pose(BaseEnemy source, float dt, float cell)
         {
-            PoseActor(source.Position, source.Config.IsFlying, source.Slowed, source.DeathScale, dt, cell);
+            PoseActor(source.Position, source.Config.IsFlying, source.Slowed, source.DeathScale, dt, cell, !source.IsAlive);
         }
 
-        internal void PoseActor(Vector2 position, bool air, bool slowed, float deathScale, float dt, float cell)
+        internal void PoseActor(Vector2 position, bool air, bool slowed, float deathScale, float dt, float cell, bool defeated = false)
         {
             Vector2 delta = position - _previous;
             _previous = position;
             bool moving = delta.sqrMagnitude > .00000001f;
             if (moving) _heading = Facing(delta);
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, _heading, dt * 850f);
+            if (dt > 0 && !defeated) _modelDistance += delta.magnitude / (cell * .77f);
+            if (Motion)
+            {
+                transform.position = BattleProjection.ToWorld(position, air ? cell * .86f * deathScale : 0);
+                Visual.localRotation = Quaternion.identity;
+                Visual.localScale = Vector3.one * Mathf.SmoothStep(0, 1, deathScale / .18f);
+            }
+            else PoseParts(position, air, slowed, deathScale, dt, cell, moving);
+            // Campaign enemies stay in the simulation until their own recycle deadline.
+            float deathPhase = defeated || deathScale < 1 ? (1 - deathScale) / .85f : -1;
+            PoseEnemy(_heading, _modelDistance, dt, dt == 0 && _modelDistance == 0, slowed, false, deathPhase);
+        }
+
+        void PoseParts(Vector2 position, bool air, bool slowed, float deathScale, float dt, float cell, bool moving)
+        {
             _phase += dt * (air ? 15f : moving ? 13f : 3f) * (slowed ? .6f : 1f);
             float wave = Mathf.Sin(_phase);
             float dying = 1f - deathScale;
@@ -114,14 +180,6 @@ namespace FTProject
             {
                 float bend = Mathf.Sin(_phase - i * .9f);
                 Segments[i].localPosition = _segmentOrigins[i] + new Vector3(.018f * bend, .022f * Mathf.Abs(bend), .019f * bend);
-            }
-            bool lit = _flash > 0;
-            _flash -= dt;
-            if (_lit != lit || slowed != _slowed)
-            {
-                _lit = lit;
-                _slowed = slowed;
-                Paint(_slowed ? new Color(.65f, 1.15f, .63f) : Color.white, lit ? .51f : 0);
             }
         }
 
@@ -158,7 +216,51 @@ namespace FTProject
         internal float Arrival { get; private set; } = 1;
         internal bool Upgrading { get; private set; }
 
-        internal void Arrive(bool upgrade)
+        // 独立模拟只提供朝向、开火序号和时间，塔的机构与发射口由模型统一驱动。
+        TowerVisualState _pose;
+        bool _poseInitialized;
+        public Vector3 Muzzle => FxOrigin.position;
+        public void PrepareTower(int type, int grade) => PrepareTower(Configs.GetTowerByTypeAndLevel(type, grade));
+
+        internal void PrepareTower(TowerConfig config)
+        {
+            _pose = new TowerVisualState { Config = config };
+            _poseInitialized = false;
+            _kick = _spin = _jaw = 0;
+            Arrival = 1;
+            Upgrading = false;
+            YawPivot.localScale = Vector3.one;
+            YawPivot.localRotation = RestFacing;
+        }
+
+        public void Track(Vector2 aim, bool tracking, bool fresh, float delta, float flameTime = -1)
+        {
+            _pose.Position = BattleProjection.ToLogic(transform.position);
+            _pose.Aim = aim;
+            _pose.IsTracking = tracking;
+            if (fresh && tracking) YawPivot.localRotation = Facing(aim);
+            _pose.FlameTime = flameTime >= 0 ? flameTime : _kick;
+            Aim(_pose, delta);
+        }
+
+        internal TowerVisualState PoseState => _pose;
+
+        internal TowerVisualState FiringPose(Vector2 aim, int shot)
+        {
+            _pose.Position = BattleProjection.ToLogic(transform.position);
+            _pose.Aim = aim;
+            _pose.IsTracking = true;
+            _pose.FireCount = shot;
+            return _pose;
+        }
+
+        public Vector3 OutletAt(int index, Quaternion rotation)
+        {
+            var local = YawPivot.InverseTransformPoint(Outlet(index % OutletCount));
+            return YawPivot.position + rotation * local;
+        }
+
+        public void Arrive(bool upgrade)
         {
             Arrival = 0;
             Upgrading = upgrade;
@@ -206,6 +308,11 @@ namespace FTProject
                 if (!_mechanism) return;
                 _rest = _mechanism.localPosition;
                 BindOutlets();
+            }
+            // 模型可能从另一格回收。重新定位后再记录弹道起点，避免继承上次发射的拖尾。
+            if (!_poseInitialized)
+            {
+                _poseInitialized = true;
                 _phase = Mathf.Repeat(source.Position.x * 1.63f + source.Position.y * 2.83f, 6.28318f);
                 LaunchPosition = LastFlight = FxOrigin.position;
                 FlightHeading = YawPivot.forward;

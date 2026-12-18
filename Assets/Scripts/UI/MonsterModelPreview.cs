@@ -5,8 +5,8 @@ using UnityEngine.UI;
 
 namespace FTProject
 {
-    /// <summary>Renders one display model on selection or drag, independently of the battle camera.</summary>
-    internal sealed class MonsterModelPreview : MonoBehaviour, IDragHandler
+    /// <summary>One isolated model. Only rigged entries need a continuous camera pass.</summary>
+    internal sealed class MonsterModelPreview : MonoBehaviour, IDragHandler, IPointerClickHandler
     {
         const int PreviewLayer = 30;
         static readonly Vector3 Origin = new Vector3(-512,0,0);
@@ -17,6 +17,8 @@ namespace FTProject
         BattleModel _model;
         Vector3 _pivot;
         float _yaw;
+        BattleMotion.Action _action;
+        float _elapsed;
         string _wanted, _bundle;
         int _session;
         bool _waiting, _dirty;
@@ -99,8 +101,11 @@ namespace FTProject
             }
             // Match the initial facing used to bake the card portraits.
             _yaw = _model.LeftWing && !_model.LeftLeg ? 147 : !_model.Head && _model.Segments.Length == 0 ? 151 : 126;
+            _action = BattleMotion.Action.Run;
+            _elapsed = 0;
             FrameModel();
-            _model.gameObject.SetActive(false);
+            if (!_model.Motion) _model.gameObject.SetActive(false);
+            else _model.transform.position = Origin;
             _dirty = true;
         }
 
@@ -145,6 +150,13 @@ namespace FTProject
                 low = Mathf.Min(low,(offset.y-box.extents.y)*up.y-reach*up.z);
                 high = Mathf.Max(high,(offset.y+box.extents.y)*up.y+reach*up.z);
             }
+            if (_model.Motion)
+            {
+                // Allow for the forward jab and the sideways fall without reframing each clip.
+                radius *= 1.18f;
+                low -= .045f;
+                high += .035f;
+            }
             float size = Mathf.Max(radius/_camera.aspect,(high-low)*.5f)/.9f;
             _camera.orthographicSize = size;
             _camera.transform.position = Origin + up*(low+size*.9f) - _camera.transform.forward*10;
@@ -153,6 +165,7 @@ namespace FTProject
         public void OnDrag(PointerEventData data)
         {
             if (!_model || data.button != PointerEventData.InputButton.Left) return;
+            data.eligibleForClick = false;
             var rect = _screen.rectTransform;
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rect,data.position,data.pressEventCamera,out var now) ||
                 !RectTransformUtility.ScreenPointToLocalPointInRectangle(rect,data.position-data.delta,data.pressEventCamera,out var before)) return;
@@ -160,20 +173,42 @@ namespace FTProject
             _dirty = true;
         }
 
+        public void OnPointerClick(PointerEventData data)
+        {
+            if (!_model || !_model.Motion || data.button != PointerEventData.InputButton.Left || data.dragging) return;
+            _action = _action == BattleMotion.Action.Run ? BattleMotion.Action.Death : BattleMotion.Action.Run;
+            _elapsed = 0;
+        }
+
+        void AnimatePreview(float dt)
+        {
+            var motion = _model.Motion;
+            var clip = motion.Clips[(int)_action];
+            _elapsed += dt;
+            if (clip.isLooping) _elapsed = Mathf.Repeat(_elapsed, clip.length);
+            else if (_elapsed > clip.length + .55f)
+            {
+                _action = BattleMotion.Action.Run;
+                _elapsed = 0;
+            }
+            motion.Sample(_action, Mathf.Clamp01(_elapsed / clip.length), dt);
+        }
+
         void LateUpdate()
         {
-            if (!_model || (!_dirty && _texture.IsCreated())) return;
+            if (!_model || (!_model.Motion && !_dirty && _texture.IsCreated())) return;
             try
             {
                 // The render target can be lost when a mobile app resumes.
                 if (!_texture.IsCreated() && !_texture.Create())
                     throw new InvalidOperationException("Cannot create monster preview texture");
+                if (_model.Motion) AnimatePreview(Time.unscaledDeltaTime);
                 var rotation = Quaternion.Euler(0,_yaw,0);
                 _model.transform.SetPositionAndRotation(Origin-rotation*_pivot,rotation);
                 // Only the manual camera pass should ever see this instance.
-                _model.gameObject.SetActive(true);
+                if (!_model.Motion) _model.gameObject.SetActive(true);
                 _camera.Render();
-                _model.gameObject.SetActive(false);
+                if (!_model.Motion) _model.gameObject.SetActive(false);
                 _screen.enabled = true;
                 _portrait.enabled = false;
                 _dirty = false;
