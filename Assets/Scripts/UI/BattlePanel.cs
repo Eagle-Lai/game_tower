@@ -27,7 +27,10 @@ namespace FTProject
             var button = transform.Find(path).GetComponent<Button>();
             button.onClick.AddListener(() =>
             {
-                if (Mode == null || !BattlePointer.Valid || ModePort.Busy || lastClick == Time.frameCount) return;
+                if (Mode == null || !BattlePointer.CanActivate || ModePort.Busy || lastClick == Time.frameCount ||
+                    ConfirmView.ClosedFrame == Time.frameCount || UIManager.Instance.IsOpen(ConfirmView.LogicalName) ||
+                    UIManager.Instance.IsOpen(SettingView.LogicalName) ||
+                    Mode.showSale && !(this is SellConfirmView) || Mode.showMenu && !(this is PauseView)) return;
                 lastClick = Time.frameCount;
                 action(Mode);
             });

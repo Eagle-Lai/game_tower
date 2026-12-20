@@ -204,6 +204,8 @@ namespace FTProject
                 Localization.Get("Retry")??"Retry",Localization.Get("Cancel")??"Cancel");
         }
 
+        internal void RequestClose() => OnClickClose();
+
         private void OnClickClose()
         {
             if (_resetting) return;

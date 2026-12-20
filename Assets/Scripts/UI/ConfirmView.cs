@@ -110,8 +110,17 @@ namespace FTProject
             body.fontSizeMin = 19;
         }
 
+        internal static int ClosedFrame { get; private set; } = -1;
+
+        void Update()
+        {
+            if (BattlePointer.BackPressed) OnClickCancel();
+        }
+
         private void OnClickConfirm()
         {
+            if (!BattlePointer.CanActivate || ClosedFrame == Time.frameCount) return;
+            ClosedFrame = Time.frameCount;
             // 【为什么要先取出再清空】onConfirm 里可能又打开别的界面/再次弹确认，
             // 不清空的话"连点两次确定"会把回调执行两遍（不可撤销操作执行两次是灾难）。
             Action cb = _onConfirm;
@@ -126,6 +135,8 @@ namespace FTProject
 
         private void OnClickCancel()
         {
+            if (!BattlePointer.BackPressed && !BattlePointer.CanActivate) return;
+            ClosedFrame = Time.frameCount;
             Action cb = _onCancel;
             _onCancel = null;
             _onConfirm = null;

@@ -33,6 +33,7 @@ namespace FTProject
         static BattleTouchSequence _sequence;
         static int _frame = -1;
         static BattleContact _contact;
+        static bool _suppressRelease;
         static readonly List<RaycastResult> Hits = new List<RaycastResult>();
         static EventSystem _events;
         static PointerEventData _pointer;
@@ -40,6 +41,7 @@ namespace FTProject
         internal static void Reset()
         {
             _sequence = default;
+            _suppressRelease = false;
             _frame = -1;
             _events = null;
             _pointer = null;
@@ -65,8 +67,20 @@ namespace FTProject
                     up = count > 0 ? touch.phase == TouchPhase.Ended : Input.GetMouseButtonUp(0),
                     held = count > 0 ? touch.phase != TouchPhase.Ended && touch.phase != TouchPhase.Canceled : Input.GetMouseButton(0)
                 };
+                if (!_contact.held && !_contact.up) _suppressRelease = false;
+                if (BackPressed && _contact.held) _suppressRelease = true;
+                if (_suppressRelease)
+                {
+                    _contact.valid = false;
+                    if (_contact.up) _suppressRelease = false;
+                }
                 return _contact;
             }
+        }
+
+        internal static void SuppressRelease()
+        {
+            if (Contact.held) _suppressRelease = true;
         }
 
         internal static bool OverUI(Vector2 pixel)
@@ -87,6 +101,9 @@ namespace FTProject
             return hit;
         }
 
+        internal static bool BackPressed => Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1);
+        // Space is a camera command. Unity also maps it to Submit on the last focused Button.
+        internal static bool CanActivate => Valid && !BackPressed && !Input.GetKeyDown(KeyCode.Space);
         public static bool Valid => Contact.valid;
         public static bool Owns(int pointerId) => Valid &&
             (pointerId < 0 ? Contact.count == 0 : Contact.count == 1 && Contact.finger == pointerId);
