@@ -60,7 +60,7 @@ namespace FTProject
         {
             if (game == null || !modelsReady || ModePort.Busy) return;
             controls.Audio.SetState(null, TimeHeld, muted);
-            controls.Frame(Vector3.zero, 1, false, false);
+            controls.Frame(Vector3.zero, 1, false);
             float dt = Mathf.Max(0, game.Clock - lastEnemyClock);
             float effectDelta = dt;
             if (dt == 0 && game.Phase != Stage.Fighting && !TimeHeld && Application.isFocused)

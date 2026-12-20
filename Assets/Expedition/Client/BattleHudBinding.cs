@@ -8,36 +8,52 @@ namespace Songfeng
     {
         readonly BattleHud hud = new BattleHud();
         bool quickPause;
+        int resumedFrame = -1;
 
         void BindHud()
         {
             hud.start = () => { if (page == 6 && !quickPause && game.Editable && !game.Fighting) StartWave(); };
-            hud.cycleSpeed = () => { battleClock.CycleSpeed(); controls.Audio.Play(FTProject.SoundCue.SpeedChange); };
+            hud.cycleSpeed = () =>
+            {
+                if (quickPause || page != 6) return;
+                battleClock.CycleSpeed();
+                controls.Audio.Play(FTProject.SoundCue.SpeedChange);
+            };
             hud.pause = TogglePause;
             hud.menu = Pause;
             hud.resume = Back;
             hud.settings = () => Push(36);
-            hud.leave = () => { Pop(); Push(56); };
+            hud.leave = () => Push(56);
             hud.restart = () => AskRewind(run.wave);
             hud.previous = () => AskRewind(run.wave - 1);
-            hud.primary = () => { Cancel(); Push(55); };
-            hud.secondary = () => { Cancel(); OpenReading(11); };
-            hud.utility = Back;
+            hud.dismiss = () => Cancel();
+            hud.feedback = Toast;
             hud.tower = SelectKind;
             hud.build = i => Place(cell, Catalog.Kinds[i], false);
-            hud.upgrade = () => Send("upgrade", g => g.Upgrade(selected), () => { arrivals.Add(game.Find(selected)); ranges = true; controls.Audio.Play(FTProject.SoundCue.TowerUpgrade); });
+            hud.upgrade = () => Send("upgrade", g => g.Upgrade(selected), () => { arrivals.Add(game.Find(selected)); Toast(Title(game.Find(selected).kind) + "  Lv." + game.Find(selected).grade); controls.Audio.Play(FTProject.SoundCue.TowerUpgrade); });
             hud.sell = () => Push(8);
             hud.more = () => Push(7);
             hud.describe = () => DescribeTower(game.Find(selected));
             hud.back = Back;
             hud.toggleRange = () => ranges = !ranges;
-            hud.confirmSale = () => Send("sell", g => g.Sell(selected), () => { Root(6); controls.Audio.Play(FTProject.SoundCue.TowerSell); });
+            hud.confirmSale = () =>
+            {
+                int id = selected, before = run.gold;
+                Send("sell", g => g.Sell(id), () =>
+                {
+                    Root(6);
+                    Toast(L("出售返还 +", "Sold for +") + (run.gold - before));
+                    controls.Audio.Play(FTProject.SoundCue.TowerSell);
+                });
+            };
         }
 
         void TogglePause()
         {
-            Cancel();
+            if (page != 6 || fatal != null || controls.Confirming || store.Locked || background) return;
+            // 切换战斗时钟时保留塔、选格、射程和正在进行的放置操作。
             quickPause = !quickPause;
+            if (!quickPause) resumedFrame = Time.frameCount;
             timedChoice = null;
             battleClock.ClearPendingSteps();
         }
@@ -45,7 +61,7 @@ namespace Songfeng
         void AskRewind(int wave)
         {
             if (!game.CanRewind(wave)) return;
-            Cancel();
+            ReleasePointer();
             string title = wave == 0 ? L("重新开始本关", "Restart stage") :
                 wave == run.wave ? L("重开本波", "Retry wave") : L("回退上一波", "Previous wave");
             string body = wave == 0 ? L("恢复入场时的生命和建造金，清除本关布阵和战报。", "Restore entry HP and gold and clear this stage’s towers and log.") :
@@ -58,6 +74,7 @@ namespace Songfeng
                 ClearBursts();
                 pool.UpdateDeaths(effectTime, clear: true);
                 invalid = -1;
+                Cancel();
                 Bind();
             }));
         }
@@ -65,11 +82,13 @@ namespace Songfeng
         void SelectKind(int index, bool dragging)
         {
             string kind = Catalog.Kinds[index];
-            if (!game.Editable || quickPause || !run.loadout.Contains(kind) || run.gold < game.Price(kind)) return;
+            if (page != 6 || !game.Editable || !run.loadout.Contains(kind) || run.gold < game.Price(kind)) return;
             bool deselect = !dragging && placing == kind;
             Cancel();
             if (deselect) return;
             placing = kind;
+            Toast(dragging ? L("拖至可建格松手，拖回底栏取消", "Release on a tile to build or drag back to cancel") :
+                L("点格建造，再点同一塔取消", "Tap a tile to build or tap this tower again to cancel"));
             if (!dragging) return;
             blocked = false;
             pressed = drag = consumed = true;
@@ -82,14 +101,11 @@ namespace Songfeng
         {
             var h = hud;
             h.Status(run.gold, run.life, run.maxLife, run.wave, game.map.waveNumbers.Length,
-                battleClock.Speed, game.Fighting, quickPause || page == 24, !quickPause && game.Editable,
+                battleClock.Speed, game.Fighting, quickPause, game.Editable,
                 game.Fighting && game.CanRewind(run.wave), run.wave > 1 && game.CanRewind(run.wave - 1));
             h.interactive = page == 6 && !store.Locked && !background && !controls.Confirming;
             h.startLabel = game.Fighting ? L("剩余 ", "Left ") + (run.pending.Count + run.mobs.Count) :
                 run.phase == "reveal" ? L("选择效果", "Pick effect") : L("开始", "Start");
-            h.primaryLabel = L("波情", "Wave intel");
-            h.secondaryLabel = L("情报", "Intel");
-            h.utilityLabel = L("返回", "Back");
             h.showMenu = page == 24;
             h.reset = game.CanRewind(0) ? (Action)RestartChapter : null;
             h.leaveLabel = L("远征选项", "Run options");
@@ -97,20 +113,26 @@ namespace Songfeng
             {
                 string kind = Catalog.Kinds[i];
                 bool carried = run.loadout.Contains(kind);
-                h.Price(i, carried ? game.Price(kind) : -1, !quickPause && game.Editable);
+                h.Price(i, carried ? game.Price(kind) : -1, game.Editable);
             }
             var t = game.Find(selected);
-            h.Selection(cell >= 0 && selected == 0 && game.Editable, t != null, !quickPause,
+            h.activeSlot = game.Editable ? Array.IndexOf(Catalog.Kinds, placing ?? t?.kind) : -1;
+            var candidatePath = Planning ? Candidate(PlacementCell) : null;
+            h.Preview(run.path.Count, candidatePath?.Count ?? 0,
+                Planning && PlacementCell >= 0 && candidatePath == null ? BlockReason(PlacementCell) : null);
+            h.routeChanged = candidatePath != null && rerouted;
+            h.Selection(cell >= 0 && selected == 0, t != null, game.Editable && page == 6,
                 cell >= 0 ? World(terrain.P(cell), 0) : default);
             h.showInfo = t != null && page == 7;
             h.showSale = t != null && page == 8;
             if (t != null)
             {
                 h.Tower((int)t.Mode, t.grade, Title(t.kind), ranges,
-                    game.Refund(t), game.Editable);
+                    Math.Min(9999 - run.gold, game.Refund(t)), game.Editable);
                 h.Upgrade(game.UpgradeCost(t), game.Editable);
                 if (h.showSale) h.saleHint = L("实付 ", "Paid ") + t.paid + L("  ·  返还 ", "  ·  Refund ") +
-                    game.RefundPercent(t) + "%    " + run.gold + " → " + Math.Min(9999, run.gold + h.refundAmount);
+                    game.RefundPercent(t) + "%    " + run.gold + " → " + (run.gold + h.refundAmount) +
+                    (game.Refund(t) > h.refundAmount ? L(" · 已达上限", " · Gold cap") : "");
             }
             controls.Refresh();
         }

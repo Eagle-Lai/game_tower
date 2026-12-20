@@ -16,14 +16,6 @@ namespace FTProject
         private RectTransform _root;
         private string _page;
         private Rect _safeArea;
-        private bool _sidePanel;
-
-        internal void SetBattleSidePanel(bool visible)
-        {
-            if (_sidePanel == visible) return;
-            _sidePanel = visible;
-            Refresh();
-        }
         private void OnEnable() { Refresh(true); }
         private void OnDisable()
         {
@@ -161,9 +153,9 @@ namespace FTProject
             Camera uiCamera=canvas!=null && canvas.renderMode!=RenderMode.ScreenSpaceOverlay?canvas.worldCamera:null;
             float k = useSongfeng ? Mathf.Min(width / 1920, height / 1080, 1) : 1;
             float top = BattleVerticalInset * k;
-            float right = (_sidePanel ? 510 : BattleSideInset) * k;
-            Vector3 a=_root.TransformPoint(new Vector3(_root.rect.xMin+BattleSideInset*k,_root.rect.yMin+top,0));
-            Vector3 b=_root.TransformPoint(new Vector3(_root.rect.xMax-right,_root.rect.yMax-top,0));
+            float side = BattleSideInset * k;
+            Vector3 a=_root.TransformPoint(new Vector3(_root.rect.xMin+side,_root.rect.yMin+top,0));
+            Vector3 b=_root.TransformPoint(new Vector3(_root.rect.xMax-side,_root.rect.yMax-top,0));
             Vector2 low=RectTransformUtility.WorldToScreenPoint(uiCamera,a);
             Vector2 high=RectTransformUtility.WorldToScreenPoint(uiCamera,b);
             if(Screen.width>0 && Screen.height>0)

@@ -9,32 +9,22 @@ namespace Songfeng
 {
 public sealed partial class ExpeditionView : MonoBehaviour
 {
-    void RouteFlags()
+    // Place the dashed flight guide outside even the paired ground lanes.
+    const float FlightGuideOffset = .425f;
+    void DrawFlightGuide()
     {
-        var p=World(terrain.P(terrain.Start),.081f);
-        var q=World(terrain.P(terrain.End),.08f);
-        var a=World(terrain.P(terrain.Air),.097f);
-        if(ground)
-        {
-            Circle(p,.37f,mint);
-            if(run.path.Count>=2)
-            {
-                Vector3 d=(World(terrain.P(run.path[1]))-p).normalized;
-                var cross=Vector3.Cross(Vector3.up,d);
-                Line(p-d*.11f+cross*.15f,p+d*.1f,.067f,mint);
-                Line(p-d*.11f-cross*.15f,p+d*.1f,.067f,mint);
-            }
-        }
-        if(ground||air)
-        {
-            Circle(q,.38f,fire);
-            Circle(q,.25f,fire,true);
-        }
-        if(!air||AirCount==0)return;
+        var q=World(terrain.P(terrain.End),.105f);
+        var a=World(terrain.P(terrain.Air),.105f);
         var v=(q-a).normalized;
         var tangent=Vector3.Cross(v,Vector3.up);
-        Line(a-tangent*.31f-v*.17f,a+v*.13f,.075f,ice);
-        Line(a+tangent*.31f-v*.17f,a+v*.13f,.075f,ice);
+        // Match the dashed lane even when both entrances share the same tile.
+        a-=tangent*FlightGuideOffset;
+        q-=tangent*FlightGuideOffset;
+        int n=Mathf.CeilToInt(Vector3.Distance(a,q)*3);
+        for(int i=0;i<n;i++)Line(Vector3.Lerp(a,q,(float)i/n),Vector3.Lerp(a,q,(i+.54f)/n),.05f,ice);
+        var marker=a+v*.38f;
+        Line(marker-tangent*.16f-v*.14f,marker+v*.13f,.07f,ice);
+        Line(marker+tangent*.16f-v*.14f,marker+v*.13f,.07f,ice);
         if(effects)
         {
             float step=Mathf.Repeat((float)game.Now*.23f,1);

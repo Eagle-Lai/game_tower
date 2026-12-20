@@ -1,8 +1,4 @@
-using System;
-using System.Collections.Generic;
 using System.Linq;
-using static System.Math;
-using Newtonsoft.Json;
 using UnityEngine;
 using FTProject.AOT;
 namespace Songfeng
@@ -24,43 +20,70 @@ public sealed partial class ExpeditionView : MonoBehaviour
     float flashUntil;
     bool pressed,drag,blocked,consumed;
     Vector2 press;
+    int pressCell=-1;
     string placing;
     void ReleasePointer()
     {
-        pressed=drag=scrolling=false;blocked=controls!=null&&controls.Contact.held;
+        pressed=drag=scrolling=false;hover=invalid=-1;blocked=controls!=null&&controls.Contact.held;
     }
     bool Cancel()
     {
-        bool active=selected>0||cell>=0||placing!=null||drag;
-        ReleasePointer();placing=null;cell=hover=-1;selected=0;return active;
+        bool active=selected>0||cell>=0||placing!=null||drag||invalid>=0;
+        ReleasePointer();placing=null;cell=-1;selected=0;return active;
+    }
+    string BlockReason(int c)
+    {
+        if(game.TowerAt(c)!=null)return L("该位置已有防御塔","A tower already occupies this tile");
+        if(c==terrain.Start)return L("怪物入口不能建塔","Cannot build on the entrance");
+        if(c==terrain.End)return L("终点不能建塔","Cannot build on the exit");
+        if(terrain.Tile(c)=='#')return L("这里有障碍物","An obstacle blocks this tile");
+        if(terrain.Tile(c)!='.')return L("此格不可建造","Reserved tile");
+        return L("须保留入口至出口的通路","Leave a path to the exit");
     }
     void Invalid(int c)
     {
-        invalid=c;flashUntil=Time.unscaledTime+2;
-        Toast(terrain.Tile(c)!='.'||game.TowerAt(c)!=null?L("此格不可建造","Occupied or reserved"):L("须保留入口至出口的通路","Leave a path to the exit"));
+        invalid=placing==null?c:-1;flashUntil=Time.unscaledTime+BattleHud.FlashSeconds;
+        controls.Audio.Play(FTProject.SoundCue.TowerBuildFail);
+        Toast(BlockReason(c));
     }
     void Place(int c,string kind,bool dragging)
     {
-        if(game.Preview(c)==null){Invalid(c);if(dragging)Cancel();return;}
-        Send("build",g=>g.Build(c,kind),()=>{arrivals.Add(game.TowerAt(c));Cancel();controls.Audio.Play(FTProject.SoundCue.TowerBuild);});
+        if(!EditingField || c<0 || !run.loadout.Contains(kind))return;
+        if(game.Preview(c)==null){if(dragging)Cancel();Invalid(c);return;}
+        int missing=game.Price(kind)-run.gold;
+        if(missing>0)
+        {
+            if(dragging)Cancel();
+            controls.Audio.Play(FTProject.SoundCue.TowerBuildFail);
+            Toast(L("金币不足，还差 ","Gold needed: ")+missing);
+            return;
+        }
+        Send("build",g=>g.Build(c,kind),()=>
+        {
+            arrivals.Add(game.TowerAt(c));
+            Cancel();
+            notice=null;
+            controls.Audio.Play(FTProject.SoundCue.TowerBuild);
+        });
     }
     bool OverHud(Vector2 raw)
     {
         var pt=Logical(raw);
-        bool warning=run.wave==10||run.wave==5||run.wave==8&&run.risk;
-        return controls.OverUI(raw)||warning&&new Rect(363,101,668,67).Contains(pt)||
-            noticeUntil>Time.unscaledTime&&new Rect(300,608,840,75).Contains(pt);
+        return controls.OverUI(raw) || (run.wave==10 && new Rect(365,105,663,61).Contains(pt)) ||
+            (run.wave==5||run.wave==8&&run.risk) && new Rect(380,110,628,48).Contains(pt);
     }
     void Pointer()
     {
+        if(invalid>=0 && Time.unscaledTime>=flashUntil)invalid=-1;
         if(terrain!=game.map||run.phase=="reveal")return;
         var input=controls.Contact;
-        bool ui=OverHud(input.position);
+        bool ui=OverHud(input.position) || input.count>1 && OverHud(Input.GetTouch(1).position);
         if(controls.Navigate(ref center,ref zoom,ui,placing!=null||cell>=0,drag))
         {
-            pressed=false;consumed=true;return;
+            pressed=false;hover=-1;consumed=true;return;
         }
-        if(!input.valid)return;
+        if(drag && !input.held && !input.up){Cancel();return;}
+        if(!input.valid){hover=-1;return;}
         if(blocked){if(!input.held)blocked=false;return;}
         SinglePointer(input,ui);
     }
@@ -72,10 +95,11 @@ public sealed partial class ExpeditionView : MonoBehaviour
         if(input.down)
         {
             consumed=false;
-            if(ui)return;
+            if(ui){pressed=false;return;}
             if(cell>=0){Cancel();consumed=true;return;}
-            press=raw;pressed=true;drag=false;
+            invalid=-1;pressCell=hover;press=raw;pressed=true;drag=false;
         }
+        if(pressed&&!drag&&(ui||hover!=pressCell||!BattleContact.IsTap(raw,press)))pressed=false;
         if(!pressed||!input.up)return;
         pressed=false;
         if(drag)
@@ -84,13 +108,20 @@ public sealed partial class ExpeditionView : MonoBehaviour
             if(hover<0)Cancel();else Place(hover,placing,true);
             return;
         }
-        if(hover<0||!BattleContact.IsTap(raw,press)||Pick(press)<0)return;
+        if(hover<0)return;
         int hit=hover;
         var tower=game.TowerAt(hit);
-        if(tower!=null){placing=null;selected=tower.id;cell=hit;ranges=true;return;}
+        if(tower!=null)
+        {
+            if(placing!=null)Toast(BlockReason(hit));
+            placing=null;selected=tower.id;cell=hit;ranges=true;
+            controls.Audio.Play(FTProject.SoundCue.TowerSelect);
+            return;
+        }
         if(!game.Editable)return;
         if(placing!=null){Place(hit,placing,false);return;}
-        if(game.Preview(hit)==null){Invalid(hit);return;}
+        if(Candidate(hit)==null){Invalid(hit);return;}
+        controls.Audio.Play(FTProject.SoundCue.UiClick);
         cell=hit;
     }
     string Wallet()=>L("生命 ","HP ")+run.life+"/"+run.maxLife+L("   建造金 ","   Gold ")+run.gold;
@@ -107,7 +138,6 @@ public sealed partial class ExpeditionView : MonoBehaviour
         if(id==null)return side+(run.phase=="reveal"&&tower?L("待选择","Choose one"):L("无临时状态","No modifier"));
         return side+(id[1]=='P'?"↑ ":"↓ ")+Title(id);
     }
-    string Status(string id,bool tower)=>CompactStatus(id,tower)+(id==null?"":"   "+WaveDescription(id));
     void StartWave()
     {
         if(run.towers.All(t=>t.Mode==FTProject.AttackMode.Glue))Push(42);
@@ -116,8 +146,6 @@ public sealed partial class ExpeditionView : MonoBehaviour
     void BattleUI()
     {
         if(page==42){if(Confirm(L("没有输出塔","No damage towers"),L("仍要开波吗？","Start anyway?")))Flow("start",g=>g.Begin());return;}
-        if(page==11){Forecast();return;}
-        if(page==55){WavePanel();return;}
         CombatLabels();
         if(run.phase=="reveal")
         {
@@ -129,51 +157,6 @@ public sealed partial class ExpeditionView : MonoBehaviour
             return;
         }
         Threat();
-        if(placing!=null||cell>=0&&selected==0)
-        {
-            var path=game.Preview(placing==null?cell:hover);
-            if(path!=null)Panel(525,612,390,50,L("地面路线 ","Path ")+(path.Count-1)+"  Δ "+(path.Count-run.path.Count),21);
-        }
-    }
-    int AirCount=>game.Row.counts[4]+(run.chapter==2?game.Row.counts[6]:0);
-    string Counts()
-    {
-        var row=game.Row;
-        int airCount=AirCount;
-        return L("地面 ","Ground ")+(row.total-airCount+(run.wave==8&&run.risk?1:0))+L("  飞行 ","   Air ")+airCount;
-    }
-    void Forecast()
-    {
-        if(Window(L("来袭情报","Wave intel"),909,611))return;
-        Left(330,196,562,48,StageName(game.map)+"    "+L("第 ","Wave ")+run.wave+L(" 波",""),26,0x502d13,true);
-        Tag(new Rect(865,198,243,42),Counts());
-        var roles=Enumerable.Range(0,7).Where(i=>game.Row.counts[i]>0||i==5&&run.wave==8&&run.risk).ToArray();
-        float tile=772f/Max(1,roles.Length);
-        for(int j=0;j<roles.Length;j++)
-        {
-            int i=roles[j],k=i==6?5+run.chapter:i,count=game.Row.counts[i]+(i==5&&run.wave==8&&run.risk?1:0);
-            float x=334+j*tile;
-            Portrait(new Rect(x+tile*.5f-45,243,90,90),book.units[k].model,true);
-            Txt(x,331,tile,41,UnitName(k)+" ×"+count,19,0x492812,TextAnchor.MiddleCenter,true);
-        }
-        string text=Counts()+"    "+run.wave+"/10   "+ModifierTiming()+"\n"+
-            Status(game.TowerModifier,true)+"\n"+Status(game.EnemyModifier,false)+"\n";
-        for(int i=0;i<7;i++)
-        {
-            int n=game.Row.counts[i]+(i==5&&run.wave==8&&run.risk?1:0);
-            if(n==0)continue;
-            int k=i==6?5+run.chapter:i;
-            text+="\n"+UnitName(k)+" ×"+n+(game.Fighting||run.wave==1?L("    生命 ","    HP "):L("    波间效果前生命 ","    HP before modifiers "))+game.Health(k,false,k==5&&run.wave==8?.8:1)+"    "+L("基础移速 ","Base speed ")+book.units[k].speed;
-            if(i==5)foreach(string id in game.Elite(run.wave))text+="\n"+Title(id)+"   "+Effect(id);
-            if(i==6)text+="\n"+L(book.units[k].phases,Words.Boss(k));
-        }
-        skin.Plate(new Rect(330,380,780,139));
-        ReadText(new Rect(348,396,750,107),L(game.map.hint,MapHint(game.map))+"\n"+text);
-        StatusTags(531);
-        if(Chip(new Rect(332,601,128,56),L("地面线","Ground"),ground))ground=!ground;
-        if(Chip(new Rect(469,601,128,56),L("飞行线","Air"),air))air=!air;
-        if(run.phase=="reveal")ChoiceCountdown(new Rect(605,605,230,48));
-        if(Btn(843,601,265,56,run.phase=="reveal"?L("返回选择","Return to pick"):L("返回棋盘","Back to field"),true,true)){Pop();if(page==55)Pop();}
     }
 }
 }

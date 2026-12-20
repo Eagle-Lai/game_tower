@@ -1,10 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using static System.Math;
-using Newtonsoft.Json;
 using UnityEngine;
-using FTProject.AOT;
 namespace Songfeng
 {
 public sealed partial class ExpeditionView : MonoBehaviour
@@ -27,14 +21,5 @@ public sealed partial class ExpeditionView : MonoBehaviour
         Txt(x+w*.36f,y,w*.64f,53,value,22,0x4c2d19,TextAnchor.MiddleRight,true);
         Fill(new Rect(x,y+53,w,1),Ink(0xd9bd8f));
     }
-    void StatusTags(int y)
-    {
-        for(int i=0;i<2;i++)
-        {
-            string id=i==0?game.TowerModifier:game.EnemyModifier;
-            Tag(new Rect(494+i*231,y,221,41),id==null?CompactStatus(id,i==0):(i==0?L("我方 ","Us "):L("怪物 ","Foe "))+(id[1]=='P'?"↑ ":"↓ ")+Title(id),Bad(id));
-        }
-    }
-
 }
 }

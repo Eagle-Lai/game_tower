@@ -14,7 +14,6 @@ namespace FTProject
         HudView view;
         BattleHud hud;
         CameraController camera;
-        TacticalForgeLayout layout;
         int rows, cols;
         Vector2 origin;
         int infoLevel, infoType, infoGold;
@@ -70,7 +69,7 @@ namespace FTProject
                 camera.FitBoard(rows, cols, cell, BoardGeometry.BoardCenter(rows, cols, cell, origin));
                 view = UIManager.Instance.Open<HudView>(HudView.LogicalName, UILayout.NormalPanel);
                 if (!view) throw new InvalidOperationException("E-HUD");
-                layout = view.GetComponent<TacticalForgeLayout>();
+                var layout = view.GetComponent<TacticalForgeLayout>();
                 view.BindMode(hud);
                 if (layout) layout.Refresh();
             }
@@ -90,10 +89,9 @@ namespace FTProject
         public bool Navigate(ref Vector3 center, ref float zoom, bool overUI, bool placing, bool dragging)
             => stage && camera.NavigateView(ref center, ref zoom, overUI, placing, dragging);
 
-        public void Frame(Vector3 center, float zoom, bool side, bool grid)
+        public void Frame(Vector3 center, float zoom, bool grid)
         {
             if (!stage) return;
-            if (layout) layout.SetBattleSidePanel(side);
             camera.SetView(center, zoom);
             stage.SetBoardView(grid);
             stage.ShowBuildGrid(grid, rows, cols, origin, blocked: hud.blockedCells);
@@ -187,7 +185,6 @@ namespace FTProject
             if (stage && BattleStage.Current == stage) BattleStage.Close();
             BattlePointer.Reset();
             stage = null;
-            layout = null;
             camera = null;
             view = null;
         }

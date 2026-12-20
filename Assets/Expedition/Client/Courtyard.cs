@@ -53,16 +53,43 @@ public sealed partial class ExpeditionView : MonoBehaviour
     }
     Vector3 World(Point p,float h=.045f)=>surface.World((float)p.y,(float)p.x,h);
     int Pick(Vector2 pixel)=>controls.PickCell(pixel);
+    bool EditingField => page==6 && game.Editable && !background && !store.Locked && !controls.Confirming;
+    bool Planning => EditingField && selected==0 && (placing!=null || cell>=0);
+    int PlacementCell => placing==null ? cell : hover;
+
+    // Transactions replace run.path. Hovering reads a separate probe, shared with the length label.
+    List<int> probedRoute, candidate, displayedBoard;
+    int probedCell=-1;
+    bool rerouted;
+    List<int> Candidate(int index)
+    {
+        if(index<0)return null;
+        if(probedCell!=index || probedRoute!=run.path)
+        {
+            probedCell=index;
+            probedRoute=run.path;
+            candidate=game.Preview(index);
+            rerouted=candidate!=null && !candidate.SequenceEqual(probedRoute);
+        }
+        return candidate;
+    }
     void FrameCourt()
     {
-        bool grid=placing!=null||cell>=0&&selected==0||invalid>=0&&Time.unscaledTime<flashUntil;
-        controls.Frame(center,zoom,stack.Contains(55),grid);
+        bool grid=Planning || EditingField && invalid>=0 && Time.unscaledTime<flashUntil;
+        if(grid && displayedBoard!=run.path)
+        {
+            displayedBoard=run.path;
+            var blockedCells=hud.blockedCells=new bool[terrain.height*terrain.width];
+            for(int i=0;i<blockedCells.Length;i++)blockedCells[i]=terrain.Tile(i)!='.';
+            foreach(var tower in run.towers)blockedCells[tower.cell]=true;
+        }
+        controls.Frame(center,zoom,grid);
     }
 
     void Terrain(Map m)
     {
         actors.SetParent(transform,false);
-        surface=controls.Open(hud,m.height,m.width,m.cells,m.Start,m.End,m.Air);
+        surface=controls.Open(hud,m.height,m.width,m.cells,m.Start,m.End,-1);
         actors.SetParent(surface.Root,false);
         terrain=m;zoom=1;center=Vector3.zero;
     }
@@ -73,6 +100,13 @@ public sealed partial class ExpeditionView : MonoBehaviour
         if(f==null)figures[id]=f=pool.Rent(prefab,actors,id<0?ghostInk:null);
         f.Place(pos,size);
         return f;
+    }
+    void PreviewFigure(string kind,Vector3 p)
+    {
+        var ghost=Show(-1,book.Stats(kind).model,p);
+        if(!ghost.Fresh)return;
+        ghost.View.PrepareTower((int)FTProject.TowerRoster.FromCode(kind),1);
+        ghost.Fresh=false;
     }
     void Recycle(int id)
     {
@@ -109,7 +143,7 @@ public sealed partial class ExpeditionView : MonoBehaviour
         bool show=field||FinishingCourt;
         actors.gameObject.SetActive(show);
         controls.Audio.SetState(show&&game.Fighting?FTProject.SoundCue.Battle:FTProject.SoundCue.Prepare,
-            background||field&&(page!=6||quickPause||controls.Confirming));
+            background||field&&TimeHeld);
         // 同一渲染帧可能推进零步或多步。只使用已经完成的步数。
         float artDelta=(float)(stepsThisFrame*FTProject.BattleClock.StepSeconds);
         if(!show)
@@ -128,7 +162,18 @@ public sealed partial class ExpeditionView : MonoBehaviour
             return;
         }
         // Keep the last battlefield behind the result panel just for the landing.
-        if(!field){hud.interactive=hud.showMenu=hud.showSale=hud.showInfo=false;controls.Refresh();return;}
+        if(!field)
+        {
+            hud.interactive=hud.showMenu=hud.showSale=hud.showInfo=false;
+            if(figures.ContainsKey(-1))Recycle(-1);
+            controls.Frame(center,zoom,false);
+            surface.BeginFrame(0);
+            surface.Focus(-1,false,false,0,0);
+            surface.GroundRoute(null,true);
+            surface.EndFrame();
+            controls.Refresh();
+            return;
+        }
         if(terrain!=game.map)Terrain(game.map);
         if(restoreCamera){zoom=restoredZoom;center=restoredCenter;restoreCamera=false;}
         FrameCourt();
@@ -136,29 +181,35 @@ public sealed partial class ExpeditionView : MonoBehaviour
         float vfxDelta=(float)Max(0,effectTime-lastEffectTime);
         lastEffectTime=effectTime;
         surface.BeginFrame(vfxDelta);
-        int focus=placing!=null?hover:cell;
-        bool preview=focus>=0&&selected==0;
-        var path=preview?game.Preview(focus):null;
-        surface.GroundRoute(ground||preview ? path??run.path : null,path!=null);
-        if(air&&AirCount>0)
-        {
-            var a=World(terrain.P(terrain.Air),.105f);var b=World(terrain.P(terrain.End),.105f);
-            int n=Mathf.CeilToInt(Vector3.Distance(a,b)*3);
-            for(int i=0;i<n;i++)Line(Vector3.Lerp(a,b,(float)i/n),Vector3.Lerp(a,b,(i+.54f)/n),.065f,ice);
-        }
-        RouteFlags();
+        bool inspect=selected!=0 && (page==7 || page==8 || EditingField);
+        int focus=Planning ? PlacementCell : inspect ? cell : -1;
+        var path=Planning ? Candidate(focus) : null;
+        surface.GroundRoute(run.path,false);
+        surface.GroundRoute(rerouted ? path : null,true);
+        // 第二章的首领也走飞行路线。
+        if(game.Row.counts[4]>0||run.chapter==2&&game.Row.counts[6]>0)DrawFlightGuide();
         float outerRange=0,innerRange=0;
+        if(Planning && placing!=null && focus<0 && !blocked && controls.Contact.valid &&
+            !OverHud(controls.Contact.position))
+        {
+            // A free pointer outside the grid carries only the model, never a valid target or range.
+            var ray=cam.ScreenPointToRay(controls.Contact.position);
+            if(new Plane(Vector3.up,Vector3.zero).Raycast(ray,out float distance))
+                PreviewFigure(placing,ray.GetPoint(distance));
+        }
         if(focus>=0)
         {
             var p=World(terrain.P(focus),.075f);
             var t=game.Find(selected);
-            if(placing!=null&&game.TowerAt(focus)==null)
+            string kind=placing ?? (hud.hoverSlot>=0 ? Catalog.Kinds[hud.hoverSlot] : null);
+            if(Planning && kind!=null)
             {
-                t=new Tower{kind=placing,p=terrain.P(focus),cell=focus};
-                Show(-1,book.Stats(placing).model,p);
+                t=new Tower{kind=kind,p=terrain.P(focus),cell=focus};
+                PreviewFigure(kind,p);
             }
-            if(t!=null&&(ranges||placing!=null))
+            if(t!=null&&(ranges||Planning))
             {
+                p.y=.104f;
                 float radius=(float)game.Range(t),baseRange=(float)book.Stats(t.kind,t.grade).radiusCells;
                 outerRange=radius;
                 if(Abs(radius-baseRange)>.01f)Circle(p,baseRange,gold,true);
@@ -171,7 +222,8 @@ public sealed partial class ExpeditionView : MonoBehaviour
             }
         }
         surface.Focus(focus,selected!=0,path!=null,outerRange,innerRange);
-        if(invalid>=0&&Time.unscaledTime<flashUntil)Circle(World(terrain.P(invalid)),.5f,Color.red);
+        if(EditingField && focus<0 && invalid>=0 && Time.unscaledTime<flashUntil)
+            surface.Focus(invalid,false,false,0,0);
         foreach(var t in run.towers)
         {
             var p=World(t.p,0);

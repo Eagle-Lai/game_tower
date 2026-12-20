@@ -22,11 +22,14 @@ public sealed partial class ExpeditionView : MonoBehaviour
     readonly List<int> stack=new List<int>{2};
     int page=>stack[stack.Count-1];
     bool Field=>run!=null&&run.map!=null&&game.map!=null&&stack[0]==6;
+    // 详情、出售确认与经典战役一致，只遮挡输入。其他页面各自持有临时停表。
+    bool OnBattlePage=>page==6||page==7||page==8;
+    bool TimeHeld=>quickPause||!OnBattlePage||background||controls.Confirming||store.Locked;
     int difficulty=1,landmark=1,talent=5,chosenRoute,tab,index,historyIndex,reviewIndex,practiceIndex;
     string fatal,notice,search="",detail,practiceMap;
     string Talent=>Catalog.Talents[talent-5];
     readonly List<string> choices=new List<string>{"GA","GL","FL"};
-    bool background,effects,ground=true,air=true,ranges=true;
+    bool background,effects,ranges=true;
     readonly FTProject.BattleClock battleClock=new FTProject.BattleClock();
     WaveDraft timedChoice;
     int stepsThisFrame;
@@ -95,13 +98,18 @@ public sealed partial class ExpeditionView : MonoBehaviour
         battleClock.Reset();zoom=1;center=Vector3.zero;restoreCamera=false;
         store=main;practiceMap=null;Root(2);
     }
-    void Toast(string msg){notice=msg;noticeUntil=Time.unscaledTime+2.4f;}
-    void Root(int id){quickPause=false;stack.Clear();stack.Add(id);Cancel();}
-    void Push(int id){if(id==51||id==11||id==31||id==45)reading=Vector2.zero;stack.Add(id);ReleasePointer();}
+    void Toast(string msg){notice=msg;noticeUntil=Time.unscaledTime+BattleHud.NoticeSeconds;}
+    void Root(int id)
+    {
+        // 出售、选词条和回退波次都可能重建同一战场的页面栈。
+        if(id!=6||stack[0]!=6)quickPause=false;
+        stack.Clear();stack.Add(id);Cancel();notice=null;
+    }
+    void Push(int id){if(id==51||id==31||id==45)reading=Vector2.zero;stack.Add(id);ReleasePointer();}
     void Pop(){if(stack.Count>1)stack.RemoveAt(stack.Count-1);ReleasePointer();}
     void Pause()
     {
-        quickPause=false;Cancel();Push(24);
+        timedChoice=null;battleClock.ClearPendingSteps();Push(24);
     }
     void Back()
     {
@@ -121,7 +129,7 @@ public sealed partial class ExpeditionView : MonoBehaviour
             case 3:if(practiceMap!=null)Root(35);else {SaveDraft();Lobby();}break;
             case 4:Root(3);Focus(talent);break;
             case 5:if(run.chapter==1)Root(4);else Pause();break;
-            case 6:if(!Cancel())Pause();break;
+            case 6:if(run.phase=="reveal"||!Cancel())Pause();break;
             case 22:Pause();break;
             case 35:if(practiceHistory)Root(34);else Lobby();break;
             default:Lobby();break;
@@ -129,7 +137,6 @@ public sealed partial class ExpeditionView : MonoBehaviour
     }
     void Bind(bool restoring=false)
     {
-        
         if(run==null)
         {
             battleClock.Reset();
@@ -141,7 +148,16 @@ public sealed partial class ExpeditionView : MonoBehaviour
             chosenRoute=0;Root(5);return;
         }
         if(run.phase=="chapter"){Root(22);return;}
-        Root(6);
+        if(!restoring && Field && terrain==game.map)
+        {
+            // Wave choices temporarily own the field. Never carry a pending release across them.
+            stack.Clear();stack.Add(6);
+            ReleasePointer();hover=invalid=-1;
+            if(selected>0 && game.Find(selected)?.cell!=cell ||
+                selected==0 && cell>=0 && game.Preview(cell)==null ||
+                placing!=null && (!run.loadout.Contains(placing)||game.Price(placing)>run.gold))Cancel();
+        }
+        else Root(6);
         if(game.Fighting&&restoring)Pause();
     }
     static bool Bad(string id)=>id!=null&&(id.StartsWith("TN")||id.StartsWith("MP"));
@@ -156,7 +172,12 @@ public sealed partial class ExpeditionView : MonoBehaviour
             }
             if(store.Locked){afterSave=then;Push(28);}
         }
-        catch(Exception e){Toast(ErrorText(e.Message));}
+        catch(Exception e)
+        {
+            if(name=="build"||name=="upgrade"||name=="sell")
+                controls.Audio.Play(FTProject.SoundCue.UiInvalid);
+            Toast(ErrorText(e.Message));
+        }
     }
     void Flow(string name,Action<Game> act)
     {
@@ -176,7 +197,7 @@ public sealed partial class ExpeditionView : MonoBehaviour
         timedChoice=null;
         ReleasePointer();placing=null;hover=-1;if(selected==0)cell=-1;
         if(game==null||fatal!=null||store.Locked)return;
-        if(page==6&&game.Fighting)Pause();
+        if(OnBattlePage&&game.Fighting)Pause();
         SaveDraft();store.Save(Capture());if(store.Locked)Push(28);
     }
     void OnApplicationFocus(bool value){background=!value;if(!value)Suspend();}
@@ -184,8 +205,8 @@ public sealed partial class ExpeditionView : MonoBehaviour
     void OnApplicationQuit(){if(store!=null&&!store.Locked&&fatal==null){SaveDraft();store.Save(Capture());}}
     bool UpdateWaveChoice()
     {
-        // 波情和来袭情报沿用同一份倒计时。暂停、后台和读档后的首帧不补算间隔。
-        var draft=!quickPause&&Field&&run.phase=="reveal"&&(page==6||page==55||page==11)?run.draft:null;
+        // 波间选择按真实时间倒数，暂停、后台和读档后的首帧不补算间隔。
+        var draft=!quickPause&&Field&&page==6&&run.phase=="reveal"?run.draft:null;
         double elapsed=draft==timedChoice?Time.unscaledDeltaTime:0;
         timedChoice=draft;
         if(draft==null||!game.AdvanceWaveChoice(elapsed))return false;
@@ -203,15 +224,10 @@ public sealed partial class ExpeditionView : MonoBehaviour
     void Update()
     {
         stepsThisFrame=0;
+        if(!background && Field)captionTime+=Time.unscaledDeltaTime;
         if(ModePort.Busy||background||controls!=null&&controls.Confirming){timedChoice=null;return;}
-        if(quickPause&&page==6)
-        {
-            timedChoice=null;
-            if(Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.P))quickPause=false;
-            return;
-        }
         UpdateContact();
-        if(Input.GetMouseButtonDown(0)&&contactValid){consumed=false;keyboard=false;activate=false;}
+        if(controls!=null&&controls.Contact.down&&contactValid){consumed=false;keyboard=false;activate=false;}
         if(page!=3&&(page!=6||run?.phase=="reveal")&&navigationPage==page&&navigationCount>0)
         {
             if(Input.GetKeyDown(KeyCode.Tab))
@@ -226,7 +242,6 @@ public sealed partial class ExpeditionView : MonoBehaviour
         else activate=false;
         try
         {
-            if(fatal==null&&!store.Locked&&page==6&&Input.GetKeyDown(KeyCode.P)){TogglePause();return;}
             if(fatal==null&&!store.Locked&&UpdateWaveChoice())return;
             if(Input.GetKeyDown(KeyCode.Escape)||Input.GetMouseButtonDown(1))
             {if(Input.compositionString.Length==0&&(TouchScreenKeyboard.visible==false))Back();return;}
@@ -234,13 +249,12 @@ public sealed partial class ExpeditionView : MonoBehaviour
             if(store.Locked){if(page!=28&&page!=49&&Input.GetMouseButtonDown(0))Push(28);return;}
             if(FinishingCourt)effectTime+=Time.unscaledDeltaTime;
             if(page==3)ScrollInput();
-            if(page==6)
+            if(page==6)Pointer();
+            if(Field&&OnBattlePage)
             {
-                Pointer();
-                if(page!=6||store.Locked)return;
-                // 一帧只推进一次可读信息。倍率只参与下方战斗步数的计算。
+                // 指针和可读提示在暂停时仍工作，怪物、子弹和冷却只消耗战斗步数。
                 float realDelta=Time.unscaledDeltaTime;
-                captionTime+=realDelta;
+                if(TimeHeld||resumedFrame==Time.frameCount)return;
                 if(!game.Fighting)
                 {
                     effectTime+=realDelta;
@@ -291,7 +305,14 @@ public sealed partial class ExpeditionView : MonoBehaviour
     bool behindDialog;
     bool Hit(Rect r,bool enabled=true)
     {
-        if(quickPause&&page==6||behindDialog||!contactValid&&Event.current.isMouse||!enabled||ModePort.Busy||store!=null&&store.Locked&&page!=28&&page!=49)return false;
+        if(controls!=null&&controls.Confirming || behindDialog || !enabled || ModePort.Busy ||
+            store!=null&&store.Locked&&page!=28&&page!=49)return false;
+        if(Event.current.isMouse && (!contactValid || Event.current.button!=0))
+        {
+            if(!contactValid)GUIUtility.hotControl=0;
+            return false;
+        }
+        if(page==6 && Event.current.isMouse && controls.OverUI(controls.Contact.position))return false;
         if(page==6&&consumed&&Event.current.isMouse)return false;
         int order=navigationIndex++;
         bool focus=keyboard&&focused.TryGetValue(page,out var n)&&n==order;
@@ -349,14 +370,14 @@ public sealed partial class ExpeditionView : MonoBehaviour
             GUI.matrix=oldMatrix;
             return;
         }
-        if(page!=2&&page!=3&&(!Field||page!=6&&page!=7&&page!=55))Fill(new Rect(-1200,-800,3840,2410),new Color(.012f,.062f,.065f,.55f));
+        if(page!=2&&page!=3&&(!Field||page!=6&&page!=7))Fill(new Rect(-1200,-800,3840,2410),new Color(.012f,.062f,.065f,.55f));
         if(fatal!=null)
         {
             Panel(280,210,880,270,L("远征暂不可用，原件已保留","Expedition unavailable. Original data retained.")+"\n"+ErrorText(fatal));
             if(Btn(300,510,400,78,L("重试","Retry")))ModePort.Visit?.Invoke("Expedition",null);
             if(Btn(730,510,400,78,L("首页","Modes")))Home();
         }
-        else if(page==6||page==7||page==8||page==11||page==42||page==55)BattleUI();
+        else if(OnBattlePage||page==42)BattleUI();
         else if(page==56)PauseDialog();
         else if(page==22)ChapterSummary();
         else if(page<=5)StartUI();
@@ -367,7 +388,8 @@ public sealed partial class ExpeditionView : MonoBehaviour
             skin.Back(back,L("← 返回","← Back"));
             if(Hit(back))Back();
         }
-        if(noticeUntil>Time.unscaledTime)Panel(300,608,840,75,notice,22);
+        if(notice!=null&&noticeUntil>Time.unscaledTime && (!Field || page==6 && run.phase!="reveal"))
+            Panel(300,608,840,54,notice,21);
         if(ModePort.Error!=null)Panel(300,100,840,70,ErrorText(ModePort.Error),20);
         if(ModePort.Busy)Fill(new Rect(-1000,-800,3500,2400),new Color(0,0,0,.5f));
         if(Event.current.type==EventType.Repaint&&page==drawingPage)

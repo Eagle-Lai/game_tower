@@ -32,8 +32,8 @@ namespace FTProject.AOT
         public float speed;
         public bool finished;
         public bool running, paused, canStart, canRestart, canPrevious, interactive;
-        public string startLabel, primaryLabel, secondaryLabel, utilityLabel;
-        public Action start, cycleSpeed, pause, menu, restart, previous, primary, secondary, utility;
+        public string startLabel, primaryLabel;
+        public Action start, cycleSpeed, pause, menu, restart, previous, primary;
         public readonly string[] prices = new string[TowerCount];
         public readonly bool[] available = new bool[TowerCount];
         public Action<int, bool> tower;
@@ -168,7 +168,7 @@ namespace FTProject.AOT
         int PickCell(Vector2 pixel);
         bool Navigate(ref Vector3 center, ref float zoom, bool overUI, bool placing, bool dragging);
         IBattleSurface Open(BattleHud hud, int rows, int cols, string[] tiles, int entry, int exit, int air);
-        void Frame(Vector3 center, float zoom, bool side, bool grid);
+        void Frame(Vector3 center, float zoom, bool grid);
         void Refresh();
         bool OverUI(Vector2 pixel);
         bool OverPrimary(Vector2 pixel);

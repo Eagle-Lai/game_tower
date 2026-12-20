@@ -1,48 +1,10 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using static System.Math;
-using Newtonsoft.Json;
 using UnityEngine;
 using FTProject.AOT;
 namespace Songfeng
 {
 public sealed partial class ExpeditionView : MonoBehaviour
 {
-    void WavePanel()
-    {
-        skin.Plate(new Rect(1066,108,347,491));
-        Left(1092,128,135,55,L("波前研判","Wave intel"),25,0x442913,true);
-        if(Link(new Rect(1223,128,78,55),L("情报 ›","More ›")))Push(11);
-        if(Chip(new Rect(1351,131,44,49),"×")){Pop();return;}
-        Left(1092,181,203,45,Counts(),19,0x573817,true);
-        Tag(new Rect(1294,185,98,36),L("共 ","Total ")+(game.Row.total+(run.wave==8&&run.risk?1:0))+L(" 只",""));
-        for(int i=0;i<2;i++)
-        {
-            string id=i==0?game.TowerModifier:game.EnemyModifier;bool risk=Bad(id);
-            float y=235+i*122;
-            skin.Box(new Rect(1088,y,302,112),risk?0xd29462:0x79b7a0,risk?0xffe5cb:0xedf7dd,risk?0xffddbf:0xdcead2,14);
-            Left(1102,y+6,174,30,i==0?L("我方防御塔","Our towers"):L("来袭怪物","Enemies"),20,0x4d2b17,true);
-            Tag(new Rect(1277,y+6,100,30),id==null?"—":ModifierSign(id),risk);
-            Left(1102,y+37,276,30,id==null?(run.phase=="reveal"?L("待选择","Choose one"):L("无临时状态","No modifier")):Title(id)+"   "+(risk?L("增加压力","Risk"):L("利于防守","Helpful")),18,risk?0x962f1a:0x014a40,true);
-            if(id!=null)Left(1102,y+65,276,44,Effect(id),18,risk?0x962f1a:0x014a40,true);
-        }
-        Txt(1089,476,302,43,ModifierTiming(),17);
-        if(Chip(new Rect(1104,527,126,51),L("地面线","Ground"),ground))ground=!ground;
-        if(Chip(new Rect(1246,527,126,51),L("飞行线","Air"),air))air=!air;
-        if(run.phase=="reveal")
-        {
-            ChoiceCountdown(new Rect(1075,615,328,49));
-            if(Btn(1095,665,280,58,L("返回选择","Return to pick"),true,true))Pop();
-            return;
-        }
-        if(!game.Fighting&&Btn(1095,618,280,58,L("开始第 ","Start ")+run.wave+L(" 波",""),game.Editable&&!quickPause,true)){Pop();StartWave();}
-    }
-    string ModifierTiming()
-    {
-        if(run.wave==1)return L("首波无临时效果","No modifiers on wave 1");
-        return game.Fighting?L("持续至本波结束","Until wave end"):L("开波生效，仅持续一波","Applies for one wave at wave start");
-    }
     string ModifierSign(string id)=>id[1]=='P'?L("↑ 增益","↑ Buff"):L("↓ 减益","↓ Debuff");
     void ChoiceCountdown(Rect box)
     {
@@ -97,8 +59,11 @@ public sealed partial class ExpeditionView : MonoBehaviour
         if(run.wave!=10)
         {
             if(run.wave==5||run.wave==8&&run.risk)
-                if(Btn(380,110,628,48,
-                    L("精英  ·  ","Elite  ·  ")+Affix(game.Elite(run.wave)),true,false,21))Push(11);
+            {
+                var banner=new Rect(380,110,628,48);
+                skin.Card(banner);
+                Label(banner,L("精英  ·  ","Elite  ·  ")+Affix(game.Elite(run.wave)),21,gold);
+            }
             return;
         }
         var r=new Rect(365,105,663,61);
@@ -126,7 +91,6 @@ public sealed partial class ExpeditionView : MonoBehaviour
             Fill(new Rect(391,148,610*(float)(boss.shield/boss.max),5),ice);
             foreach(var pct in book.units[role].thresholds)Fill(new Rect(391+610*(float)pct,134,3,16),paper);
         }
-        if(Hit(r))Push(11);
     }
     Vector2 reading;
     float readingLimit;

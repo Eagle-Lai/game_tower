@@ -24,8 +24,7 @@ public sealed partial class ExpeditionView : MonoBehaviour
             }
         }
         public int[] pages;
-        public bool displaySaved,ground,air,ranges,keyboard;
-        public float readingY;
+        public bool displaySaved,ranges,keyboard,manualPause;
         public Dictionary<int,int> focused;
         public float offset,zoom,x,z;
         public List<string> towers;
@@ -34,7 +33,7 @@ public sealed partial class ExpeditionView : MonoBehaviour
     static bool CanResumeOverlay(int root,int overlay)
     {
         if(overlay==36||overlay==27||overlay==24)return true;
-        return root==6&&(overlay==7||overlay==8||overlay==11||overlay==42||overlay==55);
+        return root==6&&(overlay==7||overlay==8||overlay==42);
     }
     void CleanSavedView()
     {
@@ -62,8 +61,8 @@ public sealed partial class ExpeditionView : MonoBehaviour
         difficulty=difficulty,talentId=stack[0]==3||stack[0]==4?Talent:run?.talent,landmark=landmark,offset=offset,
         towers=stack[0]==3||stack[0]==4?choices:run?.loadout,
         runId=run?.id,phase=run?.phase,route=run?.routes.ElementAtOrDefault(chosenRoute)?.map,
-        pages=stack.ToArray(),speed=battleClock.Speed,selected=selected,cell=cell,
-        displaySaved=true,ground=ground,air=air,ranges=ranges,readingY=reading.y,
+        pages=stack.ToArray(),speed=battleClock.Speed,selected=selected,cell=cell,manualPause=quickPause,
+        displaySaved=true,ranges=ranges,
         keyboard=keyboard,focused=focused.Where(pair=>stack.Contains(pair.Key)).ToDictionary(p=>p.Key,p=>p.Value),
         zoom=zoom,x=center.x,z=center.z};
     void SaveDraft()
@@ -112,7 +111,7 @@ public sealed partial class ExpeditionView : MonoBehaviour
             if(s.runId!=run.id||s.phase!=run.phase||s.pages.Length==0)return;
             if(s.displaySaved)
             {
-                ground=s.ground;air=s.air;ranges=s.ranges;
+                ranges=s.ranges;
                 focused.Clear();
                 if(s.focused!=null)foreach(var pair in s.focused)focused[pair.Key]=Max(0,pair.Value);
                 keyboard=s.keyboard;
@@ -124,6 +123,7 @@ public sealed partial class ExpeditionView : MonoBehaviour
             battleClock.Reset(s.speed);
             if(stack[0]==6)
             {
+                quickPause=s.manualPause;
                 restoreCamera=true;restoredZoom=s.zoom;restoredCenter=new Vector3(s.x,0,s.z);
                 if(s.selected>0&&game.Find(s.selected)?.cell==s.cell){selected=s.selected;cell=s.cell;}
                 else if(s.cell>=0&&game.Editable&&game.Preview(s.cell)!=null)cell=s.cell;
@@ -138,14 +138,8 @@ public sealed partial class ExpeditionView : MonoBehaviour
                     if(s.pages.Contains(8))Push(8);
                     Push(24);
                 }
-                else
-                {
-                    if(page!=24)Push(24);
-                    if(s.pages.Contains(55))Push(55);
-                }
+                else if(page!=24)Push(24);
                 if(s.pages.Contains(36))Push(36);
-                else if(s.pages.Contains(11))OpenReading(11);
-                if(page==11)reading.y=Max(0,s.readingY);
                 return;
             }
             foreach(int overlay in s.pages.Skip(1))
@@ -154,7 +148,6 @@ public sealed partial class ExpeditionView : MonoBehaviour
                 if((overlay==7||overlay==8)&&(selected<=0||game.Find(selected)==null))return;
                 Push(overlay);
             }
-            if(page==11)reading.y=Max(0,s.readingY);
         }
         catch{Bind(true);}
     }
