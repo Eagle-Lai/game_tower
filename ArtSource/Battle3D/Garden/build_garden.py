@@ -10,6 +10,9 @@ import maya.standalone
 
 HERE=Path(__file__).resolve().parent
 PROJECT=HERE.parents[2]
+unity_root = Path('D:/U/game_tower')
+if unity_root.is_dir() and (unity_root/'ArtSource/Battle3D/Garden').resolve() == HERE:
+    PROJECT = unity_root
 ART=PROJECT/'Assets/Art/Battle3D/Garden'
 
 

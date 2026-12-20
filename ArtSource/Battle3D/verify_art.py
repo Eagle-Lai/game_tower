@@ -2,6 +2,10 @@
 import csv,hashlib,io,json,re,sys
 from pathlib import Path
 art=Path(__file__).resolve().parent
+# Keep Unity-relative paths when Battle3D is mounted through a junction.
+mounted_art = Path('D:/U/game_tower/ArtSource/Battle3D')
+if mounted_art.is_dir() and mounted_art.resolve() == art:
+    art = mounted_art
 repo=art.parents[1]
 progress=repo/'.battle3d-progress'
 def digest(path): return hashlib.sha256(path.read_bytes()).hexdigest()

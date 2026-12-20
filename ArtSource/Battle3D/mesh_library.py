@@ -4,6 +4,9 @@ from pathlib import Path
 import hashlib, json, os, struct,zlib,sys
 OUT=Path(__file__).resolve().parent
 PROJECT=OUT.parents[1]
+unity_root = Path('D:/U/game_tower')
+if unity_root.is_dir() and (unity_root/'ArtSource/Battle3D').resolve() == OUT:
+    PROJECT = unity_root
 def write(name,data):
     if (PROJECT/'.battle3d-progress/control.json').exists():
         c=json.loads((PROJECT/'.battle3d-progress/control.json').read_text('utf-8-sig'))
