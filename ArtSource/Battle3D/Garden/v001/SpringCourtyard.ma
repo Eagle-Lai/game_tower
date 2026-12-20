@@ -123658,7 +123658,7 @@ createNode materialInfo -n "materialInfo2";
 	rename -uid "3CA116F6-448D-236C-C9AE-879E11A11C91";
 createNode file -n "LivingGreenAlbedo";
 	rename -uid "15D70F6E-4180-8496-D5F9-8BA4F60286BC";
-	setAttr ".ftn" -type "string" "C:/Users/78296/Downloads/_project/game_tower/Assets/Art/Battle3D/Garden/GardenLeaves.png";
+	setAttr ".ftn" -type "string" "D:/U/game_tower/Assets/Art/Battle3D/Garden/GardenLeaves.png";
 	setAttr ".cs" -type "string" "Raw";
 	setAttr ".ifr" yes;
 createNode lambert -n "SpringLawn";
@@ -123674,7 +123674,7 @@ createNode materialInfo -n "materialInfo3";
 	rename -uid "01ADBE5A-426F-3224-D01E-E2B14397F69F";
 createNode file -n "SpringLawnAlbedo";
 	rename -uid "6EAF61D3-4BB2-E710-BCEA-D7932DA5B8ED";
-	setAttr ".ftn" -type "string" "C:/Users/78296/Downloads/_project/game_tower/Assets/Art/Battle3D/Garden/GardenGrass.png";
+	setAttr ".ftn" -type "string" "D:/U/game_tower/Assets/Art/Battle3D/Garden/GardenGrass.png";
 	setAttr ".cs" -type "string" "Raw";
 	setAttr ".ifr" yes;
 createNode place2dTexture -n "MeadowTiling";
@@ -124299,6 +124299,6 @@ connectAttr "SpringLawnAlbedo.msg" ":defaultTextureList1.tx" -na;
 connectAttr "ShadowFalloff.msg" ":defaultTextureList1.tx" -na;
 connectAttr "GardenSun.iog" ":defaultLightSet.dsm" -na;
 dataStructure -fmt "raw" -as "name=externalContentTable:string=node:string=key:string=upath:uint32=upathcrc:string=rpath:string=roles";
-applyMetadata -fmt "raw" -v "channel\nname externalContentTable\nstream\nname v1.0\nindexType numeric\nstructure externalContentTable\n0\n\"|GardenSun|GardenSunShape\" \"dmapName\" \"深度贴图\" 2091860488 \"\" \"sourceImages\"\n1\n\"LivingGreenAlbedo\" \"fileTextureName\" \"C:/Users/78296/Downloads/_project/game_tower/Assets/Art/Battle3D/Garden/GardenLeaves.png\" 1836345828 \"C:/Users/78296/Downloads/_project/game_tower/Assets/Art/Battle3D/Garden/GardenLeaves.png\" \"sourceImages\"\n2\n\"SpringLawnAlbedo\" \"fileTextureName\" \"C:/Users/78296/Downloads/_project/game_tower/Assets/Art/Battle3D/Garden/GardenGrass.png\" 528054676 \"C:/Users/78296/Downloads/_project/game_tower/Assets/Art/Battle3D/Garden/GardenGrass.png\" \"sourceImages\"\nendStream\nendChannel\nendAssociations\n" 
+applyMetadata -fmt "raw" -v "channel\nname externalContentTable\nstream\nname v1.0\nindexType numeric\nstructure externalContentTable\n0\n\"|GardenSun|GardenSunShape\" \"dmapName\" \"深度贴图\" 2091860488 \"\" \"sourceImages\"\n1\n\"LivingGreenAlbedo\" \"fileTextureName\" \"D:/U/game_tower/Assets/Art/Battle3D/Garden/GardenLeaves.png\" 1836345828 \"D:/U/game_tower/Assets/Art/Battle3D/Garden/GardenLeaves.png\" \"sourceImages\"\n2\n\"SpringLawnAlbedo\" \"fileTextureName\" \"D:/U/game_tower/Assets/Art/Battle3D/Garden/GardenGrass.png\" 528054676 \"D:/U/game_tower/Assets/Art/Battle3D/Garden/GardenGrass.png\" \"sourceImages\"\nendStream\nendChannel\nendAssociations\n" 
 		-scn;
 // End of SpringCourtyard.ma
