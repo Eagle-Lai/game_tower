@@ -7,7 +7,7 @@
   "runId": "63bae324-b9d1-4a76-aa05-27e179718960",
   "testMode": "editmode",
   "testsToRun": 0,
-  "resultsPath": "C:\\Users\\78296\\Downloads\\_project\\game_tower\\.battle3d-progress\\baseline.xml",
+  "resultsPath": "D:\\U\\game_tower\\.battle3d-progress\\baseline.xml",
   "note": "Running every editmode test the filters select (exact count available in getResults after the run starts).",
   "hint": "Use unity.test.getResults with this runId to check status and get results."
 }

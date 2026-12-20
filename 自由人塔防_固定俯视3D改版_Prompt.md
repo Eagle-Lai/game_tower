@@ -64,7 +64,7 @@
 
 ### 2　第 0 阶段 · 核对当前工程并建立对照
 
-1. 工作目录应为 `C:\Users\78296\Downloads\_project\game_tower`。读适用的 AGENTS.md 和当前 Git 状态。**每次改动前先读取即将修改的文件、节点、Prefab 或场景的最新内容**，包括未提交改动、关联 `.meta` 和编辑器未保存状态。若期间发生变化，重新比对后再改。保留用户已有差异，避免批量重建、重置或清理。优先用工程文件及专用 MCP。确需 computer-use 时先询问用户，获同意后继续，用户明确允许超过 10 秒无响应时自行接管。
+1. 工作目录应为 `D:\U\game_tower`。读适用的 AGENTS.md 和当前 Git 状态。**每次改动前先读取即将修改的文件、节点、Prefab 或场景的最新内容**，包括未提交改动、关联 `.meta` 和编辑器未保存状态。若期间发生变化，重新比对后再改。保留用户已有差异，避免批量重建、重置或清理。优先用工程文件及专用 MCP。确需 computer-use 时先询问用户，获同意后继续，用户明确允许超过 10 秒无响应时自行接管。
 2. Unity MCP 调用 `unity_bridge_ping`、`unity_bridge_mainthread_ping`、`unity_editor_get_state`、`unity_scene_list`、`unity_hierarchy_list`、`unity_console_logs`。必要时通过只读 `unity_eval` 查询 `Application.dataPath`、当前构建目标和脚本宏。编译或重载时等待恢复。确认实例路径，检查场景是否有未保存内容。保留用户场景与当前工作状态。
 3. 逐项核实下表。文中 `Scripts/`、`Editor/`、`Tests/` 都相对 `Assets/`。工程变化时以现行源码、序列化引用、运行结果和配置链为准，先更新清单。不要依据历史品牌手册的工程路径、旧版注释或孤立配置字段改架构。
 
