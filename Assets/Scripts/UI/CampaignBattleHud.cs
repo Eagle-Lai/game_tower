@@ -21,6 +21,7 @@ namespace FTProject
             for (int i = 0; i < prices.Length; i++)
                 prices[i] = Configs.GetTowerByTypeAndLevelSilent(i + 1, 1)?.Prices ?? -1;
 
+            Hud.feedback = text => EventDispatcher.TriggerEvent<string>(EventName.ShowTipEvent, text);
             Hud.start = () => EventDispatcher.TriggerEvent(EventName.StartRoundRequestEvent);
             Hud.cycleSpeed = () => EventDispatcher.TriggerEvent<float>(
                 EventName.GameSpeedChangeRequestEvent, GameClock.NextTier(GameClock.Speed));
@@ -35,6 +36,7 @@ namespace FTProject
             Hud.tower = (index, drag) => EventDispatcher.TriggerEvent<int,int>(
                 drag ? EventName.TowerDragBeginEvent : EventName.BuildTowerRequestEvent, index + 1, 1);
             Hud.build = Build;
+            Hud.previewBuild = slot => TowerPlacement.Instance?.PreviewBuildOption(slot);
             Hud.dismiss = () => TowerPlacement.Instance?.Deselect();
             Hud.upgrade = () => Request(EventName.TowerUpgradeRequestEvent);
             Hud.sell = () => Request(EventName.TowerSellRequestEvent);
@@ -82,6 +84,7 @@ namespace FTProject
             }
             if (TowerManager.Instance.TryBuild(index + 1, 1, cell.Row, cell.Col) != null)
                 placement.ClearGroundFocus();
+            else GameAudio.Play(SoundCue.TowerBuildFail);
         }
 
         internal void WaveCleared() => nextWave = true;
@@ -100,7 +103,8 @@ namespace FTProject
             h.Status(player.Gold, player.Hp, player.MaxHp, flow.CurrentRoundIndex, flow.Level.RoundCount,
                 GameClock.Speed, flow.State == GameFlowState.RoundRunning, GameClock.IsPaused,
                 flow.State == GameFlowState.Preparing, flow.CanRestartCurrentWave, flow.CanRestartPreviousWave);
-            h.interactive = !h.finished;
+            h.interactive = !h.finished && !GameClock.InBackground;
+            if (h.finished) h.showInfo = h.showSale = false;
             string key = h.finished ? (victory ? "Cleared" : "Failed") : h.running ? "In Progress" :
                 countdown > 0 ? "Next Wave ({0})" : nextWave ? "Next Wave" : "Start";
             bool translated = lastLanguage != LanguageManager.Current;
@@ -113,7 +117,14 @@ namespace FTProject
                     : Localization.Get(key) ?? key;
             }
             for (int i = 0; i < prices.Length; ++i)
-                h.Price(i, prices[i], placement && !placement.IsPlacing);
+            {
+                h.Price(i, prices[i], placement);
+            }
+            h.activeSlot = built ? tower.Config.Type - 1 : placement ? placement.ActiveSlot : -1;
+            var path = AStarManager.Instance;
+            h.Preview(path?.CurrentPathLength ?? 0, path?.PreviewPathWorld?.Length ?? 0,
+                placement ? placement.PlacementIssue : null);
+            h.routeChanged = flow.pathArrowView && flow.pathArrowView.VisiblePreviewCount > 0;
             h.Selection(cell != null, built, true, built ? BattleProjection.Anchor(tower.Position)
                 : cell != null ? BattleProjection.Anchor(cell.Center) : default);
             if (built)
@@ -139,8 +150,7 @@ namespace FTProject
             h.upgradeLabel = cfg.IsMaxLevel ? Localization.Get("MAX") : next == null
                 ? Localization.Get("No Next Level") : Localization.Get("Upgrade ({0})", next.Prices);
             h.sellLabel = Localization.Get("Sell (+{0})", refund);
-            h.towerHint = next != null && h.gold < next.Prices
-                ? (Localization.Get("Not enough gold") ?? "Not enough gold") + "  −" + (next.Prices - h.gold) : "";
+            h.towerHint = TowerPresentation.Description(cfg, Localization.Get);
             int percent = tower.InvestedGold > 0 ? Mathf.RoundToInt(refund * 100f / tower.InvestedGold) : 0;
             h.saleHint = (Localization.Get("Refund {0}%", percent) ?? "Refund " + percent + "%") +
                 "    ·    " + (Localization.Get("This cannot be undone.") ?? "This cannot be undone.");

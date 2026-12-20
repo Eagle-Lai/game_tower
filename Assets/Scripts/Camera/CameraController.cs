@@ -68,6 +68,7 @@ namespace FTProject
         private Camera _cam;
         private float _near, _far;
         private Vector2 _middleStart;
+        private bool _middleDrag, _blockedPinch;
         private bool _spatial;
         // 需要保存取景或固定布局的玩法由其控制器决定何时读取手势。
         internal bool ManualView { get; set; }
@@ -373,7 +374,8 @@ namespace FTProject
             // 触屏手势放在最前：真机上滚轮恒 0、中键不存在，下面两条鼠标路径自动空转，
             // 两套输入不会叠加；编辑器里 touchCount 恒 0，也不会被触屏逻辑干扰。
             var placement = TowerPlacement.Instance;
-            Navigate(placement && placement.IsPlacing, false, false);
+            Navigate(placement && (placement.IsPlacing || placement.BuildCell != null || placement.SelectedTower),
+                placement && placement.Dragging, false);
         }
 
         /// <summary>
@@ -408,12 +410,9 @@ namespace FTProject
         /// </summary>
         private void HandlePan(bool allowEdge)
         {
-            if (_cam == null)
-            {
-                return;   // 暂停时不平移
-            }
+            if (_cam == null) return;
 
-            float dt = !ManualView ? GameClock.RealDeltaTime : Time.unscaledDeltaTime;
+            float dt = Time.unscaledDeltaTime;
             float speed = _cam.orthographicSize * panKeySpeed;
             Vector3 delta = Vector3.zero;
 
@@ -426,13 +425,17 @@ namespace FTProject
             }
 
             // ② 中键拖拽
-            if (Input.GetMouseButtonDown(2)) _middleStart = Input.mousePosition;
-            if (_spatial && Input.GetMouseButton(2))
+            if (Input.GetMouseButtonDown(2))
+            {
+                _middleDrag = true;
+                _middleStart = Input.mousePosition;
+            }
+            if (_spatial && _middleDrag && Input.GetMouseButton(2))
             {
                 DragBoard(_middleStart, Input.mousePosition);
                 _middleStart = Input.mousePosition;
             }
-            else if (Input.GetMouseButton(2))
+            else if (_middleDrag && Input.GetMouseButton(2))
             {
                 delta += new Vector3(-Input.GetAxisRaw("Mouse X"), -Input.GetAxisRaw("Mouse Y"), 0f)
                          * (_cam.orthographicSize * 0.05f * panDragFactor);
@@ -482,7 +485,7 @@ namespace FTProject
         /// 没有这个标记的话，长按的第一帧就会顺手选中塔并弹出圆盘，然后镜头一拖菜单挂在原地。
         /// 只有**真的动过镜头**才算占用 —— 按久了不动再抬起，仍然算一次正常点按。
         /// </remarks>
-        public bool IsTouchViewGestureConsumed => _touchConsumed;
+        public bool IsTouchViewGestureConsumed => _touchConsumed || _middleDrag || Input.GetMouseButton(2);
 
         // 可存档玩法保存地面位移和倍率，取景、投影和手势仍由主相机处理。
         internal void SetView(Vector3 center, float zoom)
@@ -490,7 +493,7 @@ namespace FTProject
             if (!_hasFit) return;
             if (_fittedPitch != BattlePitch || _lastPixW != _cam.pixelWidth ||
                 _lastPixH != _cam.pixelHeight || _lastSafeArea != Screen.safeArea) ApplyBoardFit();
-            _cam.orthographicSize = _fitSize / Mathf.Clamp(zoom, .75f, 2.35f);
+            _cam.orthographicSize = Mathf.Clamp(_fitSize / Mathf.Max(.01f, zoom), MinSize, MaxSize);
             transform.position = ClampToBoard(_homePos + center);
         }
 
@@ -501,29 +504,45 @@ namespace FTProject
             Navigate(placing, dragging, overUI);
             zoom = _fitSize / _cam.orthographicSize;
             center = transform.position - _homePos;
-            return _touchConsumed || Input.GetMouseButton(2);
+            return _touchConsumed || _middleDrag;
         }
 
         private void Navigate(bool placing, bool dragging, bool overUI)
         {
-            if (!_hasFit || (!ManualView && GameClock.IsStopped)) return;
+            // 暂停布阵时仍可移动镜头找到屏幕外的塔。弹窗与切后台期间不接管输入。
+            if (!_hasFit || SharedBattleControls.HasModal || !ManualView && GameClock.InBackground)
+            {
+                _middleDrag = false;
+                ResetTouchGesture();
+                return;
+            }
             var contact = BattlePointer.Contact;
             if (contact.down || contact.count == 0 && !contact.held && !contact.up)
             {
                 ResetTouchGesture();
                 _touchConsumed = false;
             }
+            overUI |= BattlePointer.OverUI(contact.position);
+            if (overUI || dragging || !Input.GetMouseButton(2)) _middleDrag = false;
+            if (contact.count == 0) _blockedPinch = false;
+            if (contact.count > 0 && overUI) _blockedPinch = true;
             if (contact.count >= 2 && enableTouchGestures)
             {
-                HandlePinchZoom();
+                _blockedPinch |= contact.count != 2 || BattlePointer.OverUI(Input.GetTouch(1).position);
+                _touchConsumed = true;
+                if (!_blockedPinch) HandlePinchZoom();
                 return;
             }
-            if (dragging) return;
-            if (contact.count == 1 && enableTouchGestures || ManualView && contact.count == 0)
+            if (dragging || overUI || !contact.valid)
+            {
+                ResetTouchGesture();
+                return;
+            }
+            if (contact.count == 1 && enableTouchGestures || contact.count == 0)
             {
                 if (contact.down)
                 {
-                    _touchPhase = placing || overUI || BattlePointer.OverUI(contact.position)
+                    _touchPhase = placing
                         ? TouchGesturePhase.Locked : TouchGesturePhase.Pressing;
                     _touchFingerId = contact.finger;
                     _touchStartPos = contact.position;
@@ -553,7 +572,7 @@ namespace FTProject
             }
             else ResetTouchGesture();
             HandleZoom(overUI);
-            HandlePan(!ManualView);
+            HandlePan(!placing && !contact.held);
         }
 
         private void HandlePinchZoom()
@@ -606,8 +625,8 @@ namespace FTProject
             // 顺序上谁先 Update 不确定；改到下一次按下（TouchGesturePhase.None）时重置。
         }
 
-        private float MinSize => !ManualView ? _fitSize / Mathf.Max(1.01f, maxZoomOutFactor) : _fitSize / 2.35f;
-        private float MaxSize => !ManualView ? _fitSize * Mathf.Max(1.01f, maxZoomInFactor) : _fitSize / .75f;
+        private float MinSize => _fitSize / Mathf.Max(1.01f, maxZoomOutFactor);
+        private float MaxSize => _fitSize * Mathf.Max(1.01f, maxZoomInFactor);
 
         private void ZoomAt(float next, Vector2 screen)
         {
@@ -633,20 +652,13 @@ namespace FTProject
             {
                 return pos;
             }
-            if (_spatial && ManualView)
+            if (_spatial)
             {
+                // Clamp on the ground plane so saved X/Z and immediate drags use identical bounds.
                 float travel = Mathf.Max(0, 1 - _cam.orthographicSize / _fitSize) * _boardCellSize * .5f;
                 float dx = (_boardCols + 2) * travel, dz = (_boardRows + 2) * travel;
                 var d = pos - _homePos;
                 return _homePos + new Vector3(Mathf.Clamp(d.x, -dx, dx), 0, Mathf.Clamp(d.z, -dz, dz));
-            }
-            if (_spatial)
-            {
-                float margin = Mathf.Max(0f, _fitSize - _cam.orthographicSize);
-                var local = Quaternion.Inverse(transform.rotation) * (pos - _homePos);
-                float mx = margin * _cam.aspect;
-                return _homePos + transform.rotation * new Vector3(Mathf.Clamp(local.x, -mx, mx),
-                    Mathf.Clamp(local.y, -margin, margin), 0f);
             }
             float halfH = _cam.orthographicSize;
             float halfW = halfH * _cam.aspect;

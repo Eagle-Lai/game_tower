@@ -69,13 +69,18 @@ namespace FTProject
 
         /// <summary>当前选中的已建造塔（M2-B1）。未选中为 null。</summary>
         private BaseTower _selected;
+        private bool _showSelectedRange = true, _selectionSuspended;
         private SortingGroup _selectionGroup;
         private int _selectionOrder;
 
         /// <summary>左键/手指按下时的屏幕位置（点选判定基准，2026-11-06）</summary>
         private Vector2 _pressPos;
         /// <summary>是否有一笔"已按下、待抬起结算"的点选</summary>
-        private bool _tapPending;
+        private bool _tapPending, _previewSuspended;
+        private int _pressRow, _pressCol;
+        internal string PlacementIssue => _active && _hoverState == CellHighlight.Blocked ? BlockReasonText() : null;
+        internal int ActiveSlot => _active ? _type - 1 : -1;
+        internal bool Dragging => _active && _dragMode;
         /// <summary>按下那一刻指针是否在 UI 上（抬起时 UI 可能已被自己隐藏，必须留快照）</summary>
         private bool _pressOverUi;
         /// <summary>只有可建造的地面焦点才打开建造菜单。</summary>
@@ -103,6 +108,7 @@ namespace FTProject
             EventDispatcher.RemoveEventListener<int, int>(EventName.BuildTowerRequestEvent, OnBuildRequest);
             EventDispatcher.RemoveEventListener<int, int>(EventName.TowerDragBeginEvent, OnDragBegin);
             EventDispatcher.RemoveEventListener<BaseTower>(EventName.DestroyTower, OnSelectedTowerDestroyed);
+            CancelPlacement();
             Deselect();
         }
 
@@ -127,8 +133,9 @@ namespace FTProject
         {
             if (_active)
             {
+                bool same = _type == type && _level == level;
                 ExitPlacement(false);
-                return;
+                if (same) return;
             }
             EnterPlacement(type, level, false);
         }
@@ -179,8 +186,8 @@ namespace FTProject
                 // 【真机诊断埋点】金币不足导致"点塔按钮无反应"（同时有 Tips 提示）
                 Debug.Log(string.Format("[Place] EnterPlacement 失败：金币不足（需要 {0}，现有 {1}）",
                     cfg.Prices, PlayerDataManager.Instance.Gold));
-                Tips(Localization.Get("Not enough gold, need {0}", cfg.Prices)
-                    ?? string.Format("金币不足，需要 {0}", cfg.Prices));
+                GameAudio.Play(SoundCue.TowerBuildFail);
+                Tips(SharedBattleControls.MissingGold(cfg.Prices - PlayerDataManager.Instance.Gold));
                 return;
             }
 
@@ -202,7 +209,16 @@ namespace FTProject
 
             ShowGrid(true);
             CreateGhost(cfg);
-            if (_ghost != null && _dragMode)
+            if (_ghost == null)
+            {
+                ShowGrid(false);
+                _active = false;
+                GameAudio.Play(SoundCue.TowerBuildFail);
+                Tips(Localization.Get("Failed to load tower asset"));
+                return;
+            }
+            _ghost.SetActive(false);
+            if (_dragMode)
             {
                 // 拖拽模式：ghost 立即落到手指/鼠标位置 —— 否则从按下到下一帧 Update
                 // 之间 ghost 会闪现在世界原点（视觉上"塔凭空出现又跳走"）。
@@ -239,7 +255,7 @@ namespace FTProject
             {
                 return;
             }
-            _active = false;
+            _active = _dragMode = _placementPressed = _previewSuspended = false;
             // 【真机诊断埋点】与 EnterPlacement 成对：放置态何时进入/退出必须可追溯。
             // 排查"点塔无反应"时若只看到 Enter 没有 Exit，说明点击被放置分支吞掉 →
             // 对照本文件 UpdatePlacement 里"点已建塔自动退出并选中"的处理是否生效。
@@ -404,13 +420,32 @@ namespace FTProject
         {
             if (cell == null) return;
             _groundFocus = cell;
-            _blockedUntil = Time.unscaledTime + 2f;
+            _blockedUntil = Time.unscaledTime + AOT.BattleHud.FlashSeconds;
             ShowGrid(true);
             BoardView.Instance.SetHighlight(cell.Row,cell.Col,CellHighlight.Blocked);
         }
 
+        GameObject _menuGhost;
+        internal void PreviewBuildOption(int slot)
+        {
+            if (_menuGhost)
+            {
+                _menuGhost.SetActive(false);
+                Destroy(_menuGhost);
+                _menuGhost = null;
+                HideRange();
+            }
+            if (slot < 0 || !HasBuildMenuFocus || !BattleStage.Active || _previewSuspended) return;
+            var cfg = Configs.GetTowerByTypeAndLevelSilent(slot + 1, 1);
+            if (cfg == null || !PlayerDataManager.Instance.TryPeek(cfg.Prices)) return;
+            _menuGhost = BattleStage.Current.Ghost(cfg);
+            _menuGhost.transform.position = BattleProjection.Anchor(_groundFocus.Center);
+            ShowRange(_groundFocus.Center, cfg);
+        }
+
         internal void ClearGroundFocus()
         {
+            PreviewBuildOption(-1);
             if (_groundFocus == null) return;
             if (HasBuildMenuFocus) _buildMenuDismissedFrame = Time.frameCount;
             var cell = _groundFocus;
@@ -440,6 +475,8 @@ namespace FTProject
             // 也正因为如此，清理方法必须**接收参数**，不能内部读 _selected。
             ClearSelectionHighlight(_selected);
             _selected = tower;
+            _showSelectedRange = true;
+            _selectionSuspended = false;
             GameAudio.Play(SoundCue.TowerSelect);
             ApplySelectionHighlight(_selected);
             // 【真机诊断埋点】选中切换成功（重复点同一座塔会在上方相等判断处静默返回）
@@ -449,6 +486,7 @@ namespace FTProject
         /// <summary>取消选中并清除场景高亮，HUD 在刷新时同步收起面板。</summary>
         public void Deselect()
         {
+            _selectionSuspended = false;
             ClearGroundFocus();
             if (_selected == null)
             {
@@ -479,7 +517,7 @@ namespace FTProject
             _selected = newer;
             // 新实例是刚 Instantiate + Init 出来的，Init 内部已经 SetTint(white)，
             // 所以这里必须把"选中"的视觉重新贴回去，否则升级后高亮会莫名消失。
-            ApplySelectionHighlight(_selected);
+            if (!_selectionSuspended) ApplySelectionHighlight(_selected);
         }
 
         /// <summary>选中态塔身提亮色。偏暖白，与"可建造"的绿色 hover 高亮区分开。</summary>
@@ -507,7 +545,7 @@ namespace FTProject
                 _selectionGroup.sortingOrder=BoardSorting.SelectedTower;
             }
             SetCellHighlight(tower.Cell, CellHighlight.Selected);
-            ShowRange(tower.Position, tower.Config);
+            if (_showSelectedRange) ShowRange(tower.Position, tower.Config);
         }
 
         /// <summary>
@@ -574,14 +612,14 @@ namespace FTProject
             }
         }
 
-        internal bool SelectedRangeVisible => _selected != null && (BattleStage.Active
-            ? BattleStage.Current.RangeVisible
-            : RangeIndicatorView.Instance && RangeIndicatorView.Instance.gameObject.activeSelf);
+        // Upgrade swaps the model and menus may hide the visual. Neither changes the player's choice.
+        internal bool SelectedRangeVisible => _selected != null && _showSelectedRange;
 
         internal void SetSelectedRange(BaseTower tower, bool visible)
         {
             if (tower == null || tower != _selected || tower.Config == null) return;
-            if (visible) ShowRange(tower.Position, tower.Config);
+            _showSelectedRange = visible;
+            if (visible && !_selectionSuspended) ShowRange(tower.Position, tower.Config);
             else HideRange();
         }
 
@@ -616,55 +654,106 @@ namespace FTProject
 
         private bool _placementPressed;
 
+        internal void CancelInteraction()
+        {
+            _tapPending = _placementPressed = _previewSuspended = false;
+            ExitPlacement(false);
+            Deselect();
+        }
+
         private void Update()
         {
             if (_blockedUntil > 0 && Time.unscaledTime >= _blockedUntil)
                 ClearGroundFocus();
             var input = BattlePointer.Contact;
-            bool cancel = !input.valid || Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.Escape);
-            if (!_active && !input.down && !input.up && !cancel) return;
-            bool consumed = CameraController.Instance && CameraController.Instance.IsTouchViewGestureConsumed;
-            ProcessPointer(input.position, input.down, input.up,
-                (input.down || input.up) && BattlePointer.OverUI(input.position), cancel, consumed);
-        }
-
-        private void ProcessPointer(Vector2 pointer, bool down, bool up, bool overUi, bool cancel, bool consumed)
-        {
-            if (cancel)
+            if (GameClock.InBackground || SharedBattleControls.HasModal)
+            {
+                _tapPending = _placementPressed = false;
+                if (Dragging) ExitPlacement(false);
+                var panels = UIManager.Instance;
+                if (_selected && !_selectionSuspended && (GameClock.InBackground ||
+                    !panels.IsOpen(TowerInfoView.LogicalName) && !panels.IsOpen(SellConfirmView.LogicalName)))
+                {
+                    _selectionSuspended = true;
+                    ClearSelectionHighlight(_selected);
+                }
+                if (_blockedUntil > 0) ClearGroundFocus();
+                if (!_previewSuspended && (_active || HasBuildMenuFocus))
+                {
+                    _previewSuspended = true;
+                    PreviewBuildOption(-1);
+                    ClearHover();
+                    if (_ghost) _ghost.SetActive(false);
+                    HideRange();
+                    if (_groundFocus != null) ResetCellHighlight(_groundFocus);
+                    ShowGrid(false);
+                }
+                return;
+            }
+            if (_selectionSuspended)
+            {
+                _selectionSuspended = false;
+                ApplySelectionHighlight(_selected);
+            }
+            if (_previewSuspended)
+            {
+                _previewSuspended = false;
+                if (_active || HasBuildMenuFocus) ShowGrid(true);
+                if (HasBuildMenuFocus && !_groundFocus.HasTower && PreviewPathThrough(_groundFocus.Row, _groundFocus.Col))
+                    SetCellHighlight(_groundFocus, CellHighlight.Buildable);
+                else ClearGroundFocus();
+            }
+            if (BattlePointer.BackPressed) return; // GameFlowManager owns the layer stack.
+            if (!input.valid || Dragging && !input.held && !input.up)
             {
                 _tapPending = _placementPressed = false;
                 if (_active) ExitPlacement(false);
-                else Deselect();
                 return;
             }
+            if (!_active && !_tapPending && !input.down && !input.up) return;
+            bool consumed = CameraController.Instance && CameraController.Instance.IsTouchViewGestureConsumed;
+            var pointer = input.position;
+            bool ui = BattlePointer.OverUI(pointer);
             if (_active)
             {
-                UpdatePlacement(pointer, down, up, overUi);
+                UpdatePlacement(pointer, input.down, input.up, ui || consumed);
                 return;
             }
-            if (down)
+            var board = BoardView.Instance;
+            if (!board || !board.IsBuilt) return;
+            if (input.down)
             {
                 _pressPos = pointer;
-                // 触摸按下时 EventSystem 可能还没完成射线检测，建塔菜单仍须独占这次点击。
-                _pressOverUi = overUi || HasBuildMenuFocus;
-                _tapPending = true;
+                _pressOverUi = ui || HasBuildMenuFocus || _buildMenuDismissedFrame == Time.frameCount;
+                _tapPending = !_pressOverUi && board.ScreenToCell(pointer, out _pressRow, out _pressCol);
             }
-            if (!up) return;
-            bool tap = _tapPending && !_pressOverUi && !overUi && !consumed
-                && AOT.BattleContact.IsTap(pointer, _pressPos);
+            if (!_tapPending) return;
+            if (ui || consumed || !SameTap(board, pointer)) _tapPending = false;
+            if (!input.up || !_tapPending) return;
             _tapPending = false;
-            _pressOverUi = false;
-            // 快速点按可能在同一帧按下、抬起并先由 UI 关闭菜单。
-            if (tap && _buildMenuDismissedFrame != Time.frameCount) HandleSelectClick(pointer);
+            if (_buildMenuDismissedFrame != Time.frameCount) HandleSelectClick(pointer);
         }
+
+        bool SameTap(BoardView board, Vector2 pointer) =>
+            AOT.BattleContact.IsTap(pointer, _pressPos) &&
+            board.ScreenToCell(pointer, out int r, out int c) && r == _pressRow && c == _pressCol;
 
         private void UpdatePlacement(Vector2 pointer, bool down, bool up, bool overUi)
         {
             BoardView board = BoardView.Instance;
             if (_ghost == null || board == null) return;
 
-            int row, col;
-            bool inside = board.ScreenToCell(pointer, out row, out col);
+            if (overUi)
+            {
+                ClearHover();
+                HideRange();
+                _ghost.SetActive(false);
+                _placementPressed = false;
+                if (_dragMode && up) ExitPlacement(false);
+                return;
+            }
+            _ghost.SetActive(true);
+            bool inside = board.ScreenToCell(pointer, out int row, out int col);
 
             if (inside)
             {
@@ -693,15 +782,22 @@ namespace FTProject
 
             if (_dragMode)
             {
-                if (up) UpdateDragPlacement(board, overUi, inside, row, col);
+                if (up) UpdateDragPlacement(board, inside, row, col);
                 return;
             }
 
             // Wait for release so a second finger can claim a pinch without placing a tower.
-            if (down) _placementPressed = !overUi;
+            if (down)
+            {
+                _placementPressed = inside;
+                _pressPos = pointer;
+                _pressRow = row;
+                _pressCol = col;
+            }
+            if (_placementPressed && !SameTap(board, pointer)) _placementPressed = false;
             if (!up || !_placementPressed) return;
             _placementPressed = false;
-            if (overUi || !inside) return;
+            if (!inside) return;
             if (_canBuild)
             {
                 TryPlace(board, row, col);
@@ -721,13 +817,8 @@ namespace FTProject
             }
         }
 
-        private void UpdateDragPlacement(BoardView board, bool overUiUp, bool insideUp, int rUp, int cUp)
+        private void UpdateDragPlacement(BoardView board, bool insideUp, int rUp, int cUp)
         {
-            if (overUiUp)
-            {
-                ExitPlacement(false);
-                return;
-            }
             if (!insideUp)
             {
                 ExitPlacement(false);
@@ -844,7 +935,7 @@ namespace FTProject
             {
                 GameAudio.Play(SoundCue.TowerBuildFail);
                 // TryBuild 内部已通过 ShowTipEvent 给出具体原因
-                ClearHover();
+                if (_dragMode) ExitPlacement(false); else ClearHover();
                 return;
             }
 
