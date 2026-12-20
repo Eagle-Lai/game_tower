@@ -16,7 +16,7 @@ namespace FTProject
     public class TipsView : MonoBehaviour
     {
         /// <summary>单条提示的显示时长（秒）</summary>
-        private const float HoldSec = 2.8f;
+        private const float HoldSec = AOT.BattleHud.NoticeSeconds;
         /// <summary>淡入/淡出时长（秒）</summary>
         private const float FadeSec = 0.15f;
 

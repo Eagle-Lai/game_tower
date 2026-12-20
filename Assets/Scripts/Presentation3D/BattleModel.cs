@@ -213,6 +213,7 @@ namespace FTProject
         Vector3 _rest;
         float _kick, _spin, _jaw;
         internal Vector3 LaunchPosition, LastFlight, FlightHeading;
+        double _arrivalStarted;
         internal float Arrival { get; private set; } = 1;
         internal bool Upgrading { get; private set; }
 
@@ -262,6 +263,7 @@ namespace FTProject
 
         public void Arrive(bool upgrade)
         {
+            _arrivalStarted = Time.unscaledTimeAsDouble;
             Arrival = 0;
             Upgrading = upgrade;
         }
@@ -294,7 +296,8 @@ namespace FTProject
                 Quaternion.RotateTowards(YawPivot.localRotation, target, (tracking ? 950 : 225) * dt);
             if (Arrival < 1)
             {
-                Arrival = Mathf.Min(1, Arrival + dt / (Upgrading ? .68f : .46f));
+                // 建造和升级是布阵反馈，同帧多次 Aim 也只读一次时间进度。后坐、转向仍用战斗步长。
+                Arrival = Mathf.Clamp01((float)(Time.unscaledTimeAsDouble - _arrivalStarted) / (Upgrading ? .68f : .46f));
                 float lift = Mathf.Clamp01(Arrival * 1.9f);
                 float rise = 1 - Mathf.Pow(1-lift, 3);
                 float spring = Mathf.Sin(lift * Mathf.PI) * .10f;

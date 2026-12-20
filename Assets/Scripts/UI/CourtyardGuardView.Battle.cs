@@ -120,7 +120,7 @@ namespace FTProject
         void AdvanceFeedback()
         {
             for (int i = floats.Count-1; i >= 0; i--)
-                if (uiTime - floats[i].start > .74f) floats.RemoveAt(i);
+                if (uiTime - floats[i].start > BattleHud.FloatSeconds) floats.RemoveAt(i);
         }
         void DrawFeedback()
         {
@@ -128,7 +128,7 @@ namespace FTProject
                 ModeSkin.Solid(ScreenRect,ModeSkin.Hex(0xff2300,(byte)(48*(1-(uiTime-hitWall)/.36f))));
             foreach (var f in floats)
             {
-                float t = (uiTime-f.start)/.74f;
+                float t = (uiTime-f.start)/BattleHud.FloatSeconds;
                 Rect r = Center(f.point - Vector2.up*(t*32),112,38);
                 byte alpha = (byte)(255*Mathf.Clamp01((1-t)*4));
                 var shadow = r;

@@ -34,7 +34,7 @@ public sealed partial class ExpeditionView : MonoBehaviour
     void Caption(Vector3 p,string value,Color c,bool big=false)
     {
         int i=captionCursor++%captions.Length;
-        captions[i]=new Pulse{born=captionTime,a=p,label=value,life=big?.87f:.60f,color=c,variant=captionCursor,width=big?25:19};
+        captions[i]=new Pulse{born=captionTime,a=p,label=value,life=FTProject.AOT.BattleHud.FloatSeconds,color=c,variant=captionCursor,width=big?25:19};
     }
     void ReadCombatEvents()
     {

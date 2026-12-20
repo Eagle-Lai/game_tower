@@ -7,6 +7,7 @@ namespace FTProject.AOT
     // Tower indexes follow the classic HUD order (0..5).
     public sealed class BattleHud
     {
+        public const float NoticeSeconds = 2f, FlashSeconds = .65f, FloatSeconds = .7f;
         public const int TowerCount = TowerRoster.Count;
         public const int MaxGrade = TowerRoster.MaxGrade;
         public int gold, hp, maxHp, wave, waves;

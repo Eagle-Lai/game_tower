@@ -26,7 +26,7 @@ namespace FTProject
     public class FloatingTextManager : MonoBehaviour
     {
         private const int PoolSize = 24;
-        private const float LifeSec = 0.7f;
+        private const float LifeSec = AOT.BattleHud.FloatSeconds;
         private const float RiseSpeed = 1.4f;
         private const int FontSize = 34;
 
@@ -297,7 +297,7 @@ namespace FTProject
 #if UNITY_EDITOR
             if (GameClock.IsManualSimulation) return;
 #endif
-            Advance(GameClock.RealDeltaTime);
+            if (!GameClock.InBackground) Advance(Time.unscaledDeltaTime);
         }
 
 #if UNITY_EDITOR

@@ -66,6 +66,7 @@ namespace FTProject
         }
 
         public static bool IsPaused => _paused;
+        internal static bool InBackground => _background;
         public static bool IsStopped => _paused || _background;
 
         // 战斗从开波开始，战绩计时从第一名敌人生成开始。波间保留选档。
