@@ -51,14 +51,17 @@ public sealed partial class ExpeditionView : MonoBehaviour
         if(Btn(337,366,766,61,L("设置","Settings")))Push(36);
         if(LightButton(new Rect(337,441,375,61),run.practice?L("结束练习","End practice"):L("保存并退出","Save and leave")))
         {
-            store.Save(Capture());
-            if(store.Locked){afterSave=Lobby;Push(28);}else Lobby();
+            Push(57);
             return;
         }
         if(LightButton(new Rect(728,441,375,61),L("放弃本局","Abandon")))Push(27);
         if(!run.practice&&Link(new Rect(805,508,298,47),L("保存并返回首页 ›","Save and return home ›")))Push(50);
         Left(343,507,453,48,run.practice?L("练习不影响正式远征","Practice is separate"):string.IsNullOrEmpty(store.SavedAt)?L("进度将在操作后保存","Saved after each action"):L("已保存 ","Saved ")+store.SavedAt,18);
-        if(Btn(601,558,238,68,L("继续","Continue"),true,true,26))Back();
+        if(Btn(601,558,238,68,quickPause?L("返回战场","Back to field"):L("继续","Continue"),true,true,26))
+        {
+            Back();
+            if(page==24)Back();
+        }
     }
     void VolumeSlider(string key,float value,float y,string label,int icon)
     {

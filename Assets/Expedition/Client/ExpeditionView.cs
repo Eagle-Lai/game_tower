@@ -130,6 +130,7 @@ public sealed partial class ExpeditionView : MonoBehaviour
             case 4:Root(3);Focus(talent);break;
             case 5:if(run.chapter==1)Root(4);else Pause();break;
             case 6:if(run.phase=="reveal"||!Cancel())Pause();break;
+            case 29:case 30:Push(58);break;
             case 22:Pause();break;
             case 35:if(practiceHistory)Root(34);else Lobby();break;
             default:Lobby();break;

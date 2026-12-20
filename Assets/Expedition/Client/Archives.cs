@@ -26,6 +26,21 @@ public sealed partial class ExpeditionView : MonoBehaviour
                     L("按已完成进度结算精华。经典进度不受影响。\n已守住 ","Earn essence for completed progress. Classic is unaffected.\nCleared ")+run.report.cleared+L(" 波，精英 "," waves, elites ")+run.report.elites))
                     Send("abandon",g=>g.Finish("abandon"),()=>{if(replace)NewDraft();else Bind();});
                 break;
+            case 58:
+                if(Confirm(L("返回远征大厅？","Return to the lobby?"),L("本局已结算。","The run has ended.")))Lobby();
+                break;
+            case 59:
+                if(Confirm(L("开始新远征？","Start another expedition?"),L("返回远征准备界面。","Return to expedition preparation.")))
+                {Lobby();RequestNew();}
+                break;
+            case 57:
+                if(Confirm(run.practice?L("结束练习？","End practice?"):L("保存并退出？","Save and leave?"),Summary()))
+                {
+                    Pop();
+                    store.Save(Capture());
+                    if(store.Locked){afterSave=Lobby;Push(28);}else Lobby();
+                }
+                break;
             case 50:
                 if(Confirm(L("保存并返回首页？","Save and return to modes?"),Summary()))
                 {

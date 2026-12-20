@@ -97,9 +97,9 @@ public sealed partial class ExpeditionView : MonoBehaviour
             L("地图首通  +","First map clears  +")+report.firstEssence;
         Left(827,503,285,105,breakdown,18);
         Left(154,649,511,64,report.practice?L("练习不会覆盖正式远征。","Expedition progress is safe."):L("研习精华已结算。","Research essence awarded."),19);
-        if(LightButton(new Rect(690,652,173,63),L("远征大厅","Lobby"))){Lobby();return;}
+        if(LightButton(new Rect(690,652,173,63),L("远征大厅","Lobby"))){Push(58);return;}
         if(Btn(877,652,157,63,L("逐波复盘","Review"),report.waves.Count>0)){reviewIndex=notesIndex=0;Push(31);}
-        if(Btn(1048,652,240,63,L("再来一局","New run"),true,true)){Lobby();RequestNew();}
+        if(Btn(1048,652,240,63,L("再来一局","New run"),true,true))Push(59);
     }
 }
 }
