@@ -19,6 +19,7 @@ namespace FTProject
         Vector2 origin;
         int infoLevel, infoType, infoGold;
         bool infoRange, infoUpgrade, infoSell, menuPaused;
+        float infoRefresh;
         Language language;
 
         internal SharedBattleControls(Transform root) => this.root = root;
@@ -26,7 +27,11 @@ namespace FTProject
         public BattleContact Contact => BattlePointer.Contact;
         public bool OverUI(Vector2 pixel) => BattlePointer.OverUI(pixel);
         public bool OverPrimary(Vector2 pixel) => view && view.OverPrimary(pixel);
-        public bool Confirming => UIManager.Instance.IsOpen(ConfirmView.LogicalName);
+        public bool Confirming => ConfirmView.ClosedFrame == Time.frameCount || UIManager.Instance.IsOpen(ConfirmView.LogicalName);
+
+        internal static string MissingGold(int amount) =>
+            (LanguageManager.Current == Language.English ? "Need " + amount + " more gold" :
+            (LanguageManager.Current == Language.ChineseTraditional ? "金幣不足，還差 " : "金币不足，还差 ") + amount);
 
         internal void OpenCampaign(BattleHud bindings, LevelConfig level, LevelMapConfig map, float cell, Vector2 corner)
         {
@@ -91,7 +96,7 @@ namespace FTProject
             if (layout) layout.SetBattleSidePanel(side);
             camera.SetView(center, zoom);
             stage.SetBoardView(grid);
-            stage.ShowBuildGrid(grid, rows, cols, origin);
+            stage.ShowBuildGrid(grid, rows, cols, origin, blocked: hud.blockedCells);
         }
 
         public void Confirm(string title, string body, Action accepted)
@@ -105,7 +110,7 @@ namespace FTProject
             get
             {
                 var ui = UIManager.Instance;
-                return ui.IsOpen(TowerInfoView.LogicalName) || ui.IsOpen(SellConfirmView.LogicalName)
+                return ConfirmView.ClosedFrame == Time.frameCount || ui.IsOpen(TowerInfoView.LogicalName) || ui.IsOpen(SellConfirmView.LogicalName)
                     || ui.IsOpen(PauseView.LogicalName) || ui.IsOpen(SettingView.LogicalName)
                     || ui.IsOpen(GameIntroView.LogicalName) || ui.IsOpen(LevelClearView.LogicalName)
                     || ui.IsOpen(ConfirmView.LogicalName);
@@ -134,6 +139,12 @@ namespace FTProject
             bool changed = translated || infoLevel != hud.level || infoType != hud.towerType ||
                 infoGold != hud.gold || infoRange != hud.rangeVisible ||
                 infoUpgrade != hud.canUpgrade || infoSell != hud.canSell;
+            // Effective expedition intervals can change while the details panel is open.
+            if (hud.showInfo && Time.unscaledTime >= infoRefresh)
+            {
+                infoRefresh = Time.unscaledTime + .25f;
+                changed = true;
+            }
             SyncPanel<PauseView>(PauseView.LogicalName, hud.showMenu, translated || menuPaused != hud.paused, hud);
             SyncPanel<TowerInfoView>(TowerInfoView.LogicalName, hud.showInfo, changed, hud);
             SyncPanel<SellConfirmView>(SellConfirmView.LogicalName, hud.showSale, changed, hud);

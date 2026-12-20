@@ -15,6 +15,7 @@ namespace FTProject
         readonly Button[] _towerButtons = new Button[BattleHud.TowerCount];
         readonly TMP_Text[] _towerPriceTexts = new TMP_Text[BattleHud.TowerCount];
 
+        readonly Image[] _activeFrames = new Image[BattleHud.TowerCount];
         int _towerPressIndex = -1;
         float _towerPressTime;
         Vector2 _towerPressPos;
@@ -53,7 +54,19 @@ namespace FTProject
                 _towerPriceTexts[i] = Label(path + "/PriceText");
                 var drag = button.GetComponent<TowerDragButton>();
                 if (!drag) drag = button.gameObject.AddComponent<TowerDragButton>();
-                drag.OnPressed = () => BeginPress(slot);
+                drag.OnPressed = () =>
+                {
+                    if (_mode != null && !_mode.available[slot]) WarnUnavailable(slot);
+                    else BeginPress(slot);
+                };
+                var mark = new GameObject("Selection", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                mark.rectTransform.SetParent(button.transform, false);
+                mark.rectTransform.anchorMin = new Vector2(.12f, .03f);
+                mark.rectTransform.anchorMax = new Vector2(.88f, .08f);
+                mark.rectTransform.offsetMin = mark.rectTransform.offsetMax = Vector2.zero;
+                mark.color = BattleStage.Gold;
+                mark.raycastTarget = mark.enabled = false;
+                _activeFrames[i] = mark;
                 drag.OnReleased = () => EndPress(slot);
             }
         }
@@ -84,8 +97,11 @@ namespace FTProject
 
         void Update()
         {
+            // Sample even when a modal owns the pointer so a second finger invalidates the entire press.
+            if (!BattlePointer.Valid || BattlePointer.BackPressed) { CancelTowerPress(); return; }
+            if (Input.GetKeyDown(KeyCode.P)) Dispatch(_mode?.pause);
             if (_towerPressIndex < 0) return;
-            if (!ModeInput) CancelTowerPress();
+            if (!ModeInput || !BattlePointer.Contact.held && !BattlePointer.Contact.up) CancelTowerPress();
             else CheckDrag();
         }
 

@@ -11,7 +11,11 @@ namespace FTProject
         CanvasGroup _input;
         TowerBuildMenu _build;
         TowerActionMenu _actions;
-        TMP_Text _primary, _secondary, _utility;
+        TMP_Text _primary, _routeText;
+        RectTransform _routeBar;
+        int _currentSteps = -1, _previewSteps = -1;
+        bool _routeChanged;
+        string _issue;
         Canvas _canvas;
         Button _dismissMask;
         RectTransform _visibleMenu;
@@ -21,13 +25,30 @@ namespace FTProject
         bool _lastPause, _runningArt;
         Language _language;
         bool ModeInput => _mode != null && _input.interactable && _mode.interactive &&
-                          !ModePort.Busy && BattlePointer.Valid && !SharedBattleControls.HasModal;
+                          !ModePort.Busy && BattlePointer.CanActivate && !SharedBattleControls.HasModal;
 
         bool TryBeginAction()
         {
             if (!ModeInput || _lastActionFrame == Time.frameCount) return false;
             _lastActionFrame = Time.frameCount;
             return true;
+        }
+
+        void WarnUnavailable(int slot)
+        {
+            if (_mode.Shortfall(slot) > 0) { WarnCost(_mode.Shortfall(slot)); return; }
+            if (_mode.showsStock || _mode.prices[slot] != "—" || !TryBeginAction()) return;
+            GameAudio.Play(SoundCue.UiInvalid);
+            _mode.feedback?.Invoke(_language == Language.English ? "This tower is unavailable in this battle" :
+                _language == Language.ChineseTraditional ? "本局未攜帶此塔" : "本局未携带此塔");
+        }
+
+        void WarnCost(int missing)
+        {
+            if (missing <= 0 || !TryBeginAction()) return;
+            BattlePointer.SuppressRelease();
+            GameAudio.Play(SoundCue.TowerBuildFail);
+            _mode.feedback?.Invoke(SharedBattleControls.MissingGold(missing));
         }
 
         void Dispatch(System.Action command)
@@ -45,21 +66,25 @@ namespace FTProject
             _build.Bind(slot =>
             {
                 if (mode.showBuild && mode.available[slot] && TryBeginAction()) mode.build(slot);
-            });
+            }, WarnUnavailable);
+            var upgrade = _actions.UpgradeButton;
+            var cost = upgrade.GetComponent<TowerDragButton>() ?? upgrade.gameObject.AddComponent<TowerDragButton>();
+            cost.OnPressed = () => { if (!mode.canUpgrade) WarnCost(mode.upgradeShortfall); };
             _actions.Bind(() => Dispatch(mode.upgrade), () => Dispatch(mode.sell), () => Dispatch(mode.more));
-            _primary = Extra("ModePrimary", mode.primary);
-            _secondary = Extra("ModeSecondary", mode.secondary);
-            _utility = Extra("ModeUtility", mode.utility);
+            if (mode.primary != null) _primary = CreatePrimaryButton();
         }
 
-        TMP_Text Extra(string key, System.Action action)
+        // 只有五路守城需要底栏的召唤、回收和调位确认按钮。
+        TMP_Text CreatePrimaryButton()
         {
-            if (action == null) return null;
             // The speed button already has the right sliced background, font,
             // outline and background-only highlight. Runtime listeners are not cloned.
             var button = Instantiate(_speedButton, transform, false);
-            button.name = key;
-            button.onClick.AddListener(() => Dispatch(action));
+            button.name = "GuardAction";
+            button.onClick.AddListener(() => Dispatch(_mode.primary));
+            var root = (RectTransform)button.transform;
+            root.anchorMin = root.anchorMax = Vector2.zero;
+            root.sizeDelta = new Vector2(278, 80);
             var label = button.transform.Find("Label").GetComponent<TMP_Text>();
             var rect = label.rectTransform;
             rect.anchorMin = Vector2.zero;
@@ -108,7 +133,9 @@ namespace FTProject
             }
             SetText(_startLabel, m.startLabel);
             if (_runningArt != (m.running || m.finished)) SetRunningArt(_runningArt = m.running || m.finished);
-            _startButton.interactable = m.canStart;
+            // 暂停期间保留布阵和波次回退，开波与切档需先主动继续。
+            _startButton.interactable = m.canStart && !m.paused;
+            _speedButton.interactable = !m.paused && !m.finished;
             _restartWaveButton.interactable = m.canRestart;
             _previousWaveButton.interactable = m.canPrevious;
             for (int i = 0; i < _towerButtons.Length; i++)
@@ -119,21 +146,81 @@ namespace FTProject
                 SetText(_towerPriceTexts[i], m.prices[i]);
             }
             float k = Mathf.Min(1, Mathf.Min(_hudRect.rect.width / 1920, _hudRect.rect.height / 1080));
-            void Place(TMP_Text label, string value, Vector2 anchor, float x, float y, float width)
+            if (_primary)
             {
-                if (!label) return;
-                var rt = (RectTransform)label.transform.parent;
-                rt.anchorMin = rt.anchorMax = anchor;
+                var rt = (RectTransform)_primary.transform.parent;
                 rt.localScale = new Vector3(k, k, 1);
-                rt.anchoredPosition = new Vector2(x, y) * k;
-                rt.sizeDelta = new Vector2(width, 80);
-                SetText(label, value);
+                rt.anchoredPosition = new Vector2(1214, 76) * k;
+                SetText(_primary, m.primaryLabel);
             }
-            // Empty spaces between the original HP / round and tower / speed controls.
-            Place(_primary, m.primaryLabel, Vector2.zero, 1214, 76, 278);
-            Place(_secondary, m.secondaryLabel, Vector2.up, 541, -56, 120);
-            Place(_utility, m.utilityLabel, Vector2.up, 672, -56, 120);
+            RefreshRouteBar(m, k, translated);
             RefreshContext();
+            int selected = m.hoverSlot >= 0 ? m.hoverSlot : m.activeSlot;
+            for (int i = 0; i < _activeFrames.Length; i++)
+                _activeFrames[i].enabled = _input.interactable && i == selected;
+        }
+
+        // The strip between the last tower and Start stays clear of the board and of notices.
+        void RefreshRouteBar(BattleHud mode, float scale, bool translated)
+        {
+            bool show = _input.interactable && (mode.previewSteps > 0 || !string.IsNullOrEmpty(mode.placementIssue));
+            if (!show)
+            {
+                if (_routeBar) _routeBar.gameObject.SetActive(false);
+                _currentSteps = -1;
+                return;
+            }
+            if (!_routeBar)
+            {
+                var bg = new GameObject("PlacementSummary", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                bg.color = new Color32(12, 29, 43, 245);
+                bg.raycastTarget = false;
+                _routeBar = bg.rectTransform;
+                _routeBar.SetParent(transform, false);
+                _routeBar.anchorMin = _routeBar.anchorMax = Vector2.zero;
+                _routeBar.sizeDelta = new Vector2(476, 38);
+                _routeText = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TMP_Text>();
+                var rect = _routeText.rectTransform;
+                rect.SetParent(_routeBar, false);
+                rect.anchorMin = Vector2.zero;
+                rect.anchorMax = Vector2.one;
+                rect.offsetMin = new Vector2(8, 1);
+                rect.offsetMax = -rect.offsetMin;
+                _routeText.raycastTarget = false;
+                _routeText.richText = true;
+                _routeText.enableWordWrapping = false;
+                _routeText.alignment = TextAlignmentOptions.Center;
+                _routeText.enableAutoSizing = true;
+                _routeText.fontSizeMin = 14;
+                _routeText.fontSizeMax = 25;
+                _routeText.font = _speedLabel.font;
+            }
+            _routeBar.anchoredPosition = new Vector2(1316, 144) * scale;
+            _routeBar.localScale = new Vector3(scale, scale, 1);
+            _routeBar.gameObject.SetActive(true);
+            if (!translated && _currentSteps == mode.currentSteps && _previewSteps == mode.previewSteps &&
+                _routeChanged == mode.routeChanged && _issue == mode.placementIssue) return;
+            _routeChanged = mode.routeChanged;
+            _currentSteps = mode.currentSteps;
+            _previewSteps = mode.previewSteps;
+            _issue = mode.placementIssue;
+            LanguageManager.ApplyFont(_routeText);
+            bool english = _language == Language.English;
+            bool traditional = _language == Language.ChineseTraditional;
+            _routeText.color = Color.white;
+            if (!string.IsNullOrEmpty(_issue))
+            {
+                _routeText.text = $"<color=#FFA68A>{_issue}</color>";
+                return;
+            }
+            string unit = english ? "" : " 步";
+            string current = english ? "Current" : traditional ? "當前" : "当前";
+            string unchanged = english ? "Route unchanged" : traditional ? "原路不變" : "原路不变";
+            string after = english ? "Would reroute" : traditional ? "建後改道" : "建后改道";
+            string legend = _routeChanged
+                ? $"<color=#35E0FF>{current}  {_currentSteps}{unit}</color>    <color=#FFC94D>{after}  {_previewSteps}{unit}</color>"
+                : $"<color=#35E0FF>{unchanged}  {_currentSteps}{unit}</color>";
+            _routeText.text = $"{legend}    Δ {_previewSteps - _currentSteps:+0;-0;0}";
         }
 
         void RefreshContext()
@@ -148,6 +235,13 @@ namespace FTProject
                     menu = _mode.showBuild ? _build.Place(_mode, local, _hudRect.rect)
                                            : _actions.Place(_mode, local, _hudRect.rect);
             }
+            int hovered = menu && _mode.showBuild && ModeInput && !_mode.showsStock
+                ? _build.HoveredSlot(BattlePointer.Position, UiCamera) : -1;
+            if (hovered != _mode.hoverSlot)
+            {
+                _mode.hoverSlot = hovered;
+                _mode.previewBuild?.Invoke(hovered);
+            }
             if (_visibleMenu == menu) return;
             if (_visibleMenu) _visibleMenu.gameObject.SetActive(false);
             _visibleMenu = menu;
@@ -161,6 +255,14 @@ namespace FTProject
             }
             menu.SetAsLastSibling();
             menu.gameObject.SetActive(true);
+            // The mask consumes board taps, while the HUD keeps its own commands.
+            _pauseButton.transform.SetAsLastSibling();
+            _restartWaveButton.transform.SetAsLastSibling();
+            _previousWaveButton.transform.SetAsLastSibling();
+            transform.Find("Btn_Intro").SetAsLastSibling();
+            _startButton.transform.SetAsLastSibling();
+            _speedButton.transform.SetAsLastSibling();
+            if (_primary) _primary.transform.parent.SetAsLastSibling();
         }
 
         void CreateMask(Transform parent)

@@ -8,6 +8,24 @@ namespace FTProject.AOT
     public sealed class BattleHud
     {
         public const float NoticeSeconds = 2f, FlashSeconds = .65f, FloatSeconds = .7f;
+        // The mode supplies exactly the cells its own rules reserve, including deployed towers.
+        public bool[] blockedCells;
+        public int activeSlot = -1, hoverSlot = -1;
+        public Action<int> previewBuild;
+        public int upgradeShortfall;
+        public int currentSteps, previewSteps;
+        // Equal lengths can still describe different routes.
+        public bool routeChanged;
+        public string placementIssue;
+        public void Preview(int actualNodes, int candidateNodes, string issue)
+        {
+            currentSteps = Math.Max(0, actualNodes - 1);
+            previewSteps = Math.Max(0, candidateNodes - 1);
+            placementIssue = issue;
+        }
+        public bool showsStock;
+        public string mergeLabel, recycleLabel;
+        public Action<string> feedback;
         public const int TowerCount = TowerRoster.Count;
         public const int MaxGrade = TowerRoster.MaxGrade;
         public int gold, hp, maxHp, wave, waves;
@@ -54,10 +72,13 @@ namespace FTProject.AOT
         public void Price(int index, int price, bool allowed) =>
             Option(index, price, allowed && price >= 0 && gold >= price, false);
 
+        public int Shortfall(int slot) => showsStock ? 0 : Math.Max(0, amounts[slot] - gold);
+
         public void Stock(int index, int count, bool allowed) => Option(index, count, allowed, true);
 
         void Option(int index, int amount, bool enabled, bool stock)
         {
+            showsStock = stock;
             available[index] = enabled;
             if (prices[index] != null && amounts[index] == amount) return;
             amounts[index] = amount;
@@ -87,6 +108,7 @@ namespace FTProject.AOT
         int cost = int.MinValue;
         public void Upgrade(int amount, bool allowed)
         {
+            upgradeShortfall = allowed ? Math.Max(0, amount - gold) : 0;
             canUpgrade = allowed && amount >= 0 && gold >= amount;
             if (amount == cost) return;
             cost = amount;

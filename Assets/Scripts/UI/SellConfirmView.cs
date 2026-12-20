@@ -41,6 +41,12 @@ namespace FTProject
             towerName.text = hud.towerName + "  " + (Localization.Get("Lv. {0}", hud.level) ?? "Lv. " + hud.level);
             refund.text = hud.refund;
             warning.text = hud.saleHint;
+            if (hud.recycleLabel != null)
+            {
+                var title = transform.Find("Panel/TopBar/SellTitle");
+                if (title) title.GetComponent<TMP_Text>().text = hud.recycleLabel;
+                Label("Panel/ConfirmBtn/Label").text = hud.recycleLabel;
+            }
             confirm.interactable = !pending && hud.canSell;
             cancel.interactable = !pending;
             TowerPresentation.ShowPortrait(icon, portraits, hud.towerType, hud.level);
@@ -51,7 +57,7 @@ namespace FTProject
             pending = true;
             confirm.interactable = cancel.interactable = false;
             yield return null;
-            if (Mode.showSale && Mode.canSell) Mode.confirmSale?.Invoke();
+            if (Mode.showSale && Mode.canSell && !BattlePointer.BackPressed && BattlePointer.Valid) Mode.confirmSale?.Invoke();
             pending = false;
             confirm.interactable = Mode.canSell;
             cancel.interactable = true;

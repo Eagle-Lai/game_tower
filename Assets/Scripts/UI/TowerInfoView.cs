@@ -41,7 +41,9 @@ namespace FTProject
             upgradeLabel.text = hud.upgradeLabel ?? (hud.hasNext
                 ? Localization.Get("Upgrade") + " " + hud.upgradeCost : Localization.Get("MAX"));
             sellLabel.text = hud.sellLabel ?? Localization.Get("Sell") + " " + hud.refund;
-            hint.text = hud.towerHint;
+            hint.text = hud.upgradeShortfall > 0
+                ? SharedBattleControls.MissingGold(hud.upgradeShortfall) + "  ·  " + hud.towerHint
+                : hud.towerHint;
             range.transform.Find("Check/Tick")?.gameObject.SetActive(hud.rangeVisible);
             range.GetComponentInChildren<TMP_Text>().text = Localization.Get("Range") ?? "Range";
         }

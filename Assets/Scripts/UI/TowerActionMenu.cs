@@ -42,6 +42,7 @@ namespace FTProject
             moreButton.onClick.AddListener(more);
         }
 
+        internal Button UpgradeButton => upgradeButton;
         Vector2 _lastAnchor;
         Rect _lastBounds;
         Language _language;
@@ -61,15 +62,15 @@ namespace FTProject
             if (opening || _language != LanguageManager.Current)
             {
                 _language = LanguageManager.Current;
-                upgradeLabel.text = Localization.Get("Upgrade") ?? "升级";
-                sellLabel.text = Localization.Get("Sell") ?? "出售";
+                upgradeLabel.text = hud.mergeLabel ?? Localization.Get("Upgrade") ?? "升级";
+                sellLabel.text = hud.recycleLabel ?? Localization.Get("Sell") ?? "出售";
                 moreLabel.text = Localization.Get("More") ?? "更多";
             }
             upgradeButton.interactable = hud.canUpgrade;
             sellButton.interactable = hud.canSell;
             upgradePrice.text = hud.hasNext ? hud.upgradeCost ?? "—" : Localization.Get("MAX") ?? "满级";
             upgradePrice.color = hud.hasNext && !hud.canUpgrade ? new Color(1, .61f, .41f) : new Color(1, .87f, .49f);
-            sellPrice.text = hud.refund;
+            sellPrice.text = hud.canSell ? hud.refund : "—";
             return menu;
         }
 

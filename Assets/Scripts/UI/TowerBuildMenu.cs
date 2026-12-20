@@ -215,7 +215,7 @@ namespace FTProject
             rect.sizeDelta = size;
         }
 
-        internal void Bind(System.Action<int> build)
+        internal void Bind(System.Action<int> build, System.Action<int> unavailable)
         {
             CacheButtons();
             ApplyButtonVisuals();
@@ -226,8 +226,22 @@ namespace FTProject
                 var button = _buttons[i];
                 if (!button) continue;
                 button.onClick.AddListener(() => build(slot));
+                var input = button.GetComponent<TowerDragButton>() ?? button.gameObject.AddComponent<TowerDragButton>();
+                input.OnPressed = () => { if (!button.interactable) unavailable(slot); };
                 ((RectTransform)button.transform).anchoredPosition = SlotPosition(slot);
             }
+        }
+
+        internal int HoveredSlot(Vector2 pixel, Camera camera)
+        {
+            for (int i = 0; i < _buttons.Length; i++)
+            {
+                var button = _buttons[i];
+                if (button && button.isActiveAndEnabled && button.interactable &&
+                    RectTransformUtility.RectangleContainsScreenPoint((RectTransform)button.transform, pixel, camera))
+                    return i;
+            }
+            return -1;
         }
 
         public static Vector2 SlotPosition(int index) =>
