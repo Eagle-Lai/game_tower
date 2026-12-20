@@ -4,7 +4,7 @@ namespace Songfeng
 {
 internal static class TraditionalText
 {
-    static readonly Dictionary<string,string> Text=new Dictionary<string,string>(656);
+    static readonly Dictionary<string,string> Text=new Dictionary<string,string>(635);
     public static bool TryRead(string key,out string text)=>Text.TryGetValue(key,out text);
     static TraditionalText()
     {
@@ -16,16 +16,13 @@ internal static class TraditionalText
         Fill5();
         Fill6();
         Fill7();
-        Fill8();
     }
     static void Fill0()
     {
         Text.Add("     建造金 ","     建造金 ");
         Text.Add("    ·    已保存","    ·    已儲存");
         Text.Add("    总数 ","    總數 ");
-        Text.Add("    波间效果前生命 ","    波間效果前生命 ");
         Text.Add("    爆炸半径 ","    爆炸半徑 ");
-        Text.Add("    生命 ","    生命 ");
         Text.Add("    盾 ","    盾 ");
         Text.Add("    间隔 ","    間隔 ");
         Text.Add("   ·   开波阵型","   ·   開波陣型");
@@ -38,7 +35,6 @@ internal static class TraditionalText
         Text.Add("   飞行 ","   飛行 ");
         Text.Add("  ·  点选地标更改配置，点击此处回到已选项","  ·  點選地標更改配置，點選此處回到已選項");
         Text.Add("  ·  逃脱立即失败","  ·  逃脫立即失敗");
-        Text.Add("  飞行 ","  飛行 ");
         Text.Add("  飞行虚线 ","  飛行虛線 ");
         Text.Add(" / 3 种"," / 3 種");
         Text.Add(" · 一波"," · 一波");
@@ -54,7 +50,6 @@ internal static class TraditionalText
         Text.Add(" 建造金"," 建造金");
         Text.Add(" 建造金　 ·　 入场预算 "," 建造金　 ·　 入場預算 ");
         Text.Add(" 格/秒    护甲 "," 格/秒    護甲 ");
-        Text.Add(" 波"," 波");
         Text.Add(" 波   "," 波   ");
         Text.Add(" 波开战时生效，仅持续该波"," 波開戰時生效，僅持續該波");
         Text.Add(" 波，精英 "," 波，精英 ");
@@ -100,13 +95,13 @@ internal static class TraditionalText
         Text.Add("仍要开波吗？","仍要開波嗎？");
         Text.Add("从底边把地面队伍引向上方","從底邊把地面隊伍引向上方");
         Text.Add("优先对空 · 快速单体","優先對空 · 快速單體");
-    }
-    static void Fill1()
-    {
         Text.Add("伤害 ","傷害 ");
         Text.Add("伤害 +16%","傷害 +16%");
         Text.Add("伤害 −12%","傷害 −12%");
         Text.Add("余威","余威");
+    }
+    static void Fill1()
+    {
         Text.Add("余疲","余疲");
         Text.Add("保存","儲存");
         Text.Add("保存并返回首页 ›","儲存并返回首頁 ›");
@@ -117,7 +112,6 @@ internal static class TraditionalText
         Text.Add("先取消一种塔","先取消一種塔");
         Text.Add("入场倒计时 ","入場倒計時 ");
         Text.Add("全部地图","全部地圖");
-        Text.Add("共 ","共 ");
         Text.Add("关闭","關閉");
         Text.Add("内圈 1.6 格，延迟 0.65 秒，半径 0.85／1／1.15 格","內圈 1.6 格，延遲 0.65 秒，半徑 0.85／1／1.15 格");
         Text.Add("内圈为盲区 · 爆炸半径 ","內圈為盲區 · 爆炸半徑 ");
@@ -149,7 +143,6 @@ internal static class TraditionalText
         Text.Add("初径","初徑");
         Text.Add("初涩","初澀");
         Text.Add("初行","初行");
-        Text.Add("利于防守","利於防守");
         Text.Add("利用长路把小怪分成两次覆盖","利用長路把小怪分成兩次覆蓋");
         Text.Add("前哨","前哨");
         Text.Add("前往天赋  ›","前往天賦  ›");
@@ -183,15 +176,15 @@ internal static class TraditionalText
         Text.Add("双石","雙石");
         Text.Add("取消","取消");
         Text.Add("古松林","古松林");
-    }
-    static void Fill2()
-    {
         Text.Add("只记录实际参与的波次。","只紀錄實際參與的波次。");
         Text.Add("可选 ","可選 ");
         Text.Add("右侧纵线，单体塔压出口","右側縱線，單體塔壓出口");
         Text.Add("右侧障碍迫使绕行，注意短航线","右側障礙迫使繞行，注意短航線");
         Text.Add("各建一座需 ","各建一座需 ");
         Text.Add("同半径 2 格内普通怪移速 +10%，离开解除","同半徑 2 格內普通怪移速 +10%，離開解除");
+    }
+    static void Fill2()
+    {
         Text.Add("同种子练习","同種子練習");
         Text.Add("后卫","後衛");
         Text.Add("周围 1.5 格内有其他活怪时承伤 +18%","周圍 1.5 格內有其他活怪時承傷 +18%");
@@ -211,10 +204,8 @@ internal static class TraditionalText
         Text.Add("地图练习","地圖練習");
         Text.Add("地图首通  +","地圖首通  +");
         Text.Add("地面","地面");
-        Text.Add("地面 ","地面 ");
         Text.Add("地面实线 ","地面實線 ");
         Text.Add("地面紧贴右下角，飞行横贯对角","地面緊貼右下角，飛行橫貫對角");
-        Text.Add("地面线","地面線");
         Text.Add("地面起终点同在左上，飞行从右上直入","地面起終點同在左上，飛行從右上直入");
         Text.Add("地面路线 ","地面路線 ");
         Text.Add("场景或音画资源载入失败","場景或音畫資源載入失敗");
@@ -226,12 +217,10 @@ internal static class TraditionalText
         Text.Add("基础生命 ","基礎生命 ");
         Text.Add("基础研习","基礎研習");
         Text.Add("基础秒伤","基礎秒傷");
-        Text.Add("基础移速 ","基礎移速 ");
         Text.Add("塔 ","塔 ");
         Text.Add("塔 等级@格号(实付)   ","塔 等級@格號(實付)   ");
         Text.Add("塔方","我方防禦塔");
         Text.Add("塔种","塔種");
-        Text.Add("增加压力","增加壓力");
         Text.Add("增援 ","增援 ");
         Text.Add("复盘   ›","戰局回顧   ›");
         Text.Add("外射程 +10%","外射程 +10%");
@@ -266,9 +255,6 @@ internal static class TraditionalText
         Text.Add("小群","小群");
         Text.Add("尚无战绩，结算后可在此复盘","尚無戰績，結算後可在此戰局回顧");
         Text.Add("尚未遇见","尚未遇見");
-    }
-    static void Fill3()
-    {
         Text.Add("局种子 ","局種子 ");
         Text.Add("屏山","屏山");
         Text.Add("屏息","屏息");
@@ -279,6 +265,9 @@ internal static class TraditionalText
         Text.Add("岩甲巨兽","巖甲巨獸");
         Text.Add("崩溃","崩潰");
         Text.Add("巡风","巡風");
+    }
+    static void Fill3()
+    {
         Text.Add("左侧被隔开，向棋盘内部引路","左側被隔開，向棋盤內部引路");
         Text.Add("已保存 ","已儲存 ");
         Text.Add("已发现 ","已發現 ");
@@ -298,7 +287,6 @@ internal static class TraditionalText
         Text.Add("建造金 ","建造金 ");
         Text.Add("开启","開啟");
         Text.Add("开始新远征","開始新遠征");
-        Text.Add("开始第 ","開始第 ");
         Text.Add("开始练习","開始練習");
         Text.Add("开始远征","開始遠征");
         Text.Add("开局","開局");
@@ -310,7 +298,6 @@ internal static class TraditionalText
         Text.Add("开波满 8 秒后伤害 +22%","開波滿 8 秒後傷害 +22%");
         Text.Add("开波满 8 秒后伤害 −14%","開波滿 8 秒後傷害 −14%");
         Text.Add("开波生效","開波生效");
-        Text.Add("开波生效，仅持续一波","開波生效，僅持續一波");
         Text.Add("开阔","開闊");
         Text.Add("强健","強健");
         Text.Add("归风","歸風");
@@ -326,7 +313,6 @@ internal static class TraditionalText
         Text.Add("恢复推荐","恢復推薦");
         Text.Add("恢复进度","恢復進度");
         Text.Add("悬崖山道","懸崖山道");
-        Text.Add("情报 ›","情報 ›");
         Text.Add("惶恐","惶恐");
         Text.Add("慢热","慢熱");
         Text.Add("我方 ","我方 ");
@@ -349,16 +335,12 @@ internal static class TraditionalText
         Text.Add("护甲 +6 点","護甲 +6 點");
         Text.Add("护甲 −4 点，承伤 +8%","護甲 −4 點，承傷 +8%");
         Text.Add("护甲 −8 点，可降至负值","護甲 −8 點，可降至負值");
-    }
-    static void Fill4()
-    {
         Text.Add("护盾","護盾");
         Text.Add("披甲","披甲");
         Text.Add("抱团","抱團");
         Text.Add("抵挡","抵擋");
         Text.Add("拥挤","擁擠");
         Text.Add("持久","持久");
-        Text.Add("持续至本波结束","持續至本波結束");
         Text.Add("指定地图练习","指定地圖練習");
         Text.Add("指定地图练习 · 通关后开放","指定地圖練習 · 通關後開放");
         Text.Add("按已完成进度结算精华","按已完成進度結算精華");
@@ -366,6 +348,9 @@ internal static class TraditionalText
         Text.Add("按时间倒序，最多保留 30 局。","按時間倒序，最多保留 30 局。");
         Text.Add("援军将至 ","援軍將至 ");
         Text.Add("携带 ","攜帶 ");
+    }
+    static void Fill4()
+    {
         Text.Add("摇晃","搖晃");
         Text.Add("操作未完成，请重试","操作未完成，請重試");
         Text.Add("支援","支援");
@@ -419,7 +404,6 @@ internal static class TraditionalText
         Text.Add("本波无临时状态","本波無暫時狀態");
         Text.Add("本波漏怪","本波漏怪");
         Text.Add("来袭怪物","來襲怪物");
-        Text.Add("来袭情报","來襲情報");
         Text.Add("松散","松散");
         Text.Add("松风远征","松風遠征");
         Text.Add("标准规则  ","標準規則  ");
@@ -432,9 +416,6 @@ internal static class TraditionalText
         Text.Add("此格不可建造","此格不可建造");
         Text.Add("步行","步行");
         Text.Add("死亡时周围 2 格内普通怪回复自身最大生命 10%","死亡時周圍 2 格內普通怪回復自身最大生命 10%");
-    }
-    static void Fill5()
-    {
         Text.Add("死亡时周围 2 格内普通怪获得 3 秒 +15% 移速","死亡時周圍 2 格內普通怪獲得 3 秒 +15% 移速");
         Text.Add("每 6 秒获得 1 秒 +45% 移速，提前 1 秒闪光提示","每 6 秒獲得 1 秒 +45% 移速，提前 1 秒閃光提示");
         Text.Add("每关 10 波　·　波间防御塔效果三选一","每關 10 波　·　波間防禦塔效果三選一");
@@ -450,11 +431,12 @@ internal static class TraditionalText
         Text.Add("每级每关起始建造金 +5，最多 15","每級每關起始建造金 +5，最多 15");
         Text.Add("永久研习","永久研習");
         Text.Add("永久解锁","永久解鎖");
+    }
+    static void Fill5()
+    {
         Text.Add("汲取","汲取");
         Text.Add("没有输出塔","沒有輸出塔");
         Text.Add("沿飞行线直达出口，不受地面改道影响。","沿飛行線直達出口，不受地面改道影響。");
-        Text.Add("波前研判","波前研判");
-        Text.Add("波情","波情");
         Text.Add("波次、精英与通关  +","波次、精英與通關  +");
         Text.Add("波次详情","波次詳情");
         Text.Add("波间状态","波間狀態");
@@ -515,9 +497,6 @@ internal static class TraditionalText
         Text.Add("空中沿斜线直飞，地面可向外折","空中沿斜線直飛，地面可向外折");
         Text.Add("穿透","穿透");
         Text.Add("窄视","窄視");
-    }
-    static void Fill6()
-    {
         Text.Add("章节 ","章節 ");
         Text.Add("章节完成","章節完成");
         Text.Add("章节结算","章節結算");
@@ -535,6 +514,9 @@ internal static class TraditionalText
         Text.Add("筑垒","筑壘");
         Text.Add("筑基","筑基");
         Text.Add("筑路师","筑路師");
+    }
+    static void Fill6()
+    {
         Text.Add("简中","簡中");
         Text.Add("精华 ","精華 ");
         Text.Add("精英","精英");
@@ -598,14 +580,9 @@ internal static class TraditionalText
         Text.Add("边缘两圈内的塔攻速 −14%，其余塔 −5%","邊緣兩圈內的塔攻速 −14%，其余塔 −5%");
         Text.Add("迅捷","迅捷");
         Text.Add("过热","過熱");
-    }
-    static void Fill7()
-    {
         Text.Add("近战扇形 · 持续群伤","近戰扇形 · 持續群傷");
         Text.Add("近渡","近渡");
         Text.Add("返回","返回");
-        Text.Add("返回棋盘","返回棋盤");
-        Text.Add("返回选择","返回選擇");
         Text.Add("返还精华，保留永久天赋 +","返還精華，保留永久天賦 +");
         Text.Add("返还额向下取整。出售后无法撤销。","返還額向下取整。出售後無法撤銷。");
         Text.Add("还差 ","還差 ");
@@ -620,6 +597,9 @@ internal static class TraditionalText
         Text.Add("远征暂不可用，原件已保留","遠征暫不可用，原件已保留");
         Text.Add("远征胜利","遠征勝利");
         Text.Add("远征配置或文本不完整，请使用配套的资源","遠征配置或文本不完整，請使用配套的資源");
+    }
+    static void Fill7()
+    {
         Text.Add("远眺","遠眺");
         Text.Add("连续锁定同一目标满 1 秒后伤害 +26%","連續鎖定同一目標滿 1 秒後傷害 +26%");
         Text.Add("连续锁定同一目标满 1.5 秒后伤害 −14%","連續鎖定同一目標滿 1.5 秒後傷害 −14%");
@@ -677,16 +657,11 @@ internal static class TraditionalText
         Text.Add("顽抗","頑抗");
         Text.Add("风暴之翼","風暴之翼");
         Text.Add("飞行","飛行");
-        Text.Add("飞行线","飛行線");
         Text.Add("首次到 70% 与 35% 时闪光 1 秒，分别从空中入口召来 3 只本波飞行怪，间隔 0.5 秒","首次到 70% 與 35% 時閃光 1 秒，分別從空中入口召來 3 只本波飛行怪，間隔 0.5 秒");
         Text.Add("首次到 75% 时从入口召来 4 只中型，间隔 0.6 秒。50% 时补 15% 护盾。25% 时移速 +20% 至离场","首次到 75% 時從入口召來 4 只中型，間隔 0.6 秒。50% 時補 15% 護盾。25% 時移速 +20% 至離場");
         Text.Add("首次跌至半血且未死，回复最大生命 8%","首次跌至半血且未死，回復最大生命 8%");
-    }
-    static void Fill8()
-    {
         Text.Add("首次跌至半血且未死，接下来 3 秒承伤 +30%","首次跌至半血且未死，接下來 3 秒承傷 +30%");
         Text.Add("首次通关后开放练习。","首次通關後開放練習。");
-        Text.Add("首波无临时效果","首波無臨時效果");
         Text.Add("首波无临时状态","首波無暫時狀態");
         Text.Add("首通地图 ","首通地圖 ");
         Text.Add("首页","首頁");
