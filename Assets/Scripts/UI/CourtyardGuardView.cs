@@ -10,9 +10,6 @@ namespace FTProject
         public Font font, bodyFont;
         public Texture2D[] art, towers, enemies;
 
-        static readonly Rect ContinueButton = new Rect(755, 545, 208, 60);
-        static readonly Rect RestartButton = new Rect(536, 545, 208, 60);
-        static readonly Rect LeaveButton = new Rect(317, 545, 208, 60);
         static readonly Rect RetryButton = new Rect(658, 565, 278, 63);
         static readonly Rect HomeButton = new Rect(344, 565, 278, 63);
         static Rect Choice(int i) => new Rect(181 + i * 475, 406, 443, 253);
@@ -26,9 +23,13 @@ namespace FTProject
         bool muted, pressed, dragging, returning;
         Vector2 start, pointer;
         int selected = -1, origin = -1, finger = -1;
-        int Focus => dragging ? origin : selected;
+        int moveFrom = -1, moveTo = -1;
+        bool returnToInfo;
+        bool Moving => moveFrom >= 0;
+        int Focus => dragging ? origin : Moving ? moveFrom : selected;
+        int PreviewSlot => dragging ? (controls.OverUI(rawPointer) ? -1 : PickSlot()) : moveTo;
         bool Recycling => dragging && game.CanRecycle;
-        bool OverRecycle => Recycling && controls.OverPrimary(rawPointer);
+        bool OverRecycle => Recycling && Screen.safeArea.Contains(rawPointer) && controls.OverPrimary(rawPointer);
         string notice;
         float uiTime, expires, revealUntil, hitWall, returnErrorUntil;
         AttackMode revealed;
@@ -49,6 +50,7 @@ namespace FTProject
         void ReleaseMatch()
         {
             CancelPointer();
+            ClearMove();
             game?.Close();
             game = null;
             controls?.Audio?.StopEffects();
@@ -77,7 +79,7 @@ namespace FTProject
         void Notify(string message)
         {
             notice = message;
-            expires = uiTime + 1.65f;
+            expires = uiTime + BattleHud.NoticeSeconds;
         }
         void Land(int slot)
         {
@@ -117,22 +119,22 @@ namespace FTProject
             pressed = dragging = false;
             finger = origin = -1;
         }
+        int resumedFrame = -1;
         void Pause(bool value)
         {
             CancelPointer();
             returnErrorUntil = 0;
             game.SetPaused(value);
-            controls.Audio.SetState(null, game.Paused, muted);
+            if (!value) resumedFrame = Time.frameCount;
         }
         void Back()
         {
+            bool wasDragging = dragging;
             CancelPointer();
-            if (game.Choosing) return;
-            if (game.Finished || !modelsReady) Home();
-            else if (overlay != Overlay.None) CloseOverlay();
-            else if (game.Paused) Pause(false);
+            if (wasDragging || game.Choosing || game.Finished || !modelsReady) return;
+            if (overlay != Overlay.None) BackFromTower();
+            else if (Moving) CancelMove();
             else if (selected >= 0) selected = -1;
-            else if (game.Phase == Stage.Ready) Home();
             else OpenMenu();
         }
         void OnApplicationFocus(bool focus)
@@ -146,6 +148,9 @@ namespace FTProject
         static float Scale(Rect safe) => Mathf.Min(safe.width/1280, safe.height/720);
         void Update()
         {
+            float dt = Time.unscaledDeltaTime;
+            uiTime += dt;
+            AdvanceFeedback();
             if (ModePort.Busy || controls != null && controls.Confirming) { CancelPointer(); return; }
             if (returning)
             {
@@ -153,24 +158,28 @@ namespace FTProject
                 // A successful single-scene transition destroys this view. Only a failed visit returns here.
                 if (ModePort.Error != null) returnErrorUntil = Time.unscaledTime + 2.5f;
             }
-            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1)) { Back(); return; }
-            if (overlay != Overlay.None && overlay != Overlay.Stats) return;
-            if (modelsReady && !game.Locked)
+            if (BattlePointer.BackPressed) { Back(); return; }
+            if (overlay == Overlay.Menu) return;
+            if (modelsReady && !game.Finished)
             {
-                float dt = Time.unscaledDeltaTime;
-                uiTime += dt;
-                AdvanceFeedback();
                 Stage before = game.Phase;
-                game.Advance(dt);
+                if (!TimeHeld && resumedFrame != Time.frameCount) game.Advance(dt);
                 if (before != game.Phase)
                 {
                     CancelPointer();
-                    selected = -1;
                     revealUntil = 0;
-                    if (game.Finished) return;
+                    if (game.Finished)
+                    {
+                        CloseOverlay();
+                        ClearMove();
+                        selected = -1;
+                        return;
+                    }
                 }
             }
-            if (!pressed && modelsReady && Keyboard()) return;
+            // 详情和回收确认只拦截战场输入，是否推进战斗由玩家的暂停状态决定。
+            if (overlay == Overlay.Info || overlay == Overlay.Sale) return;
+            if (overlay == Overlay.None && !pressed && modelsReady && Keyboard()) return;
             var safe = Screen.safeArea;
             float scale = Scale(safe);
             var input = BattlePointer.Contact;
@@ -179,8 +188,9 @@ namespace FTProject
             Vector2 point = input.position;
             int id = input.finger;
             rawPointer = point;
-            if (down && modelsReady && !game.Choosing && !game.Finished && overlay == Overlay.None && controls.OverUI(point)) return;
-            if (pressed && id != finger) { CancelPointer(); return; }
+            bool field = modelsReady && game.CanEdit && overlay == Overlay.None;
+            if (down && (!safe.Contains(point) || field && controls.OverUI(point))) { CancelPointer(); return; }
+            if (pressed && (id != finger || !input.held && !up)) { CancelPointer(); return; }
             pointer = new Vector2(640 + (point.x-safe.center.x)/scale, 360 + (safe.center.y-point.y)/scale);
             if (down)
             {
@@ -188,49 +198,97 @@ namespace FTProject
                 pressed = true;
                 finger = id;
                 start = pointer;
-                origin = game.Locked || !modelsReady ? -1 : PickSlot();
+                pressPixel = point;
+                origin = !modelsReady || !game.CanEdit || overlay != Overlay.None ? -1 : PickSlot();
             }
             if (!pressed) return;
-            if (origin >= 0 && game.Board[origin] != null && Vector2.Distance(start, pointer) > 9)
+            if (!Moving && origin >= 0 && game.Board[origin] != null && !BattleContact.IsTap(point, pressPixel))
                 dragging = true;
-            if (!up) return;
-            if (dragging && !game.Locked)
+            if (!dragging && field && (controls.OverUI(point) || origin != PickSlot() || !BattleContact.IsTap(point, pressPixel)))
             {
-                if (OverRecycle) Recycle(origin);
-                else if (!controls.OverUI(point)) Move(origin, PickSlot());
-                selected = -1;
+                CancelPointer();
+                return;
             }
-            else if (!dragging) Tap();
+            if (!up) return;
+            if (dragging && field) Drop(origin);
+            else if (!dragging && safe.Contains(point)) Tap();
             CancelPointer();
         }
 
+        Vector2 pressPixel;
         bool Keyboard()
         {
-            if (game.Choosing)
-            {
-                if (Input.GetKeyDown(KeyCode.Alpha1)) Pick(0);
-                else if (Input.GetKeyDown(KeyCode.Alpha2)) Pick(1);
-                else return false;
-                return true;
-            }
-            if (Input.GetKeyDown(KeyCode.P) && !game.Finished) { CloseOrPause(); return true; }
-            if (!game.Locked && Input.GetKeyDown(KeyCode.S)) { Summon(); return true; }
-            if (!Input.GetKeyDown(KeyCode.Space)) return false;
-            if (game.Finished) Restart();
-            else if (game.Paused) CloseOrPause();
-            else if (game.Phase == Stage.Fighting) Pause(true);
-            else StartWave();
+            if (!game.Choosing) return false;
+            if (Input.GetKeyDown(KeyCode.Alpha1)) Pick(0);
+            else if (Input.GetKeyDown(KeyCode.Alpha2)) Pick(1);
+            else return false;
             return true;
         }
-        void Move(int from, int to)
+
+        void Drop(int source)
         {
-            if (to < 0 || from == to) return;
+            if (OverRecycle)
+            {
+                selected = source;
+                OpenOverlay(Overlay.Sale);
+                return;
+            }
+            if (controls.OverUI(rawPointer)) return;
+            int target = PickSlot();
+            if (target < 0)
+            {
+                controls.Audio.Play(SoundCue.TowerBuildFail);
+                Notify(L("请拖至城墙左侧的塔位", "Drop on a tower pad left of the wall", "請拖至城牆左側的塔位"));
+                return;
+            }
+            if (source != target) PlanMove(source, target);
+        }
+
+        void PlanMove(int source, int target)
+        {
+            if (!game.CanEdit || source < 0 || target < 0 || game.Board[source] == null || source == target) return;
+            returnToInfo = overlay == Overlay.Info;
+            CloseOverlay();
+            moveFrom = source;
+            moveTo = target;
+            notice = null;
             revealUntil = 0;
+            controls.Audio.Play(SoundCue.TowerSelect);
+        }
+
+        void ClearMove()
+        {
+            moveFrom = moveTo = -1;
+            returnToInfo = false;
+        }
+
+        void CancelMove()
+        {
+            bool info = returnToInfo;
+            ClearMove();
+            if (info) OpenOverlay(Overlay.Info);
+        }
+
+        string ActionName(int from, int to) => game.Pair(from, to) ? L("合并", "Merge", "合併") :
+            game.Board[to] == null ? L("移动", "Move", "移動") : L("交换", "Swap", "交換");
+
+        void CommitMove()
+        {
+            if (!game.CanEdit || !Moving || moveTo < 0 || moveTo == moveFrom || game.Board[moveFrom] == null) return;
+            int from = moveFrom, to = moveTo;
+            string action = ActionName(from, to);
+            ClearMove();
             game.Move(from, to);
+            selected = to;
             if (game.Choosing)
             {
                 Land(to);
                 notice = null;
+            }
+            else
+            {
+                controls.Audio.Play(SoundCue.UiClick);
+                Notify(action + "  ·  " + TowerName(game.Board[to].Type) + "  #" + (from + 1) + " → #" + (to + 1));
             }
         }
         void Pick(int i)
@@ -247,21 +305,27 @@ namespace FTProject
         void StartWave()
         {
             game.StartWave();
-            selected = -1;
             revealUntil = 0;
-            if (game.Phase == Stage.Ready) Notify(L("请先召唤防御塔", "Summon a tower first", "請先召喚防禦塔"));
+            if (game.Phase == Stage.Ready)
+            {
+                controls.Audio.Play(SoundCue.UiInvalid);
+                Notify(L("请先召唤防御塔", "Summon a tower first", "請先召喚防禦塔"));
+            }
         }
         void Summon()
         {
             if (game.CanRecycle)
-                Notify(L("拖动一座塔到召唤区回收", "Drag a tower to the summon area to recycle", "拖動一座塔到召喚區回收"));
+                Notify(L("拖塔至回收区，确认后返还金币", "Drag here and confirm to recycle", "拖塔至回收區，確認後返還金幣"));
             else if (game.Full)
             {
-                selected = -1;
+                controls.Audio.Play(SoundCue.UiInvalid);
                 Notify(L("塔位已满，合并发光的同种同级塔", "Full board. Merge the highlighted pair", "塔位已滿，合併發光的同種同級塔"));
             }
             else if (game.Gold < Price)
-                Notify(L("金币不足，击败怪物可获得金币", "Defeat enemies to earn gold", "金幣不足，擊敗怪物可獲得金幣"));
+            {
+                controls.Audio.Play(SoundCue.TowerBuildFail);
+                Notify(SharedBattleControls.MissingGold(Price - game.Gold));
+            }
             else
             {
                 notice = null;
@@ -282,27 +346,31 @@ namespace FTProject
             }
             if (game.Finished || !modelsReady)
             {
-                if (Click(HomeButton)) Home();
-                else if (Click(RetryButton)) Restart();
+                if (Click(HomeButton)) hud.leave();
+                else if (Click(RetryButton)) hud.reset();
                 return;
             }
-            if (overlay == Overlay.Stats)
-            {
-                if (Click(LeaveButton)) Home();
-                else if (Click(RestartButton)) Restart();
-                else if (Click(ContinueButton)) CloseOverlay();
-                return;
-            }
-            if (game.Paused) return;
-            rangeVisible = true;
+            if (!game.CanEdit) return;
             revealUntil = 0;
-            if (origin < 0 || PickSlot() != origin || selected == origin) selected = -1;
-            else if (selected >= 0 && game.Board[selected] != null)
+            notice = null;
+            if (Moving)
             {
-                Move(selected, origin);
-                selected = -1;
+                if (origin < 0 || origin == moveFrom) CancelMove();
+                else moveTo = origin;
+                return;
             }
-            else selected = origin;
+            // 点另一个塔位只预览调位，点原塔位或场地空白处取消。
+            if (selected >= 0)
+            {
+                if (origin >= 0 && origin != selected && game.Board[selected] != null)
+                    PlanMove(selected, origin);
+                else selected = -1;
+                return;
+            }
+            if (origin < 0) return;
+            selected = origin;
+            rangeVisible = true;
+            controls.Audio.Play(game.Board[origin] == null ? SoundCue.UiClick : SoundCue.TowerSelect);
         }
 
         string TowerName(AttackMode type)
@@ -371,9 +439,10 @@ namespace FTProject
         {
             EnsureMasks();
             DrawFeedback();
-            bool modal = game.Choosing || game.Finished || !modelsReady || overlay == Overlay.Stats;
+            bool modal = game.Choosing || game.Finished || !modelsReady;
+            if (controls.Confirming) return;
             if (modal) Dialog();
-            else if (overlay == Overlay.None && !game.Paused && !controls.Confirming) Guide();
+            else if (overlay == Overlay.None && !controls.Confirming) Guide();
             if (ModePort.Busy) Toast(L("正在切换…", "Loading…", "正在切換…"), modal ? 685 : 570);
             else if (Time.unscaledTime < returnErrorUntil)
                 Toast(L("返回失败，请重试", "Unable to return. Try again.", "返回失敗，請重試"), modal ? 685 : 570);

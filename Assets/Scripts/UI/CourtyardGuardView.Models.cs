@@ -39,6 +39,8 @@ namespace FTProject
 
         void ReleaseModels()
         {
+            ClearGhost(ref preview);
+            ClearGhost(ref swapPreview);
             modelsReady = false;
             ReleaseEnemies();
             System.Array.Clear(occupants, 0, occupants.Length);
@@ -57,10 +59,11 @@ namespace FTProject
         void LateUpdate()
         {
             if (game == null || !modelsReady || ModePort.Busy) return;
+            controls.Audio.SetState(null, TimeHeld, muted);
             controls.Frame(Vector3.zero, 1, false, false);
             float dt = Mathf.Max(0, game.Clock - lastEnemyClock);
             float effectDelta = dt;
-            if (dt == 0 && game.Phase != Stage.Fighting && !game.Paused && !game.Choosing && Application.isFocused)
+            if (dt == 0 && game.Phase != Stage.Fighting && !TimeHeld && Application.isFocused)
                 effectDelta = Time.unscaledDeltaTime;
             stage.BeginFrame(effectDelta);
             SyncTowers(effectDelta);
@@ -78,9 +81,79 @@ namespace FTProject
             stage.Impact(shot.Type, hit, shot.Grade, Blast * DefenseLayout.X);
         }
 
+        GameObject preview, swapPreview;
+        TowerConfig previewConfig, swapConfig;
+
+        static void ClearGhost(ref GameObject model)
+        {
+            if (model) { model.SetActive(false); Destroy(model); }
+            model = null;
+        }
+
+        void PreviewModel(ref GameObject model, ref TowerConfig config, Gun gun, int grade, Vector3 at)
+        {
+            if (!model || config.Type != (int)gun.Type || config.Level != grade)
+            {
+                ClearGhost(ref model);
+                config = Configs.GetTowerByTypeAndLevel((int)gun.Type, grade);
+                model = stage.Ghost(config);
+            }
+            model.transform.position = at + Vector3.up * .22f;
+            model.SetActive(true);
+        }
+
+        void Coverage(Gun gun, Vector3 at, Color color)
+        {
+            float range = game.Range(gun);
+            stage.GuardRing(at, range * RangeX, range * RangeY, color);
+            // AttackArea scales only the outer ellipse. The inner exclusion uses raw distance.
+            if (gun.Type == AttackMode.Mortar) stage.GuardRing(at, Blind, Blind, BattleStage.Orange);
+        }
+
+        void PreviewFormation(int source, int target)
+        {
+            bool ghost = false, exchange = false;
+            CellHighlight state = CellHighlight.None;
+            Vector2 point = default;
+            if (source >= 0)
+            {
+                var tower = game.Board[source];
+                point = BattleProjection.ToLogic(Slot(source));
+                state = tower != null ? CellHighlight.Selected : CellHighlight.Buildable;
+                if (tower != null && (Moving || dragging))
+                {
+                    bool valid = target >= 0 && source != target;
+                    if (valid || dragging && !controls.OverUI(rawPointer) &&
+                        BattleProjection.Pick(fieldCamera, rawPointer, true, out point))
+                    {
+                        ghost = true;
+                        bool merge = valid && game.Pair(source, target);
+                        var at = valid ? Slot(target) : BattleProjection.ToWorld(point, .062f);
+                        point = BattleProjection.ToLogic(at);
+                        state = valid ? CellHighlight.Buildable : CellHighlight.Blocked;
+                        PreviewModel(ref preview, ref previewConfig, tower, tower.Level + (merge ? 1 : 0), at);
+                        Coverage(tower, at, valid ? BattleStage.Cyan : BattleStage.Danger);
+                        if (valid && !merge && game.Board[target] != null)
+                        {
+                            exchange = true;
+                            var other = game.Board[target];
+                            PreviewModel(ref swapPreview, ref swapConfig, other, other.Level, Slot(source));
+                            Coverage(other, Slot(source), BattleStage.Gold);
+                        }
+                    }
+                }
+                if (!ghost && tower != null && rangeVisible) Coverage(tower, Slot(source), BattleStage.Cyan);
+            }
+            if (!ghost && preview) preview.SetActive(false);
+            if (!exchange && swapPreview) swapPreview.SetActive(false);
+            stage.FocusAt(point, state);
+        }
+
         void SyncTowers(float dt)
         {
-            int drop = dragging ? PickSlot() : -1;
+            int source = game.CanEdit && !MenuOpen && !controls.Confirming ? Focus : -1;
+            int drop = source >= 0 ? PreviewSlot : -1;
+            PreviewFormation(source, drop);
             for (int i = 0; i < game.Board.Length; ++i)
             {
                 var gun = game.Board[i];
@@ -98,18 +171,15 @@ namespace FTProject
                         lastFire[i] = lastEnemyClock;
                     }
                 }
-                if (i == Focus || i == drop || game.Match(i))
+                if (i == source || i == drop || source < 0 && game.Match(i) || game.Pair(source, i))
                 {
-                    var color = i == Focus ? BattleStage.Gold : i == drop ? BattleStage.Cyan :
-                        Focus < 0 || game.Pair(Focus, i) ? new Color(.55f, 1, .31f) : Color.white;
+                    var color = i == source ? BattleStage.Gold : i == drop ? BattleStage.Cyan : new Color(.55f, 1, .31f);
                     stage.ModeEffects.Ring(at + Vector3.up * .03f, .55f, .052f, color);
                 }
                 arrivals[i] = false;
                 if (gun == null) continue;
                 var model = towers3D[i];
                 model.Place(at, 1);
-                if (dragging && i == origin && BattleProjection.Pick(fieldCamera, rawPointer, true, out var floor))
-                    model.Root.position = BattleProjection.ToWorld(floor, .24f);
                 var aim = new Vector2(gun.Aim.x * X, -gun.Aim.y * Z);
                 if (gun.FiredAt > lastFire[i])
                 {
@@ -123,12 +193,6 @@ namespace FTProject
                 model.View.Track(aim, elapsed < 1.8f, false, dt, flame);
                 stage.DrawTower(model.View, flame > 0 ? game.FlameReach(gun) : 0, Mathf.Acos(FlameCosine)*Mathf.Rad2Deg, .22f);
                 stage.Shadow(at + Vector3.up * .012f, .55f, .47f, .55f);
-                if (Focus == i && rangeVisible)
-                {
-                    float range = game.Range(gun);
-                    stage.GuardRing(at, range * RangeX, range * RangeY, BattleStage.Cyan);
-                    if (gun.Type == AttackMode.Mortar) stage.GuardRing(at, Blind, Blind, BattleStage.Orange);
-                }
             }
         }
     }

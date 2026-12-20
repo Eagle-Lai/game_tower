@@ -94,7 +94,9 @@ namespace FTProject
         public float Clock { get; private set; }
         public float Gap { get; private set; }
         public bool Finished => Phase == Stage.Lost || Phase == Stage.Won;
-        public bool Locked => closed || Choosing || Paused || Finished;
+        // 手动暂停只冻结时间。选增益期间必须先完成选择，不能再次合并。
+        public bool CanEdit => !closed && !Choosing && !Finished;
+        public bool Locked => !CanEdit || Paused;
         public int Total => arrivals.Count;
         public bool Full => Array.IndexOf(Board, null) < 0;
         public Action<SoundCue> Sound;
@@ -184,7 +186,7 @@ namespace FTProject
         }
         public void Summon(int selected)
         {
-            if (Locked || Full || Gold<Price) return;
+            if (!CanEdit || Full || Gold<Price) return;
             int slot = Valid(selected) && Board[selected]==null ? selected : Free();
             AttackMode type;
             if (Paid==0) first=type=random.Next(3)==2 ? AttackMode.Tesla : TowerRoster.At(random.Next(2));
@@ -200,7 +202,7 @@ namespace FTProject
         }
         public void Recycle(int slot)
         {
-            if (Locked || !Valid(slot) || !CanRecycle) return;
+            if (!CanEdit || !Valid(slot) || !CanRecycle) return;
             Gold+=Board[slot].Refund;
             Board[slot]=null;
             GiveGift();
@@ -208,7 +210,7 @@ namespace FTProject
         }
         public void Move(int from,int to)
         {
-            if (Locked || !Valid(from) || !Valid(to) || from==to || Board[from]==null) return;
+            if (!CanEdit || !Valid(from) || !Valid(to) || from==to || Board[from]==null) return;
             Gun a=Board[from], b=Board[to];
             if (!Pair(from,to))
             {
@@ -245,7 +247,7 @@ namespace FTProject
         }
         public void Choose(int i)
         {
-            if (closed || !Choosing || Paused || i < 0 || i >= Choices.Length) return;
+            if (closed || !Choosing || Finished || i < 0 || i >= Choices.Length) return;
             var bonus=Choices[i];
             Buffs[(int)bonus]++;
             if (bonus==Bonus.Repair) Hp=Math.Min(MaxHp,Hp+600);
@@ -306,7 +308,6 @@ namespace FTProject
             first = b.first; second = b.second; Gift = b.gift;
             Wave = wave;
             Spawned = ClearedKills = 0;
-            Paused = false;
             Phase = Stage.Ready;
             Clock = elapsed = Gap = 0;
             battleClock.ClearPendingSteps();

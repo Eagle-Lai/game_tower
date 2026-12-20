@@ -188,18 +188,25 @@ namespace FTProject
             int focus = Focus;
             Gun gun = focus >= 0 ? game.Board[focus] : null;
             string hint = null;
-            if (dragging && gun != null)
+            if ((dragging || Moving) && gun != null)
             {
-                int target = PickSlot();
-                if (OverRecycle) hint = L("松开回收", "Release to recycle", "鬆開回收") + "  +" + gun.Refund;
-                else if (game.Pair(origin, target)) hint = L("松开合并升级", "Release to merge", "鬆開合併升級");
-                else if (target >= 0 && target != origin) hint = game.Board[target] == null ?
-                    L("松开移动", "Release to move", "鬆開移動") : L("松开交换", "Release to swap", "鬆開交換");
-                else if (Recycling) hint = L("拖至召唤按钮回收", "Drop on Summon to recycle", "拖至召喚按鈕回收");
+                int target = PreviewSlot;
+                if (OverRecycle) hint = L("松开查看回收确认", "Release to review recycling", "鬆開查看回收確認") + "  +" + gun.Refund;
+                else if (target >= 0 && target != focus)
+                {
+                    string result = game.Pair(focus, target) ? "  Lv." + gun.Level + " → " + (gun.Level+1) :
+                        game.Board[target] != null ? " ↔ " + TowerName(game.Board[target].Type) : "";
+                    hint = ActionName(focus, target) + "  #" + (focus+1) + " → #" + (target+1) +
+                        "  " + TowerName(gun.Type) + result + (dragging ?
+                        L(" · 松开预览", " · Release to preview", " · 鬆開預覽") :
+                        L(" · 下方确认，点空白处取消", " · Confirm below / tap blank area to cancel", " · 下方確認，點空白處取消"));
+                }
+                else if (Recycling) hint = L("拖至回收按钮查看返还金额", "Drag to Recycle to see the refund", "拖至回收按鈕查看返還金額");
+                else hint = L("选择目标塔位，确认后生效", "Choose a pad and confirm to apply", "選擇目標塔位，確認後生效");
             }
             else if (notice != null && uiTime < expires) hint = notice;
-            else if (focus >= 0 && gun == null) hint = L("点击召唤，或选择已有塔移至此处", "Summon or move a deployed tower here", "點擊召喚，或選擇已有塔移至此處");
-            else if (focus >= 0) hint = TowerName(gun.Type) + "  Lv." + gun.Level + "  ·  " + Description(gun);
+            else if (focus >= 0 && gun == null) hint = L("点召唤随机建塔，点塔图标预览调位", "Summon at random or tap a tower icon to preview a move", "點召喚隨機建塔，點塔圖示預覽調位");
+            else if (focus >= 0) hint = TowerName(gun.Type) + "  Lv." + gun.Level + "  ·  " + L("点目标塔位或拖动，确认后生效", "Tap a target or drag, then confirm", "點目標塔位或拖動，確認後生效");
             else if (game.Phase == Stage.Break) Intermission();
             else if (game.Phase == Stage.Ready)
             {
@@ -281,46 +288,6 @@ namespace FTProject
             }
         }
         static readonly int[] StatIcons = {23,17,20,14};
-        void PausePanel()
-        {
-            Frame(new Rect(266,120,748,517));
-            Roof(640,61,476,138,L("战斗暂停","Paused","戰鬥暫停"),32);
-            for (int i = 1; i <= 3; i++)
-            {
-                float x = 640 + (i-2)*211;
-                Badge(StatIcons[i],x-51,241,63);
-                Text(x+30,222,106,29,StatName(i),17,Brown);
-                Text(x+30,257,110,35,StatValue(i),22,Ink);
-                if (i<3) ModeSkin.Solid(new Rect(x+105,215,1,52),ModeSkin.Hex(0xbf9554,125));
-            }
-            Divider(640,289,583);
-            Text(640,320,476,42,L("本局增益","Current buffs","本局增益"),25,Ink);
-            int count = 0;
-            for (int i = 0; i < game.Buffs.Length; i++) if (game.Buffs[i] > 0) count++;
-            if (count == 0)
-                Text(640,425,565,98,L("暂无增益。合并同种同级的塔可选择增益。",
-                    "No buffs yet. Merge two identical towers to choose a buff.",
-                    "暫無增益。合併同種同級的塔可選擇增益。"),20,Brown);
-            int index = 0;
-            float spacing = count <= 4 ? 65 : 46;
-            for (int i = 0; i < game.Buffs.Length; i++)
-            {
-                if (game.Buffs[i] <= 0) continue;
-                float x = index%2 == 0 ? 493 : 787;
-                float y = 437 + (index/2 - ((count+1)/2-1)*.5f)*spacing;
-                float h = spacing-5;
-                var r = new Rect(x-135,y-h/2,270,h);
-                skin.Box(r,0xe2bd87,0xffebc9,0xf5d9ad,12,1);
-                Badge(BonusIcons[i],x-106,y,h*.93f);
-                Text(x-7,y,146,h-3,BonusName((Bonus)i),18,Ink);
-                Text(x+93,y,68,h-3,"× "+game.Buffs[i],18,Rust);
-                index++;
-            }
-            Button(LeaveButton,L("返回首页","Main menu","返回首頁"),ButtonStyle.Cream,10,21);
-            Button(RestartButton,L("重新开局","Restart","重新開局"),ButtonStyle.Jade,9,21);
-            Button(ContinueButton,L("继续守城","Resume","繼續守城"),ButtonStyle.Red,28,21);
-        }
-
         void Trophy(AttackMode kind, float x, float y, float w, float h)
         {
             skin.Image(1,new Rect(x-w*.59f,y-h*.16f,w*1.18f,h*.32f),639,852,580,189);
@@ -370,7 +337,6 @@ namespace FTProject
                 Text(640,345,592,107,L("塔模型加载失败，请重试或返回首页。","Tower models unavailable. Retry or return to the main menu.",
                     "塔模型載入失敗，請重試或返回首頁。"),24,Ink);
             }
-            else if (game.Paused) { PausePanel(); return; }
             else ResultPanel(won);
             Button(HomeButton,L("返回首页","Main menu","返回首頁"),ButtonStyle.Cream,10);
             Button(RetryButton,modelsReady ? L("再来一局","Play again","再來一局") : L("重试","Retry","重試"),ButtonStyle.Red,9);
