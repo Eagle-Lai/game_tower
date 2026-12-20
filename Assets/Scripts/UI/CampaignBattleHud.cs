@@ -51,7 +51,7 @@ namespace FTProject
             };
         }
 
-        static void Confirm(string title, string message, string command)
+        internal static void Confirm(string title, string message, string command)
         {
             var label = Localization.Get(title) ?? title;
             ConfirmView.Show(label, Localization.Get(message) ?? message, ConfirmType.Warning,
@@ -101,7 +101,7 @@ namespace FTProject
             var h = Hud;
             h.finished = flow.State == GameFlowState.GameOver;
             h.Status(player.Gold, player.Hp, player.MaxHp, flow.CurrentRoundIndex, flow.Level.RoundCount,
-                GameClock.Speed, flow.State == GameFlowState.RoundRunning, GameClock.IsPaused,
+                GameClock.Speed, flow.State == GameFlowState.RoundRunning, flow.PlayerPaused,
                 flow.State == GameFlowState.Preparing, flow.CanRestartCurrentWave, flow.CanRestartPreviousWave);
             h.interactive = !h.finished && !GameClock.InBackground;
             if (h.finished) h.showInfo = h.showSale = false;

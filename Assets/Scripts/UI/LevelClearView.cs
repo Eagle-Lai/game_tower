@@ -170,7 +170,7 @@ namespace FTProject
                 if (!_saving) StartCoroutine(RetrySave());
                 return;
             }
-            EventDispatcher.TriggerEvent(EventName.RestartLevelRequestEvent);
+            if (BattlePointer.CanActivate) CampaignBattleHud.Confirm("Restart Level", "Restart this level?", EventName.RestartLevelRequestEvent);
         }
 
         private void OnClickSelect()
@@ -184,7 +184,7 @@ namespace FTProject
                     Localization.Get("Retry Save") ?? "Retry Save", Localization.Get("Cancel") ?? "Cancel");
                 return;
             }
-            EventDispatcher.TriggerEvent(EventName.QuitToSelectRequestEvent);
+            if (BattlePointer.CanActivate) CampaignBattleHud.Confirm("Back to Levels", "Leave this battle?", EventName.QuitToSelectRequestEvent);
         }
         private System.Collections.IEnumerator RetrySave()
         {

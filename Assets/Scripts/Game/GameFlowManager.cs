@@ -99,6 +99,7 @@ namespace FTProject
         private readonly Dictionary<int, WaveRestartCheckpoint> _waveRestartHistory = new Dictionary<int, WaveRestartCheckpoint>();
         private string _waveHistoryContentSignature;
         private bool _layoutMigrated;
+        internal bool PlayerPaused { get; private set; }
         private bool _restartWaveConfirmOpen;
         private bool _restoringWave;
         private int _waveRestartRevision;
@@ -599,7 +600,7 @@ namespace FTProject
 
         private void OnStartRequest()
         {
-            if (_restartWaveConfirmOpen || _restoringWave) return;
+            if (GameClock.IsStopped || _restartWaveConfirmOpen || _restoringWave) return;
             // 玩家手动推进 → 取消自动倒计时（避免"点了按钮又自动开一回合"）
             _autoNextTimer = 0f;
             if (_tips) _tips.SetCountdown(null);
@@ -898,6 +899,7 @@ namespace FTProject
 
         private void OnGameOver(bool victory)
         {
+            TowerPlacement.Instance?.CancelInteraction();
             _campaign?.Finish(victory);
             GameClock.StopLevelTimer();
             _autoNextTimer = 0f;
@@ -1167,7 +1169,8 @@ namespace FTProject
             GameAudio.EndLevel();
             _autoNextTimer = 0f;
             // 离开对局时解除战斗暂停。
-            SetPausedState(false);
+            if (_campaign != null) _campaign.Hud.showMenu = false;
+            EnsureRunning();
 
             // 关卡计时停止（UI 补全 B4）。放在这里而不是各出口分别调：
             // TeardownLevel 是唯一的拆卸入口，所有离开对局的路径都会经过它。
@@ -1344,8 +1347,9 @@ namespace FTProject
             {
                 return;   // 已结算就别再开菜单了（结算界面在那儿）
             }
-            SetPausedState(true);
-            if (_campaign != null) _campaign.Hud.showMenu = true;
+            if (_campaign == null || _restartWaveConfirmOpen || _restoringWave) return;
+            _campaign.Hud.showMenu = true;
+            RefreshPause();
         }
 
         /// <summary>
@@ -1362,7 +1366,8 @@ namespace FTProject
         /// <summary>暂停态取反。只在"局中"三种状态生效（Loading / None / GameOver 一律忽略）。</summary>
         public void TogglePause()
         {
-            if (_restartWaveConfirmOpen || _restoringWave) return;
+            if (_restartWaveConfirmOpen || _restoringWave || _campaign == null || _campaign.Hud.showMenu ||
+                _campaign.Hud.showInfo || _campaign.Hud.showSale || SharedBattleControls.HasModal) return;
             if (State != GameFlowState.Preparing &&
                 State != GameFlowState.RoundRunning &&
                 State != GameFlowState.RoundComplete)
@@ -1370,14 +1375,15 @@ namespace FTProject
                 Debug.Log(string.Format("[Flow] 当前状态 {0} 不接受暂停切换，已忽略", State));
                 return;
             }
-            bool paused = !GameClock.IsPaused;
-            SetPausedState(paused);
+            PlayerPaused = !PlayerPaused;
+            RefreshPause();
             Debug.Log(string.Format("[Flow] {0}（战斗档位 ×{1}）", GameClock.IsPaused ? "暂停" : "继续", GameClock.Speed));
         }
 
-        /// <summary>更新战斗时钟，只在暂停状态变化时通知界面和音频。</summary>
-        private void SetPausedState(bool paused)
+        // 菜单与回退确认只临时停表。关闭任一层都不得清除玩家自己的暂停。
+        private void RefreshPause()
         {
+            bool paused = PlayerPaused || _restartWaveConfirmOpen || (_campaign?.Hud.showMenu ?? false);
             bool changed = GameClock.IsPaused != paused;
             GameClock.SetPaused(paused);
             if (changed)
@@ -1386,13 +1392,10 @@ namespace FTProject
             }
         }
 
-        /// <summary>强制恢复运行（离开对局 / 重开 / 热键取消时用），幂等。</summary>
         public void EnsureRunning()
         {
-            if (GameClock.IsPaused)
-            {
-                GameClock.SetPaused(false);
-            }
+            PlayerPaused = false;
+            RefreshPause();
         }
 
         private void OnResumeRequest()
@@ -1400,7 +1403,7 @@ namespace FTProject
             if (_restartWaveConfirmOpen || _restoringWave) return;
             if (_campaign != null) _campaign.Hud.showMenu = false;
             UIManager.Instance.Close(SettingView.LogicalName);
-            SetPausedState(false);
+            RefreshPause();
         }
 
         private void OnRestartRequest()
@@ -1427,9 +1430,8 @@ namespace FTProject
             string bodyKey = previous
                 ? "Return to the start of wave {0}? Later progress will be undone. You can keep going back to wave 1."
                 : "Retry this wave? Towers, gold and HP will return to their wave-start state.";
-            bool wasPaused = GameClock.IsPaused;
             _restartWaveConfirmOpen = true;
-            SetPausedState(true);
+            RefreshPause();
             bool opened = ConfirmView.Show(
                 Localization.Get(titleKey) ?? titleKey,
                 previous ? (Localization.Get(bodyKey, checkpoint.layout.roundCursor + 1) ??
@@ -1444,7 +1446,7 @@ namespace FTProject
                         : CanRestartCurrentWave && _waveRestartCheckpoint == checkpoint;
                     if (!valid || !RestoreWaveCheckpoint(checkpoint))
                     {
-                        if (revision == _waveRestartRevision && State != GameFlowState.GameOver) SetPausedState(wasPaused);
+                        if (revision == _waveRestartRevision && State != GameFlowState.GameOver) RefreshPause();
                         Tips(Localization.Get("Wave state could not be restored.") ?? "无法恢复波次状态。");
                     }
                 },
@@ -1454,12 +1456,12 @@ namespace FTProject
                 {
                     if (!_restartWaveConfirmOpen || revision != _waveRestartRevision) return;
                     _restartWaveConfirmOpen = false;
-                    SetPausedState(wasPaused);
+                    RefreshPause();
                 });
             if (!opened)
             {
                 _restartWaveConfirmOpen = false;
-                SetPausedState(wasPaused);
+                RefreshPause();
             }
         }
 
@@ -1635,7 +1637,7 @@ namespace FTProject
             finally
             {
                 _restoringWave = false;
-                if (State == GameFlowState.GameOver) SetPausedState(false);
+                if (State == GameFlowState.GameOver) EnsureRunning();
             }
         }
 
@@ -1714,8 +1716,8 @@ namespace FTProject
             if (!SaveWaveBoundary(boundary))
                 Tips(Localization.Get("Wave restored, but saving failed.") ?? "波次已恢复，但存档失败。");
             _campaign?.WaveRestored();
+            RefreshPause();
             RefreshBattleUI();
-            SetPausedState(false);
             Debug.Log(string.Format("[Flow] 第 {0} 关第 {1} 波已恢复开波局面，等待开始", Level.Id, _roundCursor + 1));
             return true;
         }
@@ -1843,12 +1845,16 @@ namespace FTProject
             // 与 CombatSystem 共用帧缓存，先读取的一方负责采样。
             GameClock.Tick();
 
-            // 热键独立于模拟步长，暂停时也能接收继续请求。
-            if (Input.GetKeyDown(KeyCode.P))
+            // 返回只关闭当前弹窗，不切换玩家的主动暂停。
+            if (_campaign != null && BattlePointer.BackPressed && !Controls.Confirming)
             {
-                // 原先：菜单开着 → 继续；否则开菜单。现在暂停与菜单彻底分开：
-                // 热键只当暂停开关（菜单由 HUD 的 Btn_Intro 打开），避免"按 P 弹窗"的旧行为残留。
-                TogglePause();
+                var hud = _campaign.Hud;
+                var ui = UIManager.Instance;
+                if (ui.IsOpen(SettingView.LogicalName)) ui.Get<SettingView>(SettingView.LogicalName)?.RequestClose();
+                else if (ui.IsOpen(GameIntroView.LogicalName)) ui.Close(GameIntroView.LogicalName);
+                else if (hud.showSale || hud.showInfo) hud.back();
+                else if (hud.showMenu) OnResumeRequest();
+                else if (!SharedBattleControls.HasModal) TowerPlacement.Instance?.CancelInteraction();
             }
 
             // 调试快捷键：F1 打印完整状态，F2 强制获胜，F3 性能报告（联调/压测用）

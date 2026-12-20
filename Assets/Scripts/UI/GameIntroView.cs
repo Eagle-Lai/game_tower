@@ -118,7 +118,7 @@ namespace FTProject
             Debug.Log("[Intro] 点击回到选关");
             // 退出战斗时由 TeardownLevel 统一解除暂停。
             //   UI 再写一次会与流程层状态脱钩（例如把别处设好的暂停态冲掉）。
-            EventDispatcher.TriggerEvent(EventName.QuitToSelectRequestEvent);
+            if (BattlePointer.CanActivate) CampaignBattleHud.Confirm("Back to Levels", "Leave this battle?", EventName.QuitToSelectRequestEvent);
         }
 
         /// <summary>「关闭」：只关自己，不打断对局。TeardownLevel 也会兜底关本界面。</summary>
