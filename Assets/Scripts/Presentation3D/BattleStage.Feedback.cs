@@ -169,7 +169,8 @@ namespace FTProject
             _health.Clear();
             _bars.Clear(); _bars.Flush();
             _selection.Clear(); _selection.Flush();
-            _preview.Clear(); _preview.Flush();
+            _candidatePoints.Clear();
+            DrawRoute(null, true);
         }
 
         void LateUpdate()
@@ -184,7 +185,7 @@ namespace FTProject
         internal void Sync(float dt)
         {
             if (!_camera || _disposed || !gameObject.activeSelf) return;
-            SetBoardView(TowerPlacement.Instance && TowerPlacement.Instance.IsPlacing);
+            SetBoardView(_gridVisible);
             BeginFrame(dt);
             foreach (var pair in _towers)
             {

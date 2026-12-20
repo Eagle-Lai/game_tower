@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace FTProject
@@ -60,6 +61,7 @@ namespace FTProject
         internal void SetBoardView(bool placing) => _garden.SetView(BattleProjection.Pitch, placing);
 
         private bool _gridVisible;
+        bool[] _blockedCells;
 
         // One mesh for the board. Build only on entry, never on pointer movement.
         internal void ShowBuildGrid(bool visible)
@@ -69,9 +71,10 @@ namespace FTProject
             ShowBuildGrid(visible, board.Rows, board.Cols, board.Origin, board);
         }
 
-        internal void ShowBuildGrid(bool visible, int rows, int cols, Vector2 corner, BoardView board = null)
+        internal void ShowBuildGrid(bool visible, int rows, int cols, Vector2 corner, BoardView board = null, bool[] blocked = null)
         {
-            if (_gridVisible == visible || _disposed) return;
+            if (_disposed || _gridVisible == visible && (!visible || _blockedCells == blocked)) return;
+            _blockedCells = blocked;
             _gridVisible = visible;
             _grid.Clear();
             if (visible)
@@ -96,12 +99,15 @@ namespace FTProject
                     var a = origin + Vector3.right * (col * Cell);
                     Edge(a, a + down);
                 }
-                for (int row = 0; board && row < rows; row++)
+                for (int row = 0; row < rows; row++)
                 for (int col = 0; col < cols; col++)
                 {
-                    var cell = board.GetCell(row,col);
-                    if (cell.IsBuildable && !cell.HasTower) continue;
-                    _grid.Rect(BattleProjection.ToWorld(cell.Center,.021f*Cell),
+                    var cell = board ? board.GetCell(row, col) : null;
+                    int index = row * cols + col;
+                    if (cell != null ? cell.IsBuildable && !cell.HasTower :
+                        blocked == null || !blocked[index]) continue;
+                    var position = cell != null ? cell.Center : CenterOf(index);
+                    _grid.Rect(BattleProjection.ToWorld(position,.021f*Cell),
                         .96f*Cell,.96f*Cell,new Color32(163,49,40,76));
                 }
             }
@@ -111,37 +117,155 @@ namespace FTProject
 
         public int Route(Vector3[] path, bool preview) => DrawRoute(path, preview);
 
-        int DrawRoute(System.Collections.Generic.IReadOnlyList<Vector3> path, bool preview)
+        // Both modes supply world XY. Lane separation belongs only to the meshes.
+        IReadOnlyList<Vector3> _liveRoute, _plannedRoute;
+        readonly HashSet<(Vector2, Vector2)> _otherEdges = new HashSet<(Vector2, Vector2)>();
+
+        int DrawRoute(IReadOnlyList<Vector3> path, bool preview)
         {
-            BattleMesh mesh = preview ? _preview : _path;
-            mesh.Clear();
-            int count = 0;
-            for (int i = 1; path != null && i < path.Count; ++i)
+            if (path == null || path.Count < 2) path = null;
+            if (preview && path == null && _plannedRoute == null) return 0;
+            if (preview) _plannedRoute = path;
+            else _liveRoute = path;
+
+            // Keep the gold lane on the side that the detour takes at the fork.
+            float side = 1;
+            if (_liveRoute != null && _plannedRoute != null)
             {
-                Vector2 a = path[i-1], b = path[i];
-                var forward = BattleProjection.ToWorld((b - a).normalized) * Cell;
-                if (forward.sqrMagnitude < .000001f) continue;
+                int n = Mathf.Min(_liveRoute.Count, _plannedRoute.Count);
+                for (int i = 1; i < n; ++i)
+                {
+                    Vector2 delta = _plannedRoute[i] - _liveRoute[i];
+                    if (delta.sqrMagnitude < .0001f) continue;
+                    Vector2 incoming = i > 1 ? _liveRoute[i-1] - _liveRoute[i-2] : _liveRoute[i] - _liveRoute[0];
+                    side = Mathf.Sign(incoming.y * delta.x - incoming.x * delta.y);
+                    break;
+                }
+            }
+            int live = PaintRoute(_liveRoute, _plannedRoute, false, -side);
+            int planned = PaintRoute(_plannedRoute, _liveRoute, true, side);
+            return preview ? planned : live;
+        }
+
+        int PaintRoute(IReadOnlyList<Vector3> route, IReadOnlyList<Vector3> other, bool preview, float side)
+        {
+            var mesh = preview ? _preview : _path;
+            mesh.Clear();
+            if (route == null || route.Count < 2)
+            {
+                mesh.Flush();
+                return 0;
+            }
+            _otherEdges.Clear();
+            for (int i = 1; other != null && i < other.Count; ++i)
+                _otherEdges.Add((other[i-1], other[i]));
+
+            var rim = preview ? Gold : Cyan;
+            Color core = preview ? new Color32(131,61,5,255) : new Color32(0,82,111,255);
+            Color arrow = preview ? new Color32(255,230,122,255) : new Color32(131,248,255,255);
+            float height = (preview ? .081f : .065f) * Cell;
+            var up = Vector3.up * (.004f * Cell);
+            Vector3 last = default, axis = default;
+            float radius = 0;
+
+            // A cross-section is shared by adjacent quads, including around bends.
+            void Join(Vector3 point, Vector3 normal, float width)
+            {
+                void Band(float scale, Vector3 lift, Color color)
+                {
+                    var start = axis * (radius * scale);
+                    var end = normal * (width * scale);
+                    mesh.Quad(last + lift - start, last + lift + start, point + lift + end, point + lift - end, color);
+                }
+                Band(1, Vector3.zero, Inset);
+                Band(.84f, up, rim);
+                Band(.59f, up * 2, core);
+                last = point;
+                axis = normal;
+                radius = width;
+            }
+
+            int count = 0;
+            Vector3 prevOffset = default, endPoint = default;
+            for (int i = 1; i < route.Count; ++i)
+            {
+                Vector2 a = route[i-1], b = route[i];
+                if (a == b) continue;
+                var forward = BattleProjection.ToWorld((b - a).normalized);
                 var right = Vector3.Cross(Vector3.up, forward);
-                var center = BattleProjection.ToWorld((a + b) * .5f, (preview ? .053f : .032f) * Cell);
-                var color = preview ? Gold : _gridVisible ? Cyan : (Color)new Color32(121,189,216,255);
-                if (_gridVisible && !preview)
+                bool reverse = _otherEdges.Contains((b,a));
+                bool shared = reverse || _otherEdges.Contains((a,b));
+                // Follow the live direction even if the same edge is traversed in reverse.
+                var offset = shared ? right * ((preview && reverse ? -side : side) * .183f * Cell) : Vector3.zero;
+                float halfWidth = (shared ? .173f : _gridVisible || preview ? .265f : .21f) * Cell;
+                var start = BattleProjection.ToWorld(a, height);
+                endPoint = BattleProjection.ToWorld(b, height);
+                var mid = (start + endPoint) * .5f + offset;
+                if (count == 0)
                 {
-                    var start = center - forward * .5f;
-                    var end = center + forward * .5f;
-                    mesh.Stripe(start, end, .145f*Cell, Inset);
-                    mesh.Stripe(start + Vector3.up*(.004f*Cell), end + Vector3.up*(.004f*Cell), .075f*Cell, Cyan);
-                    center += Vector3.up * (.009f*Cell);
+                    last = start + offset;
+                    axis = right;
+                    radius = halfWidth;
+                    if (!preview) RouteSeal(mesh, start, forward, Cyan, true);
                 }
-                for (int j = 0; j <= (preview ? 1 : 0); ++j)
+                else if (axis != right)
                 {
-                    var tip = center + forward * (.12f - j * .20f);
-                    for (int k = -1; k <= 1; k += 2)
-                        mesh.Stripe(tip, tip - forward * .15f + right * (k * .115f), .052f * Cell, color);
+                    // Round the corner within this tile, preserving the tangent on each edge.
+                    var from = last;
+                    var control = start + prevOffset + offset;
+                    var before = axis;
+                    float oldWidth = radius;
+                    for (int k = 1; k < 6; k++)
+                    {
+                        float t = k / 6f;
+                        var p = Vector3.Lerp(Vector3.Lerp(from, control, t), Vector3.Lerp(control, mid, t), t);
+                        Join(p, Vector3.Lerp(before, right, t).normalized, Mathf.Lerp(oldWidth, halfWidth, t));
+                    }
                 }
-                count++;
+                Join(mid, right, halfWidth);
+                prevOffset = offset;
+
+                // Leave room for the seals on the first and last tiles.
+                var center = mid + up * 3;
+                bool nearGate = i == 1 || i == route.Count - 1;
+                if (nearGate && route.Count > 2) center += forward * (i == 1 ? .14f : -.14f) * Cell;
+                float size = Mathf.Min((preview && nearGate ? .145f : .18f) * Cell, halfWidth * .71f);
+                if (preview)
+                {
+                    RouteChevron(mesh, center - forward * (.103f * Cell), forward, size, arrow);
+                    RouteChevron(mesh, center + forward * (.103f * Cell), forward, size, arrow);
+                }
+                else RouteChevron(mesh, center, forward, size, arrow);
+                ++count;
+            }
+            if (count > 0)
+            {
+                Join(endPoint + prevOffset, axis, radius);
+                if (!preview) RouteSeal(mesh, endPoint, Vector3.zero, Orange, false);
             }
             mesh.Flush();
             return count;
+        }
+
+        static void RouteChevron(BattleMesh mesh, Vector3 center, Vector3 forward, float size, Color color)
+        {
+            var side = Vector3.Cross(Vector3.up, forward) * size;
+            var tip = center + forward * (.77f * size);
+            var back = tip - forward * (.68f * size);
+            var tail = center - forward * (.12f * size);
+            var inner = tail - forward * (.68f * size);
+            mesh.Quad(tip, tail + side, inner + side, back, color);
+            mesh.Quad(tip, back, inner - side, tail - side, color);
+        }
+
+        void RouteSeal(BattleMesh mesh, Vector3 center, Vector3 forward, Color color, bool entry)
+        {
+            center.y = .096f * Cell;
+            mesh.Ring(center, .448f * Cell, .105f * Cell, Inset, 2);
+            center.y += .004f * Cell;
+            mesh.Ring(center, .418f * Cell, .052f * Cell, color, 2);
+            if (entry) RouteChevron(mesh, center, forward, .195f * Cell, color);
+            else mesh.Ring(center, .218f * Cell, .055f * Cell, color, 2);
         }
 
         public void Highlight(CellData data, CellHighlight state)
@@ -171,7 +295,9 @@ namespace FTProject
                 var center = BattleProjection.ToWorld(_rangePosition, .061f * Cell);
                 var edge = invalid ? Danger : (Color)new Color32(104, 255, 195, 255);
                 var wash = invalid ? new Color32(235, 62, 66, 42) : new Color32(21, 204, 148, 72);
+                // The wash sits under the road. Keep the actual range boundaries legible across it.
                 _selection.Disc(center, _radius, wash);
+                center.y = .104f * Cell;
                 if (_inner > 0) _selection.Ring(center, _inner, .05f * Cell, Orange, 2, true);
                 _selection.Ring(center, _radius, .044f * Cell, edge, 1, invalid);
                 _selection.Ring(center, _radius - .044f * Cell, .017f * Cell,

@@ -65,23 +65,22 @@ namespace FTProject
             BoardGeometry.CellCenter(index / _modeCols, index % _modeCols, Cell, _modeOrigin);
 
         readonly List<Vector3> _routePoints = new List<Vector3>();
-        bool _routePreview, _routeGrid;
+        readonly List<Vector3> _candidatePoints = new List<Vector3>();
+        bool _routeGrid;
+
+        // Both layers stay alive on shared segments. Cell indices map one-to-one to centers.
         public void GroundRoute(IReadOnlyList<int> cells, bool preview)
         {
+            var points = preview ? _candidatePoints : _routePoints;
             int count = cells?.Count ?? 0;
-            bool changed = preview != _routePreview || _routeGrid != _gridVisible || count != _routePoints.Count;
-            if (!changed)
-            {
-                for (int i = 0; i < count; ++i)
-                    if ((Vector2)_routePoints[i] != CenterOf(cells[i])) { changed = true; break; }
-            }
+            bool changed = !preview && _routeGrid != _gridVisible || count != points.Count;
+            for (int i = 0; !changed && i < count; i++)
+                changed = (Vector2)points[i] != CenterOf(cells[i]);
             if (!changed) return;
-            if (_routePreview != preview) DrawRoute(null, _routePreview);
-            _routePreview = preview;
-            _routeGrid = _gridVisible;
-            _routePoints.Clear();
-            for (int i = 0; i < count; ++i) _routePoints.Add(CenterOf(cells[i]));
-            DrawRoute(_routePoints, preview);
+            if (!preview) _routeGrid = _gridVisible;
+            points.Clear();
+            for (int i = 0; i < count; ++i) points.Add(CenterOf(cells[i]));
+            DrawRoute(points, preview);
         }
 
         readonly CellData _modeFocus = new CellData();
@@ -90,9 +89,14 @@ namespace FTProject
             var position = cell >= 0 ? CenterOf(cell) : Vector2.zero;
             var state = cell < 0 ? CellHighlight.None : occupied ? CellHighlight.Selected :
                 valid ? CellHighlight.Buildable : CellHighlight.Blocked;
+            FocusAt(position, state, outer, inner);
+        }
+
+        internal void FocusAt(Vector2 position, CellHighlight state, float outer = 0, float inner = 0)
+        {
             if (_state == state && _rangePosition == position && _radius == outer && _inner == inner) return;
             _state = state;
-            _highlight = cell >= 0 ? _modeFocus : null;
+            _highlight = state != CellHighlight.None ? _modeFocus : null;
             _modeFocus.Center = _rangePosition = position;
             _radius = outer;
             _inner = inner;

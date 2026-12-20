@@ -221,6 +221,11 @@ namespace FTProject
 
         public void Clear()
         {
+            if (BattleStage.Active)
+            {
+                BattleStage.Current.Route(null, false);
+                BattleStage.Current.Route(null, true);
+            }
             HideFrom(_pool, 0);
             HideFrom(_previewPool, 0);
             _used = 0;
